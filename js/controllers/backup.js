@@ -48,6 +48,7 @@ export const Backup = {
     "gen_runs", // runs générées, rattachées aux dossiers (RunGen)
     "scenarios", // trames scénaristiques (graphe de scènes + couches) par édition
     "campaign_events", // page de campagne : événements et « réglé » (ChronicleStore)
+    "places", // lieux gardés dans Liens (PlaceStore)
     "encounter_current", // la scène VIVANTE (round/init/combattants) — reprise sur un autre appareil
   ],
 
@@ -258,7 +259,7 @@ export const Backup = {
   /** Fusion : ajoute les éléments dont l'id est absent, fusionne les
       groupes, complète les cartes qui n'existent pas encore localement —
       ne retire ni n'écrase jamais rien de local (le mode destructeur est
-      "replace", pas "merge"). Couvre les 11 clés de `KEYS` en 4 formes :
+      "replace", pas "merge"). Couvre les clés de `KEYS` en 4 formes :
       listes par id, groupes (unions), cartes id→valeur (`encounter_by_dossier`,
       `notebooks.entries`), et l'état singleton `encounter_current`
       (règle dédiée : voir plus bas, pas une simple carte). */
@@ -266,7 +267,7 @@ export const Backup = {
     // TODO: reads internal structures {all, groups} of Shadows, ContactsBook, Servers
     // This tight coupling should be addressed in sprint 3 (linked entities roadmap)
     // PNJ, contacts, personnages, dossiers, runs : fusion par id (chaque élément a un id)
-    for (const listKey of ["shadows_all", "contacts_all", "servers_all", "characters_all", "dossiers", "gen_runs", "entity_relations", "scenarios", "campaign_events"]) {
+    for (const listKey of ["shadows_all", "contacts_all", "servers_all", "characters_all", "dossiers", "gen_runs", "entity_relations", "scenarios", "campaign_events", "places"]) {
       if (!Array.isArray(incoming[listKey])) continue;
       const current = this._readRaw(edition, listKey, []);
       const byId = new Set(current.map((x) => x && x.id));

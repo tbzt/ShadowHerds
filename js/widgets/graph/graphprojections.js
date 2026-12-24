@@ -28,6 +28,8 @@
    projection, un glisser reste local à la session (repositionne le temps de
    la vue ouverte, comme un brouillon).
    ============================================================ */
+import { ChronicleStore } from "../../core/chroniclestore.js";
+import { PlaceView } from "../../rules/placeview.js";
 import { CardZones } from "../../rules/cardzones.js";
 import { Dossiers } from "../journal/dossiers.js";
 
@@ -78,7 +80,7 @@ const MARQUES = {
   burned: { glyph: "⚑", dit: "grillé" },
   favor: { glyph: "★", dit: "doit une faveur" },
 };
-const ENTITY_SHAPE = { pj: "diamond", pnj: "circle", contact: "circle-double", server: "rect" };
+const ENTITY_SHAPE = { pj: "diamond", pnj: "circle", contact: "circle-double", server: "rect", lieu: "hexagon", evenement: "triangle" };
 
 export const GraphProjections = {
   // Vocabulaire exposé pour les vues (sélecteurs de type de nœud/arête) —
@@ -102,7 +104,7 @@ export const GraphProjections = {
       portée est bornée (focus ou membres), ajoute une couronne de voisins
       immédiats HORS portée, marqués `inScope:false` — le périmètre en plein, ses
       voisins estompés. */
-  buildRelationGraph({ focusId = null, memberIds = null, halo = false, racine = null } = {}) {
+  buildRelationGraph({ focusId = null, memberIds = null, halo = false, racine = null, portee = null, aussi = [] } = {}) {
     const store = typeof RelationsStore !== "undefined" ? RelationsStore : null;
     const edges = (store ? store.all() : []).filter((e) => e && e.from && e.to);
 
@@ -125,6 +127,15 @@ export const GraphProjections = {
       core = new Set();
       for (const e of edges) { core.add(e.from); core.add(e.to); }
     }
+    // Un dossier regardé amène ses lieux ; la campagne, ses contacts marqués
+    // et ses événements déjà reliés. `aussi` = ce qu'on vient de poser.
+    if (portee) {
+      for (const l of PlaceView.de(portee, racine)) core.add(l.id);
+      if (portee === racine) for (const id of marques.keys()) core.add(id);
+      const relies = new Set(edges.flatMap((e) => [e.from, e.to]));
+      for (const ev of ChronicleStore.evenements(portee)) if (relies.has(ev.id)) core.add(ev.id);
+    }
+    for (const id of aussi) core.add(id);
 
     // 2. Le HALO : voisins immédiats du cœur, hors cœur (portée bornée seulement).
     const bounded = !!focusId || Array.isArray(memberIds);

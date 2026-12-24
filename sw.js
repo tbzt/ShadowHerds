@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.240.1";
-const EMPREINTE = "ffd739cf57fce226";
+const APP = "1.241.0";
+const EMPREINTE = "b6ffbeaf12e7419e";
 const FICHIERS = [
   "assets/fonts/chakra-petch-400.woff2",
   "assets/fonts/chakra-petch-500.woff2",
@@ -123,6 +123,7 @@ const FICHIERS = [
   "js/core/debug.js",
   "js/core/encounterstore.js",
   "js/core/factionstore.js",
+  "js/core/placestore.js",
   "js/core/relationsstore.js",
   "js/core/scenariostore.js",
   "js/core/storage.js",
@@ -197,6 +198,7 @@ const FICHIERS = [
   "js/rules/movement.js",
   "js/rules/notebooks.js",
   "js/rules/paradigmlens.js",
+  "js/rules/placeview.js",
   "js/rules/pollinations.js",
   "js/rules/prixcatalogue.js",
   "js/rules/resonance.js",

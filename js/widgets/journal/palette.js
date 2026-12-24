@@ -7,6 +7,7 @@
    ============================================================ */
 import { CardRenderer } from "../card/cardrenderer.js";
 import { DossierBar } from "./dossierbar.js";
+import { GraphView } from "../graph/graphview.js";
 import { FocusTrap } from "../kit/focustrap.js";
 import { Mentions } from "./mentions.js";
 import { Notebooks } from "../../rules/notebooks.js";
@@ -20,7 +21,7 @@ export const Palette = {
   _mode: "entity", // "entity" | "tag" (préfixe `#`)
   _releaseTrap: null,
 
-  _TYPE_LABEL: { pnj: "PNJ", pj: "PJ", contact: "Contact", server: "Serveur" },
+  _TYPE_LABEL: { pnj: "PNJ", pj: "PJ", contact: "Contact", server: "Serveur", lieu: "Lieu", evenement: "Événement" },
 
   /** Extrait de contexte (« zoom ») : la ligne où le terme a été trouvé, terme
       surligné. Rien si le résultat ne porte pas d'`excerpt` (entités pures). */
@@ -221,6 +222,11 @@ export const Palette = {
       dépendance à la classe de carte ni à un flash. */
   _reveal(r) {
     this.close();
+    if (r.type === "lieu" || r.type === "evenement") {
+      Notepad.close(); // un carnet ouvert passerait devant
+      GraphView.open({ focusId: r.id, choisir: r.id, title: `Liens — ${r.name}` });
+      return;
+    }
     PinRow.noteConsulted(r);
     if (r.type === "pj") {
       App.showPanel("characters");

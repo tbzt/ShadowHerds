@@ -868,6 +868,12 @@ export const TourSteps = {
       body: "Choisissez une campagne : Jouer montre où vous en êtes, qui vous en veut et ce qui reste en suspens. Les runs débriefés forment la chronologie ; ajoutez-y vos événements.",
       try: "ouvrez une campagne et marquez « Réglé » une vieille rancune.",
     },
+    {
+      id: "wn-lieux", anchor: "nav-play", tours: ["whatsnew"], since: "1.241.0", fallback: "center",
+      title: "Reliez les lieux et les événements",
+      body: "Dans Liens, « ＋ Lieu » garde les lieux de vos runs ou en crée un. Les événements de la chronologie s'y relient aussi, et la recherche les trouve.",
+      try: "ouvrez une campagne, puis Liens, et gardez un lieu.",
+    },
   ],
 };
 

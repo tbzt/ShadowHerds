@@ -19,6 +19,12 @@
 import { GraphProjections } from "./graphprojections.js";
 import { GraphEngine } from "./graphengine.js";
 import { CardRenderer } from "../card/cardrenderer.js";
+import { Mentions } from "../journal/mentions.js";
+import { DossierBar } from "../journal/dossierbar.js";
+import { ChronicleStore } from "../../core/chroniclestore.js";
+import { PlaceStore } from "../../core/placestore.js";
+import { RelationsStore } from "../../core/relationsstore.js";
+import { PlaceView } from "../../rules/placeview.js";
 import { FocusTrap } from "../kit/focustrap.js";
 import { Dossiers } from "../journal/dossiers.js";
 import { UI } from "../kit/ui.js";
@@ -49,10 +55,12 @@ export const GraphView = {
   /** Ouvre le graphe. `focusId` = centrer sur une entité + ses voisines ;
       `memberIds` = restreindre à un ensemble (portée dossier, résolue par
       l'appelant) ; ni l'un ni l'autre = toutes les entités reliées. `portee` =
-      le dossier regardé : borne les marques à sa campagne. */
-  open({ focusId = null, memberIds = null, portee = null, title = "Liens" } = {}) {
-    this._lastScope = { focusId, memberIds, racine: portee && Dossiers.rootOf(portee) };
-    this._weave = false; // chaque ouverture démarre en mode déplacement
+      le dossier regardé : borne les marques à sa campagne et amène ses lieux.
+      `choisir` = le nœud dont ouvrir la fiche ; `tisser` = prêt à relier. */
+  open({ focusId = null, memberIds = null, portee = null, title = "Liens", choisir = null, tisser = false } = {}) {
+    this._lastScope = { focusId, memberIds, portee, racine: portee && Dossiers.rootOf(portee) };
+    this._aussi = new Set(choisir ? [choisir] : []); // posés dans cette ouverture, même sans lien
+    this._weave = tisser; // sinon, chaque ouverture démarre en mode déplacement
     this._groupMode = false; // ni en construction de faction
     this._groupSel = new Set();
     const overlay = this._ensure();
@@ -73,6 +81,7 @@ export const GraphView = {
     // donc le container a ses dimensions réelles dès maintenant — sans dépendre
     // d'un rAF (throttlé onglet en arrière-plan, et fragile au premier rendu).
     this._project();
+    if (choisir && this._present(choisir)) this._selectNode(choisir);
   },
 
   hide() {
@@ -90,8 +99,8 @@ export const GraphView = {
     const split = overlay.querySelector(".graph-split");
     const host = overlay.querySelector('[data-graph="canvas"]');
     const empty = overlay.querySelector('[data-graph="empty"]');
-    const { focusId, memberIds, racine } = this._lastScope || {};
-    const graph = GraphProjections.buildRelationGraph({ focusId, memberIds, racine, halo: this._halo });
+    const graph = GraphProjections.buildRelationGraph({ ...this._lastScope, aussi: [...this._aussi], halo: this._halo });
+    this._nodes = graph.nodes;
 
     if (!graph.nodes.length) {
       split.hidden = true;
@@ -101,7 +110,6 @@ export const GraphView = {
     }
     split.hidden = false;
     empty.hidden = true;
-    this._nodes = graph.nodes;
     this._edges = graph.edges; // mémorisées pour l'inspecteur d'arête (Lot 3)
     const accent =
       (typeof App !== "undefined" && App.editionModule && App.editionModule.mapAccent) || "#35e0e6";
@@ -141,6 +149,12 @@ export const GraphView = {
     if (!panel) return;
     panel.classList.remove("empty");
     panel.textContent = "";
+    const lieu = PlaceStore.trouver(id);
+    const ev = !lieu && ChronicleStore.trouver(id);
+    if (lieu || ev) {
+      panel.innerHTML = lieu ? this._lieuHtml(lieu) : this._evenementHtml(ev);
+      return;
+    }
     // A3b — entrée « en faire une faction » : amorce le mode groupe avec ce nœud.
     panel.insertAdjacentHTML(
       "beforeend",
@@ -174,6 +188,7 @@ export const GraphView = {
   },
 
   _toggleGroupNode(id) {
+    if (PlaceStore.trouver(id) || ChronicleStore.trouver(id)) return; // ni membre, ni casting
     const on = !this._groupSel.has(id);
     if (on) this._groupSel.add(id);
     else this._groupSel.delete(id);
@@ -298,6 +313,81 @@ export const GraphView = {
     box.innerHTML = `<div class="graph-identity-name">${Utils.escHtml((loc && loc.name) || "Entité")}</div>
       <div class="graph-identity-type">${Utils.escHtml((loc && loc.type) || "")}</div>`;
     return box;
+  },
+
+  /* ---- Lieux et événements ---- */
+  _present(id) {
+    return this._nodes.some((n) => n.id === id);
+  },
+  _lieuHtml(lieu) {
+    const esc = Utils.escHtml;
+    const ici = PlaceView.ici(lieu);
+    return `<div class="stack graph-saisie">
+      <label class="stack stack--tight"><span class="graph-edge-flabel">Lieu</span>
+        <input type="text" class="graph-edge-label-input" data-graph-lieu="nom" value="${esc(lieu.nom)}" maxlength="120"></label>
+      <label class="stack stack--tight"><span class="graph-edge-flabel">Note</span>
+        <textarea class="graph-edge-label-input" data-graph-lieu="note" rows="4">${esc(lieu.note || "")}</textarea></label>
+      <div class="stack stack--tight"><span class="graph-edge-flabel">${ici.length ? "Ici" : "Aucun run ne s'y passe encore."}</span>
+        ${ici.map((c) => `<button type="button" class="graph-ligne" data-graph-action="aller" data-dossier="${esc(c.dossierId)}">${esc(c.titre)}</button>`).join("")}</div>
+      <button type="button" class="graph-edge-delete" data-graph-action="lieu-retirer">Supprimer ce lieu</button>
+    </div>`;
+  },
+  _evenementHtml(ev) {
+    const esc = Utils.escHtml;
+    return `<div class="stack graph-saisie">
+      <div class="stack stack--tight"><span class="graph-edge-flabel">Événement${ev.fiction ? `, ${esc(ev.fiction)}` : ""}</span>
+        <div>${Mentions.renderText(ev.texte)}</div></div>
+      ${this._weave ? `<p class="graph-edge-flabel">Tirez un trait depuis l'événement pour le relier.</p>` : ""}
+      ${Dossiers.has(ev.campaignId) ? `<button type="button" class="graph-ligne" data-graph-action="aller" data-dossier="${esc(ev.campaignId)}">${esc(Dossiers.nameOf(ev.campaignId))}</button>` : ""}
+    </div>`;
+  },
+  /** « ＋ Lieu » : taper un nom, ou garder d'un tap un lieu déjà cité. */
+  _ouvrirAjout() {
+    this._el.querySelector(".graph-split").hidden = false;
+    this._el.querySelector('[data-graph="empty"]').hidden = true;
+    GraphEngine.select(null);
+    this._selectedEdge = null;
+    this._selectedNodeId = null;
+    const esc = Utils.escHtml;
+    const cites = PlaceView.aGarder((this._lastScope || {}).racine);
+    const panel = this._el.querySelector('[data-graph="inspector"]');
+    panel.classList.remove("empty");
+    panel.innerHTML = `<div class="stack graph-saisie">
+      <form class="stack stack--tight" data-graph-form="lieu">
+        <label class="stack stack--tight"><span class="graph-edge-flabel">Nouveau lieu</span>
+          <input type="text" class="graph-edge-label-input" name="nom" maxlength="120" autocomplete="off"></label>
+        <button type="submit" class="btn-secondary btn-small">Ajouter</button>
+      </form>
+      ${cites.length ? `<div class="stack stack--tight"><span class="graph-edge-flabel">Déjà dans vos runs</span>
+        ${cites.map((c) => `<button type="button" class="graph-ligne" data-graph-action="lieu-garder" data-nom="${esc(c.nom)}">＋ ${esc(c.nom)}</button>`).join("")}</div>` : ""}
+    </div>`;
+  },
+  _ajouterLieu(nom) {
+    const lieu = PlaceStore.ajouter({ nom, campaignId: (this._lastScope || {}).racine });
+    if (!lieu) return null;
+    this._aussi.add(lieu.id);
+    this._project();
+    return lieu;
+  },
+  _retirerLieu() {
+    const id = this._selectedNodeId;
+    const lieu = PlaceStore.retirer(id);
+    if (!lieu) return;
+    const liens = RelationsStore.purgeEntities([id]);
+    this._project();
+    toastUndo(`« ${lieu.nom} » supprimé.`, () => {
+      PlaceStore.remettre(lieu);
+      RelationsStore.addEdges(liens);
+      this._project();
+    });
+  },
+  /** Va au run ou à la campagne ; une scène se retrouve dans son run. */
+  _aller(id) {
+    const d = Dossiers.get(id);
+    if (!d) return;
+    this.hide();
+    DossierBar.select(d.kind === "scene" && d.parentId ? d.parentId : id);
+    App.showPanel("play");
   },
 
   /** Désélection : le panneau revient à l'invite. */
@@ -535,6 +625,7 @@ export const GraphView = {
           <button class="graph-pockets-toggle" data-graph-action="toggle-pockets" aria-pressed="true" title="Afficher les poches de faction (zones colorées)">◇ Poches</button>
           <button class="graph-halo-toggle" data-graph-action="toggle-halo" aria-pressed="true" title="Afficher les voisins hors périmètre (estompés)">Voisins</button>
           <button class="graph-weave-toggle" data-graph-action="toggle-weave" aria-pressed="false" title="Tisser un lien : tirer d'un nœud à l'autre">◈ Tisser</button>
+          <button class="graph-weave-toggle" data-graph-action="lieu-ajouter" title="Ajouter un lieu">＋ Lieu</button>
           <button class="modal-close" data-graph-action="close" aria-label="Fermer">✕</button>
         </div>
         <div class="modal-body graph-body">
@@ -548,7 +639,7 @@ export const GraphView = {
             </div>
             <aside class="graph-inspector empty" data-graph="inspector"></aside>
           </div>
-          <p class="graph-empty" data-graph="empty" hidden>Aucun lien à afficher — tissez des liens contact sur les fiches, ils apparaîtront ici.</p>
+          <p class="graph-empty" data-graph="empty" hidden>Aucun lien à afficher. Reliez un contact depuis une fiche, ou ajoutez un lieu.</p>
         </div>
       </div>`;
     document.body.appendChild(overlay);
@@ -580,6 +671,17 @@ export const GraphView = {
         this._makeFaction();
       } else if (btn.dataset.graphAction === "group-cancel") {
         this._exitGroup();
+      } else if (btn.dataset.graphAction === "lieu-ajouter") {
+        if (this._groupMode) this._exitGroup();
+        this._ouvrirAjout();
+        overlay.querySelector('[data-graph-form="lieu"] input').focus();
+      } else if (btn.dataset.graphAction === "lieu-garder") {
+        this._ajouterLieu(btn.dataset.nom);
+        this._ouvrirAjout(); // la liste reste là : on en garde souvent plusieurs
+      } else if (btn.dataset.graphAction === "lieu-retirer") {
+        this._retirerLieu();
+      } else if (btn.dataset.graphAction === "aller") {
+        this._aller(btn.dataset.dossier);
       } else if (btn.dataset.graphAction === "zoom-in") {
         GraphEngine.zoomBy(1.3);
       } else if (btn.dataset.graphAction === "zoom-out") {
@@ -587,6 +689,12 @@ export const GraphView = {
       } else if (btn.dataset.graphAction === "zoom-reset") {
         GraphEngine.resetView();
       }
+    });
+    overlay.addEventListener("submit", (e) => {
+      if (!e.target.closest('[data-graph-form="lieu"]')) return;
+      e.preventDefault();
+      const lieu = this._ajouterLieu(e.target.elements.nom.value);
+      if (lieu) this._selectNode(lieu.id);
     });
     // Valeurs continues de l'inspecteur d'arête : mot (frappe), couleur
     // personnalisée (color picker), pointillés (case). Rendu en direct.
@@ -598,13 +706,18 @@ export const GraphView = {
         else if (kind === "color-custom") this._applyEdgeChange({ color: edgeEl.value || null });
         return;
       }
+      const champ = e.target.dataset.graphLieu;
+      if (champ && PlaceStore.modifier(this._selectedNodeId, { [champ]: e.target.value })) {
+        if (champ === "nom" && e.target.value.trim()) GraphEngine.setNodeLabel(this._selectedNodeId, e.target.value.trim());
+        return;
+      }
       const nodeEl = e.target.closest("[data-graph-node]");
       if (nodeEl && nodeEl.dataset.graphNode === "color-custom") this._setNodeColor(nodeEl.value || null);
     });
     document.addEventListener("keydown", (e) => {
       if (!overlay.classList.contains("open")) return;
       // Ne pas fermer sur Échap si l'on tape dans le champ « mot » de l'arête.
-      if (e.key === "Escape" && !(e.target && e.target.closest(".graph-edge-inspector"))) {
+      if (e.key === "Escape" && !(e.target && e.target.closest(".graph-edge-inspector, .graph-saisie"))) {
         e.preventDefault();
         this.hide();
       }

@@ -8,8 +8,12 @@
    La reprise de scène reste à Jouer, qui passe son HTML (`reprise`).
    ============================================================ */
 import { ChronicleStore } from "../../core/chroniclestore.js";
+import { RelationsStore } from "../../core/relationsstore.js";
 import { CampaignView } from "../../rules/campaignview.js";
 import { CardRenderer } from "../card/cardrenderer.js";
+import { GraphView } from "../graph/graphview.js";
+import { DossierBar } from "../journal/dossierbar.js";
+import { Dossiers } from "../journal/dossiers.js";
 import { Mentions } from "../journal/mentions.js";
 
 const MAX = 5; // au-delà, le bloc se replie
@@ -31,7 +35,7 @@ export const CampaignPage = {
       <div class="cluster play-cockpit-head">
         <span class="pch-run"><span class="panel-title camp-titre">${esc(campagne.name)}</span>
           <span class="pch-camp">❖ Campagne${n ? `, ${clos} run${clos > 1 ? "s" : ""} clos sur ${n}` : ""}</span></span>
-        <span class="cluster pch-tools"><button class="btn-secondary btn-small" data-action="play-notes" data-dossier="${esc(campagne.id)}" title="Ouvrir le carnet de la campagne">✎ Notes</button></span>
+        <span class="cluster pch-tools"><button class="btn-secondary btn-small" data-action="camp-liens" title="Voir qui est lié à qui, et où">◈ Liens</button><button class="btn-secondary btn-small" data-action="play-notes" data-dossier="${esc(campagne.id)}" title="Ouvrir le carnet de la campagne">✎ Notes</button></span>
       </div>
       <section class="camp-ou" aria-label="Où en est-on">${reprise}${this._dernierHtml(f.dernier)}</section>
       <div class="camp-duo">
@@ -117,7 +121,7 @@ export const CampaignPage = {
       `<button class="btn-icon-tiny camp-evt-btn" data-action="${action}" data-id="${esc(x.id)}"${off ? " disabled" : ""} title="${dit}" aria-label="${dit}">${glyphe}</button>`;
     return `<li class="camp-pas">
       <div class="cluster camp-pas-tete">${x.fiction ? `<span class="camp-pas-fiction">${esc(x.fiction)}</span>` : ""}<span class="camp-pas-date">${x.date ? `noté le ${esc(this._date(x.date))}` : ""}</span>
-        <span class="cluster camp-evt-gestes">${b("camp-evt-haut", "↑", "Monter dans la chronologie", i === 0)}${b("camp-evt-bas", "↓", "Descendre dans la chronologie", i === n - 1)}${b("camp-evt-modifier", "✎", "Modifier l'événement")}${b("camp-evt-retirer", "✕", "Retirer l'événement")}</span></div>
+        <span class="cluster camp-evt-gestes">${b("camp-evt-haut", "↑", "Monter dans la chronologie", i === 0)}${b("camp-evt-bas", "↓", "Descendre dans la chronologie", i === n - 1)}${b("camp-evt-relier", "◈", "Relier l'événement")}${b("camp-evt-modifier", "✎", "Modifier l'événement")}${b("camp-evt-retirer", "✕", "Retirer l'événement")}</span></div>
       <div class="camp-texte">${Mentions.renderText(x.texte)}</div>
     </li>`;
   },
@@ -157,6 +161,12 @@ export const CampaignPage = {
         this._viser(`[data-action="${action}"][data-id="${id}"]:not(:disabled)`, `[data-id="${id}"]:not(:disabled)`);
         break;
       }
+      case "camp-liens":
+        this._liens();
+        break;
+      case "camp-evt-relier":
+        this._liens(id);
+        break;
       case "camp-evt-modifier": {
         const e = this._faits.chronologie.find((x) => x.id === id);
         if (!e) break;
@@ -172,18 +182,31 @@ export const CampaignPage = {
         break;
       case "camp-evt-retirer": {
         const e = ChronicleStore.retirer(id);
+        const liens = RelationsStore.purgeEntities([id]);
         if (this._saisie.id === id) this._vider();
         refaire();
         this._viser('[data-bloc="chrono"] .play-bloc-t');
         if (e)
           toastUndo("Événement retiré.", () => {
             ChronicleStore.remettre(e);
+            RelationsStore.addEdges(liens);
             refaire();
           });
         break;
       }
     }
     return true;
+  },
+  /** Liens de toute la campagne : son casting et celui de ses runs. */
+  _liens(evenement = null) {
+    const camp = this._campagne;
+    GraphView.open({
+      memberIds: [...new Set([...Dossiers.descendantIds(camp)].flatMap((d) => DossierBar.convenedIds(d)))],
+      portee: camp,
+      title: `Liens — ${Dossiers.nameOf(camp)}`,
+      choisir: evenement,
+      tisser: !!evenement,
+    });
   },
   /** Frappe dans le formulaire : on retient, sans re-rendre. */
   saisir(champ) {

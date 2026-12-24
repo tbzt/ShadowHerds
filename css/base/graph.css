@@ -446,6 +446,26 @@
   .graph-split {
     flex-direction: column;
   }
+  /* Liens : le titre et la croix d'abord, les réglages dessous. */
+  .graph-overlay .modal-header {
+    flex-wrap: wrap;
+    row-gap: var(--sp-2);
+  }
+  .graph-overlay .modal-title {
+    flex: 1 1 calc(100% - 60px);
+    min-width: 0;
+  }
+  .graph-overlay .modal-close {
+    order: 1;
+  }
+  .graph-overlay .graph-pockets-toggle,
+  .graph-overlay .graph-halo-toggle,
+  .graph-overlay .graph-weave-toggle {
+    order: 2;
+    margin: 0;
+    min-height: 32px;
+    white-space: nowrap;
+  }
   .graph-canvas {
     height: 42vh;
     /* Le plancher de 300px (règle générale) l'emportait sur ce 42vh, parce que
@@ -585,6 +605,27 @@
   font: inherit;
   font-size: var(--fs-sm);
   cursor: pointer;
+}
+textarea.graph-edge-label-input {
+  background: var(--bg);
+  resize: vertical;
+}
+/* Une ligne qui mène quelque part ou garde un lieu. */
+.graph-ligne {
+  min-height: 32px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.graph-ligne:hover {
+  background: var(--bg-raised);
 }
 .graph-edge-delete:hover {
   background: color-mix(in srgb, var(--danger, #e0533d) 12%, transparent);

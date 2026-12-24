@@ -10,6 +10,20 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.241.0] — 2026-12-24
+
+### Ajouté
+
+- **Des lieux dans Liens.** « ＋ Lieu » propose ceux de vos runs et de vos scènes, à garder
+  d'un tap, ou en crée un. Sa fiche tient en un nom, une note et la liste de ce qui s'y
+  passe.
+- **Les événements de la chronologie se relient** : le bouton ◈ d'un événement ouvre Liens,
+  prêt à tirer un trait vers un contact, un PNJ ou un lieu.
+- La page de campagne ouvre les Liens de toute la campagne, casting des runs compris.
+- La recherche et les mentions `@` trouvent les lieux et les événements.
+- Supprimer un lieu ou un événement emporte ses liens, et « Annuler » rend tout. Les lieux
+  suivent l'export, la fusion et la synchronisation.
+
 ## [1.240.1] — 2026-12-24
 
 ### Corrigé

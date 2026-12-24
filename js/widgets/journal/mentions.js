@@ -184,7 +184,7 @@ export const Mentions = {
     }
   },
 
-  _TYPE_LABEL: { pnj: "PNJ", pj: "PJ", contact: "Contact", server: "Serveur" },
+  _TYPE_LABEL: { pnj: "PNJ", pj: "PJ", contact: "Contact", server: "Serveur", lieu: "Lieu", evenement: "Événement" },
 
   /** Réutilise .palette-row/.palette-type/.palette-name tels quels (même
       vocabulaire visuel que la Palette) — aucun nouveau composant. */

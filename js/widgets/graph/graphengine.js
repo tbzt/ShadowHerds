@@ -18,7 +18,7 @@
 const NS = "http://www.w3.org/2000/svg";
 
 // Glyphes monochromes par type (vocabulaire établi, jamais d'émoji couleur).
-const TYPE_GLYPH = { pj: "◆", pnj: "●", contact: "◈", server: "▤" };
+const TYPE_GLYPH = { pj: "◆", pnj: "●", contact: "◈", server: "▤", lieu: "⌂", evenement: "✦" };
 
 // P1 — formes par catégorie (BPMN-like). Canal NEUTRE `n.shape` : le moteur
 // rend la forme demandée, la PROJECTION décide du sens (aucune vérité ici).
@@ -38,6 +38,7 @@ const ECART = 46;
 const SHAPE_VERTS = {
   rect:    [[-15, -11], [15, -11], [15, 11], [-15, 11]],
   diamond: [[0, -17], [17, 0], [0, 17], [-17, 0]],
+  triangle: [[0, -19], [18, 13], [-18, 13]],
   hexagon: [[16, 0], [8, 13.86], [-8, 13.86], [-16, 0], [-8, -13.86], [8, -13.86]],
 };
 /* Rayon du cercle INSCRIT de chaque forme — ce qu'un portrait rond peut
@@ -45,7 +46,7 @@ const SHAPE_VERTS = {
    hauteur (11) ; losange = distance du centre à l'arête, 17/√2 ≈ 12,0 ;
    hexagone = son apothème (13,86). Les formes rondes gardent 15, la valeur
    d'origine (CIRCLE_R vaut 16, le trait mange le dernier pixel). */
-const SHAPE_INRADIUS = { circle: 15, "circle-double": 15, rect: 11, diamond: 12, hexagon: 13.8 };
+const SHAPE_INRADIUS = { circle: 15, "circle-double": 15, rect: 11, diamond: 12, hexagon: 13.8, triangle: 10 };
 
 // « Cartes à silhouette » : quand un nœud fournit `n.card`, il est rendu en
 // CARTE (foreignObject HTML) au lieu d'un petit disque — même canal neutre que
@@ -645,7 +646,7 @@ export const GraphEngine = {
     const frame = () => {
       if (!s.staticLayout) this._step(s); // mode auteur : aucune simulation
       this._render(s);
-      if (s.aere && s.tics++ % 15 === 0) this._demanderNoms(s);
+      if (s.aere && s.tics++ % 30 === 0) this._demanderNoms(s);
       // S'arrête au repos — 0 CPU. En mode auteur, seul un glisser en cours
       // anime ; en mode forces, le refroidissement d'alpha décide.
       const keepGoing = s.staticLayout ? !!s.drag : s.alpha > 0.02 || s.drag;

@@ -38,6 +38,21 @@ export const ChronicleStore = {
   evenements(campaignId) {
     return this._tout().filter((x) => x.kind === "evenement" && x.campaignId === campaignId);
   },
+  tousEvenements() {
+    return this._tout().filter((x) => x.kind === "evenement");
+  },
+  trouver(id) {
+    return String(id || "").startsWith("ev") ? this.tousEvenements().find((x) => x.id === id) || null : null;
+  },
+  /** Le nom court d'un événement : son texte, sans mise en forme ni saut. */
+  nommer(ev) {
+    const t = ev.texte
+      .replace(/@\[([^\]\n]*)\]\([^)\n]+\)/g, "$1")
+      .replace(/[*_`[\]]|^#+ /gm, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    return t.length > 60 ? t.slice(0, 60).replace(/\s+\S*$/, "") + "…" : t;
+  },
   ajouter(campaignId, { texte, fiction = "" }) {
     const t = String(texte || "").trim();
     if (!campaignId || !t) return null;

@@ -7,6 +7,8 @@
    remontante : les consommateurs l'appellent, elle ne connaît
    personne en retour. Étendue par la palette : `search`.
    ============================================================ */
+import { ChronicleStore } from "../core/chroniclestore.js";
+import { PlaceStore } from "../core/placestore.js";
 import { Characters } from "./characters.js";
 import { ContactsBook } from "./contactsbook.js";
 import { Gen } from "./generator.js";
@@ -34,6 +36,16 @@ export const PnjLookup = {
     const fromContacts = ContactsBook.data.all.find((p) => p.id === id);
     if (fromContacts) return fromContacts;
     return Servers.findSpider(id);
+  },
+
+  /** Lieux et événements : ils se cherchent, se mentionnent et se relient,
+      mais n'ont pas de fiche de jeu. `find` les ignore exprès, donc ni le
+      combat ni le casting ni l'édition ne peuvent les prendre pour des gens. */
+  _horsFiche(id) {
+    const lieu = PlaceStore.trouver(id);
+    if (lieu) return { id, name: lieu.nom, type: "lieu" };
+    const ev = ChronicleStore.trouver(id);
+    return ev ? { id, name: ChronicleStore.nommer(ev), type: "evenement" } : null;
   },
 
   /** Recherche par nom/archétype à travers les bibliothèques sauvegardées
@@ -69,6 +81,8 @@ export const PnjLookup = {
     scan(Characters.data.all, "pj");
     scan(ContactsBook.data.all, "contact");
     scan(Servers.data.all, "server");
+    scan(PlaceStore.tous().map((l) => ({ id: l.id, name: l.nom })), "lieu");
+    scan(ChronicleStore.tousEvenements().map((ev) => ({ id: ev.id, name: ChronicleStore.nommer(ev), role: ev.texte })), "evenement");
     // tri stable (JS moderne) : préserve l'ordre des collections à rang égal.
     out.sort((a, b) => a._rank - b._rank);
     return out.slice(0, 30).map(({ _rank, ...r }) => r);
@@ -77,7 +91,8 @@ export const PnjLookup = {
   /** id → { id, name, type, pcColor? } (même forme qu'un résultat de
       `search`, + `pcColor` s'il est posé), pour résoudre le NOM COURANT d'une
       mention `@[…](id)` et y naviguer. Balaie les quatre bibliothèques
-      sauvegardées offertes par `search` (PNJ, PJ, contact, serveur). `null`
+      sauvegardées offertes par `search` (PNJ, PJ, contact, serveur), puis les
+      lieux et les événements. `null`
       si l'id ne résout plus (entité supprimée). */
   locate(id) {
     if (!id) return null;
@@ -97,7 +112,8 @@ export const PnjLookup = {
       hit(Shadows.data.all, "pnj") ||
       hit(Characters.data.all, "pj") ||
       hit(ContactsBook.data.all, "contact") ||
-      hit(Servers.data.all, "server")
+      hit(Servers.data.all, "server") ||
+      this._horsFiche(id)
     );
   },
 };
