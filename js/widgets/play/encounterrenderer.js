@@ -321,7 +321,7 @@ export const EncounterRenderer = {
     // est lue comme une panne plutôt qu'une règle appliquée à la lettre).
     // Le compteur « ont joué » et les dispositifs narratifs sont du COMBAT
     // Anarchy : ils se taisent en registre social.
-    const progressHtml = narrative && !social ? this._narrativeNote() + this._narrativeProgress(rows) : "";
+    const progressHtml = narrative && !social ? this._narrativeProgress(rows) : "";
     // En narratif (Anarchy 2), le brickage n'a pas de fiche active où loger
     // — une bande dédiée en pied de liste (gate scène Matrice), avant l'action
     // de fin de scène. Vide (donc invisible) hors scène Matrice.
@@ -389,7 +389,7 @@ export const EncounterRenderer = {
           .concat(downList)
           .map((x) => this._token(x.r, x.i === state.turnIndex, this._outOfPass(x.r, state, model)))
           .join("");
-    rail.innerHTML = railHtml || `<div class="encounter-rail-empty">Aucun combattant</div>`;
+    rail.innerHTML = railHtml; // vide : le CSS l'efface, la liste dit déjà « Aucun combattant »
   },
 
   /** B2.3 — chemin RAPIDE de `nextTurn()` (appelé par `Encounter._render`,
@@ -637,15 +637,12 @@ export const EncounterRenderer = {
       la console « n'existait pas dans les éditions narratives ». Elle existe dans
       les deux, avec ses 4 lignes de réaction ; c'est le libellé qui mentait. */
   _narrativeNote() {
-    return `<div class="encounter-narrative-note">Anarchy : ordre narratif — <b>touchez ✓</b> pour marquer « joué », <b>la ligne d'un PNJ</b> pour ses actions, <b>celle d'un PJ</b> pour faire réagir les PNJ · glissez ⠿ pour réordonner</div>`;
+    return "✓ marque « joué ». Une ligne de PNJ ouvre ses actions, celle d'un PJ fait réagir les PNJ. ⠿ réordonne.";
   },
-
-  /** Compteur de progression du round narratif : combien de combattants ont
-      déjà joué sur le total présent. */
   _narrativeProgress(rows) {
     const present = rows.filter((r) => r.pnj);
     const played = present.filter((r) => r.hasActed).length;
-    return `<div class="encounter-progress">${played} / ${present.length} ont joué</div>`;
+    return `<div class="encounter-progress" title="${this._narrativeNote()}">${played} / ${present.length} ont joué</div>`;
   },
 
   /** Nom compact partagé par toutes les surfaces du tracker (file, carte
@@ -694,7 +691,7 @@ export const EncounterRenderer = {
     ].filter(Boolean);
     return `<div class="cluster encounter-nrow is-present${r.down ? " down" : ""}${isFocused ? " is-focused" : ""}" data-action="focus-active" data-id="${pnjId}" role="button" tabindex="0" aria-current="${isFocused ? "true" : "false"}" title="Toucher pour voir comment le jouer">
       <div class="stack encounter-nrow-body">
-        <span class="cluster"><span class="encounter-nrow-name" title="${Utils.escHtml(full)}">${colorDot}${name}</span><span class="encounter-kind">${this._kindLabel(r)}</span>${r.down ? this._downBadge() : ""}${isMatrix ? "" : this._rowStatuses(pnj)}</span>
+        <span class="cluster"><span class="encounter-nrow-name" title="${Utils.escHtml(full)}">${colorDot}${name}</span>${this._kindTag(r)}${r.down ? this._downBadge() : ""}${isMatrix ? "" : this._rowStatuses(pnj)}</span>
         ${line ? `<span class="encounter-nrow-line">${Utils.escHtml(line)}</span>` : ""}
       </div>
       <span class="cluster encounter-controls">${this._rowMenu(menuItems)}</span>
@@ -707,55 +704,26 @@ export const EncounterRenderer = {
     const { full } = Utils.parseName(pnj.name);
     const name = this._compactName(pnj.name, pnjId);
     const fullName = Utils.escHtml(full);
-    const kind = this._kindLabel(r);
     // Combativité (Anarchy 2.0, champ threatLevel) affichée en pastille — c'est
     // l'info qui guide « qui décroche quand » (cf. Vague D).
     const comb = pnj.threatLevel
       ? `<span class="encounter-kind encounter-comb">${Utils.escHtml(pnj.threatLevel)}</span>`
       : "";
-    const canFocus = !pnj._adhoc;
     const colorDot = r.isPJ ? CardRenderer._pcAvatar(pnj) : "";
     // Pas de poignée sur les lignes hors de combat (épinglées en bas, non
     // réordonnables) — même garde que _row.
     const dragHandle = r.down
       ? ""
       : `<span class="encounter-drag-handle" title="Glisser pour réordonner" aria-hidden="true">⠿</span>`;
-    // Pastille d'état à droite : seconde lecture de « a joué », et invite au
-    // tap (« À jouer » = action en attente). Remplacée par le badge ☠ quand
-    // le combattant est hors de combat (il ne joue plus — pas de bascule utile).
-    const status = r.down
-      ? this._downBadge()
-      : `<button type="button" class="encounter-nrow-status${hasActed ? " is-done" : ""}" data-action="narrative-toggle" data-id="${pnjId}" aria-pressed="${hasActed}" title="Marquer « joué »">${hasActed ? "Joué" : "À jouer"}</button>`;
-    // Les actions rares (voir la fiche / hors de combat / réinitialiser /
-    // retirer) vivent derrière le menu ⋯ canonique (.card-kebab/.card-menu,
-    // CardMenu.bindDelegation() déjà bindé au boot — aucun câblage neuf ici).
-    // Pas de chips inline en narratif : le tap pleine-ligne reste le geste
-    // dominant.
-    const menuItems = [
-      canFocus
-        ? { attrs: `data-action="focus-combatant" data-id="${pnjId}"`, label: "Voir la fiche" }
-        : null,
-      this._damageMenuItem(r, false),
-      pnj._adhoc || r.down
-        ? null
-        : { attrs: `data-action="knockout-combatant" data-id="${pnjId}"`, label: "Hors de combat" },
-      pnj._adhoc
-        ? null
-        : { attrs: `data-action="heal-combatant" data-id="${pnjId}"`, label: "Réinitialiser les moniteurs" },
-      this._dismissMenuItem(r),
-      { attrs: `data-action="remove-combatant" data-id="${pnjId}"`, label: "Retirer du combat", danger: true },
-    ].filter(Boolean);
-    return `<div class="cluster encounter-nrow${hasActed ? " has-acted" : ""}${r.down ? " down" : ""}${isFocused ? " is-focused" : ""}" data-action="focus-active" data-id="${pnjId}" role="button" tabindex="0" aria-current="${isFocused ? "true" : "false"}" title="Toucher pour voir ses actions">
+    return `<div class="cluster encounter-nrow${hasActed ? " has-acted" : ""}${r.down ? " down" : ""}${isFocused ? " is-focused" : ""}${isFocused && !r.down ? " vif" : ""}" data-action="focus-active" data-id="${pnjId}" role="button" tabindex="0" aria-current="${isFocused ? "true" : "false"}" title="${r.isPJ ? "Toucher pour faire réagir les PNJ" : "Toucher pour voir ses actions"}">
       ${dragHandle}
       ${r.down ? `<span class="encounter-nrow-check" aria-hidden="true">✓</span>` : `<button type="button" class="encounter-nrow-check" data-action="narrative-toggle" data-id="${pnjId}" aria-pressed="${hasActed}" title="Marquer « joué »" aria-label="Marquer joué — ${fullName}">✓</button>`}
       <div class="stack encounter-nrow-body">
-        <span class="encounter-nrow-name">${colorDot}${name}</span>
-        <span class="cluster"><span class="encounter-kind">${kind}</span>${comb}${this._engageBadge(pnjId, false)}${this._serviceBadge(r)}${this._rowStatuses(pnj)}</span>
+        <span class="cluster encounter-nrow-tete"><span class="encounter-nrow-name" title="${fullName}">${colorDot}${name}</span>${this._kindTag(r)}${comb}${this._engageBadge(pnjId, false)}${this._serviceBadge(r)}${r.down ? this._downBadge() : ""}${this._rowStatuses(pnj)}</span>
+        ${this._lifeGauge(r)}
         ${this._rowDamageSheet(r, false)}
       </div>
-      ${status}
-      ${this._lifeGauge(r)}
-      <span class="cluster encounter-controls">${this._rowMenu(menuItems)}</span>
+      <span class="cluster encounter-controls">${this._rowMenu(this._menuNarratif(r))}</span>
       ${this._moraleBanner(r)}
     </div>`;
   },
@@ -780,6 +748,96 @@ export const EncounterRenderer = {
       « une seule feuille ouverte dans tout le cockpit »). */
   _rowDamageSheet(r, isMatrix) {
     return this._rowHasDamageSheet(r, isMatrix) ? this._reactDamageChips(r.pnj) : "";
+  },
+
+  /** Le verbe du tour : Retarder, ou Agir maintenant. Ligne et en-tête de la
+      console (mobile) le portent tous deux. */
+  _turnVerb(r, isActive) {
+    const { pnjId } = r;
+    // UN verbe nommé sur la ligne, le reste au menu ⋯. La ligne active portait
+    // huit carrés-glyphes (✓ ⚄ ⏸ ✸ ✎ ☠ ⛨ ✕), « dépliés pour occuper l'espace
+    // vide sous la jauge » — du remplissage, et « Retirer du combat » à un tap
+    // des gestes courants. Le seul geste qui RESTE en ligne est celui que
+    // l'actif fait sur son propre tour et qu'aucun autre bouton ne porte :
+    // Retarder. Son pendant « Agir maintenant » vit sur la ligne retardée,
+    // dans la file : c'est le seul moyen de rendre la main à un combattant
+    // retardé (`_eligible` le saute jusqu'au round suivant).
+    // « A joué » et « Lancer l'initiative » passent au menu : le premier est
+    // déjà fait par « Tour suivant », le second par « Initiative » et le
+    // round — ils servent à rattraper, pas à jouer.
+    return r.down
+      ? ""
+      : r.delayed
+        ? `<button class="chip encounter-chip encounter-verb is-act-now" data-action="act-now-combatant" data-id="${pnjId}">▶ Agir maintenant</button>`
+        : isActive
+          ? `<button class="chip encounter-chip encounter-verb" data-action="delay-combatant" data-id="${pnjId}" title="Tenir son tour : il agira plus tard dans le round">⏸ Retarder</button>`
+          : "";
+  },
+
+  /** Les gestes du menu ⋯, en ordonné puis en narratif : une seule liste par
+      régime, lue par la ligne ET par l'en-tête de la console (mobile). */
+  _menuOrdonne(r, isActive) {
+    const { pnjId, hasActed, note, pnj } = r;
+    const isMatrix = r.kind === "matrix";
+    const hasNote = !!(note && note.trim());
+    // Même menu sur toutes les lignes (loi 3 : un verbe, un geste, au même
+    // endroit) ; le réordre manuel n'a de sens que dans la file.
+    return [
+      this._damageMenuItem(r, isMatrix),
+      hasNote ? null : { attrs: `data-action="note-toggle" data-id="${pnjId}"`, label: "Ajouter une note" },
+      r.down ? null : { attrs: `data-action="roll-init" data-id="${pnjId}"`, label: "Lancer l'initiative" },
+      r.down
+        ? null
+        : {
+            attrs: `data-action="toggle-acted" data-id="${pnjId}"`,
+            label: hasActed ? "Marquer « pas encore joué »" : "Marquer « a joué »",
+          },
+      isActive ? null : { attrs: `data-action="move-up" data-id="${pnjId}"`, label: "Monter dans l'ordre" },
+      isActive ? null : { attrs: `data-action="move-down" data-id="${pnjId}"`, label: "Descendre dans l'ordre" },
+      pnj._adhoc || r.down
+        ? null
+        : { attrs: `data-action="knockout-combatant" data-id="${pnjId}"`, label: "Hors de combat" },
+      pnj._adhoc
+        ? null
+        : { attrs: `data-action="heal-combatant" data-id="${pnjId}"`, label: "Réinitialiser les moniteurs" },
+      this._dismissMenuItem(r),
+      { attrs: `data-action="remove-combatant" data-id="${pnjId}"`, label: "Retirer du combat", danger: true },
+    ].filter(Boolean);
+  },
+  _menuNarratif(r) {
+    const { pnjId, pnj } = r;
+    const canFocus = !pnj._adhoc;
+    return [
+      canFocus
+        ? { attrs: `data-action="focus-combatant" data-id="${pnjId}"`, label: "Voir la fiche" }
+        : null,
+      this._damageMenuItem(r, false),
+      pnj._adhoc || r.down
+        ? null
+        : { attrs: `data-action="knockout-combatant" data-id="${pnjId}"`, label: "Hors de combat" },
+      pnj._adhoc
+        ? null
+        : { attrs: `data-action="heal-combatant" data-id="${pnjId}"`, label: "Réinitialiser les moniteurs" },
+      this._dismissMenuItem(r),
+      { attrs: `data-action="remove-combatant" data-id="${pnjId}"`, label: "Retirer du combat", danger: true },
+    ].filter(Boolean);
+  },
+
+  /** Mobile : la ligne de l'actif passe sous la console, la réglette tient sa
+      place. Ses gestes montent donc dans l'en-tête de la console (masqués
+      au-dessus de 640px, où la ligne est juste à côté). Pas de « note » : la
+      console a déjà son champ. */
+  _headSheet(r) {
+    const sheet = this._isSocial() ? "" : this._rowDamageSheet(r, r.kind === "matrix");
+    return sheet && `<div class="encounter-head-sheet">${sheet}</div>`;
+  },
+  _headActs(r) {
+    if (!r || !r.pnj || this._isSocial()) return "";
+    const narrative = !!(App.editionModule.combatModel || {}).narrative;
+    const items = (narrative ? this._menuNarratif(r) : this._menuOrdonne(r, true)).filter(
+      (a) => !a.attrs.includes('"note-toggle"'),
+    );
+    return `<span class="cluster encounter-controls encounter-head-acts">${narrative ? "" : this._turnVerb(r, true)}${this._rowMenu(items)}</span>`;
   },
 
   /** Menu de débordement ⋯ générique d'une ligne (ordonné + narratif) —
@@ -826,6 +884,11 @@ export const EncounterRenderer = {
   /** Libellé de type affiché en badge. Réutilise les discriminants déjà
       posés par les catalogues : combatant.kind (pj), pnj.kind (drone/
       véhicule liés), pnj.type (spirit/creature) ; PNJ par défaut. */
+  _kindTag(r) {
+    // « PNJ » est le cas courant : seul l'écart se dit (PJ, CI, drone, esprit…).
+    const label = this._kindLabel(r);
+    return label === "PNJ" ? "" : `<span class="encounter-kind">${label}</span>`;
+  },
   _kindLabel(r) {
     if (r.kind === "pj") return "PJ";
     if (r.kind === "matrix") return "CI"; // combattant matriciel (Matrice)
@@ -1025,53 +1088,12 @@ export const EncounterRenderer = {
     // Verbes du tour (fréquents) en chips inline lisibles à toutes tailles
     // de pointeur ; le reste (réordre, note, hors de combat, réinitialiser,
     // retirer) derrière le menu ⋯ canonique.
-    // UN verbe nommé sur la ligne, le reste au menu ⋯. La ligne active portait
-    // huit carrés-glyphes (✓ ⚄ ⏸ ✸ ✎ ☠ ⛨ ✕), « dépliés pour occuper l'espace
-    // vide sous la jauge » — du remplissage, et « Retirer du combat » à un tap
-    // des gestes courants. Le seul geste qui RESTE en ligne est celui que
-    // l'actif fait sur son propre tour et qu'aucun autre bouton ne porte :
-    // Retarder. Son pendant « Agir maintenant » vit sur la ligne retardée,
-    // dans la file : c'est le seul moyen de rendre la main à un combattant
-    // retardé (`_eligible` le saute jusqu'au round suivant).
-    // « A joué » et « Lancer l'initiative » passent au menu : le premier est
-    // déjà fait par « Tour suivant », le second par « Initiative » et le
-    // round — ils servent à rattraper, pas à jouer.
-    const turnVerb = r.down
-      ? ""
-      : r.delayed
-        ? `<button class="chip encounter-chip encounter-verb is-act-now" data-action="act-now-combatant" data-id="${pnjId}">▶ Agir maintenant</button>`
-        : isActive
-          ? `<button class="chip encounter-chip encounter-verb" data-action="delay-combatant" data-id="${pnjId}" title="Tenir son tour : il agira plus tard dans le round">⏸ Retarder</button>`
-          : "";
-    // Même menu sur toutes les lignes (loi 3 : un verbe, un geste, au même
-    // endroit) ; le réordre manuel n'a de sens que dans la file.
-    const menuItems = [
-      this._damageMenuItem(r, isMatrix),
-      hasNote ? null : { attrs: `data-action="note-toggle" data-id="${pnjId}"`, label: "Ajouter une note" },
-      r.down ? null : { attrs: `data-action="roll-init" data-id="${pnjId}"`, label: "Lancer l'initiative" },
-      r.down
-        ? null
-        : {
-            attrs: `data-action="toggle-acted" data-id="${pnjId}"`,
-            label: hasActed ? "Marquer « pas encore joué »" : "Marquer « a joué »",
-          },
-      isActive ? null : { attrs: `data-action="move-up" data-id="${pnjId}"`, label: "Monter dans l'ordre" },
-      isActive ? null : { attrs: `data-action="move-down" data-id="${pnjId}"`, label: "Descendre dans l'ordre" },
-      pnj._adhoc || r.down
-        ? null
-        : { attrs: `data-action="knockout-combatant" data-id="${pnjId}"`, label: "Hors de combat" },
-      pnj._adhoc
-        ? null
-        : { attrs: `data-action="heal-combatant" data-id="${pnjId}"`, label: "Réinitialiser les moniteurs" },
-      this._dismissMenuItem(r),
-      { attrs: `data-action="remove-combatant" data-id="${pnjId}"`, label: "Retirer du combat", danger: true },
-    ].filter(Boolean);
-    return `<div class="cluster encounter-row${isMatrix ? " is-matrix" : ""}${isActive ? " active-turn" : ""}${compact ? " compact" : ""}${hasActed ? " has-acted" : ""}${outOfPass ? " out-of-pass" : ""}${r.down ? " down" : ""}${r.delayed && !r.down ? " delayed" : ""}" data-id="${pnjId}">
+    return `<div class="cluster encounter-row${isMatrix ? " is-matrix" : ""}${isActive ? " active-turn vif" : ""}${compact ? " compact" : ""}${hasActed ? " has-acted" : ""}${outOfPass ? " out-of-pass" : ""}${r.down ? " down" : ""}${r.delayed && !r.down ? " delayed" : ""}" data-id="${pnjId}">
       ${initZone}
       <div class="stack encounter-main">
         <div class="cluster encounter-name-row">
           ${isActive ? `<span class="encounter-active-flag" title="Tour actif" aria-label="Tour actif"><svg class="icon icon-sm" aria-hidden="true"><use href="#ic-chevron"></use></svg></span>` : ""}
-          <span class="encounter-kind">${this._kindLabel(r)}</span>
+          ${this._kindTag(r)}
           ${this._serviceBadge(r)}
           ${nameHtml}
           ${r.down ? this._downBadge() : ""}
@@ -1085,10 +1107,21 @@ export const EncounterRenderer = {
         ${this._rowDamageSheet(r, isMatrix)}
       </div>
       <div class="cluster encounter-controls">
-        ${turnVerb}
-        ${this._rowMenu(menuItems)}
+        ${this._turnVerb(r, isActive)}
+        ${this._rowMenu(this._menuOrdonne(r, isActive))}
       </div>
     </div>`;
+  },
+
+  /** La santé sur un jeton : un trait, muet tant que rien n'est touché. Le
+      libellé exact est dans l'info-bulle et sur la ligne complète. */
+  _tokenVie(r) {
+    const g = r.down ? null : r.gauge;
+    if (!g || !(g.frac > 0)) return "";
+    return `<span class="encounter-life encounter-token-vie" aria-hidden="true"><span class="encounter-life-fill${g.level ? ` is-${g.level}` : ""}" style="width:${Math.round(g.frac * 100)}%"></span></span>`;
+  },
+  _tokenEtat(r) {
+    return r.down ? " · hors de combat" : r.gauge && r.gauge.frac > 0 ? ` · ${Utils.escHtml(r.gauge.label)}` : "";
   },
 
   /** Jeton compact de la réglette (ordonné) : init + nom tronqué, mêmes
@@ -1119,9 +1152,9 @@ export const EncounterRenderer = {
     const tappable = isMatrix || !pnj._adhoc;
     const action = tappable ? ` data-action="focus-combatant" data-id="${pnjId}"` : "";
     const tag = tappable ? "button" : "div";
-    return `<${tag} class="${cls}"${action} title="${fullName}">
+    return `<${tag} class="${cls}"${action} title="${fullName}${this._tokenEtat(r)}">
       <span class="encounter-token-init">${initLabel}</span>
-      <span class="encounter-token-name">${avatar}${name}</span>
+      <span class="encounter-token-name">${avatar}${name}</span>${this._tokenVie(r)}
     </${tag}>`;
   },
 
@@ -1149,8 +1182,8 @@ export const EncounterRenderer = {
       .filter(Boolean)
       .join(" ");
     return `<div class="${cls}" data-action="focus-active" data-id="${pnjId}" role="button" tabindex="0" aria-current="${isFocused ? "true" : "false"}" title="Toucher pour voir ses actions">
-      <button type="button" class="encounter-token-init" data-action="narrative-toggle" data-id="${pnjId}" aria-pressed="${hasActed}" title="Marquer « joué »">${hasActed ? "✓" : "•"}</button>
-      <span class="encounter-token-name">${avatar}${name}</span>
+      <button type="button" class="encounter-token-init" data-action="narrative-toggle" data-id="${pnjId}" aria-pressed="${hasActed}" title="Marquer « joué »" aria-label="Marquer joué — ${fullName}">${hasActed ? "✓" : "•"}</button>
+      <span class="encounter-token-name">${avatar}${name}</span>${this._tokenVie(r)}
     </div>`;
   },
 
@@ -2590,7 +2623,8 @@ export const EncounterRenderer = {
       // comportement, jets sociaux du livre, compétences.
       const social = this._isSocial();
       const exchange = social ? CardRenderer.exchangeBlocks(pnj, CardRenderer.liveDeps()) : "";
-      box.innerHTML = `<div class="cluster encounter-mode-head is-agir${modeEnter ? " mode-enter" : ""}">${social ? "Incarner" : "Agir"} · ${this._compactName(pnj.name, active.pnjId)}</div>
+      box.innerHTML = `<div class="cluster encounter-mode-head is-agir${modeEnter ? " mode-enter" : ""}">${social ? "Incarner" : "Agir"} · ${this._compactName(pnj.name, active.pnjId)}${this._headActs(active)}</div>
+        ${this._headSheet(active)}
         ${exchange ? `<div class="stack stack--tight encounter-exchange">${exchange}</div>` : ""}
         <div class="encounter-active-top">${this._activeTop(active, state)}</div>
         ${this._chaseRow(active)}
@@ -2709,6 +2743,7 @@ export const EncounterRenderer = {
       : "";
     box.hidden = false;
     box.innerHTML =
+      this._headActs(r) +
       this._activeBandeau(r) +
       `<div class="stack stack--tight encounter-ic-card">
         <div class="cluster encounter-ic-head">
@@ -2764,7 +2799,8 @@ export const EncounterRenderer = {
     // décide justement là. Et l'app ne lance ni ne choisit pour lui (B3.5) :
     // la rangée POSE ce qu'il annonce.
     box.innerHTML = `<div class="encounter-react${modeEnter ? " mode-enter" : ""}">
-      <div class="cluster encounter-mode-head is-react">Réagir · ${pjName} agit — faites réagir les PNJ</div>
+      <div class="cluster encounter-mode-head is-react">Réagir · ${pjName} agit — faites réagir les PNJ${this._headActs(active)}</div>
+      ${this._headSheet(active)}
       ${this._chaseRow(active)}
       ${this._matrixRow(active)}
       ${rowsHtml}

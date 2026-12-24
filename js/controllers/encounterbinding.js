@@ -130,13 +130,6 @@ export const EncounterBinding = {
         case "toggle-add-picker":
           Encounter.toggleAddPicker();
           break;
-        case "toggle-rail": {
-          // Bascule réglette compacte / liste complète — état de vue
-          // éphémère (comme le menu ⋯ .card-menu[hidden]), pas de nouvelle clé Storage.
-          const modal = document.querySelector(".encounter-modal");
-          if (modal) modal.classList.toggle("rail-compact");
-          break;
-        }
         /* ---- ⇉ Course-poursuite (lot P2) ----
            Tout est délégué à `Pursuit`, qui mute l'état de scène et
            persiste : ce switch ne fait qu'aiguiller, comme pour la

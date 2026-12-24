@@ -762,8 +762,6 @@
               <button type="button" class="card-kebab" data-card-menu-toggle aria-haspopup="true" aria-expanded="false" aria-label="Plus d'actions">⋯</button>
               <div class="stack card-menu" role="menu" hidden>
                 <button type="button" role="menuitem" class="card-menu-item" data-action="next-round">↻ Round suivant</button>
-                <!-- K1 : rail compact (mobile) vs liste complète — bascule de classe. -->
-                <button type="button" role="menuitem" class="card-menu-item" data-action="toggle-rail" title="Basculer réglette compacte / liste complète">☰ Réglette / Liste</button>
                 <!-- R2-E : scène Matrice autonome (moteur Matrice seul, pas d'initiative). -->
                 <!-- ⇉ Le 3ᵉ moteur : il s'AJOUTE au combat (SR5/SR6, où le livre
                      fait tourner l'initiative pendant la poursuite) ou tourne seul
@@ -779,7 +777,7 @@
                ChaseRenderer écrit dans les deux, le CSS n'en montre qu'un. -->
           <div id="encounter-chase-inline" class="encounter-chase-inline" hidden></div>
           <div id="encounter-add-panel" class="encounter-add-panel" hidden></div>
-          <!-- K1 : réglette compacte (rail de jetons, sous 641px par défaut) — sœur de la liste complète, jamais les deux visibles à la fois. -->
+          <!-- Réglette : tout l'effectif en jetons, sous 641px, en combat. La liste complète suit la console. -->
           <div id="encounter-rail" class="encounter-rail"></div>
           <!-- Lot 3 : la console EN VEILLE. Quand un autre moteur mène la scène
                (⇉ poursuite, ⚡︎ Matrice), la console de combat n'a pas à tenir

@@ -780,19 +780,9 @@
   line-height: 1.35;
   color: var(--text-dim);
 }
-/* Téléphone, réglette compacte choisie par le MJ (`.rail-compact`) : ses
-   jetons sont des scores d'initiative — en social ils n'ont rien à dire, la
-   liste des présents reprend sa place. */
-@media (max-width: 640px) {
-  .encounter-modal.is-social.rail-compact .encounter-rail {
-    display: none;
-  }
-  .encounter-modal.is-social.rail-compact #encounter-active-lead {
-    display: block;
-  }
-  .encounter-modal.is-social.rail-compact #encounter-list {
-    display: flex;
-  }
+/* La réglette porte des scores : en social, la liste des présents suffit. */
+.encounter-modal.is-social .encounter-rail {
+  display: none;
 }
 
 /* ---- R2-E : scène Matrice seule (state.motors sans "combat") ----
@@ -859,14 +849,6 @@
 .encounter-matrix-only-note .btn-secondary {
   margin-top: var(--sp-2);
 }
-/* Rappel du silence des actions chiffrées en narratif (T1.5 FIELD_STUDY REC-6) —
-   même registre discret que .encounter-progress, posée juste au-dessus. */
-.encounter-narrative-note {
-  font-size: var(--fs-sm);
-  color: var(--text-dim);
-  font-style: italic;
-  padding: 0.2rem 0.1rem 0;
-}
 /* Compteur « X / N ont joué » en tête de liste narrative. */
 .encounter-progress {
   font-size: var(--fs-xs);
@@ -875,7 +857,8 @@
 }
 /* Ligne narrative : grande cible tap-to-grise, sans jeton d'init. */
 .encounter-nrow {
-  padding: 0.7rem 0.6rem;
+  flex-wrap: nowrap;
+  padding: 0.35rem 0.6rem;
   min-height: 48px;
   /* DA lot 4 — cf. .encounter-row : masse au lieu de filet, sur l'autre
      composant. La ligne narrative (Anarchy) est le pendant de la ligne
@@ -942,21 +925,6 @@
   color: var(--text);
   border-color: var(--accent);
 }
-/* Pastille d'état : seconde lecture de « a joué » + invite au tap. « À jouer »
-   discret (action en attente) → « Joué » vert. */
-.encounter-nrow-status {
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  color: var(--text-dim);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  padding: 0.1rem 0.5rem;
-  background: none;
-  -webkit-appearance: none;
-  appearance: none;
-  cursor: pointer;
-}
 /* Ligne narrative EN FOCUS (Volet B) : liseré accent + barre à gauche, pour
    savoir quel combattant la fiche active montre. Distinct du vert « joué ». */
 .encounter-nrow.is-focused {
@@ -980,11 +948,6 @@
   font-family: var(--font-display);
   font-size: var(--fs-lg);
 }
-.encounter-nrow-status.is-done {
-  color: var(--success);
-  border-color: var(--success);
-  background: color-mix(in srgb, var(--success) 12%, transparent);
-}
 /* Joué : coché + grisé barré (fond succès discret). */
 .encounter-nrow.has-acted {
   /* DA lot 4 : base du mélange alignée sur la surface. */
@@ -1005,6 +968,37 @@
 .encounter-nrow .encounter-controls {
   position: relative;
   margin-left: auto;
+}
+
+/* Premier étage : le nom cède, ses pastilles restent. */
+.encounter-nrow-tete {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.encounter-nrow-tete .encounter-nrow-name {
+  flex: 0 1 auto;
+  min-width: 5rem;
+}
+/* Un état posé ou un bandeau de moral réclame un étage de plus. */
+.encounter-nrow-tete:has(.encounter-state),
+.encounter-nrow:has(.encounter-flee) {
+  flex-wrap: wrap;
+}
+/* Le combattant qui agit porte l'ombre du vivant (DESIGN-SYSTEM § 4.4) : la
+   silhouette du thème remplace le cadre, la teinte et la barre passent sur elle. */
+.encounter-row.vif,
+.encounter-nrow.vif {
+  z-index: 1; /* son menu ⋯ passe devant la file */
+  margin: 0 10px 14px;
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.encounter-row.vif::after,
+.encounter-nrow.vif::after {
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-raised));
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 /* ---- Dispositions de combat (Vague D) : hors de combat + devrait fuir ---- */
@@ -1299,7 +1293,12 @@
   .encounter-rail {
     order: 3;
   }
+  /* La réglette dit déjà qui agit : sa ligne complète suit la console, en
+     tête de file. En social il n'y a pas de réglette, elle reste devant. */
   #encounter-active-lead {
+    order: 6;
+  }
+  .is-social #encounter-active-lead {
     order: 4;
   }
   /* Le bandeau de veille (lot 3) prend EXACTEMENT la place de la console
@@ -1331,48 +1330,43 @@
   }
 }
 
-/* ---- K1 : réglette compacte (rail de jetons, mobile) ----
-   Bâtie sur .encounter-init : même info (init/malus), format jeton au lieu
-   de ligne. Cachée par défaut (desktop/tablette gardent la liste 2 étages
-   de la vague A intacte). Sous 641px, la LISTE DÉPLIÉE est désormais la vue
-   par défaut (poignées de glisse ⠿ visibles d'emblée — décision utilisateur) ;
-   le rail compact devient opt-in via « ☰ Réglette/Liste » (.rail-compact). */
+/* ---- La réglette (mobile, combat) ----
+   Tout l'effectif d'un coup d'œil, au-dessus de la console : quatre jetons par
+   rangée, trois rangées au plus avant de défiler. La ligne de l'actif et la file
+   suivent la console, complètes. */
 .encounter-rail {
   display: none;
 }
-.encounter-rail-toggle {
+@media (max-width: 640px) {
+  .encounter-rail:not(:empty) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    max-height: calc(3 * 50px + 2 * 6px);
+    overflow-y: auto;
+  }
+}
+.encounter-head-acts,
+.encounter-head-sheet {
   display: none;
 }
 @media (max-width: 640px) {
-  .encounter-rail-toggle {
-    display: inline-flex;
-  }
-  /* Vue compacte opt-in : rail de jetons, liste masquée. Sans la classe, la
-     liste 2 étages reste affichée (défaut mobile).
-     NON composé avec .cluster (D3) malgré un gap qui correspond : la base
-     `.encounter-rail{display:none}` (plus haut, même spécificité qu'une
-     classe) doit être renversée par CE sélecteur composé, pas par
-     `.cluster` — composer n'économiserait aucune ligne (tout doit rester
-     déclaré ici pour gagner la spécificité) et ajouterait une classe qui ne
-     sert à rien. */
-  .encounter-modal.rail-compact .encounter-rail {
+  .encounter-head-acts {
     display: flex;
-    gap: var(--sp-2);
-    overflow-x: auto;
-    padding: 0.2rem 0.1rem 0.5rem;
-    scrollbar-width: thin;
+    position: relative;
+    flex: none;
+    margin-left: auto;
+    color: var(--text);
   }
-  .encounter-modal.rail-compact #encounter-active-lead,
-  .encounter-modal.rail-compact #encounter-list {
-    display: none;
+  .encounter-head-sheet {
+    display: block;
   }
 }
 .encounter-token {
   align-items: center;
   justify-content: center;
   gap: var(--sp-1);
-  flex: none;
-  min-width: 3rem;
+  min-width: 0;
   padding: 0.3rem 0.4rem;
   /* DA lot 5 — le jeton prend la masse comme la ligne, mais GARDE son filet :
      c'est une puce cliquable, et le paragraphe 6.5 fait de la bordure son
@@ -1398,6 +1392,7 @@
 button.encounter-token-init {
   border: none;
   background: none;
+  min-width: 44px;
   padding: 0.2rem;
   margin: -0.2rem;
   cursor: pointer;
@@ -1408,10 +1403,15 @@ button.encounter-token-init:active {
 }
 .encounter-token-name {
   font-size: var(--fs-xs);
-  max-width: 3.4rem;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.encounter-token-vie {
+  flex: none;
+  width: 100%;
+  height: 4px;
 }
 .encounter-token-name .pc-avatar {
   width: 16px;
@@ -1450,11 +1450,6 @@ button.encounter-token-init:active {
   /* DA lot 5 — cf. .encounter-token.active-turn, canal Matrice. */
   background: color-mix(in srgb, var(--accent2) 18%, var(--bg-raised));
   box-shadow: inset 0 -3px 0 var(--accent2);
-}
-.encounter-rail-empty {
-  padding: 0.4rem;
-  color: var(--text-dim);
-  font-size: var(--fs-sm);
 }
 /* Champ de recherche du picker de combattants. */
 .encounter-picker-search {
@@ -2623,9 +2618,6 @@ button.encounter-token-init:active {
 }
 .life.is-intact .encounter-life::after {
   content: none;
-}
-.encounter-nrow .life {
-  flex-basis: 100%;
 }
 /* D6 (CODIR 2026-09-03) — dans la FILE du cockpit, la jauge est l'état de
    santé le plus lu de la table : 4px et un trait continu disaient « à peu
