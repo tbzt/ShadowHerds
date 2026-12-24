@@ -862,6 +862,12 @@ export const TourSteps = {
       body: "Dans la Commande d'un run, « Briefing » prépare une page à imprimer ou un fichier à envoyer. Tout reste au MJ tant que vous ne l'ouvrez pas, et ce que vous gardez n'est pas dans le fichier.",
       try: "ouvrez le lieu et la paie, puis regardez l'aperçu.",
     },
+    {
+      id: "wn-campagne", anchor: "nav-play", tours: ["whatsnew"], since: "1.240.0", fallback: "center",
+      title: "Votre campagne en un écran",
+      body: "Choisissez une campagne : Jouer montre où vous en êtes, qui vous en veut et ce qui reste en suspens. Les runs débriefés forment la chronologie ; ajoutez-y vos événements.",
+      try: "ouvrez une campagne et marquez « Réglé » une vieille rancune.",
+    },
   ],
 };
 

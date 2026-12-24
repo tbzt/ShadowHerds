@@ -831,6 +831,14 @@ dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
 - **Une seule page** (`Briefing.page` + `css/briefing.css`) pour l'aperçu, l'impression et
   le fichier. Lisible en gris : l'édition se reconnaît à la forme de la barre et du filet.
 
+### 5.1 quinquies La page de campagne (1.240.0)
+
+- **Une page qu'on lit.** Trois réponses en un écran, un filet entre les lignes, ni cadre
+  ni tuile de chiffres. Chaque ligne dit d'où elle vient. Un seul bouton plein : reprendre.
+- **Un run jamais joué n'apprend rien sur le monde** (`CampaignView`).
+- **« Réglé » porte sur un état, pas sur un nom** : le fait revient s'il bouge.
+- **Une date de fiction est un texte.** On ne la trie pas : les flèches placent.
+
 ### 5.2 Pile et grappe
 
 Deux mises en page couvrent la quasi-totalité des besoins. Les nommer évite

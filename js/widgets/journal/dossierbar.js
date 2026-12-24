@@ -22,6 +22,7 @@
 import { CardRenderer } from "../card/cardrenderer.js";
 import { Dialog } from "../kit/dialog.js";
 import { DiceLog } from "../dice/dicelog.js";
+import { ChronicleStore } from "../../core/chroniclestore.js";
 import { EncounterStore } from "../../core/encounterstore.js";
 import { Dossiers } from "./dossiers.js";
 
@@ -468,6 +469,7 @@ export const DossierBar = {
     // et le MJ ne doit pas l'apprendre après coup.
     const doomed = Dossiers.descendantIds(id);
     const stashed = EncounterStore.countIn(doomed);
+    const evts = ChronicleStore.compter(doomed);
     const msg =
       (isParent
         ? `Supprimer « ${d.name} » et ses sous-groupes ? (Le contenu reste dans la bibliothèque.)`
@@ -476,6 +478,11 @@ export const DossierBar = {
         ? stashed > 1
           ? `\n\n⚠ ${stashed} scènes rangées seront également supprimées.`
           : `\n\n⚠ 1 scène rangée sera également supprimée.`
+        : "") +
+      (evts
+        ? evts > 1
+          ? `\n\n⚠ ${evts} événements de la chronologie seront également supprimés.`
+          : `\n\n⚠ 1 événement de la chronologie sera également supprimé.`
         : "");
     Dialog.confirm({
       title: "Supprimer le dossier",
@@ -489,6 +496,7 @@ export const DossierBar = {
       // s'en vont avec lui. Le contenu du Monde reste intact.
       // La purge du stash, elle, est SILENCIEUSE (le MJ vient de la confirmer).
       EncounterStore.purge(doomed);
+      ChronicleStore.purger(doomed);
       Dossiers.remove(id);
       if (!Dossiers.has(this.current)) this.current = "all";
       this._applyCurrent();

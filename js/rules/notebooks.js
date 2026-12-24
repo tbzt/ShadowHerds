@@ -47,6 +47,32 @@ export const Notebooks = {
     for (const cb of this._observers) cb();
   },
 
+  /* Le débrief est une section titrée du carnet. Écriture et lecture vivent
+     ici, côte à côte : c'est le seul titre que l'app relise, et seulement pour
+     le montrer (page de campagne). */
+  _DEBRIEF: "## Débrief — ",
+  ajouterDebrief(dossierId, texte) {
+    const section = `${this._DEBRIEF}${new Date().toLocaleDateString("fr-FR")}\n\n${texte}`;
+    const prev = this.get(dossierId);
+    this.set(dossierId, prev ? `${prev}\n\n${section}` : section);
+  },
+  /** `[{ quand (ms, 0 si illisible), texte }]`, dans l'ordre du carnet. Une
+      section court jusqu'au titre suivant de même niveau ou plus haut. */
+  debriefs(dossierId) {
+    const out = [];
+    let cur = null;
+    for (const ligne of this.get(dossierId).split("\n")) {
+      if (ligne.startsWith(this._DEBRIEF)) {
+        const m = ligne.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        cur = { quand: m ? new Date(+m[3], m[2] - 1, +m[1]).getTime() : 0, texte: "" };
+        out.push(cur);
+      } else if (/^#{1,2} /.test(ligne)) cur = null;
+      else if (cur) cur.texte += ligne + "\n";
+    }
+    for (const d of out) d.texte = d.texte.trim();
+    return out;
+  },
+
   /** Map dossierId→document, pour le scan Mentions (Palette/backlinks/tags)
       qui doit voir tous les carnets, pas seulement le carnet courant. */
   all() {

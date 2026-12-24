@@ -259,6 +259,7 @@ rendu**. Il ne génère rien lui-même et ne dessine pas de HTML directement.
 | `settings.js` | `Settings` | Paramètres par édition, via `Storage`. |
 | `backup.js` | `Backup` | Export / import global (toutes éditions) dans un JSON. |
 | `sync.js` | `Sync` | Sauvegarde synchronisée sur stockage utilisateur (Gist / WebDAV). Réutilise `Backup`. |
+| `chroniclestore.js` (core) · `campaignview.js` (rules) · `campaignpage.js` (widgets/play) | `ChronicleStore` · `CampaignView` · `CampaignPage` | Page de campagne : événements et « réglé » (seule donnée détenue, relue à chaque accès) ; réunion des faits, sans écriture ; affichage et gestes. |
 | `briefing.js` (rules) · `briefingpanel.js` (widgets/play) | `Briefing` · `BriefingPanel` | Briefing joueurs : tri de ce qui est ouvert et page autonome ; panneau du MJ (réglages, aperçu, impression, fichier). |
 | `printsheet.js` | `PrintSheet` | Contrôleur **neutre** d'impression (le savoir « à quoi ressemble une fiche » vit dans l'édition). |
 | `foundryexport.js` | `FoundryExport` | Contrôleur **neutre** d'export Foundry (délègue à `editionModule.foundryExport`). |
@@ -412,10 +413,10 @@ ci-dessus, qui versionnent le `localStorage` — ceux-ci versionnent le
   **refusé**, jamais ingéré à l'aveugle (`validate()`).
 - `data` — objet clé par **édition** (`sr5`/`sr6`/`anarchy2`/`anarchy1`),
   éditions vides omises. Chaque bucket ne contient que les clés de
-  `Backup.KEYS` (13 aujourd'hui) : `shadows_all`/`shadows_groups`/
-  `characters_all`/`characters_groups`/`contacts_all`/`contacts_groups`/
-  `servers_all`/`servers_groups`/`dossiers`/`encounter_by_dossier`/
-  `notebooks`/`gen_runs`/`encounter_current`.
+  `Backup.KEYS` (13 aujourd'hui) : `shadows_all`/`characters_all`/
+  `contacts_all`/`servers_all`/`entity_relations`/`entity_factions`/
+  `dossiers`/`encounter_by_dossier`/`notebooks`/`gen_runs`/`scenarios`/
+  `campaign_events`/`encounter_current`.
 
 **Ce qui n'est jamais dans le paquet, vérifié par inventaire des clés
 `Storage` par édition** :

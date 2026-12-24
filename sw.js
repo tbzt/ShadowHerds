@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.239.0";
-const EMPREINTE = "ff446c25b1e1b9b3";
+const APP = "1.240.0";
+const EMPREINTE = "71b3b1320642289f";
 const FICHIERS = [
   "assets/fonts/chakra-petch-400.woff2",
   "assets/fonts/chakra-petch-500.woff2",
@@ -44,6 +44,7 @@ const FICHIERS = [
   "css/base/aro.css",
   "css/base/backup.css",
   "css/base/breakdown.css",
+  "css/base/campaign.css",
   "css/base/cards-linked.css",
   "css/base/chargen.css",
   "css/base/chase.css",
@@ -118,6 +119,7 @@ const FICHIERS = [
   "js/controllers/settings.js",
   "js/controllers/shadows.js",
   "js/controllers/sync.js",
+  "js/core/chroniclestore.js",
   "js/core/debug.js",
   "js/core/encounterstore.js",
   "js/core/factionstore.js",
@@ -169,6 +171,7 @@ const FICHIERS = [
   "js/rules/bonusengine.js",
   "js/rules/briefing.js",
   "js/rules/campaign.js",
+  "js/rules/campaignview.js",
   "js/rules/cardzones.js",
   "js/rules/chase.js",
   "js/rules/coherence.js",
@@ -263,6 +266,7 @@ const FICHIERS = [
   "js/widgets/kit/tagpicker.js",
   "js/widgets/kit/ui.js",
   "js/widgets/play/briefingpanel.js",
+  "js/widgets/play/campaignpage.js",
   "js/widgets/play/chaserenderer.js",
   "js/widgets/play/contactcreate.js",
   "js/widgets/play/contactedit.js",

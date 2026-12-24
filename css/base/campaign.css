@@ -1,0 +1,201 @@
+/* ============================================================
+   PAGE DE CAMPAGNE (Jouer, campagne en contexte) — une page qu'on lit.
+   Pas de cadre ni de tuile : le filet sépare, le nom porte, la raison suit.
+   ============================================================ */
+.camp {
+  margin-bottom: var(--sp-6);
+}
+.camp .panel-title.camp-titre {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+.camp-titre::before {
+  margin-right: var(--sp-2);
+}
+.camp .panel-title.camp-titre::after {
+  display: none;
+}
+.camp-ou {
+  margin: var(--sp-3) 0 var(--sp-5);
+}
+.camp-reprise {
+  gap: var(--sp-2) var(--sp-4);
+}
+.camp-reprise-quoi {
+  flex: 1 1 16em;
+  min-width: 0;
+}
+.camp-reprise-nom {
+  font: 600 var(--fs-lg) / 1.3 var(--font-display);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.camp-reprise-etat,
+.camp-dernier,
+.camp-vide {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.camp-dernier {
+  margin-top: var(--sp-2);
+}
+.camp-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-6);
+}
+@media (max-width: 900px) {
+  .camp-duo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-4);
+  }
+}
+.camp-liste,
+.camp-frise {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.camp-fait {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--border);
+}
+.camp-fait-corps {
+  flex: 1;
+  min-width: 0;
+}
+.camp-fait-nom {
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.camp-fait-pq {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+.camp-regler {
+  flex-shrink: 0;
+}
+/* Un nom qui mène au run : lu comme du texte, souligné pour dire qu'il s'ouvre. */
+.camp-lien {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--text-dim);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.camp-lien:hover {
+  color: var(--accent-ink);
+}
+.camp-regles {
+  margin-top: var(--sp-3);
+}
+.camp-chrono {
+  margin-top: var(--sp-5);
+}
+.camp-saisie {
+  margin-bottom: var(--sp-3);
+}
+.camp-saisie .camp-saisie-texte {
+  flex: 3 1 18em;
+  width: auto;
+  min-width: 0;
+}
+.camp-saisie .camp-saisie-date {
+  flex: 1 1 13em;
+  width: auto;
+  min-width: 0;
+}
+.camp-pas {
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--border);
+}
+.camp-pas-tete {
+  align-items: baseline;
+}
+.camp-pas-cote {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.camp-pas-fiction {
+  font-weight: 600;
+  color: var(--text);
+}
+.camp-pas-date {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.camp-evt-gestes {
+  gap: 0;
+  margin-left: auto;
+}
+.btn-icon-tiny.camp-evt-btn {
+  min-width: 32px;
+  min-height: 32px;
+  font-size: var(--fs-sm);
+}
+.camp-evt-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.camp-texte {
+  max-width: 75ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.camp-suite > summary {
+  max-width: 75ch;
+  cursor: pointer;
+  list-style: none;
+  color: var(--text);
+}
+.camp-suite > summary::-webkit-details-marker {
+  display: none;
+}
+.camp-suite[open] .camp-debut {
+  display: none;
+}
+.camp-suite-mot {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.camp-suite-mot::before {
+  content: "Lire la suite";
+}
+.camp-suite[open] .camp-suite-mot::before {
+  content: "Replier";
+}
+.camp-runs {
+  margin-top: var(--sp-5);
+}
+@media (pointer: coarse) {
+  .btn-icon-tiny.camp-evt-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .camp-regler,
+  .camp-saisie .btn-small {
+    min-height: 44px;
+  }
+  .camp-lien {
+    padding: var(--sp-1) 0;
+  }
+}

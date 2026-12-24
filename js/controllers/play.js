@@ -13,6 +13,7 @@
    Délégation `data-action` (aucun onclick), neutre par édition.
    ============================================================ */
 import { BriefingPanel } from "../widgets/play/briefingpanel.js";
+import { CampaignPage } from "../widgets/play/campaignpage.js";
 import { CardPeek } from "../widgets/card/cardpeek.js";
 import { Debrief } from "./debrief.js";
 import { Dialog } from "../widgets/kit/dialog.js";
@@ -38,13 +39,19 @@ export const Play = {
     this._wired = true;
     // S2a — live bidirectionnel : le cockpit reflète toute mutation de trame.
     if (typeof ScenarioStore !== "undefined") ScenarioStore.subscribe(() => this._onScenarioChange());
-    document.getElementById("panel-play").addEventListener("click", (e) => {
+    const panneau = document.getElementById("panel-play");
+    panneau.addEventListener("input", (e) => CampaignPage.saisir(e.target));
+    panneau.addEventListener("submit", (e) => {
+      if (CampaignPage.valider(e.target, () => this.render())) e.preventDefault();
+    });
+    panneau.addEventListener("click", (e) => {
       const el = e.target.closest("[data-action]");
       if (!el) return;
       const id = el.dataset.dossier;
       // Avancer la trame, monter une horloge, cocher un indice : gestes partagés
       // avec la marge MJ de la scène.
       if (TrameBlocs.geste(el, () => this.render())) return;
+      if (CampaignPage.geste(el, () => this.render())) return;
       switch (el.dataset.action) {
         case "play-resume":
           // Rouvre la scène de ce run (restaure + focus + tracker) — un seul
@@ -94,7 +101,7 @@ export const Play = {
           DossierBar.select(id);
           this.render();
           document
-            .querySelector("#play-content .play-marge")
+            .querySelector("#play-content .play-marge, #play-content .camp")
             ?.scrollIntoView({ behavior: "smooth", block: "start" });
           break;
         case "play-focus":
@@ -387,6 +394,56 @@ export const Play = {
       if (plis.has(d.dataset.pli)) d.open = true;
   },
 
+  /** La page de campagne : Jouer fournit les runs et la reprise de scène, le
+      reste est à `CampaignPage`. */
+  _campagneHtml(camp) {
+    const esc = CardRenderer._esc;
+    const runs = Dossiers.runsOf(camp.id).map((r) => ({
+      id: r.id,
+      name: r.name,
+      cote: Dossiers.coteOf(r.id)?.text || "",
+      closedAt: r.closedAt || "",
+    }));
+    let racine = camp;
+    for (let i = 0; racine.parentId && i < 50; i++) racine = Dossiers.get(racine.parentId) || racine;
+
+    // Ce qui tourne, sinon la dernière scène rangée, sinon le premier run ouvert.
+    const cibles = runs.map((r) => ({ run: r, cible: Encounter.sceneTarget(r.id) }));
+    const ouverts = cibles.filter((c) => !c.run.closedAt);
+    const rangee = ouverts
+      .filter((c) => c.cible.status === "stashed" && c.cible.stash.count)
+      .sort((a, b) => b.cible.stash.rangeeLe - a.cible.stash.rangeeLe)[0];
+    const ici = cibles.find((c) => c.cible.status === "live") || rangee || ouverts[0] || null;
+
+    let reprise = `<p class="camp-reprise-etat">${runs.length ? "Tous les runs sont clos." : "Aucun run. « Faire un run » depuis un topos le rangera ici."}</p>`;
+    if (ici) {
+      const { run, cible } = ici;
+      const scene = cible.id !== run.id ? Dossiers.nameOf(cible.id) : "";
+      const st = Encounter.state;
+      const etat =
+        cible.status === "live"
+          ? `En cours, round ${st.round}`
+          : cible.stash
+            ? this._stashNote(cible.stash)
+            : "Pas encore lancée.";
+      reprise = `<div class="cluster camp-reprise">
+        <div class="camp-reprise-quoi">
+          <div class="camp-reprise-nom">${run.cote ? `${esc(run.cote)} · ` : ""}${CampaignPage._runBtn(run.id, run.name)}${scene ? ` · ${esc(scene)}` : ""}</div>
+          <p class="camp-reprise-etat">${etat}</p>
+        </div>
+        <span class="cluster">${this._sceneActions(cible, { primary: true, closeId: run.id })}</span>
+      </div>`;
+    }
+    const page = CampaignPage.html(
+      { id: camp.id, name: camp.name, racine: racine.id, runs, courant: ici ? ici.run.id : null },
+      reprise,
+    );
+    const tous = runs.length
+      ? `<details class="play-pli camp-runs" data-pli="camp-runs"><summary>Tous les runs (${runs.length})</summary>${runs.map((r) => this._runRow(Dossiers.get(r.id))).join("")}</details>`
+      : "";
+    return page + tous;
+  },
+
   _TITRE: `<div class="cluster panel-title">Jouer</div>`,
 
   render() {
@@ -410,13 +467,20 @@ export const Play = {
     // Poste de commandement (V4-b) : le run COURANT (contexte, cf. doctrine
     // « le vivant a une perche privilégiée ») est sorti en tête, en grand ;
     // les autres restent l'index. `null` si le MJ n'a aucun run en contexte.
-    const heroId = this._currentRunId();
+    // Une CAMPAGNE choisie montre sa page, même si une scène tourne : la page
+    // y ramène d'un bouton.
+    const focus = App.context.dossier ? Dossiers.get(App.context.dossier) : null;
+    const page = focus && focus.kind === "campaign" ? focus : null;
+    const heroId = page ? null : this._currentRunId();
     const hero = heroId ? Dossiers.get(heroId) : null;
 
-    // Le titre de la page est son SUJET : le run ouvert, sinon « Jouer ».
-    let html = hero && hero.kind === "run" ? this._runCommandHtml(hero) : this._TITRE;
+    // Le titre de la page est son SUJET : la campagne, le run ouvert, sinon « Jouer ».
+    let html = page
+      ? this._campagneHtml(page)
+      : hero && hero.kind === "run" ? this._runCommandHtml(hero) : this._TITRE;
 
     for (const camp of campaigns) {
+      if (page && camp.id === page.id) continue; // ses runs sont sur sa page
       const runs = Dossiers.children(camp.id).filter((d) => d.kind === "run");
       const others = runs.filter((r) => r.id !== heroId);
       html += this._bridgeHtml(camp, runs, others);
@@ -476,9 +540,8 @@ export const Play = {
     return `<div class="play-bridge">
       <div class="cluster play-bridge-head">
         <span class="play-bridge-icon" aria-hidden="true">❖</span>
-        <span class="play-bridge-title">${CardRenderer._esc(camp.name)}</span>
+        <button class="play-bridge-title camp-lien" data-action="play-enter" data-dossier="${camp.id}" title="Ouvrir la page de la campagne">${CardRenderer._esc(camp.name)}</button>
         <span class="play-bridge-count">${count}</span>
-        <span class="play-bridge-hint">aiguillage</span>
       </div>
       <div class="play-bridge-runs">${inner}</div>
     </div>`;
@@ -1074,7 +1137,10 @@ export const Play = {
   _cockpitHeadHtml(run) {
     const esc = CardRenderer._esc;
     const parent = run.parentId && typeof Dossiers !== "undefined" ? Dossiers.get(run.parentId) : null;
-    const camp = parent && parent.kind === "campaign" ? `❖ ${esc(parent.name)}` : "◆ hors campagne";
+    const camp =
+      parent && parent.kind === "campaign"
+        ? `<button class="camp-lien" data-action="play-enter" data-dossier="${parent.id}" title="Ouvrir la page de la campagne">❖ ${esc(parent.name)}</button>`
+        : "◆ hors campagne";
     return `<div class="cluster play-cockpit-head">
       <span class="pch-run"><button class="panel-title pch-name" data-action="play-focus" data-dossier="${run.id}" title="Ouvrir « ${esc(run.name)} » dans la bibliothèque">${esc(run.name)}</button><span class="pch-camp">${camp}</span></span>
       <span class="cluster pch-tools"><button class="btn-secondary btn-small" data-action="play-notes" data-dossier="${run.id}" title="Ouvrir le carnet de ce run">✎ Notes</button></span>

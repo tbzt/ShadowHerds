@@ -252,6 +252,7 @@ export const Dossiers = {
     const clones = ids.map((oldId) => {
       const src = this.get(oldId);
       const copy = { ...src, id: idMap[oldId] };
+      delete copy.closedAt; // une nouvelle partie n'a encore rien joué
       copy.parentId =
         oldId === rootId
           ? src.parentId || null

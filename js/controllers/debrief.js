@@ -235,12 +235,7 @@ export const Debrief = {
     //    route via Storage). Titre « ## » dans le doc, jamais un sous-blob.
     const notesEl = overlay.querySelector('[data-debrief="notes"]');
     const notes = (notesEl && notesEl.value.trim()) || "";
-    if (notes) {
-      const date = new Date().toLocaleDateString("fr-FR");
-      const prev = Notebooks.get(runId);
-      const section = `## Débrief — ${date}\n\n${notes}`;
-      Notebooks.set(runId, prev ? `${prev}\n\n${section}` : section);
-    }
+    if (notes) Notebooks.ajouterDebrief(runId, notes);
 
     // 3. Relations de campagne (P3c) → arêtes favor/burned scopées à la campagne
     //    (`from` = racine). On retire les deux types puis on repose le choisi ;
@@ -252,12 +247,17 @@ export const Debrief = {
         const cid = row.dataset.contact;
         const active = row.querySelector("[data-debrief-stance].btn-primary");
         const stance = active ? active.dataset.debriefStance : "";
-        const had =
-          RelationsStore.edgesWhere({ from: root, to: cid, type: "favor" }).length ||
-          RelationsStore.edgesWhere({ from: root, to: cid, type: "burned" }).length;
+        const avant = [
+          ...RelationsStore.edgesWhere({ from: root, to: cid, type: "favor" }),
+          ...RelationsStore.edgesWhere({ from: root, to: cid, type: "burned" }),
+        ];
+        const had = avant.length;
+        // `since` = depuis quand. Un débrief qui ne change rien ne rajeunit pas la rancune.
+        const meme = avant.find((e) => e.type === stance);
+        const since = meme ? meme.since : new Date().toISOString();
         RelationsStore.removeWhere({ from: root, to: cid, type: "favor" });
         RelationsStore.removeWhere({ from: root, to: cid, type: "burned" });
-        if (stance) RelationsStore.upsert({ from: root, to: cid, type: stance });
+        if (stance) RelationsStore.upsert({ from: root, to: cid, type: stance, ...(since ? { since } : {}) });
         if (stance || had) relChanged++;
       }
     }

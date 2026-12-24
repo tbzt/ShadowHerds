@@ -438,13 +438,6 @@
   font-size: var(--fs-xs);
   color: var(--text-dim);
 }
-.play-bridge-hint {
-  margin-left: auto;
-  flex-shrink: 0;
-  font-size: var(--fs-sm);
-  color: var(--text-dim);
-  opacity: 0.7;
-}
 /* Rangées plates par défaut dans le pont ; le dernier sans filet. */
 .play-bridge .play-run:last-child {
   border-bottom: 0;

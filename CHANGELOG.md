@@ -10,6 +10,25 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.240.0] — 2026-12-24
+
+### Ajouté
+
+- **Une page pour la campagne**, dans Jouer, quand une campagne est le contexte : où en
+  est-on, qui nous en veut, ce qui est en suspens. Tout vient de ce que l'app sait déjà ;
+  un run jamais joué n'y ajoute pas d'ennemi.
+- **Un fait se marque « Réglé »** et quitte la page. Il revient de lui-même si la
+  situation bouge : faction recroisée, horloge qui avance.
+- **La chronologie** : les runs débriefés s'y inscrivent seuls. Vous pouvez y ajouter un
+  événement, avec une date de fiction libre ou sans date, et le déplacer.
+- Ces ajouts suivent l'export, la fusion et la synchronisation.
+
+### Corrigé
+
+- Changer d'édition, importer ou synchroniser n'efface plus les notes : l'app gardait les
+  anciens carnets en mémoire et les réécrivait à la frappe suivante.
+- Dupliquer une campagne ne copie plus ses runs déjà clos.
+
 ## [1.239.0] — 2026-12-24
 
 ### Ajouté
