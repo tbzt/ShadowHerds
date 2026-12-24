@@ -845,6 +845,11 @@ export const TourSteps = {
       body: "La marge MJ montre la situation, les indices, les horloges, vos notes et le dernier jet à côté du suivi. Le bouton Marge MJ la replie ; sur tablette et mobile, il l'ouvre en bas de l'écran.",
       try: "lancez une scène et écrivez une note dans la marge.",
     },
+    {
+      id: "wn-scene-resserree", anchor: "nav-play", tours: ["whatsnew"], since: "1.237.0", fallback: "center",
+      title: "Tout le combat d'un coup d'œil",
+      body: "Sur mobile, une réglette de jetons montre tout l'effectif au-dessus de la console. En Anarchy, sept combattants tiennent sur un écran d'ordinateur. Côté Matrice, une CI en réserve tient sur une ligne et s'ouvre d'un tap.",
+    },
   ],
 };
 

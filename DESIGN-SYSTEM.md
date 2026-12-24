@@ -520,7 +520,7 @@ et final.
 
 > **L'ombre du vivant (`.vif`, 1.235.0).** Une ombre franche, sans flou, décalée,
 > **une seule par écran**, sous ce qui est en cours ; zéro là où rien ne tourne. En
-> service dans Jouer, sous la scène vivante ; à venir : combattant actif, moniteur de
+> service : la scène vivante de Jouer, le combattant qui agit ; à venir : le moniteur de
 > la fiche. Le thème pose `--vif-ombre`, `--vif-decalage` et `--vif-forme`, rien d'autre.
 >
 > **La ligne de liste quitte le niveau 2** : un filet la sépare, `--bg-raised` revient à
@@ -790,6 +790,18 @@ dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
   `Notebooks`, le jet dans `DiceLog`. Indices et horloges ont un seul rendu,
   `TrameBlocs`, partagé avec Jouer.
 - **Elle est au MJ.** L'écran joueurs n'en lit rien.
+
+### 5.1 bis La file du combat (1.237.0)
+
+- **L'effectif se voit en entier avant tout le reste.** 7 combattants et l'action de
+  tour sur 1440 × 900 ; sur mobile, la réglette de jetons (quatre par rangée) le tient
+  au-dessus de la console. Une ligne ne dépasse pas deux étages sans état ni moral.
+- **Un geste ne s'éloigne pas quand sa ligne s'éloigne.** Sur mobile, la ligne de l'actif
+  passe sous la console : ses gestes montent dans le bandeau (`_headActs`), lus dans la
+  même liste que son menu ⋯ (`_menuOrdonne`, `_menuNarratif`).
+- **On signale l'écart, pas la norme.** « PNJ » ne s'écrit pas ; PJ, CI, drone, si.
+- **Ce qui dort tient sur une ligne.** Une CI en réserve est un `<details>` ; déployée ou
+  détruite, elle est entière.
 
 ### 5.2 Pile et grappe
 

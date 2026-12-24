@@ -10,6 +10,30 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.237.0] — 2026-12-24
+
+### Ajouté
+
+- **Sur mobile, tout l'effectif tient en haut du combat** : un jeton par combattant,
+  avec son score, son nom et un trait de jauge s'il est touché. « Retarder » et le
+  menu ⋯ de l'actif sont dans le bandeau de sa console, sa ligne complète en dessous.
+- **L'alerte et la surveillance de la Matrice** se lisent dans l'en-tête, près du round.
+
+### Modifié
+
+- **Anarchy : sept combattants visibles sur ordinateur, au lieu de trois.** Une ligne
+  tient sur deux étages ; la coche ✓ remplace la pastille « À jouer ».
+- **Une CI en réserve tient sur une ligne**, son détail s'ouvre d'un tap. Le bouton
+  « Matrice » s'efface quand la colonne est déjà ouverte.
+- Le combattant qui agit porte l'ombre franche. « PNJ » n'est plus répété à chaque
+  ligne : seuls les PJ, CI, drones et esprits sont signalés.
+- Sur mobile, le menu ⋯ perd « Réglette / Liste » : les deux sont à l'écran.
+
+### Corrigé
+
+- Les boutons − et ＋ de la Matrice et de la scène ont tous un nom, lu au survol et
+  par les lecteurs d'écran.
+
 ## [1.236.0] — 2026-12-24
 
 ### Ajouté
