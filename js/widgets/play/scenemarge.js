@@ -43,6 +43,7 @@ export const SceneMarge = {
     document.getElementById("encounter-mj-btn").addEventListener("click", () => this.basculer());
     window.addEventListener("resize", () => this._forme());
     this._note().addEventListener("input", (e) => Notebooks.set(this._dossierId, e.target.value));
+    Notebooks.subscribe(() => this._relireNote());
     ScenarioStore.subscribe(() => {
       if (!TrameBlocs.enCours) this._blocs();
     });

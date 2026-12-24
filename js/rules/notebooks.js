@@ -19,6 +19,15 @@ export const Notebooks = {
   _KEY: "notebooks",
   _GLOBAL: "__global__",
   _cache: null,
+  _observers: new Set(),
+
+  /** Deux éditeurs montrent le même carnet (✎ et la marge de la scène) :
+      chaque écriture prévient, sans quoi le second, resté sur l'ancien texte,
+      l'écraserait à la frappe suivante. */
+  subscribe(cb) {
+    this._observers.add(cb);
+    return () => this._observers.delete(cb);
+  },
 
   load() {
     if (!this._cache) {
@@ -35,6 +44,7 @@ export const Notebooks = {
     const data = this.load();
     data.entries[dossierId || this._GLOBAL] = doc;
     Storage.set(this._KEY, data);
+    for (const cb of this._observers) cb();
   },
 
   /** Map dossierId→document, pour le scan Mentions (Palette/backlinks/tags)
