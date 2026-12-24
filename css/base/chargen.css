@@ -35,7 +35,7 @@
   min-height: 28px;
   padding: 2px 8px;
   border-style: dashed;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
 }
 .cg-substep.active {
   border-style: solid;
@@ -138,10 +138,8 @@
   min-width: 0;
 }
 .cg-field label {
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
 }
 .cg-field input:not([type="checkbox"]),
 .cg-field select {
@@ -154,8 +152,6 @@
   align-items: center;
   gap: var(--sp-2);
   min-height: 40px;
-  text-transform: none;
-  letter-spacing: 0;
   font-size: var(--fs-sm);
   color: var(--text);
   cursor: pointer;
@@ -166,7 +162,7 @@
   flex: none;
 }
 .cg-hint {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   color: var(--text-dim);
   line-height: 1.45;
 }
@@ -189,7 +185,7 @@
 }
 .cg-error-text {
   color: var(--danger-ink);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
 }
 /* Tuiles d'attributs : code, valeur entre −/+, fourchette. */
 .cg-attr-grid {
@@ -222,24 +218,22 @@
   font-family: var(--font-display);
   font-size: var(--fs-md);
   font-weight: 700;
-  letter-spacing: 0.08em;
   color: var(--text);
 }
 .cg-attr-note {
   font-family: var(--font-body);
   font-style: normal;
   font-weight: 400;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-sm);
   color: var(--text-dim);
-  letter-spacing: 0;
 }
 /* Points d'ajustement posés sur un attribut spécial de métatype. */
 .cg-attr-adjust {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--fs-2xs);
-  color: var(--accent2-ink);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
 }
 .cg-attr-adjust input {
   width: 3em;
@@ -248,9 +242,8 @@
 }
 .cg-attr-range {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
-  letter-spacing: 0.08em;
 }
 /* Lignes de liste (compétences, traits, équipement, contacts) : des cartes
    basses et calmes, pas des lignes de tableau tirées au cordeau. */
@@ -269,7 +262,6 @@
 .cg-list-row > .cg-pick-name {
   font-family: var(--font-display);
   font-size: var(--fs-md);
-  letter-spacing: 0.02em;
 }
 .cg-list-row input[type="number"] {
   text-align: center;
@@ -303,10 +295,8 @@
   align-items: baseline;
   gap: var(--sp-2);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  color: var(--accent2-ink);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
   margin-top: var(--sp-4);
   padding-bottom: 4px;
   border-bottom: 1px solid var(--border);
@@ -391,10 +381,8 @@
 .cg-step-count {
   display: block;
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--accent2-ink);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
   margin-bottom: 2px;
 }
 /* Cellules de budget : celles de l'étape courante ressortent. */
@@ -409,7 +397,7 @@
 }
 .cg-budget-cell em {
   font-style: normal;
-  color: var(--accent2-ink);
+  color: var(--text);
 }
 /* Abandonner, à gauche et discret : ce n'est pas une étape de navigation. */
 .cg-footer-left {
@@ -424,9 +412,8 @@
 /* Attribut lié d'une compétence, et réserve de dés en clair. */
 .cg-skill-attr {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  color: var(--accent2-ink);
-  letter-spacing: 0.08em;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
 }
 .cg-step-errors {
   gap: var(--sp-1);
@@ -440,10 +427,8 @@
 }
 .cg-section-note {
   font-family: inherit;
-  letter-spacing: normal;
-  text-transform: none;
   color: var(--text-dim);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
 }
 .cg-kit-meter {
   color: var(--text-dim);
@@ -498,11 +483,11 @@
 .cg-pool {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: var(--accent);
+  color: var(--text);
   white-space: nowrap;
 }
 .cg-pool-spec {
-  color: var(--accent2-ink);
+  color: var(--text-dim);
 }
 .cg-skill-row {
   flex-wrap: wrap;
@@ -519,7 +504,7 @@
   font-size: var(--fs-xs);
   border: 1px solid var(--accent2);
   border-radius: var(--radius-sm);
-  color: var(--accent2-ink);
+  color: var(--text);
   white-space: nowrap;
 }
 .cg-spec-chip strong {
@@ -577,10 +562,8 @@
   gap: var(--sp-1);
 }
 .cg-narrative-role {
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 .cg-dice-btn {
   margin-left: 8px;
@@ -617,8 +600,6 @@
 .ref-lbl {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--text-dim);
   margin-bottom: var(--sp-2);
 }
@@ -681,9 +662,7 @@
   align-items: center;
   cursor: pointer;
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   transition:
     color var(--dur-fast),
@@ -732,9 +711,7 @@
   min-width: 92px;
 }
 .armor-bonus-note {
-  color: var(--accent);
-  text-transform: none;
-  letter-spacing: normal;
+  color: var(--text-dim);
 }
 .armor-chip.deployed {
   border-color: var(--accent);
@@ -767,8 +744,6 @@
 .cg-prio-head {
   font-size: var(--fs-xs);
   color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   align-self: center;
 }
 .cg-prio-cells {
@@ -832,9 +807,6 @@
   }
   .cg-prio-cells {
     grid-template-columns: repeat(5, 1fr);
-  }
-  .cg-prio-val {
-    font-size: 10px;
   }
 }
 
@@ -917,7 +889,7 @@
 .cg-prio-legend-letter {
   flex: 0 0 auto;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--text-dim);
 }
 .cg-prio-legend ul {
   margin: 0;

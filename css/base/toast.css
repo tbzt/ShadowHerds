@@ -13,7 +13,7 @@
   padding: 0.65rem 1.1rem;
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: var(--accent);
+  color: var(--text);
   z-index: var(--z-toast);
   opacity: 0;
   transform: translateY(10px);
@@ -52,8 +52,6 @@
   font-family: inherit;
   font-size: inherit;
   padding: 0.15rem 0.55rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   cursor: pointer;
 }
 .toast-undo:hover {

@@ -50,7 +50,7 @@
 /* Glyphe sémantique des pastilles combat (D9) — ⛉ dévier / ✳ absorber, repris
    du patron .react-glyph (console de réaction), un seul glyphe par pastille. */
 .pill-glyph {
-  color: var(--accent);
+  color: var(--text-dim);
   margin-right: 0.15em;
 }
 /* Init & Jets de situation (gm-pool) : pas de glyphe sémantique dédié → ⚄
@@ -307,8 +307,6 @@
 .dice-summary-label {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--text-dim);
 }
 .dice-summary-main {
@@ -320,28 +318,23 @@
   font-size: clamp(2.8rem, 9vw, 4.2rem);
   font-weight: 700;
   line-height: 0.9;
-  color: var(--accent);
+  color: var(--text);
   text-shadow: 0 0 22px var(--glow);
 }
 .dice-summary-hits-label {
   font-family: var(--font-mono);
   font-size: var(--fs-base);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
   color: var(--text-dim);
 }
 .dice-summary-pool {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  letter-spacing: 0.1em;
   color: var(--text-dim);
 }
 .dice-summary-tag {
   font-family: var(--font-display);
   font-size: var(--fs-sm);
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   padding: 0.15rem 0.7rem;
   border-radius: var(--radius-sm);
   border: 1px solid;
@@ -379,9 +372,7 @@
 }
 .dice-drain-title {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
 }
 .dice-drain-tray {
@@ -408,7 +399,7 @@
 }
 .dice-quick-drain {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   padding-left: 0.5rem;
   border-left: 1px solid var(--border);
@@ -438,8 +429,6 @@
   font-family: var(--font-display);
   font-size: var(--fs-sm);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition:
@@ -458,9 +447,7 @@
 }
 .dice-reroll-hint {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.04em;
-  text-transform: none;
+  font-size: var(--fs-sm);
   opacity: 0.85;
 }
 /* Deux Secondes chances d'un lancer de sort (sort / Drain), CH-M7e. */
@@ -487,9 +474,7 @@
 
 .dice-hint {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: var(--fs-sm);
   color: var(--text-dim);
 }
 
@@ -532,7 +517,7 @@
   background: var(--accent2);
   color: var(--bg);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -561,12 +546,11 @@
 
 .dice-summary-breakdown {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.08em;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
 }
 .dice-summary-tag.safe {
-  color: var(--accent);
+  color: var(--success);
   border-color: var(--accent);
   background: rgba(0, 0, 0, 0.3);
 }
@@ -615,8 +599,7 @@
   font-family: var(--font-display);
   font-size: var(--fs-md);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--accent);
+  color: var(--text);
 }
 .risk-panel-close {
   background: transparent;
@@ -635,7 +618,6 @@
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   color: var(--text-dim);
-  letter-spacing: 0.06em;
 }
 .risk-panel-pool strong {
   color: var(--text);
@@ -667,25 +649,19 @@
   font-family: var(--font-display);
   font-size: var(--fs-sm);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--text);
 }
 .risk-level-sub {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.04em;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
-  text-transform: uppercase;
 }
 
 /* Curseur de dés de risque */
 
 .risk-slider-label {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   align-items: baseline;
   flex-wrap: nowrap;
@@ -694,7 +670,7 @@
   font-family: var(--font-display);
   font-size: var(--fs-lg);
   font-weight: 700;
-  color: var(--accent2-ink);
+  color: var(--text);
 }
 .risk-slider-sub {
   opacity: 0.7;
@@ -740,9 +716,7 @@ input[type="range"]#risk-dice-slider {
 }
 .risk-rr-label {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
 }
 .risk-rr-steps {
@@ -778,9 +752,7 @@ input[type="range"]#risk-dice-slider {
 
 .risk-adv-label {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
 }
 .risk-adv-steps {
@@ -808,16 +780,12 @@ input[type="range"]#risk-dice-slider {
   font-family: var(--font-display);
   font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
   color: var(--text);
 }
 .risk-adv-sub {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.02em;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
-  text-transform: uppercase;
   text-align: center;
 }
 
@@ -851,18 +819,15 @@ input[type="range"]#risk-dice-slider {
   font-family: var(--font-display);
   font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
   color: var(--text);
 }
 .risk-adv-buy-cost {
   font-family: var(--font-mono);
-  color: var(--accent);
+  color: var(--text);
 }
 .risk-adv-buy-sub {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.02em;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
 }
 
@@ -877,8 +842,7 @@ input[type="range"]#risk-dice-slider {
 }
 .risk-forecast-note {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.04em;
+  font-size: var(--fs-sm);
   color: var(--text-dim);
 }
 
@@ -889,8 +853,6 @@ input[type="range"]#risk-dice-slider {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-md);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   border-radius: var(--radius-sm);
   transition:
     filter var(--dur-fast),
@@ -932,8 +894,6 @@ input[type="range"]#risk-dice-slider {
   font-family: var(--font-display);
   font-size: var(--fs-sm);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--text);
 }
 /* Une rangée = un libellé + ses puces, exactement comme `.action-domain`. */
@@ -944,9 +904,7 @@ input[type="range"]#risk-dice-slider {
 .preroll-row-lbl {
   flex-basis: 100%;
   color: var(--text-dim);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
 }
 /* Marqueur chiffré du bandeau — recette de `.recoil-badge`, même rôle : il
    informe, il n'est jamais cliquable. */
@@ -959,8 +917,6 @@ input[type="range"]#risk-dice-slider {
   font-family: var(--font-body);
   font-size: var(--fs-xs);
   font-weight: 400;
-  letter-spacing: normal;
-  text-transform: none;
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -977,7 +933,7 @@ input[type="range"]#risk-dice-slider {
 .preroll-verdict {
   flex-basis: 100%;
   color: var(--text-dim);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
@@ -1019,10 +975,8 @@ input[type="range"]#risk-dice-slider {
   background: transparent;
   color: var(--text-dim);
   font-family: inherit;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 400;
-  letter-spacing: normal;
-  text-transform: none;
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -1051,8 +1005,6 @@ input[type="range"]#risk-dice-slider {
   font-family: var(--font-display);
   font-size: var(--fs-sm);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--text);
 }
 .preroll-gain-row {
@@ -1062,9 +1014,7 @@ input[type="range"]#risk-dice-slider {
 .preroll-gain-field {
   gap: var(--sp-1);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
 }
 /* Le SD réutilise le stepper du compteur de dés (.dice-count-*) ; seul le
@@ -1153,8 +1103,7 @@ input[type="range"]#risk-dice-slider {
 }
 .preroll-gain-note {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.04em;
+  font-size: var(--fs-sm);
   color: var(--text-dim);
   opacity: 0.85;
 }
@@ -1205,7 +1154,7 @@ input[type="range"]#risk-dice-slider {
   box-shadow: 0 0 3px var(--glow);
 }
 .dice-summary.init .dice-summary-hits {
-  color: var(--accent);
+  color: var(--text);
   text-shadow: 0 0 22px var(--glow);
 }
 
@@ -1237,7 +1186,7 @@ input[type="range"]#risk-dice-slider {
   border-radius: var(--radius-sm);
   background: var(--glow);
   border: 1px solid var(--accent);
-  color: var(--accent);
+  color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   font-weight: 700;
@@ -1248,7 +1197,7 @@ input[type="range"]#risk-dice-slider {
   padding-left: 3px;
   border-left: 1px solid var(--accent);
   opacity: 0.85;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
 }
 
 /* Affordance Edge PRÉ-jet en mode « pastille » (V1 vague 3b) — contrôle
@@ -1282,9 +1231,8 @@ input[type="range"]#risk-dice-slider {
      Mesuré après, sur --bg-raised : SR5 4,79 · SR6 4,76 · A1 4,76 · A2 7,47. */
   color: var(--label-tint);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.02em;
   cursor: pointer;
   transition:
     border-color var(--dur-fast),
@@ -1299,7 +1247,7 @@ input[type="range"]#risk-dice-slider {
   transform: scale(0.95);
 }
 .dice-summary-tag.limit {
-  color: var(--accent2-ink);
+  color: var(--warning);
   border-color: var(--accent2);
   background: rgba(0, 0, 0, 0.3);
 }
@@ -1308,8 +1256,6 @@ input[type="range"]#risk-dice-slider {
   color: var(--label-tint);
   border-color: var(--border);
   background: rgba(0, 0, 0, 0.3);
-  text-transform: none;
-  letter-spacing: 0.04em;
 }
 
 /* ============================================================
@@ -1337,7 +1283,7 @@ input[type="range"]#risk-dice-slider {
 .init-clear {
   margin-left: 0.15rem;
   cursor: pointer;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   opacity: 0.6;
   color: var(--bg);
 }

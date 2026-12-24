@@ -143,9 +143,7 @@
 [data-edition^="anarchy"] .pnj-name {
   font-family: "Permanent Marker", cursive;
   font-weight: 400;
-  letter-spacing: 0.01em;
   color: #f0d8c4;
-  text-transform: none;
 }
 
 /* ---- Badge de rang : autocollant incliné ---- */
@@ -176,8 +174,6 @@
 [data-edition^="anarchy"] .btn-secondary {
   border-radius: 0;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 /* ---- Métavariante (Anarchy n'en a pas, mais cohérence) ---- */
@@ -279,10 +275,8 @@
 }
 .anarchy-seuil-label {
   font-family: "Share Tech Mono", monospace;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   width: 58px;
   flex-shrink: 0;
 }
@@ -300,7 +294,6 @@
   border-radius: 0;
 }
 [data-edition^="anarchy"] .empty-state-title {
-  color: var(--accent);
   transform: rotate(-1deg);
   /* Un bloc à la largeur de son texte, centré : la rotation veut une boîte,
      mais `inline-block` laissait la phrase d'explication se coller au titre
@@ -322,7 +315,6 @@
 }
 [data-edition^="anarchy"] .modal-title {
   font-weight: 700;
-  letter-spacing: 0.06em;
   /* DA lot 1 — cf. theme-sr5.css. Graisse et chasse restent la signature A2. */
   color: var(--text);
 }

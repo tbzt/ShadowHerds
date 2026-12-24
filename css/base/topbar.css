@@ -71,9 +71,7 @@
 }
 .threat-reserve-lbl {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
 }
 #threat-reserve-val {
   font-family: var(--font-display);
@@ -81,7 +79,7 @@
   font-size: var(--fs-base);
   min-width: 1ch;
   text-align: center;
-  color: var(--accent);
+  color: var(--text);
 }
 .threat-reserve-step,
 .threat-reserve-reset {

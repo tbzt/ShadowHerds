@@ -11,9 +11,7 @@
   font-family: var(--font-display);
   font-size: var(--fs-sm);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
+  color: var(--text-dim);
 }
 .settings-group-label:first-child {
   margin-top: 0;
@@ -42,9 +40,7 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-md);
-  letter-spacing: 0.1em;
-  color: var(--accent);
-  text-transform: uppercase;
+  color: var(--text);
   margin-bottom: 0.6rem;
 }
 .settings-section p {
@@ -121,7 +117,7 @@
   flex: 1 1 auto;
 }
 .settings-note {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   color: var(--text-dim);
   line-height: 1.6;
   margin-top: var(--sp-2);
@@ -142,9 +138,7 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-lg);
-  letter-spacing: 0.1em;
-  color: var(--accent);
-  text-transform: uppercase;
+  color: var(--text);
   margin-bottom: 0.9rem;
 }
 .settings-prose p {
@@ -171,9 +165,7 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-md);
-  letter-spacing: 0.1em;
   color: var(--accent);
-  text-transform: uppercase;
 }
 .settings-prose > summary::-webkit-details-marker {
   display: none;

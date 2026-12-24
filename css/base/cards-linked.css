@@ -4,9 +4,7 @@
 .zone-eyebrow {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent);
+  color: var(--text-dim);
   margin-bottom: 9px;
   flex-wrap: nowrap;
 }
@@ -106,7 +104,7 @@
 .pnj-rank-badge.vehicle-badge {
   background: transparent;
   border: 1px solid var(--accent);
-  color: var(--accent);
+  color: var(--text);
 }
 .pnj-rank-badge.vehicle-badge.destroyed {
   border-color: var(--danger);
@@ -177,7 +175,6 @@
   padding: var(--sp-2) 6px;
   cursor: pointer;
   transition: background var(--dur-base), color var(--dur-base);
-  letter-spacing: 0.04em;
 }
 .entity-type-icon {
   width: 1.05rem;
@@ -262,7 +259,7 @@
   padding: 6px 14px;
   border-bottom: 1px dashed var(--border);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
 }
 .spirit-services-pips {
@@ -304,7 +301,7 @@
   gap: var(--sp-1);
   margin-top: var(--sp-2);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
 }
 .sprite-note {
@@ -320,13 +317,9 @@
 .opposed-label {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--text-dim);
 }
 .opposed-hint {
-  text-transform: none;
-  letter-spacing: normal;
   opacity: 0.7;
 }
 .opposed-input {
@@ -372,8 +365,6 @@
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 /* Panneau d'action magique (CH-M7c, réutilise l'habillage .risk-panel) */
@@ -384,12 +375,11 @@
   color: var(--text);
 }
 .magic-forecast strong {
-  color: var(--accent);
+  color: var(--text);
 }
 .magic-forecast-note {
   color: var(--text-dim);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.04em;
+  font-size: var(--fs-sm);
 }
 
 /* Panneau d'invocation (réutilise l'habillage .risk-panel) */
@@ -399,7 +389,7 @@
 }
 .summon-row-label {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   min-width: 70px;
 }
@@ -536,7 +526,7 @@
 }
 .weapon-stat {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   margin-top: 2px;
 }
@@ -555,14 +545,14 @@
   border-radius: var(--radius-sm);
   background: var(--glow);
   border: 1px solid var(--accent);
-  color: var(--accent);
+  color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
   font-weight: 700;
   white-space: nowrap;
 }
 .weapon-line .weapon-pool .lim {
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   opacity: 0.85;
   padding-left: 3px;
   margin-left: 2px;
@@ -625,7 +615,7 @@
   border: 1px dashed color-mix(in srgb, var(--accent) 40%, transparent);
   border-radius: var(--radius-sm);
   color: var(--text-dim);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-family: var(--font-mono);
   min-height: 28px;
   display: inline-flex;
@@ -657,7 +647,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   border: 1px solid var(--border);
   border-radius: 50%;
@@ -676,8 +666,8 @@
   align-items: center;
   gap: var(--sp-1);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  color: var(--accent);
+  font-size: var(--fs-xs);
+  color: var(--text);
   white-space: nowrap;
 }
 .spell-last strong {

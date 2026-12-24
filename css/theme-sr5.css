@@ -195,8 +195,6 @@
 [data-edition="sr5"] .btn-primary,
 [data-edition="sr5"] .btn-secondary {
   border-radius: 0;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 /* ---- Métavariante en surbrillance ambrée ---- */
@@ -220,9 +218,6 @@
   right: 0;
   height: 2px;
   background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
-}
-[data-edition="sr5"] .empty-state-title {
-  color: var(--label-tint);
 }
 
 /* ---- Modale : en-tête biseauté façon dossier, coins droits ---- */

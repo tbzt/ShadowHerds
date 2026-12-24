@@ -56,9 +56,7 @@
 .palette-type {
   flex: none;
   min-width: 3.6rem;
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -89,7 +87,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
 }
 .palette-snippet mark {
@@ -102,8 +100,6 @@
    l'emoji remplace le libellé de type, centré, sans texte en capitales. */
 .palette-type.palette-emoji {
   font-size: var(--fs-md);
-  letter-spacing: normal;
-  text-transform: none;
   padding: 0 0.2rem;
 }
 .palette-empty {
@@ -116,7 +112,7 @@
   padding: 0.5rem 1rem;
   border-top: 1px solid var(--border);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-sm);
   color: var(--text-dim);
 }
 

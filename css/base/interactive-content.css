@@ -24,7 +24,7 @@
   border-radius: 50%;
   background: var(--accent);
   color: var(--bg);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 700;
   font-style: italic;
   font-family: Georgia, serif;
@@ -62,7 +62,7 @@
 }
 .drug-tag.drug-effect {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--text);
 }
 .drug-tag.drug-effect .drug-next {
   background: var(--accent);
@@ -203,7 +203,7 @@
   content: "✓";
   margin-inline-start: var(--sp-1);
   color: var(--accent);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
 }
 /* La feuille de pose : rangée qui se REPLIE, jamais qui défile (§5.2 du
    référentiel — une barre horizontale sur un écran incliné à la table est
@@ -348,7 +348,7 @@
 .action-notice {
   flex-basis: 100%;
   color: var(--text-dim);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   line-height: 1.4;
 }
 /* L'arrêt large (lot F3b) prime sur une surtaxe : le MJ doit le lire avant de
@@ -389,9 +389,7 @@
 .action-domain-lbl {
   flex-basis: 100%;
   color: var(--text-dim);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
 }
 
 /* ---- G3 : le CALQUE TEINTÉ des rubriques Magie et Matrice ----
@@ -507,9 +505,7 @@
 }
 .graft-lbl {
   color: var(--text-dim);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
 }
 /* Le coût, en pastille : c'est le chiffre que le MJ compare à sa rangée
    d'Atout, il doit se lire sans ouvrir l'infobulle. */
@@ -596,7 +592,7 @@
 }
 .content-modal-title {
   font-family: var(--font-display);
-  color: var(--accent);
+  color: var(--text);
   font-size: var(--fs-lg);
   margin-bottom: 0.7rem;
   padding-right: var(--sp-5);
@@ -651,7 +647,7 @@
   min-width: 0;
   text-align: center;
   font-family: var(--font-display);
-  color: var(--accent);
+  color: var(--text);
   font-size: var(--fs-lg);
   white-space: nowrap;
   overflow: hidden;
@@ -748,7 +744,7 @@
 }
 .skill-tag-spec {
   opacity: 0.8;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
 }
 /* Connaissances SR5 — distinctes des compétences actives (même mécanique
    de jet), cf. Livre de Règles p.130-152 : bordure pointillée + italique. */
@@ -758,11 +754,11 @@
   background: transparent;
 }
 .skill-tag .lim {
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   opacity: 0.85;
   padding-left: var(--sp-1);
   margin-left: 3px;
   border-left: 1px solid var(--accent, currentColor);
-  color: var(--accent);
+  color: var(--text);
 }
 

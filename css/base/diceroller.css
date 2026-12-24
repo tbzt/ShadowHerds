@@ -50,7 +50,7 @@
   font-weight: 700;
   font-size: var(--fs-xl);
   line-height: 1;
-  color: var(--accent);
+  color: var(--text);
 }
 .dice-quick-crit .dice-quick-main {
   color: var(--danger-ink);
@@ -60,23 +60,20 @@
 }
 .dice-quick-unit {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
-  text-transform: uppercase;
 }
 .dice-quick-tag {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--accent2-ink);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
 }
 .dice-quick-crit .dice-quick-tag {
   color: var(--danger-ink);
 }
 .dice-quick-sub {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   white-space: nowrap;
 }
@@ -86,8 +83,6 @@
   display: block;
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
+  color: var(--text);
   margin-bottom: 2px;
 }

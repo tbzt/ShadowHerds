@@ -2678,7 +2678,7 @@ export const CardRenderer = {
         (m) =>
           `<div style="display:flex;align-items:baseline;gap:6px;font-size:var(--fs-xs);padding:1px 0;">
             <span style="flex:1 1 auto;">${this._esc(m.scope)}</span>
-            <span style="font-family:var(--font-mono);font-weight:700;color:var(--accent);">+${m.value}</span>
+            <span style="font-family:var(--font-mono);font-weight:700;">+${m.value}</span>
             <span style="color:var(--text-dim);">${this._esc(m.source)}</span>
           </div>`,
       )

@@ -47,9 +47,7 @@
 .dice-log-title {
   flex: 1;
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   /* DA lot 5 : --accent brut tombait à 3,75:1 sur la surface élargie du
      lot 4. --label-tint est le token prévu pour l'accent EN TEXTE. */
   color: var(--label-tint);
@@ -72,14 +70,12 @@
   border: none;
   cursor: pointer;
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   text-align: left;
 }
 .dice-log-summary-chevron {
-  color: var(--accent);
+  color: var(--text-dim);
   display: inline-flex;
   transition: transform var(--dur-fast);
 }
@@ -139,9 +135,7 @@
   background: var(--bg-card);
   padding: 0.3rem 0.8rem;
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   border-bottom: 1px solid var(--border);
 }
@@ -201,7 +195,7 @@
   border: none;
   padding: 0;
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   cursor: pointer;
 }
@@ -229,14 +223,14 @@
   background: var(--warning);
   color: var(--bg);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 700;
   line-height: 16px;
   text-align: center;
 }
 .dice-log-time {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   flex-shrink: 0;
 }
@@ -260,14 +254,12 @@
 }
 .dice-log-sub {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
 }
 .dice-log-tag {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
 }
 .dice-log-tag.glitch {
   color: var(--warning);
@@ -279,7 +271,7 @@
    (--accent), comme la pastille `.safe` de l'overlay. Ne concerne que les
    lignes taguées « Exploit » (cls "good" + tag présent). */
 .dice-log-tag.good {
-  color: var(--accent);
+  color: var(--success);
 }
 /* V6 : texture d'édition — pastille pleine « ce qui a fait compter le jet ».
    Limite (SR5) et Edge (SR5/SR6) prennent la teinte d'édition (--accent, dont
@@ -292,9 +284,7 @@
   gap: var(--sp-2);
   align-self: flex-start;
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   padding: 2px 7px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
@@ -327,7 +317,7 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-lg);
-  color: var(--accent);
+  color: var(--text);
   flex-shrink: 0;
 }
 .dice-log-item.crit .dice-log-main {
@@ -338,11 +328,10 @@
 }
 .dice-log-main small {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 400;
   color: var(--text-dim);
   margin-left: 3px;
-  text-transform: uppercase;
 }
 /* J4 : épingler — exempte de la purge (cf. dicelog.js record()). Liseré
    accent discret sur la ligne/carte, pastille pleine sur le bouton actif. */
@@ -394,7 +383,7 @@
 }
 .dice-log-note-text {
   font-family: var(--font-body);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-sm);
   font-style: italic;
   color: var(--text-dim);
 }
@@ -409,13 +398,13 @@
   border-radius: var(--radius-sm);
   color: var(--text);
   font-family: var(--font-body);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-sm);
   padding: 1px 4px;
 }
 
 /* Nom du PNJ à l'origine du jet (posé par dicelog.js). */
 .dice-log-who {
-  color: var(--accent);
+  color: var(--text);
   font-weight: 600;
 }
 .dice-log-who::after {

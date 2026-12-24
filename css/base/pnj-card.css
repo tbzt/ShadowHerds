@@ -211,9 +211,8 @@
 }
 .pnj-civilname {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
-  letter-spacing: 0.04em;
   margin-top: 1px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -221,16 +220,15 @@
 }
 .pnj-meta {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-sm);
   color: var(--text-dim);
   margin-top: 2px;
   line-height: 1.5;
 }
 .pnj-rank-badge {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.12em;
   padding: 3px 7px;
   border-radius: var(--radius-sm);
   background: var(--badge);
@@ -238,7 +236,6 @@
      lot 4. --label-tint est le token prévu pour l'accent EN TEXTE. */
   color: var(--label-tint);
   border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-  text-transform: uppercase;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -252,13 +249,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   border: 2px solid var(--text);
   color: #fff;
   font-family: var(--font-display);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   line-height: 1;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
@@ -269,7 +266,6 @@
 .pnj-card-header .pc-avatar {
   width: 22px;
   height: 22px;
-  font-size: 11px;
   margin: 3px 0 0;
 }
 .pnj-card-body-light {
@@ -282,7 +278,7 @@
   overflow-wrap: anywhere;
 }
 .pc-light-empty {
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   font-style: italic;
 }
@@ -355,8 +351,6 @@
 /* La fiction prend la voix : même information, autre matériau. */
 .card-col--fiction .card-section-label {
   font-family: var(--font-body);
-  text-transform: none;
-  letter-spacing: 0.02em;
 }
 /* Carte assez LARGE pour deux colonnes. Le contenu de densité 2 étant CURÉ
    (léger), le seuil est bas : le paysage tient dès ~460px (masonry, CardPeek),
@@ -518,8 +512,7 @@
   border-radius: var(--radius-sm);
   color: var(--text-dim);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.04em;
+  font-size: var(--fs-xs);
 }
 
 /* ============================================================
@@ -539,9 +532,7 @@
   padding: 10px 14px;
   cursor: pointer;
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   transition: color var(--dur-fast);
 }
@@ -560,8 +551,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: right;
-  text-transform: none;
-  letter-spacing: normal;
   opacity: 0.8;
 }
 .zone-toggle .chev {
@@ -687,9 +676,8 @@
 }
 .attr-label {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
-  letter-spacing: 0.04em;
   display: block;
   white-space: nowrap;
 }
@@ -709,9 +697,9 @@
    qu'on lance (le title de la cellule le dit). */
 .attr-value .limb-value {
   display: block;
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   line-height: 1.1;
-  color: var(--accent2-ink);
+  color: var(--text);
   white-space: nowrap;
 }
 .attr-cell.has-limb {
@@ -740,7 +728,7 @@
   border-color: color-mix(in srgb, var(--accent) 30%, transparent);
 }
 .stat-pill.accent strong {
-  color: var(--accent);
+  color: var(--text);
 }
 /* Vague A3 : flash bref d'un compteur de campagne (nuyens/Karma/réputation)
    qui vient de changer. Réutilise le keyframe entry-flash (déjà thémé par
@@ -850,8 +838,6 @@
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   color: var(--text-dim);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
   margin-bottom: 0.3rem;
   padding-bottom: 0.2rem;
   border-bottom: 1px solid var(--border);
@@ -870,8 +856,6 @@
   border-radius: var(--radius-sm);
   padding: 0 var(--sp-1);
   margin-left: var(--sp-1);
-  letter-spacing: normal;
-  text-transform: none;
 }
 
 /* ---- Métavariante dans l'en-tête ---- */
@@ -889,7 +873,7 @@
 .flavor-section .flavor-row {
   gap: 0.1rem var(--sp-2);
   align-items: stretch;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   line-height: 1.45;
   padding: 3px 0;
   border-bottom: 1px solid var(--border);
@@ -904,15 +888,10 @@
    (vue complète), tout reste côte à côte. */
 .flavor-key {
   flex: 0 0 auto;
-  /* DA lot 5 : --accent brut tombait à 3,75:1 sur la surface élargie du
-     lot 4. --label-tint est le token prévu pour l'accent EN TEXTE. */
-  color: var(--label-tint);
+  color: var(--text-dim);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   padding-top: 2px;
-  opacity: 0.85;
 }
 .flavor-val {
   flex: 1 1 140px;
@@ -1074,8 +1053,6 @@
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   color: var(--text-dim);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 .monitor-boxes {
@@ -1181,9 +1158,9 @@
 .monitor-malus {
   margin-top: 4px;
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 700;
-  color: var(--accent);
+  color: var(--danger-ink);
 }
 /* Effets maintenus : jumeau du badge de blessure, mais teinte distincte — un
    coût auto-imposé (−2/effet, déjà appliqué aux réserves), pas une blessure. */
@@ -1193,7 +1170,7 @@
 .sustain-malus {
   margin-top: 4px;
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--warning);
 }
@@ -1243,7 +1220,7 @@
   flex: 0 0 auto;
   color: var(--text-faint, var(--text-dim));
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   white-space: nowrap;
 }
 .journal-text {
@@ -1360,7 +1337,7 @@
   flex: 0 0 auto;
   font-family: var(--font-mono);
   font-weight: 600;
-  color: var(--accent);
+  color: var(--text);
 }
 .suivi-line-add {
   flex: 0 0 auto;
@@ -1425,8 +1402,6 @@
   font-family: var(--font-display);
   font-weight: 600;
   font-size: var(--fs-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   border-radius: var(--radius-sm);
   transition:
     opacity var(--dur-base),
@@ -1543,7 +1518,6 @@
   color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  letter-spacing: 0.04em;
   padding: 7px 10px;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -1576,7 +1550,7 @@
   color: var(--text);
 }
 .cyberdeck-note {
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-sm);
   color: var(--text-dim);
   margin-top: 2px;
 }
@@ -1586,7 +1560,7 @@
   margin-top: 0.3rem;
 }
 .cyberdeck-legacy-note {
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-sm);
   color: var(--text-dim);
   font-style: italic;
   margin-top: 0.3rem;
@@ -1606,7 +1580,7 @@
   background: var(--bg-card);
   color: var(--text-dim);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   cursor: pointer;
 }
 .cyberdeck-swap:hover {
@@ -1630,7 +1604,7 @@
   background: var(--bg-card);
   color: var(--text);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
 }
 
 /* CP4 : le râtelier matriciel (arsenal du decker) est désormais rendu dans la
@@ -1719,7 +1693,7 @@
   text-overflow: ellipsis;
 }
 .roster-row-arch {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   color: var(--text-dim);
   white-space: nowrap;
   overflow: hidden;

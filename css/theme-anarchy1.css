@@ -143,7 +143,6 @@
 [data-edition="anarchy1"] .pnj-name {
   font-family: var(--font-display);
   font-weight: 400;
-  letter-spacing: 0.01em;
   color: #f0e4fa;
   text-shadow:
     1px 0 color-mix(in srgb, var(--accent) 55%, transparent),
@@ -179,8 +178,6 @@
 [data-edition="anarchy1"] .btn-secondary {
   border-radius: 0;
   font-weight: 400;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 [data-edition="anarchy1"] .btn-primary::before,
 [data-edition="anarchy1"] .btn-secondary::before {
@@ -200,7 +197,6 @@
   border-radius: 0;
 }
 [data-edition="anarchy1"] .empty-state-title {
-  color: var(--accent);
   transform: none;
 }
 
@@ -215,7 +211,6 @@
   background: #150c1c;
 }
 [data-edition="anarchy1"] .modal-title {
-  letter-spacing: 0.03em;
   /* DA lot 1 — cf. theme-sr5.css. La chasse reste la signature A1. */
   color: var(--text);
 }

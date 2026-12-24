@@ -25,7 +25,7 @@
    avec le PNJ (`.pnj-card-body`, `.pnj-name`, `.pnj-meta`), convergence
    voulue, pas une régression à rattraper. */
 .contact-desc {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   color: var(--text-dim);
   font-style: italic;
   line-height: 1.5;
@@ -53,28 +53,26 @@
 }
 .contact-stat-label {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
   width: 42px;
   flex-shrink: 0;
 }
 .contact-stat-val {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   margin-left: auto;
 }
 .contact-rr {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  color: var(--accent);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
   line-height: 1.4;
 }
 .contact-bonus {
-  font-size: var(--fs-2xs);
-  color: var(--accent2-ink);
+  font-size: var(--fs-xs);
+  color: var(--text);
   padding-top: 3px;
   border-top: 1px solid var(--border);
   margin-top: 2px;

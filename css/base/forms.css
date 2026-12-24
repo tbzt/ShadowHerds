@@ -71,9 +71,7 @@
 .gen-form-group-label {
   grid-column: 1 / -1;
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   border-bottom: 1px solid var(--border);
   padding-bottom: 0.2rem;
@@ -87,10 +85,8 @@
 }
 .form-group label {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
 }
 .form-group input,
 .form-group select {
@@ -189,7 +185,7 @@
 }
 .ms-caret,
 .ss-caret {
-  color: var(--accent);
+  color: var(--text-dim);
   font-size: var(--fs-xs);
   flex-shrink: 0;
   transition: transform var(--dur-base);
@@ -220,8 +216,8 @@
 }
 .ms-chip-x {
   cursor: pointer;
-  color: var(--accent);
-  font-size: var(--fs-2xs);
+  color: var(--text);
+  font-size: var(--fs-xs);
   opacity: 0.8;
   flex-shrink: 0;
 }
@@ -267,9 +263,7 @@
   border: 1px solid var(--border);
   color: var(--text-dim);
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   padding: 0.15rem var(--sp-2);
   border-radius: var(--radius-sm);
   transition:
@@ -312,8 +306,7 @@
 }
 .ms-group-head {
   font-family: var(--font-display);
-  letter-spacing: 0.04em;
-  color: var(--accent);
+  color: var(--text-dim);
   border-top: 1px solid var(--border);
   margin-top: 0.15rem;
 }
@@ -386,9 +379,7 @@
 .gen-count {
   flex-wrap: nowrap;
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
 }
 .gen-count input {
@@ -413,8 +404,6 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-base);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   border-radius: var(--radius-sm);
   transition:
     opacity var(--dur-base),
@@ -435,8 +424,6 @@
   font-family: var(--font-display);
   font-weight: 600;
   font-size: var(--fs-base);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   border-radius: var(--radius-sm);
   transition:
     border-color var(--dur-base),
@@ -484,8 +471,6 @@
   font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--fs-base);
-  letter-spacing: 0;
-  text-transform: none;
   border-radius: var(--radius-sm);
   min-height: var(--hit-min);
   transition:
@@ -519,8 +504,6 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-base);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   border-radius: var(--radius-sm);
   transition:
     background var(--dur-base),
@@ -550,8 +533,6 @@
   font-family: var(--font-display);
   font-weight: 600;
   font-size: var(--fs-base);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   transition:
     color var(--dur-base),
     border-color var(--dur-base),

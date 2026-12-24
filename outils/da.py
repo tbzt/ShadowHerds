@@ -195,14 +195,49 @@ def mesure_migration():
 
 
 # ---------------------------------------------------------------- hiérarchie
-ECHELLE = {"--fs-2xs", "--fs-xs", "--fs-sm", "--fs-base", "--fs-md",
+ECHELLE = {"--fs-xs", "--fs-sm", "--fs-base", "--fs-md",
            "--fs-lg", "--fs-xl", "--fs-2xl"}
+
+
+# L'accent signale ce qu'on peut TOUCHER et ce qui est VIVANT (§ 2). Les rares
+# emplois au repos sont ici, chacun avec sa raison ; tout autre sort en erreur.
+ACCENT_ADMIS = {
+    ".vehicle-owner-link": "clic",
+    ".cyberdeck-more[open] > .cyberdeck-more-summary": "ouvert",
+    ".vehicle-chip.deployed": "état actif",
+    ".cg-error-goto": "clic",
+    ".cg-prio-cell.chosen .cg-prio-letter": "choisi",
+    ".chase-link": "clic",
+    ".chase-grant": "clic",
+    ".chase-cross": "clic",
+    ".encounter-active-flag": "combattant actif",
+    ".encounter-matrix-btn": "clic",
+    ".encounter-candidate-add": "clic",
+    ".encounter-ic-open": "clic",
+    ".encounter-anarchy-narration": "clic",
+    ".dice-reroll-btn": "clic",
+    ".em-add-skill-btn": "clic",
+    ".topbar-logo": "marque",
+    ".topbar-edition-badge": "clic",
+    ".ctx-item-check": "choisi",
+    ".ctx-item-live": "scène en cours",
+    ".settings-link": "clic",
+    ".settings-prose > summary": "clic",
+    ".play-live": "scène en cours",
+    ".play-cast-add": "clic",
+    ".linklike": "clic",
+    ".contact-pjlink-add": "clic",
+    ".toast-undo": "clic",
+    "35%": "animation du dé",
+}
+# Les deux seules capitales de l'app : son nom, et l'écran d'accueil (§ 4.2).
+CAPITALES_ADMISES = {".topbar-logo", ".edition-title"}
 
 
 def mesure_hierarchie():
     print("3. HIÉRARCHIE — ce qui empêche un écran d'avoir un sujet")
-    print("   cible : 0 taille hors échelle (hors em/%/print) · l'accent n'est pas une encre\n")
-    hors, maj, accent_encre = [], 0, []
+    print("   cible : 0 capitale, 0 accent au repos non justifié (bloquant) · 0 taille hors échelle\n")
+    hors, maj, accent_encre, admis = [], [], [], 0
     for rel in fichiers_css():
         css = decommente(lire(rel))
         for m in re.finditer(r"font-size\s*:\s*([^;]+);", css):
@@ -211,8 +246,11 @@ def mesure_hierarchie():
                or "clamp" in v or v.endswith("pt") or v == "0":
                 continue
             hors.append((os.path.basename(rel), v))
-        maj += len(re.findall(r"text-transform\s*:\s*uppercase", css))
         for sel, corps in RE_REGLE.findall(css):
+            nom = " ".join(sel.split())
+            if re.search(r"text-transform\s*:\s*uppercase", corps) \
+                    and nom not in CAPITALES_ADMISES:
+                maj.append((os.path.basename(rel), nom[:46]))
             if not re.search(r"(?<!-)\bcolor\s*:\s*var\(--accent2?(?:-ink)?\)", corps):
                 continue
             # L'accent EST autorisé sur l'interactif et l'actif (§ 2) : un
@@ -226,21 +264,23 @@ def mesure_hierarchie():
                     r"\b(a|button)\b|\[data-action|\.chip|\.rollable|\.nav-|"
                     r"\.tab-|\.btn|:focus|:link|:visited|::selection", s):
                 continue
+            if s in ACCENT_ADMIS:
+                admis += 1
+                continue
             accent_encre.append((os.path.basename(rel), s[:46]))
     print(f"   font-size hors échelle                    : {len(hors)}")
-    print(f"   text-transform: uppercase                 : {maj}")
-    print(f"   accent comme encre AU REPOS (non cliquable) : {len(accent_encre)}")
+    print(f"   capitales hors du nom de l'app             : {len(maj)}")
+    print(f"   accent comme encre AU REPOS non justifié   : {len(accent_encre)}"
+          f"  ({admis} admis, voir ACCENT_ADMIS)")
+    for f, s in maj + accent_encre:
+        print(f"     ⚠ {f:24} {s}")
     if not COURT:
         if hors:
             print()
             for f, v in hors[:6]:
                 print(f"     hors échelle  {f:24} {v}")
-        if accent_encre:
-            print()
-            for f, s in accent_encre[:8]:
-                print(f"     accent-encre  {f:24} {s}")
     print()
-    return len(hors)
+    return len(maj) + len(accent_encre)
 
 
 # ---------------------------------------------------------------- couche 2
@@ -271,7 +311,7 @@ if __name__ == "__main__":
     ko = mesure_elevation()
     encres = mesure_encres()
     etats = mesure_migration()
-    hors = mesure_hierarchie()
+    hierarchie = mesure_hierarchie()
     mesure_couche2()
     print("— un lot est fini quand son compteur tombe, pas quand on est fatigué —\n")
-    sys.exit(1 if encres else 0)
+    sys.exit(1 if encres or hierarchie else 0)

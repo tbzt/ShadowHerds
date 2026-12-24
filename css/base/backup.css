@@ -42,8 +42,7 @@
   font-family: var(--font-display);
   font-size: var(--fs-md);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--accent);
+  color: var(--text);
 }
 .backup-close {
   background: transparent;
@@ -58,7 +57,7 @@
 }
 
 .backup-hint {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   color: var(--text-dim);
   margin: 0;
 }
@@ -68,9 +67,7 @@
 .backup-or {
   text-align: center;
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   opacity: 0.7;
 }
@@ -100,11 +97,11 @@
   line-height: 1.5;
 }
 .backup-summary strong {
-  color: var(--accent);
+  color: var(--text);
 }
 .backup-detail {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
 }
 .backup-actions {
@@ -124,8 +121,6 @@
   padding: 0.55rem var(--sp-4);
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   font-size: var(--fs-sm);
   transition:
     background var(--dur-fast),

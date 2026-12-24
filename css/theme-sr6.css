@@ -173,7 +173,6 @@
 /* ---- Labels de section : violet corpo ---- */
 [data-edition="sr6"] .card-section-label {
   color: var(--label-tint);
-  letter-spacing: 0.18em;
 }
 
 /* ---- Attributs : arrondis doux, propres ---- */
@@ -206,7 +205,6 @@
 [data-edition="sr6"] .btn-primary,
 [data-edition="sr6"] .btn-secondary {
   border-radius: 3px;
-  letter-spacing: 0.1em;
 }
 
 /* ---- Métavariante en surbrillance magenta ---- */
@@ -230,9 +228,6 @@
   right: 0;
   height: 2px;
   background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
-}
-[data-edition="sr6"] .empty-state-title {
-  color: var(--accent);
 }
 
 /* ---- Modale : coin coupé net, fine barre néon ---- */

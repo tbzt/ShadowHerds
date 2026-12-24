@@ -112,14 +112,12 @@
 }
 .modal-section-title {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  color: var(--accent2-ink);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  color: var(--text);
   margin-bottom: var(--sp-3);
 }
 .modal-section-hint {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   color: var(--text-dim);
   line-height: 1.5;
   margin: 0 0 var(--sp-3);
@@ -152,10 +150,8 @@
 }
 .dialog-label {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
 }
 .dialog-input {
   background: var(--bg-card);

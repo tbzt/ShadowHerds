@@ -92,8 +92,8 @@
 }
 .cg-pick-cat {
   grid-area: cat;
-  font-size: var(--fs-2xs);
-  color: var(--accent2-ink);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
   white-space: nowrap;
 }
 .cg-pick-detail {
@@ -171,7 +171,6 @@
 .cg-gear-name {
   font-family: var(--font-display);
   font-size: var(--fs-md);
-  letter-spacing: 0.02em;
   min-width: 0;
   overflow-wrap: anywhere;
 }

@@ -29,8 +29,7 @@
     height: 22px;
   }
   .nav-btn .nav-label {
-    font-size: var(--fs-2xs);
-    letter-spacing: 0.04em;
+    font-size: var(--fs-xs);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -42,8 +41,7 @@
   }
   .nav-btn .nav-label[data-short]::before {
     content: attr(data-short);
-    font-size: var(--fs-2xs);
-    letter-spacing: 0.04em;
+    font-size: var(--fs-xs);
   }
   #content {
     padding: 1.25rem var(--sp-4);
@@ -191,7 +189,7 @@
 #dice-sheet-count {
   font-family: var(--font-mono);
   font-size: 2.4rem;
-  color: var(--accent);
+  color: var(--text);
   min-width: 2.2ch;
   text-align: center;
 }
@@ -202,8 +200,6 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-md);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   border-radius: var(--radius-sm);
   transition:
     opacity var(--dur-base),
@@ -220,8 +216,6 @@
   font-family: var(--font-display);
   font-weight: 600;
   font-size: var(--fs-base);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   border-radius: var(--radius-sm);
   transition:
     border-color var(--dur-base),
@@ -318,9 +312,7 @@
   .bnav-label {
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: var(--fs-2xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: var(--fs-xs);
   }
 
   /* ---- « Jouer » : pastille centrale surélevée ----
@@ -643,7 +635,7 @@
   }
   .shadows-layout.sidebar-collapsed > .sidebar-reopen .sidebar-reopen-label {
     writing-mode: horizontal-tb;
-    font-size: var(--fs-2xs);
+    font-size: var(--fs-xs);
   }
 
   /* ---- Toast au-dessus de la barre du bas et du FAB ---- */

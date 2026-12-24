@@ -43,7 +43,7 @@
   border-bottom: 1px solid var(--border);
 }
 .breakdown-title strong {
-  color: var(--accent);
+  color: var(--text);
   margin-left: var(--sp-2);
 }
 

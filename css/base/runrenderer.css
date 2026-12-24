@@ -48,10 +48,8 @@
 }
 .run-field-label {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
   display: block;
   margin-bottom: 1px;
 }
@@ -60,13 +58,11 @@
   color: var(--text);
 }
 .run-complication {
-  color: var(--accent2-ink) !important;
+  color: var(--text) !important;
 }
 .run-state-badge {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--fs-xs);
   padding: 0.1rem 0.4rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);

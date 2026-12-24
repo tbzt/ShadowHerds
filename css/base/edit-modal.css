@@ -106,8 +106,6 @@ details[open] > summary.modal-section-title::before {
   cursor: default;
 }
 .em-zone-locked .zone-toggle-summary {
-  text-transform: none;
-  letter-spacing: normal;
   font-style: italic;
 }
 
@@ -147,7 +145,7 @@ details[open] > summary.modal-section-title::before {
 }
 .em-skill-attr {
   font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   font-style: normal;
 }
