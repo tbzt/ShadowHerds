@@ -10,6 +10,13 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.241.1] — 2026-12-24
+
+### Corrigé
+
+- Quand l'hébergeur refuse quelques fichiers (trop de requêtes), l'app démarre sur sa copie
+  hors ligne au lieu de rester bloquée.
+
 ## [1.241.0] — 2026-12-24
 
 ### Ajouté

@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.241.0";
-const EMPREINTE = "b6ffbeaf12e7419e";
+const APP = "1.241.1";
+const EMPREINTE = "65c59329881cb452";
 const FICHIERS = [
   "assets/fonts/chakra-petch-400.woff2",
   "assets/fonts/chakra-petch-500.woff2",
@@ -339,6 +339,10 @@ self.addEventListener("message", (e) => {
   if (e.data && e.data.type === "sh-etat" && e.source) e.source.postMessage({ type: "sh-pret", app: APP });
 });
 
+/* Un hébergeur débordé refuse quelques fichiers (429) : un seul module manquant
+   et l'app ne démarre pas. C'est une panne de réseau comme une autre. */
+const refuse = (r) => r.status === 429 || r.status >= 500;
+
 async function depuisCache(cle) {
   // Pas `caches.open` : il RECRÉERAIT une copie vide que l'utilisateur a retirée.
   return caches.match(cle, { cacheName: CACHE });
@@ -352,7 +356,7 @@ async function page(e) {
     // par le navigateur ferait passer une absence pour une présence, et le reste
     // viendrait moitié de lui, moitié d'ici.
     const r = await fetch(e.request.url, { cache: "no-cache", signal: abandon.signal });
-    if (r.status < 500) return r;
+    if (!refuse(r)) return r;
     throw new Error("serveur indisponible");
   } catch (err) {
     const copie = await depuisCache(url(PAGE));
@@ -378,7 +382,7 @@ async function fichier(e, cle) {
   }
   try {
     const r = await fetch(e.request);
-    if (r.status < 500) return r;
+    if (!refuse(r)) return r;
     return (await depuisCache(cle)) || r;
   } catch (err) {
     const copie = await depuisCache(cle);
