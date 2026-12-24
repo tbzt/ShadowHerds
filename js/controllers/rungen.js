@@ -15,6 +15,7 @@ import { RunRenderer } from "../widgets/play/runrenderer.js";
 import { ScenarioStore } from "../core/scenariostore.js";
 import { FactionStore } from "../core/factionstore.js";
 import { ScenarioTemplates } from "../widgets/graph/scenariotemplates.js";
+import { MapGen } from "../rules/mapgen.js";
 import { TrameGen } from "../rules/tramegen.js";
 import { Storage } from "../core/storage.js";
 import { ToposCatalog } from "../rules/toposcatalog.js";
@@ -547,6 +548,30 @@ export const RunGen = {
     Play.render(); // « Éditer » existe aussi dans la Commande de Jouer
   },
 
+  /** Réglages du briefing joueurs (forme : js/rules/briefing.js). */
+  setBriefing(id, reglages) {
+    const run = this.trouver(id);
+    if (!run) return;
+    run.briefing = reglages;
+    this._save();
+  },
+
+  /** Graine du plan, posée au premier besoin : le MJ et les joueurs regardent
+      le même bâtiment. */
+  _graine(run) {
+    if (!run.mapSeed) {
+      run.mapSeed = Utils.uid();
+      this._save();
+    }
+    return run.mapSeed;
+  },
+  planJoueurs(id) {
+    const run = this.trouver(id);
+    return run
+      ? MapGen.buildJoueurs({ siteType: run.siteType, seed: this._graine(run), lieu: run.lieu || "" })
+      : "";
+  },
+
   /** « Ambiance du lieu » — génère une IMAGE D'AMBIANCE (plan large, ressenti :
       lumière, matière, atmosphère) du lieu du topos via Pollinations et la
       stocke sur le topos (`planUrl`, clé conservée — sémantique nouvelle). La
@@ -595,15 +620,11 @@ export const RunGen = {
   showMap(runId) {
     const run = this.trouver(runId);
     if (!run) return;
-    if (!run.mapSeed) {
-      run.mapSeed = Utils.uid();
-      this._save();
-    }
     const accent =
       (App.editionModule && App.editionModule.mapAccent) || "#35e0e6";
     const svg = MapGen.build({
       siteType: run.siteType,
-      seed: run.mapSeed,
+      seed: this._graine(run),
       accent,
       title: run.lieu || "Plan du lieu",
       subtitle: [run.type, run.client].filter(Boolean).join(" · "),

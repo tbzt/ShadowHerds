@@ -215,22 +215,56 @@ function buildModel(siteKey, seedStr) {
 /* ---- Rendu SVG ---- */
 function px(c, r) { return [OX + c * CELL, OY + r * CELL]; }
 
-function swing(o, r, c, dir, DW) {
+function swing(o, r, c, dir, DW, encre) {
   if (o === "V") {
     const x = OX + (c + 1) * CELL, y0 = OY + r * CELL + 3, y1 = OY + (r + 1) * CELL - 3, dx = dir;
-    return `<path d="M ${x} ${y1} A ${DW} ${DW} 0 0 ${dir > 0 ? 0 : 1} ${x + dx * DW} ${y0}" fill="none" stroke="${PAL.door}" stroke-width="1"/><line x1="${x}" y1="${y1}" x2="${x + dx * DW}" y2="${y1}" stroke="${PAL.door}" stroke-width="1.5"/>`;
+    return `<path d="M ${x} ${y1} A ${DW} ${DW} 0 0 ${dir > 0 ? 0 : 1} ${x + dx * DW} ${y0}" fill="none" stroke="${encre}" stroke-width="1"/><line x1="${x}" y1="${y1}" x2="${x + dx * DW}" y2="${y1}" stroke="${encre}" stroke-width="1.5"/>`;
   }
   const y = OY + (r + 1) * CELL, x0 = OX + c * CELL + 3, x1 = OX + (c + 1) * CELL - 3, dy = dir;
-  return `<path d="M ${x1} ${y} A ${DW} ${DW} 0 0 ${dir > 0 ? 1 : 0} ${x0} ${y + dy * DW}" fill="none" stroke="${PAL.door}" stroke-width="1"/><line x1="${x1}" y1="${y}" x2="${x1}" y2="${y + dy * DW}" stroke="${PAL.door}" stroke-width="1.5"/>`;
+  return `<path d="M ${x1} ${y} A ${DW} ${DW} 0 0 ${dir > 0 ? 1 : 0} ${x0} ${y + dy * DW}" fill="none" stroke="${encre}" stroke-width="1"/><line x1="${x1}" y1="${y}" x2="${x1}" y2="${y + dy * DW}" stroke="${encre}" stroke-width="1.5"/>`;
 }
 
 function esc(x) {
   return String(x).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 }
 
-function renderSVG(M, accent, title, subtitle) {
-  const g = M.grid, W = 680, H = 470, cartY = OY + ROWS * CELL + 10, DW = CELL - 6;
+/* Murs et portes du modèle, communs aux deux rendus. `encre` = celle des portes. */
+function murs(M, encre) {
+  const g = M.grid, DW = CELL - 6;
   const at = (r, c) => (r < 0 || r >= ROWS || c < 0 || c >= COLS ? VOID : g[r][c]);
+  let ext = "", extAcc = "", inner = "", swings = "";
+  for (let r = 0; r < ROWS; r++) { for (let c = -1; c < COLS; c++) { const L = at(r, c), R = at(r, c + 1); if (L === VOID && R === VOID) continue; const x = OX + (c + 1) * CELL, y0 = OY + r * CELL, y1 = OY + (r + 1) * CELL;
+    if ((L === VOID) !== (R === VOID)) { if (M.entrance.type === "V" && M.entrance.r === r && (M.entrance.c === c || (M.entrance.c < 0 && c === -1))) continue;
+      ext += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}"/>`; const off = (R !== VOID ? 1 : -1) * 3; extAcc += `<line x1="${x + off}" y1="${y0}" x2="${x + off}" y2="${y1}"/>`;
+    } else if (L !== R) { if (M.doors.has("V:" + r + ":" + c)) swings += swing("V", r, c, R === CORR ? 1 : L === CORR ? -1 : 1, DW, encre); else inner += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}"/>`; }
+  } }
+  for (let c = 0; c < COLS; c++) { for (let r = -1; r < ROWS; r++) { const T = at(r, c), B = at(r + 1, c); if (T === VOID && B === VOID) continue; const y = OY + (r + 1) * CELL, x0 = OX + c * CELL, x1 = OX + (c + 1) * CELL;
+    if ((T === VOID) !== (B === VOID)) { if (M.entrance.type === "H" && M.entrance.c === c && (M.entrance.r === r || (M.entrance.r < 0 && r === -1))) continue;
+      ext += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"/>`; const off = (B !== VOID ? 1 : -1) * 3; extAcc += `<line x1="${x0}" y1="${y + off}" x2="${x1}" y2="${y + off}"/>`;
+    } else if (T !== B) { if (M.doors.has("H:" + r + ":" + c)) swings += swing("H", r, c, B === CORR ? 1 : T === CORR ? -1 : 1, DW, encre); else inner += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"/>`; }
+  } }
+  return { ext, extAcc, inner, swings };
+}
+
+/* Le plan des JOUEURS (briefing) : même géométrie, à l'encre noire sur papier.
+   Il ne garde que ce qu'on voit d'un plan volé : murs, portes, entrée, échelle.
+   Pas de nom de pièce ni de mobilier — chez `corpo`, `entrepot` ou `residence`,
+   la salle visée est la seule de son genre : la nommer suffit à la désigner. */
+function renderJoueurs(M) {
+  const W = COLS * CELL + 2 * OX, H = ROWS * CELL + 2 * OY + 22, INK = "#111";
+  const { ext, inner, swings } = murs(M, "#555");
+  let s = `<svg class="b-plan" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan du lieu" font-family="Inter,system-ui,sans-serif">`;
+  s += `<g stroke="${INK}" stroke-width="2" stroke-linecap="square">${inner}</g><g>${swings}</g><g stroke="${INK}" stroke-width="5" stroke-linecap="square">${ext}</g>`;
+  const e = M.entrance, V = e.type === "V";
+  const x = V ? OX : OX + (e.c + 0.5) * CELL, y = V ? OY + (e.r + 0.5) * CELL : OY;
+  s += `<path d="${V ? `M${x - 12} ${y - 7}l12 7l-12 7z` : `M${x - 7} ${y - 12}l7 12l7 -12z`}" fill="${INK}"/>`;
+  const by = OY + ROWS * CELL + 20;
+  s += `<path d="M${OX} ${by - 4}v8M${OX} ${by}h72M${OX + 72} ${by - 4}v8" fill="none" stroke="${INK}" stroke-width="1.5"/><text x="${OX + 80}" y="${by + 6}" fill="${INK}" font-size="17">6 m environ</text><path d="M${W - OX - 78} ${by - 7}l12 7l-12 7z" fill="${INK}"/><text x="${W - OX}" y="${by + 6}" text-anchor="end" fill="${INK}" font-size="17">Entrée</text></svg>`;
+  return s;
+}
+
+function renderSVG(M, accent, title, subtitle) {
+  const g = M.grid, W = 680, H = 470, cartY = OY + ROWS * CELL + 10;
   const sub = subtitle || M.site.label;
   let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" font-family="system-ui,sans-serif"><title>Plan tactique — ${esc(title || "lieu")}</title><desc>Plan de bâtiment procédural : couloir, pièces, portes, grille tactique.</desc>`;
   s += `<defs><marker id="mapgen-arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="${PAL.entry}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
@@ -244,17 +278,7 @@ function renderSVG(M, accent, title, subtitle) {
   s += `</g>`;
   if (M.notch) { const [nx, ny] = px(M.notch.c0, M.notch.r0); s += `<rect x="${nx}" y="${ny}" width="${(M.notch.c1 - M.notch.c0 + 1) * CELL}" height="${(M.notch.r1 - M.notch.r0 + 1) * CELL}" fill="${PAL.outside}"/>`; }
   M.rooms.forEach((rm) => { const [x, y] = px(rm.c0, rm.r0); const f = { x: x + 5, y: y + 20, w: (rm.c1 - rm.c0 + 1) * CELL - 10, h: (rm.r1 - rm.r0 + 1) * CELL - 26 }; if (f.w > 18 && f.h > 18 && FURN[rm.kind]) s += FURN[rm.kind](f, Utils.seededRandom(rm.idx * 2654435761)); });
-  let ext = "", extAcc = "", inner = "", swings = "";
-  for (let r = 0; r < ROWS; r++) { for (let c = -1; c < COLS; c++) { const L = at(r, c), R = at(r, c + 1); if (L === VOID && R === VOID) continue; const x = OX + (c + 1) * CELL, y0 = OY + r * CELL, y1 = OY + (r + 1) * CELL;
-    if ((L === VOID) !== (R === VOID)) { if (M.entrance.type === "V" && M.entrance.r === r && (M.entrance.c === c || (M.entrance.c < 0 && c === -1))) continue;
-      ext += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}"/>`; const off = (R !== VOID ? 1 : -1) * 3; extAcc += `<line x1="${x + off}" y1="${y0}" x2="${x + off}" y2="${y1}"/>`;
-    } else if (L !== R) { if (M.doors.has("V:" + r + ":" + c)) swings += swing("V", r, c, R === CORR ? 1 : L === CORR ? -1 : 1, DW); else inner += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}"/>`; }
-  } }
-  for (let c = 0; c < COLS; c++) { for (let r = -1; r < ROWS; r++) { const T = at(r, c), B = at(r + 1, c); if (T === VOID && B === VOID) continue; const y = OY + (r + 1) * CELL, x0 = OX + c * CELL, x1 = OX + (c + 1) * CELL;
-    if ((T === VOID) !== (B === VOID)) { if (M.entrance.type === "H" && M.entrance.c === c && (M.entrance.r === r || (M.entrance.r < 0 && r === -1))) continue;
-      ext += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"/>`; const off = (B !== VOID ? 1 : -1) * 3; extAcc += `<line x1="${x0}" y1="${y + off}" x2="${x1}" y2="${y + off}"/>`;
-    } else if (T !== B) { if (M.doors.has("H:" + r + ":" + c)) swings += swing("H", r, c, B === CORR ? 1 : T === CORR ? -1 : 1, DW); else inner += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"/>`; }
-  } }
+  const { ext, extAcc, inner, swings } = murs(M, PAL.door);
   s += `<g stroke="${PAL.wall}" stroke-width="2.5" stroke-linecap="square">${inner}</g>`;
   s += `<g>${swings}</g>`;
   s += `<g stroke="${PAL.wall}" stroke-width="6" stroke-linecap="square">${ext}</g>`;
@@ -297,6 +321,13 @@ export const MapGen = {
     const key = siteKeyFor(siteType, lieu);
     const M = buildModel(key, key + "#" + seed);
     return renderSVG(M, accent, title, subtitle);
+  },
+
+  /** Le même plan, tel que les joueurs peuvent le voir (`renderJoueurs`). Ne
+      prend AUCUN texte : ce qui n'entre pas ne peut pas fuir. */
+  buildJoueurs({ siteType, seed, lieu = "" } = {}) {
+    const key = siteKeyFor(siteType, lieu);
+    return renderJoueurs(buildModel(key, key + "#" + seed));
   },
 
   /** Enveloppe un SVG en data URL (affichable dans un <img>, exportable). */

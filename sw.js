@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.238.0";
-const EMPREINTE = "3157b8f2ba391113";
+const APP = "1.239.0";
+const EMPREINTE = "645a872e20df4094";
 const FICHIERS = [
   "assets/fonts/chakra-petch-400.woff2",
   "assets/fonts/chakra-petch-500.woff2",
@@ -75,6 +75,7 @@ const FICHIERS = [
   "css/base/toast.css",
   "css/base/topbar.css",
   "css/base/tour.css",
+  "css/briefing.css",
   "css/fonts.css",
   "css/print.css",
   "css/theme-anarchy.css",
@@ -166,6 +167,7 @@ const FICHIERS = [
   "js/rules/ammo.js",
   "js/rules/anarchyatouts.js",
   "js/rules/bonusengine.js",
+  "js/rules/briefing.js",
   "js/rules/campaign.js",
   "js/rules/cardzones.js",
   "js/rules/chase.js",
@@ -260,6 +262,7 @@ const FICHIERS = [
   "js/widgets/kit/singleselect.js",
   "js/widgets/kit/tagpicker.js",
   "js/widgets/kit/ui.js",
+  "js/widgets/play/briefingpanel.js",
   "js/widgets/play/chaserenderer.js",
   "js/widgets/play/contactcreate.js",
   "js/widgets/play/contactedit.js",

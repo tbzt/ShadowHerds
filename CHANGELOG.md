@@ -10,6 +10,25 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.239.0] — 2026-12-24
+
+### Ajouté
+
+- **Un briefing pour les joueurs**, depuis la Commande d'un run. Chaque champ est
+  « Joueurs » ou « MJ », et tout reste au MJ tant que vous ne l'ouvrez pas. Un mot libre
+  leur est adressé ; les PNJ du casting s'ouvrent un par un.
+- **Une page A4 à imprimer, ou un fichier à envoyer.** L'aperçu montre exactement ce qui
+  part. Ce qui est au MJ n'est pas dans le fichier : au plus une barre, toujours de la
+  même longueur, et ces barres se retirent.
+- **Le plan du lieu existe en version joueurs** : murs, portes et entrée, sans la salle
+  visée ni le nom des pièces.
+- « Éditer le topos » signale les champs que les joueurs lisent.
+
+### Corrigé
+
+- Dans Jouer, « Éditer », « Plan tactique » et « Générer la trame » répondent de nouveau
+  après un rechargement de la page. La Commande se met à jour dès l'enregistrement.
+
 ## [1.238.0] — 2026-12-24
 
 ### Ajouté

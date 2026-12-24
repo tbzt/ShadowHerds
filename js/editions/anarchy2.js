@@ -31,6 +31,8 @@ export const EditionAnarchy2 = {
   label: "Anarchy 2e",
   // Accent DA lu par le générateur de plan de lieu (MapGen) — liseré + objectif.
   mapAccent: "#f0a63a",
+  // Fontes embarquées dans le briefing joueurs (css/briefing.css, `data-ed`).
+  briefingFontes: ["inter-400", "saira-condensed-600", "permanent-marker-400"],
   badgeLabel: "ANARCHY 2E",
   isWip: false,
 

@@ -72,3 +72,106 @@
    règle border-color/color:accent — remplacé par .status.is-accent (même
    couleur, spécificité supérieure à .run-state-badge donc l'override tient
    toujours). Composé dans le HTML : runrenderer.js:98. */
+
+/* ============================================================
+   BRIEFING — le panneau du MJ (la page elle-même : css/briefing.css)
+   ============================================================ */
+.brief-modal {
+  width: min(1240px, 96vw);
+  display: flex;
+  flex-direction: column;
+}
+.brief-corps {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: var(--sp-5);
+  padding: var(--sp-4) 1.25rem;
+}
+.brief-note,
+.brief-alerte {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.brief-alerte {
+  color: var(--text);
+}
+.brief-reglages .dialog-input {
+  margin: var(--sp-1) 0 var(--sp-3);
+}
+.brief-ligne {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--border);
+}
+.brief-ligne > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.brief-nom,
+.brief-valeur {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.brief-valeur {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.brief-t {
+  margin: var(--sp-5) 0 var(--sp-2);
+  font-size: var(--fs-md);
+}
+.brief-choix {
+  display: flex;
+  gap: var(--sp-1);
+}
+.brief-choix > .chip {
+  min-height: var(--hit-min);
+  padding: 3px var(--sp-3);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+}
+.brief-choix > .chip:not(.is-active) {
+  background: transparent;
+  color: var(--text-dim);
+}
+/* Le caviardage, côté MJ : une marque en tête, et le texte reste lisible. La
+   marque prend le motif de l'édition (`--cav-marque`), celui de sa barre. */
+.cav::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 0.9em;
+  margin-right: 6px;
+  vertical-align: -0.08em;
+  background: var(--cav-marque, var(--text-dim));
+}
+.te-ouvert {
+  color: var(--text);
+}
+/* La feuille est rendue à sa taille réelle, puis réduite à sa colonne. */
+.brief-feuille {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+}
+.brief-feuille > iframe {
+  width: 794px;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .brief-corps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (pointer: coarse) {
+  .brief-choix > .chip {
+    min-height: var(--hit-cozy);
+  }
+}

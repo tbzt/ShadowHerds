@@ -267,6 +267,7 @@
 
 /* ---- L'ombre du vivant : la chemise de dossier, coin corné ---- */
 [data-edition="sr5"] {
+  --cav-marque: var(--accent2-ink);
   --vif-ombre: #8b1a1a;
   --vif-decalage: translate(0, 8px);
   --vif-forme: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 10px));

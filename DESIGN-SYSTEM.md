@@ -526,8 +526,9 @@ et final.
 > **La ligne de liste quitte le niveau 2** : un filet la sépare, `--bg-raised` revient à
 > l'objet en main. En service : les scènes de Jouer.
 >
-> **Validé, pas encore dans le code** — le caviardage : lisible côté MJ, avec une marque
-> en tête ; côté joueurs, une barre de longueur fixe, et le texte n'est pas transmis.
+> **Le caviardage (1.239.0)** : lisible côté MJ, avec une marque en tête (`.cav`, motif
+> `--cav-marque` du thème) ; côté joueurs, une barre de longueur fixe, et le texte n'est
+> pas transmis. Voir § 5.1 quater.
 
 *Pourquoi le repos est plat* : sur fond sombre, une ombre noire ne détache
 rien — elle salit. Le figure/fond se fait par la **luminance**. Votre
@@ -816,6 +817,19 @@ dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
   qui est au centre, la marge montre le reste. Tout nouveau tirage passe par `_adopter`.
 - **Un verrou se déclare une fois** (`Gen._champsVerrou`) : sa lecture sur la fiche est la
   valeur que `edition.generate` attend, sans test d'édition.
+
+### 5.1 quater Donner aux joueurs (1.239.0)
+
+- **Fermé par défaut, et fermé veut dire absent.** `Briefing.vue()` est la seule porte
+  entre un topos et la page : elle ne recopie que l'ouvert. On ne masque jamais un texte
+  MJ en CSS dans un document qui sort.
+- **Un champ s'ouvre en entier ou pas.** Pour en dire une partie, il y a le mot aux joueurs.
+- **Ce qui manque ne parle pas.** Barre de longueur fixe, étiquette neutre (« À savoir »,
+  pas « Complication »). Une note du MJ ou un PNJ fermé ne laisse aucune trace : une barre
+  en donnerait le nombre. Même règle pour le plan (`MapGen.buildJoueurs`) : sans nom de
+  pièce, parce que la salle visée est souvent seule de son genre.
+- **Une seule page** (`Briefing.page` + `css/briefing.css`) pour l'aperçu, l'impression et
+  le fichier. Lisible en gris : l'édition se reconnaît à la forme de la barre et du filet.
 
 ### 5.2 Pile et grappe
 

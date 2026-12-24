@@ -42,6 +42,8 @@ export const EditionAnarchy1 = {
   label: "Anarchy 1re",
   // Accent DA lu par le générateur de plan de lieu (MapGen) — liseré + objectif.
   mapAccent: "#3d9be0",
+  // Fontes embarquées dans le briefing joueurs (css/briefing.css, `data-ed`).
+  briefingFontes: ["inter-400", "share-tech-mono-400"],
   badgeLabel: "ANARCHY 1RE",
   isWip: false,
   useMetavariants: true,

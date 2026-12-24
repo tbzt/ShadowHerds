@@ -856,6 +856,12 @@ export const TourSteps = {
       body: "Au-dessus de la fiche tirée, touchez ce que vous voulez garder, puis « Relancer ». Les tirages précédents restent en marge. Dans Ombres portées, les noms sont entiers et les filtres tiennent dans un seul bouton.",
       try: "tirez un PNJ, gardez son nom et relancez.",
     },
+    {
+      id: "wn-briefing", anchor: "nav-play", tours: ["whatsnew"], since: "1.239.0", fallback: "center",
+      title: "Un briefing à donner aux joueurs",
+      body: "Dans la Commande d'un run, « Briefing » prépare une page à imprimer ou un fichier à envoyer. Tout reste au MJ tant que vous ne l'ouvrez pas, et ce que vous gardez n'est pas dans le fichier.",
+      try: "ouvrez le lieu et la paie, puis regardez l'aperçu.",
+    },
   ],
 };
 

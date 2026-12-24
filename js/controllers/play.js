@@ -12,6 +12,7 @@
    (si vivante/rangée), Focus (→ hub filtré), Voir le topos (prep).
    Délégation `data-action` (aucun onclick), neutre par édition.
    ============================================================ */
+import { BriefingPanel } from "../widgets/play/briefingpanel.js";
 import { CardPeek } from "../widgets/card/cardpeek.js";
 import { Debrief } from "./debrief.js";
 import { Dialog } from "../widgets/kit/dialog.js";
@@ -213,6 +214,9 @@ export const Play = {
           // VIS-8 étape 3 — éditer le topos SANS quitter Jouer. Délégué à
           // ToposEdit (propriétaire du formulaire de topos). `data-id` = topos.
           ToposEdit.open(el.dataset.id);
+          break;
+        case "play-briefing":
+          this._ouvrirBriefing(el.dataset.id);
           break;
         case "play-trame-generate":
           // Générer une trame jouable depuis le topos (scènes, horloges, front,
@@ -1242,6 +1246,7 @@ export const Play = {
   _prepActionsHtml(t, runId) {
     const btns = [
       `<button class="btn-secondary btn-small" data-action="play-topos-edit" data-id="${t.id}" title="Éditer le topos (objectif, complication, mandant, lieu, paie)">✎ Éditer</button>`,
+      `<button class="btn-secondary btn-small" data-action="play-briefing" data-id="${t.id}" title="Choisir ce que les joueurs lisent, puis l'imprimer ou l'enregistrer">▤ Briefing</button>`,
     ];
     if (t.securityProfile && !this._runHasTrame(runId))
       btns.push(
@@ -1260,6 +1265,34 @@ export const Play = {
         );
     }
     return `<div class="cluster play-prep-actions">${btns.join("")}</div>`;
+  },
+
+  /** Le briefing joueurs du topos : Jouer réunit ce que le panneau ne connaît
+      pas (nom du run, campagne, casting) ; RunGen persiste. Casting : les PNJ
+      et contacts, jamais les PJ ni les serveurs. */
+  _ouvrirBriefing(id) {
+    const topos = RunGen.trouver(id);
+    if (!topos) return;
+    const run = Dossiers.get(topos.dossierId);
+    const parent = run && run.parentId ? Dossiers.get(run.parentId) : null;
+    const cote = Dossiers.coteOf(topos.dossierId);
+    const gens = [...this._inheritedConvokes(topos.dossierId), ...Dossiers.convokesOf(topos.dossierId).filter(Boolean)]
+      .filter((c) => c.ref === "entity" && ["pnj", "contact"].includes(PnjLookup.locate(c.id)?.type))
+      .map((c) => ({ id: c.id, nom: this._castNom(c) }));
+    BriefingPanel.open({
+      topos,
+      gens,
+      contexte: {
+        titre: run ? run.name : "",
+        campagne: parent && parent.kind === "campaign" ? parent.name : "",
+        cote: cote ? cote.text : "",
+        plan: !!topos.planUtile,
+      },
+      planSvg: () => RunGen.planJoueurs(id),
+      edition: App.editionModule.id,
+      fontes: App.editionModule.briefingFontes,
+      onChange: (reglages) => RunGen.setBriefing(id, reglages),
+    });
   },
 
   /** Le run a-t-il déjà une trame liée ? (`ScenarioStore.byRun` sur le

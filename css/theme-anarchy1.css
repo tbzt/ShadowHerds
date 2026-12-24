@@ -250,6 +250,7 @@
 
 /* ---- L'ombre du vivant : le filet or, décalé à gauche ---- */
 [data-edition="anarchy1"] {
+  --cav-marque: radial-gradient(circle, var(--accent2-ink) 1.2px, transparent 1.5px) 0 0 / 4px 4px;
   --vif-ombre: #c89a2e;
   --vif-decalage: translate(-6px, 6px);
   --vif-forme: none;

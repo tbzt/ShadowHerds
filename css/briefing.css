@@ -1,0 +1,205 @@
+/* ============================================================
+   BRIEFING — la page A4 des joueurs. Feuille AUTONOME : elle n'est pas
+   liée par index.html, BriefingPanel l'embarque dans le fichier (aperçu,
+   impression, partage). Elle ne voit donc aucun jeton de l'app.
+
+   Encre noire sur blanc ; la couleur du livre ne porte qu'un filet, et rien
+   ne se perd en noir et blanc. Chaque édition a sa barre de caviardage,
+   reconnaissable à la FORME, pas à la teinte.
+   ============================================================ */
+:root {
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  --livre: #111;
+  --titre: Inter, system-ui, sans-serif;
+  margin: 0;
+  background: #fff;
+  color: #111;
+  font: 15px/1.6 Inter, system-ui, sans-serif;
+}
+.b-page {
+  max-width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 14mm 17mm;
+  overflow-wrap: anywhere;
+}
+.b-haut {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 26px;
+  color: #555;
+}
+.b-cote {
+  font-family: var(--titre);
+  color: #111;
+  padding: 1px 9px;
+}
+h1 {
+  font: 600 38px/1.15 var(--titre);
+  margin: 0 0 22px;
+  padding-bottom: 14px;
+}
+h2 {
+  font: 600 20px/1.3 var(--titre);
+  margin: 0 0 8px;
+}
+p {
+  margin: 0 0 20px;
+}
+.b-mot {
+  white-space: pre-line;
+}
+.b-objectif {
+  font-size: 17px;
+}
+dl {
+  margin: 0 0 26px;
+}
+dl > div {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 0 20px;
+  margin-bottom: 11px;
+  break-inside: avoid;
+}
+dt {
+  color: #555;
+}
+dd {
+  margin: 0;
+}
+section {
+  break-inside: avoid;
+  margin-bottom: 22px;
+}
+.b-plan {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+}
+.b-page > :last-child,
+.b-page > :last-child > :last-child {
+  margin-bottom: 0;
+}
+
+/* La barre : une longueur, toujours la même. */
+.b-barre {
+  display: inline-block;
+  width: 230px;
+  max-width: 100%;
+  height: 1.25em;
+  vertical-align: -0.28em;
+  background: #111;
+}
+
+/* ---- SR5 : marqueur noir, filet double ---- */
+[data-ed="sr5"] {
+  --livre: #8b1a1a;
+  --titre: Oswald, sans-serif;
+}
+[data-ed="sr5"] h1 {
+  border-bottom: 5px double var(--livre);
+}
+[data-ed="sr5"] .b-cote {
+  border: 3px double var(--livre);
+}
+
+/* ---- SR6 : bloc de données verrouillé ---- */
+[data-ed="sr6"] {
+  --livre: #980068;
+  --titre: "Chakra Petch", sans-serif;
+}
+[data-ed="sr6"] h1 {
+  border-bottom: 2px solid var(--livre);
+}
+[data-ed="sr6"] .b-cote {
+  border-bottom: 2px solid var(--livre);
+}
+[data-ed="sr6"] .b-barre {
+  border: 1.5px solid #111;
+  background: repeating-linear-gradient(135deg, #111 0 3px, #fff 3px 6px);
+}
+
+/* ---- Anarchy 1 : trame de points ---- */
+[data-ed="anarchy1"] {
+  --livre: #00548b;
+  --titre: "Share Tech Mono", monospace;
+}
+[data-ed="anarchy1"] h1 {
+  font-weight: 400;
+  border-bottom: 3px dotted var(--livre);
+}
+[data-ed="anarchy1"] h2 {
+  font-weight: 400;
+}
+[data-ed="anarchy1"] .b-cote {
+  padding: 0;
+}
+[data-ed="anarchy1"] .b-cote::before,
+[data-ed="anarchy1"] .b-cote::after {
+  content: "—";
+  margin: 0 6px;
+  color: var(--livre);
+}
+[data-ed="anarchy1"] .b-barre {
+  background: radial-gradient(circle, #111 1.7px, transparent 2px) 0 0 / 4.5px 4.5px;
+}
+
+/* ---- Anarchy 2 : ruban adhésif, titre au marqueur ---- */
+[data-ed="anarchy2"] {
+  --titre: "Saira Condensed", sans-serif;
+}
+[data-ed="anarchy2"] h1 {
+  font-family: "Permanent Marker", cursive;
+  font-weight: 400;
+  border-bottom: 6px solid #111;
+}
+[data-ed="anarchy2"] .b-cote {
+  background: #111;
+  color: #fff;
+}
+[data-ed="anarchy2"] .b-barre {
+  background: #cfcfcf;
+  border-block: 1px solid #777;
+  transform: rotate(-0.6deg);
+}
+
+/* Lu au téléphone : une colonne. */
+@media screen and (max-width: 600px) {
+  .b-page {
+    padding: 20px 18px;
+    min-height: 0;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  dl > div {
+    display: block;
+  }
+}
+
+/* Mêmes marges que l'aperçu, portées par la page : une seconde feuille, s'il
+   en faut une, garde son bord blanc. */
+@page {
+  size: A4;
+  margin: 14mm 17mm;
+}
+@media print {
+  .b-page {
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+  }
+  body,
+  body * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

@@ -354,6 +354,7 @@
 
 /* ---- L'ombre du vivant : le papier déchiré ---- */
 [data-edition^="anarchy"] {
+  --cav-marque: linear-gradient(100deg, transparent 18%, var(--text-dim) 18% 82%, transparent 82%);
   --vif-ombre: #a35200;
   --vif-decalage: translate(9px, 9px) rotate(0.4deg);
   --vif-forme: polygon(0 3px, 18% 0, 47% 2px, 76% 0, 100% 4px, calc(100% - 3px) 48%, 100% 100%, 71% calc(100% - 3px), 38% 100%, 12% calc(100% - 2px), 3px 100%, 0 55%);

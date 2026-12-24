@@ -70,6 +70,8 @@ export const EditionSR5 = {
   // Accent DA lu par le générateur de plan de lieu (MapGen) — liseré + objectif.
   // Le corps du plan reste blueprint sombre ; seul cet accent teinte la scène.
   mapAccent: "#e0464f",
+  // Fontes embarquées dans le briefing joueurs (css/briefing.css, `data-ed`).
+  briefingFontes: ["inter-400", "oswald-400"],
   badgeLabel: "SR5",
   useMetavariants: true,
 

@@ -15,6 +15,7 @@
    génération. Conséquence assumée : un topos édité à la main garde le
    casting de sa génération d'origine, et un topos vierge n'en a pas.
    ============================================================ */
+import { Briefing } from "../../rules/briefing.js";
 import { FocusTrap } from "../kit/focustrap.js";
 
 export const ToposEdit = {
@@ -97,23 +98,27 @@ export const ToposEdit = {
     });
   },
 
-  _field(id, label, value, textarea = false) {
+  _field(id, label, value, ouvert, textarea = false) {
     const esc = CardRenderer._esc;
     const control = textarea
       ? `<textarea id="${id}" class="dialog-input" rows="2">${esc(value || "")}</textarea>`
       : `<input type="text" id="${id}" class="dialog-input" value="${esc(value || "")}" autocomplete="off">`;
-    return `<label class="dialog-label" for="${id}">${label}</label>${control}`;
+    // Ouvert dans le briefing : on le dit AVANT que le MJ y écrive un secret.
+    const lu = ouvert ? ` <span class="te-ouvert">lu par les joueurs</span>` : "";
+    return `<label class="dialog-label" for="${id}">${label}${lu}</label>${control}`;
   },
 
   _form(t) {
+    const { ouverts } = Briefing.reglages(t);
+    const lu = (cle) => ouverts.includes(cle);
     return `<div class="topos-form">
-      ${this._field("te-type", "Objectif", t.type)}
-      ${this._field("te-client", "Mandant", t.client)}
-      ${this._field("te-lieu", "Lieu", t.lieu)}
-      ${this._field("te-complication", "Complication", t.complication, true)}
-      ${this._field("te-objectif2", "Objectif secondaire", t.objectif2)}
-      ${this._field("te-payment", "Paiement", t.payment)}
-      ${this._field("te-difficulte", "Difficulté", t.difficulte)}
+      ${this._field("te-type", "Objectif", t.type, lu("type"))}
+      ${this._field("te-client", "Mandant", t.client, lu("client"))}
+      ${this._field("te-lieu", "Lieu", t.lieu, lu("lieu"))}
+      ${this._field("te-complication", "Complication", t.complication, lu("complication"), true)}
+      ${this._field("te-objectif2", "Objectif secondaire", t.objectif2, lu("objectif2"))}
+      ${this._field("te-payment", "Paiement", t.payment, lu("payment"))}
+      ${this._field("te-difficulte", "Difficulté", t.difficulte, lu("difficulte"))}
     </div>`;
   },
 

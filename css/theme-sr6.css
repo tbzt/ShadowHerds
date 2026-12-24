@@ -287,6 +287,7 @@
 
 /* ---- L'ombre du vivant : le panneau à coin coupé ---- */
 [data-edition="sr6"] {
+  --cav-marque: repeating-linear-gradient(135deg, var(--accent2-ink) 0 2px, transparent 2px 5px);
   --vif-ombre: #e24fa8;
   --vif-decalage: translate(8px, 8px);
   --vif-forme: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);

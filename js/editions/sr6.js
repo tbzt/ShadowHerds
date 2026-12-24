@@ -57,6 +57,8 @@ export const EditionSR6 = {
   label: "Shadowrun 6e",
   // Accent DA lu par le générateur de plan de lieu (MapGen) — liseré + objectif.
   mapAccent: "#d64bd6",
+  // Fontes embarquées dans le briefing joueurs (css/briefing.css, `data-ed`).
+  briefingFontes: ["inter-400", "chakra-petch-600"],
   badgeLabel: "SR6",
   useMetavariants: true,
 

@@ -259,6 +259,7 @@ rendu**. Il ne génère rien lui-même et ne dessine pas de HTML directement.
 | `settings.js` | `Settings` | Paramètres par édition, via `Storage`. |
 | `backup.js` | `Backup` | Export / import global (toutes éditions) dans un JSON. |
 | `sync.js` | `Sync` | Sauvegarde synchronisée sur stockage utilisateur (Gist / WebDAV). Réutilise `Backup`. |
+| `briefing.js` (rules) · `briefingpanel.js` (widgets/play) | `Briefing` · `BriefingPanel` | Briefing joueurs : tri de ce qui est ouvert et page autonome ; panneau du MJ (réglages, aperçu, impression, fichier). |
 | `printsheet.js` | `PrintSheet` | Contrôleur **neutre** d'impression (le savoir « à quoi ressemble une fiche » vit dans l'édition). |
 | `foundryexport.js` | `FoundryExport` | Contrôleur **neutre** d'export Foundry (délègue à `editionModule.foundryExport`). |
 | `foundryimport.js` | `FoundryImport` | Contrôleur **neutre** d'import Foundry (miroir de l'export). |
