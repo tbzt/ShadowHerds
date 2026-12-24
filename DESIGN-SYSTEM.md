@@ -803,6 +803,20 @@ dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
 - **Ce qui dort tient sur une ligne.** Une CI en réserve est un `<details>` ; déployée ou
   détruite, elle est entière.
 
+### 5.1 ter Retrouver et tirer (1.238.0)
+
+- **La première fiche avant 300 px sur ordinateur, 400 px au téléphone.** Tout ce qui
+  s'ajoute au-dessus se paie : un outil occasionnel va dans ⋯, un rappel tient sur la
+  ligne du titre.
+- **On montre les filtres qui jouent, pas ceux qui existent.** Le panneau est replié ; les
+  actifs tiennent sur une ligne (`#hub-actifs`), chacun retirable, avec le compte.
+- **Ordre de cession d'une ligne d'annuaire** : le métier cède, jamais le nom ni les
+  réserves. Une jauge pleine ne se dessine pas.
+- **Un tirage ne chasse pas le précédent.** `Gen.pool` garde tout ; `Gen._courant` dit ce
+  qui est au centre, la marge montre le reste. Tout nouveau tirage passe par `_adopter`.
+- **Un verrou se déclare une fois** (`Gen._champsVerrou`) : sa lecture sur la fiche est la
+  valeur que `edition.generate` attend, sans test d'édition.
+
 ### 5.2 Pile et grappe
 
 Deux mises en page couvrent la quasi-totalité des besoins. Les nommer évite

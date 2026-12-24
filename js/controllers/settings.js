@@ -594,7 +594,7 @@ export const Settings = {
     });
     if (!ok) return;
     Storage.clearEdition();
-    document.getElementById("gen-zone-single").innerHTML = "";
+    Gen.vider();
     Backup._reloadActive();
     toast("Atomisé. Table rase.");
     Sync.pushWipe();
@@ -614,7 +614,7 @@ export const Settings = {
     });
     if (!ok) return;
     Storage.clearAll();
-    document.getElementById("gen-zone-single").innerHTML = "";
+    Gen.vider();
     Backup._reloadActive();
     toast("Remise à zéro globale effectuée.");
     Sync.pushWipe();

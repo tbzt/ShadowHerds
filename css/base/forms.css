@@ -375,6 +375,112 @@
     min-height: 44px;
   }
 }
+/* ---- L'atelier (lot 8) : la fiche au centre, les tirages en marge ---- */
+.gen-atelier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: var(--sp-5);
+  align-items: start;
+}
+.gen-atelier:has(> .gen-tirages[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.gen-centre {
+  gap: var(--sp-3);
+  min-width: 0;
+}
+/* Un seul PNJ : une colonne de lecture, centrée. Une bande garde la grille. */
+.cards-zone.is-solo {
+  column-count: 1;
+}
+.cards-zone.is-solo,
+.gen-relance {
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+}
+.gen-relance {
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.gen-relance[hidden],
+.gen-tirages[hidden] {
+  display: none;
+}
+.gen-verrous {
+  gap: var(--sp-1);
+  flex: 1 1 0;
+  min-width: 0;
+}
+.gen-verrous-titre,
+.gen-tirages-titre {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.gen-verrous-titre {
+  margin-right: var(--sp-1);
+}
+.gen-tirages,
+.gen-tirages-liste {
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.gen-tirage {
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  padding: var(--sp-1) var(--sp-3);
+  background: var(--bg-raised);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gen-tirage:hover,
+.gen-tirage:focus-visible {
+  border-color: var(--accent);
+}
+.gen-tirage-nom {
+  font-weight: 600;
+}
+.gen-tirage-quoi {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+@media (max-width: 900px) {
+  .gen-atelier,
+  .gen-atelier:has(> .gen-tirages[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-3);
+  }
+  /* Au doigt : une rangée qui défile, au-dessus de la fiche (longue). */
+  .gen-tirages {
+    order: -1;
+    gap: var(--sp-1);
+  }
+  .gen-tirages-titre,
+  .gen-tirage-quoi {
+    display: none;
+  }
+  .gen-tirages-liste {
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .gen-tirage {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 220px;
+  }
+  .gen-tirages-liste > .btn-quiet {
+    flex: none;
+  }
+}
 /* #54 : le nombre à générer, variable de génération posée à côté de « Générer ». */
 .gen-count {
   flex-wrap: nowrap;

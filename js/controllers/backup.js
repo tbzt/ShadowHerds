@@ -381,7 +381,7 @@ export const Backup = {
     }
     // Pool de génération, éphémère (pas dans Backup.KEYS) mais doit suivre :
     // une remise à zéro ne doit pas laisser des PNJ générés en attente.
-    if (typeof Gen !== "undefined") Gen.pool = [];
+    if (typeof Gen !== "undefined") Gen.vider();
     // Dossiers (arbre de dossiers) : recharger la structure + rafraîchir la barre.
     if (typeof Dossiers !== "undefined" && Dossiers.load) Dossiers.load();
     if (typeof DossierBar !== "undefined" && DossierBar.refresh) DossierBar.refresh();

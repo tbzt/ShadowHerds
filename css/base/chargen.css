@@ -543,20 +543,29 @@
 /* Rappel de sauvegarde (F3, Hub) : même registre discret que le bandeau de
    reprise de brouillon (.cg-resume-banner) — pas de nouveau vocabulaire visuel. */
 .hub-save-reminder {
-  /* D10 : la phrase s'est allongée (elle dit « exporter », pas « sauvegarder »)
-     — en nowrap à 375px elle tombait en colonne d'un mot. Le bouton passe à
-     la ligne quand la place manque, la phrase garde une largeur de lecture. */
-  flex-wrap: wrap;
-  padding: 6px 10px;
-  margin: 0 0 var(--sp-3);
+  /* Une ligne, même à 375px : la phrase est courte, le reste est en info-bulle. */
+  flex-wrap: nowrap;
+  padding: 2px 10px;
+  margin: 0;
   border: 1px solid var(--accent2);
   border-radius: var(--radius);
   background: var(--glow);
   font-size: var(--fs-xs);
   color: var(--text-dim);
 }
+/* Sur la ligne du titre ; en dessous, pleine largeur, quand la place manque. */
+#hub-save-reminder {
+  margin-left: auto;
+  font-family: var(--font-body);
+  font-weight: 400;
+}
+@media (max-width: 640px) {
+  #hub-save-reminder:not(:empty) {
+    flex: 1 1 100%;
+  }
+}
 .hub-save-reminder span {
-  flex: 1 1 22ch;
+  flex: 1 1 auto;
 }
 .cg-narrative-field {
   gap: var(--sp-1);

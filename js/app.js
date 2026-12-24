@@ -21,7 +21,7 @@ export const App = {
       Storage (qui versionne les données) : celui-ci versionne la RELEASE.
       Lisible en console pour le support ; future base de la révision « Quoi
       de neuf » (chantier V9). Voir CONTRIBUTING.md § Versionner les schémas. */
-  VERSION: "1.237.0",
+  VERSION: "1.238.0",
 
   edition: "none",
   editionModule: null,
@@ -561,6 +561,7 @@ export const App = {
       case "generator":
         // A4-bis.3a (§4.1) : plus de barre « Dossier cible » — le PNJ généré
         // rejoint le Monde (bibliothèque), sans rangement de dossier.
+        Gen.initPanel(); // un tirage a pu entrer depuis un topos ou une scène
         break;
       case "contacts":
         ContactsBook.initGenPanel();
@@ -716,8 +717,7 @@ export const App = {
     this.edition = "none";
     this.editionModule = null;
 
-    document.getElementById("gen-zone-single").innerHTML = "";
-    Gen.pool = [];
+    Gen.vider();
   },
 };
 

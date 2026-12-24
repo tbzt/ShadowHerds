@@ -850,6 +850,12 @@ export const TourSteps = {
       title: "Tout le combat d'un coup d'œil",
       body: "Sur mobile, une réglette de jetons montre tout l'effectif au-dessus de la console. En Anarchy, sept combattants tiennent sur un écran d'ordinateur. Côté Matrice, une CI en réserve tient sur une ligne et s'ouvre d'un tap.",
     },
+    {
+      id: "wn-relancer", anchor: "gen-generate", panel: "generator", tours: ["whatsnew"], since: "1.238.0", fallback: "center",
+      title: "Gardez le nom, relancez le reste",
+      body: "Au-dessus de la fiche tirée, touchez ce que vous voulez garder, puis « Relancer ». Les tirages précédents restent en marge. Dans Ombres portées, les noms sont entiers et les filtres tiennent dans un seul bouton.",
+      try: "tirez un PNJ, gardez son nom et relancez.",
+    },
   ],
 };
 

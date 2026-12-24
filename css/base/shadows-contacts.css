@@ -178,9 +178,8 @@
   flex: 1 1 auto;
 }
 /* D3 : dossier vide → masque les actions qui n'ont rien sur quoi agir
-   (Combat + le menu ⋯ dont tous les items — Sélectionner/Imprimer/Foundry —
+   (le menu ⋯ dont tous les items — Sélectionner/Imprimer/Foundry —
    n'opèrent que sur un contenu). La recherche reste utile à vide. */
-#panel-shadows.hub-empty [data-action="encounter-open"],
 #panel-shadows.hub-empty .hub-toolbar-more {
   display: none;
 }
@@ -243,8 +242,52 @@
   gap: var(--sp-2) var(--sp-4);
   margin: var(--sp-3) 0 var(--sp-4);
 }
-.hub-facets:empty {
+.hub-facets[hidden],
+.hub-actifs[hidden] {
   display: none;
+}
+/* Barre du hub : outils, puis types. Sur grand écran tout tient sur une rangée. */
+.hub-toolbar > .btn-small {
+  flex: none;
+}
+.hub-toolbar > .hub-type-chips {
+  order: -1;
+}
+@media (max-width: 900px) {
+  .hub-toolbar {
+    gap: var(--sp-2);
+  }
+  .hub-toolbar > .hub-type-chips {
+    order: 1;
+    flex: 1 1 100%;
+  }
+}
+/* Filtres actifs : une ligne, les puces défilent si elles débordent. */
+.hub-actifs {
+  flex-wrap: nowrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+.hub-actifs-compte {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.hub-actifs-puces {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  gap: var(--sp-1);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.hub-actifs-puces > .chip,
+.hub-actifs > .btn-quiet {
+  flex: none;
+}
+#hub-sections {
+  margin-top: var(--sp-3);
 }
 .hub-facet-group {
   gap: var(--sp-1);

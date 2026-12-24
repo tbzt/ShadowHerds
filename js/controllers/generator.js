@@ -24,6 +24,7 @@ import { Encounter } from "./encounter.js";
 import { Infected } from "../rules/infected.js";
 import { Metavariants } from "../rules/metavariants.js";
 import { MultiSelect } from "../widgets/kit/multiselect.js";
+import { Shadows } from "./shadows.js";
 import { ProfCategories } from "../widgets/kit/profcategories.js";
 import { SingleSelect } from "../widgets/kit/singleselect.js";
 import { Spirits } from "../catalogs/spirits.js";
@@ -90,15 +91,8 @@ export const Gen = {
          perte silencieuse (les fiches écartées sont retirées de la clé, et
          `Debug` le dit). */
   restorePool() {
-    const zone = document.getElementById("gen-zone-single");
-    if (zone) zone.innerHTML = "";
-    this.pool = [];
-
+    this._courant = [];
     const saved = Storage.get(this._POOL_KEY, []);
-    if (!saved.length) {
-      this._renderEmptyHint(zone);
-      return;
-    }
 
     const ed = App.edition;
     const propres = saved.filter((p) => !p.edition || p.edition === ed);
@@ -112,13 +106,191 @@ export const Gen = {
 
     this.pool = propres;
     if (etrangeres) this._savePool(); // solde la clé contaminée
+    this._afficher();
+  },
+
+  /* ---- L'atelier (lot 8) : ce qu'on vient de tirer au centre, le reste en marge ----
+     `_courant` = ids des maîtres affichés : un seul PNJ, ou la bande du dernier
+     tirage. Rien d'autre que `pool` n'est persisté : au rechargement, le dernier
+     tirage revient au centre. */
+  _courant: [],
+  _TIRAGES_VUS: 5,
+  _tousTirages: false,
+
+  /** Vide le tirage en mémoire et à l'écran (l'appelant s'occupe du stockage). */
+  vider() {
+    this.pool = [];
+    this._courant = [];
+    this._afficher();
+  },
+
+  /** À chaque affichage du panneau. Le centre n'est rendu à nouveau que s'il est
+      vide ou périmé : une fiche dépliée le reste. */
+  initPanel() {
+    const zone = document.getElementById("gen-zone-single");
+    const intact = this._courant.length && this._courant.every((id) => this.findInPool(id) && zone?.querySelector(`.pnj-card[data-id="${id}"]`));
+    if (intact) this._renderTirages();
+    else this._afficher();
+  },
+
+  /** Un maître : tout ce qui n'est pas lié à un autre membre du tirage. Un lié
+      dont le maître a disparu compte comme maître, sinon il serait introuvable. */
+  _maitres() {
+    const ids = new Set(this.pool.map((p) => p.id));
+    return this.pool.filter((p) => !p.ownerId || !ids.has(p.ownerId));
+  },
+
+  _estRange(pnj) {
+    return (Shadows.data?.all || []).some((p) => p.id === pnj.id);
+  },
+
+  /** Rend le centre, la barre de relance et la marge depuis `pool`. */
+  _afficher() {
+    const zone = document.getElementById("gen-zone-single");
     if (!zone) return;
-    for (const pnj of propres) {
-      const actions = pnj.type === "vehicle" || (pnj.type === "spirit" && pnj.ownerId)
-        ? ["remove"]
-        : ["save", "discard", "edit"];
-      zone.appendChild(CardRenderer.render(pnj, actions));
+    const maitres = this._maitres();
+    const connus = new Set(maitres.map((p) => p.id));
+    this._courant = this._courant.filter((id) => connus.has(id));
+    if (!this._courant.length && maitres.length) this._courant = [maitres.at(-1).id];
+
+    zone.innerHTML = "";
+    zone.classList.toggle("is-solo", this._courant.length === 1);
+    for (const id of this._courant) {
+      const pnj = this.findInPool(id);
+      const carte = CardRenderer.render(pnj, this._estRange(pnj) ? ["saved", "edit"] : ["save", "discard", "edit"]);
+      if (pnj.type === "spirit") carte.classList.add("spirit-card");
+      zone.append(carte);
+      for (const lie of this.pool) {
+        if (lie.ownerId !== id || lie.deployed === false) continue;
+        const c = CardRenderer.render(lie, ["discard"]);
+        c.classList.add("vehicle-card");
+        zone.append(c);
+      }
     }
+    this._renderEmptyHint(zone);
+    this._renderRelance();
+    this._renderTirages(maitres);
+  },
+
+  _renderTirages(maitres = this._maitres()) {
+    const box = document.getElementById("gen-tirages");
+    if (!box) return;
+    const autres = maitres.filter((p) => !this._courant.includes(p.id)).reverse();
+    box.hidden = !autres.length;
+    const vus = this._tousTirages ? autres : autres.slice(0, this._TIRAGES_VUS);
+    const esc = CardRenderer._esc;
+    const lignes = vus.map((p) => {
+      const quoi = [p.metavariant || p.meta, p.archetype !== p.name ? p.archetype : ""].filter(Boolean).join(" · ");
+      return `<button type="button" class="stack gen-tirage" data-action="tirage" data-id="${esc(p.id)}">
+        <span class="gen-tirage-nom">${esc(p.name)}${this._estRange(p) ? ` <span class="gen-tirage-range" title="Rangé dans Ombres portées">✓</span>` : ""}</span>
+        <span class="gen-tirage-quoi">${esc(quoi)}</span>
+      </button>`;
+    });
+    const plus = autres.length > this._TIRAGES_VUS
+      ? `<button type="button" class="btn-quiet btn-small" data-action="tirages-tous" aria-expanded="${this._tousTirages}">${this._tousTirages ? "Réduire" : `Voir tout (${autres.length})`}</button>`
+      : "";
+    box.innerHTML = autres.length
+      ? `<span class="gen-tirages-titre">Derniers tirages</span><div class="stack gen-tirages-liste">${lignes.join("")}${plus}</div>`
+      : "";
+  },
+
+  /** Remet un tirage au centre. */
+  montrer(id) {
+    if (!this.findInPool(id)) return;
+    this._courant = [id];
+    this._afficher();
+    document.querySelector("#gen-zone-single .pnj-card")?.scrollIntoView({ block: "nearest" });
+  },
+
+  /* ---- Relancer en gardant des champs ---- */
+  _verrous: new Set(),
+
+  /** Champs verrouillables : `lire` rend la valeur d'une fiche telle que
+      `edition.generate` l'attend, ou null si la fiche n'a pas ce champ. */
+  _champsVerrou() {
+    const rang = this.edition.ratingBadge?.field;
+    return [
+      { cle: "name", label: "Nom", lire: (p) => p.name },
+      { cle: "meta", label: "Métatype", lire: (p) => p.infected || p.metavariant || p.meta },
+      { cle: "gender", label: "Genre", lire: (p) => p.gender },
+      { cle: "archetype", label: "Profession", lire: (p) => p.statBlockKey || p.archetype },
+      { cle: rang, label: rang === "proRating" ? "Niveau pro" : "Rang", lire: (p) => p[rang] },
+      { cle: "flavor", label: "Portrait", lire: (p) => p.flavor },
+    ];
+  },
+
+  /** Seul un métahumain seul au centre se relance : esprits et créatures n'ont
+      rien à garder d'un tirage à l'autre. */
+  _relancable() {
+    if (this._courant.length !== 1) return null;
+    const p = this.findInPool(this._courant[0]);
+    return p && !p.type && !p.ownerId ? p : null;
+  },
+
+  _renderRelance() {
+    const box = document.getElementById("gen-relance");
+    if (!box) return;
+    const p = this._relancable();
+    box.hidden = !p;
+    if (!p) {
+      box.innerHTML = "";
+      return;
+    }
+    const puces = this._champsVerrou()
+      .filter((c) => c.lire(p) != null)
+      .map((c) => {
+        const on = this._verrous.has(c.cle);
+        return `<button type="button" class="chip hub-facet-chip${on ? " is-active" : ""}" data-action="verrou" data-champ="${c.cle}"
+          aria-pressed="${on}" title="${on ? "Gardé" : "Garder"} à la relance">${c.label}</button>`;
+      })
+      .join("");
+    box.innerHTML = `<div class="cluster gen-verrous" role="group" aria-label="Champs à garder"><span class="gen-verrous-titre">Garder</span>${puces}</div>
+      <button type="button" class="btn-secondary btn-small" data-action="relancer"><svg class="icon icon-sm" aria-hidden="true"><use href="#ic-reset"></use></svg> Relancer</button>`;
+  },
+
+  basculerVerrou(cle) {
+    if (this._verrous.has(cle)) this._verrous.delete(cle);
+    else this._verrous.add(cle);
+    this._renderRelance();
+    document.querySelector(`#gen-relance [data-champ="${cle}"]`)?.focus();
+  },
+
+  /** Nouveau tirage qui reprend les champs verrouillés ; le reste suit les
+      filtres, comme « Générer ». La version précédente passe en marge. */
+  relancer() {
+    const p = this._relancable();
+    if (!p) return;
+    const garde = this._champsVerrou().filter((c) => this._verrous.has(c.cle) && c.lire(p) != null);
+    const conforme = (n) =>
+      garde.every((c) => c.cle === "flavor" || String(c.lire(n)) === String(c.lire(p))) &&
+      // Une goule peut être humaine ou elfe : garder le métatype garde aussi la souche.
+      (!this._verrous.has("meta") || n.meta === p.meta);
+    let pnj = null;
+    // Une profession peut imposer son métatype : on retire jusqu'à en trouver
+    // une compatible avec ce qui est verrouillé.
+    for (let essai = 0; essai < 60 && !(pnj && conforme(pnj)); essai++) {
+      const opts = this._readForm("sg");
+      for (const c of garde) if (c.cle !== "flavor") opts[c.cle] = c.lire(p);
+      // La spécialisation fait partie du métier gardé.
+      if (this._verrous.has("archetype") && p.special) opts.special = p.special;
+      pnj = this.edition.generate(opts);
+    }
+    if (!pnj || !conforme(pnj)) {
+      toast("Aucun tirage ne respecte ces verrous. Libérez-en un.", "warning");
+      return;
+    }
+    if (this._verrous.has("flavor") && p.flavor) pnj.flavor = structuredClone(p.flavor);
+    this._adopter([pnj]);
+    document.querySelector('#gen-relance [data-action="relancer"]')?.focus();
+  },
+
+  /** Un tirage entre : il prend le centre, le précédent passe en marge. */
+  _adopter(entites) {
+    if (!entites.length) return;
+    this.pool.push(...entites);
+    this._savePool();
+    this._courant = entites.map((e) => e.id).reverse();
+    this._afficher();
   },
 
   _buildSingleForm(ed) {
@@ -547,7 +719,9 @@ export const Gen = {
   generate() {
     const raw = parseInt(document.getElementById("sg-count")?.value, 10);
     const n = Math.max(1, Math.min(20, Number.isFinite(raw) ? raw : 1));
-    for (let i = 0; i < n; i++) this._generateOne();
+    const tires = [];
+    for (let i = 0; i < n; i++) tires.push(this._generateOne());
+    this._adopter(tires.filter(Boolean));
   },
 
   _generateOne() {
@@ -557,13 +731,7 @@ export const Gen = {
     Debug.log("generator", "generate — options", opts);
     const pnj = this.edition.generate(opts);
     Debug.log("generator", "→ PNJ généré", pnj);
-    this.pool.push(pnj);
-    this._savePool();
-
-    const zone = document.getElementById("gen-zone-single");
-    const card = CardRenderer.render(pnj, ["save", "discard", "edit"]);
-    zone.querySelector(".gen-empty")?.remove();
-    zone.prepend(card);
+    return pnj;
   },
 
   /** Génère un PNJ pour un RÔLE de la taxonomie Coherence (combattant, mage,
@@ -608,16 +776,10 @@ export const Gen = {
     });
     if (!spirit) {
       Debug.warn("generator", "esprit non généré", { typeKey, power });
-      return;
+      return null;
     }
     Debug.log("generator", "→ esprit généré", spirit);
-    this.pool.push(spirit);
-    this._savePool();
-    const zone = document.getElementById("gen-zone-single");
-    const card = CardRenderer.render(spirit, ["save", "discard", "edit"]);
-    card.classList.add("spirit-card");
-    zone.querySelector(".gen-empty")?.remove();
-    zone.prepend(card);
+    return spirit;
   },
 
   _generateCreature() {
@@ -635,13 +797,10 @@ export const Gen = {
     const pnj = Creatures.spawn(edId, key);
     if (!pnj) {
       Debug.warn("generator", "créature non générée", { key });
-      return;
+      return null;
     }
     Debug.log("generator", "→ créature générée", pnj);
-    this.pool.push(pnj);
-    this._savePool();
-    const zone = document.getElementById("gen-zone-single");
-    zone.prepend(CardRenderer.render(pnj, ["save", "discard", "edit"]));
+    return pnj;
   },
 
   /** Envoie toutes les fiches affichées au tracker de combat en un
@@ -664,81 +823,38 @@ export const Gen = {
     for (const p of this.pool) {
       if (p.ownerId === id) doomed.add(p.id);
     }
-    // Instantané pour l'annulation : entrées du pool avec leur index d'origine.
-    const snapshot = [];
-    this.pool.forEach((p, i) => {
-      if (doomed.has(p.id)) snapshot.push({ entity: p, index: i });
-    });
-    const primary = snapshot.find((s) => s.entity.id === id);
+    // Instantané pour l'annulation : le tirage entier et ce qui était au centre.
+    const avant = { pool: this.pool.slice(), courant: this._courant.slice() };
+    const primary = this.findInPool(id);
     this.pool = this.pool.filter((p) => !doomed.has(p.id));
     this._savePool();
+    this._afficher();
 
-    // On conserve les nœuds de carte : l'annulation les ré-attache tels quels
-    // (rendu des entités liées préservé, aucun re-render nécessaire).
-    const cards = [];
-    for (const did of doomed) {
-      // Scopé au générateur : un PNJ sauvegardé a aussi une carte dans
-      // les Ombres, qu'on ne doit pas toucher ici.
-      const card = document.querySelector(
-        `#panel-generator .pnj-card[data-id="${did}"]`,
-      );
-      if (!card) continue;
-      cards.push({ card, parent: card.parentElement, next: card.nextElementSibling });
-      card.style.transition = "opacity 0.2s, transform 0.2s";
-      card.style.opacity = "0";
-      card.style.transform = "scale(0.94)";
-      card._removeTimer = setTimeout(() => card.remove(), 200);
-    }
+    const restore = () => this._restaurer(avant);
 
-    const restore = () => {
-      snapshot
-        .slice()
-        .sort((a, b) => a.index - b.index)
-        .forEach(({ entity, index }) => {
-          this.pool.splice(Math.min(index, this.pool.length), 0, entity);
-        });
-      this._savePool();
-      // Ré-attache en ordre DOM inverse : chaque carte retrouve son ancre
-      // « suivant » déjà rebranchée.
-      for (const { card, parent, next } of cards.slice().reverse()) {
-        clearTimeout(card._removeTimer);
-        if (!card.isConnected && parent) {
-          parent.insertBefore(card, next && next.isConnected ? next : null);
-        }
-        card.style.opacity = "1";
-        card.style.transform = "none";
-      }
-    };
-
-    const name = primary && primary.entity.name;
+    const name = primary && primary.name;
     toastUndo(name ? `${name} écarté.` : "PNJ écarté.", restore);
   },
 
   clear() {
-    const zone = document.getElementById("gen-zone-single");
-    const ids = new Set([...zone.querySelectorAll(".pnj-card")].map((c) => c.dataset.id));
-    // FILET — même patron que `discard` (instantané indexé + toastUndo) : la
-    // zone d'essai se vide d'un geste et se remplit d'un autre. C'était, avec
-    // « Effacer tout » des topos, la seule suppression sans annulation.
-    const snapshot = [];
-    this.pool.forEach((p, i) => {
-      if (ids.has(p.id)) snapshot.push({ entity: p, index: i });
-    });
-    this.pool = this.pool.filter((p) => !ids.has(p.id));
+    // FILET — même patron que `discard` : tout le tirage part, tout revient.
+    const n = this._maitres().length;
+    if (!n) return;
+    const avant = { pool: this.pool.slice(), courant: this._courant.slice() };
+    this.pool = [];
     this._savePool();
-    zone.innerHTML = "";
-    this._renderEmptyHint(zone);
-    if (!snapshot.length) return;
-    toastUndo(`${snapshot.length} fiche${snapshot.length > 1 ? "s" : ""} effacée${snapshot.length > 1 ? "s" : ""}.`, () => {
-      snapshot
-        .slice()
-        .sort((a, b) => a.index - b.index)
-        .forEach(({ entity, index }) => {
-          this.pool.splice(Math.min(index, this.pool.length), 0, entity);
-        });
-      this._savePool();
-      this.restorePool(); // re-rend la zone depuis le pool (entités liées comprises)
-    });
+    this._afficher();
+    toastUndo(`${n} fiche${n > 1 ? "s" : ""} effacée${n > 1 ? "s" : ""}.`, () => this._restaurer(avant));
+  },
+
+  /** Annulation : les fiches retirées reviennent à leur place, sans perdre
+      celles qui auraient été tirées depuis. */
+  _restaurer({ pool, courant }) {
+    const connus = new Set(pool.map((p) => p.id));
+    this.pool = [...pool, ...this.pool.filter((p) => !connus.has(p.id))];
+    this._courant = courant;
+    this._savePool();
+    this._afficher();
   },
 
   /** État vide du générateur (DESIGN-SYSTEM § 6.7, CODIR 2026-09-03 D9) : la
@@ -784,6 +900,19 @@ export const Gen = {
           break;
         case "discard":
           this.discard(el.dataset.id);
+          break;
+        case "tirage":
+          this.montrer(el.dataset.id);
+          break;
+        case "tirages-tous":
+          this._tousTirages = !this._tousTirages;
+          this._renderTirages();
+          break;
+        case "verrou":
+          this.basculerVerrou(el.dataset.champ);
+          break;
+        case "relancer":
+          this.relancer();
           break;
       }
     });

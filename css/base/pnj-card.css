@@ -1655,6 +1655,7 @@
   align-content: start;
 }
 .pnj-card.roster-row {
+  margin-bottom: 0; /* la grille porte l'écart */
   gap: var(--sp-3);
   flex-wrap: nowrap;
   padding: var(--sp-1) var(--sp-2);
@@ -1667,14 +1668,13 @@
   border: 1px solid transparent;
   border-radius: var(--radius-lg);
 }
+/* Ordre de cession (lot 8) : le NOM est entier, les réserves aussi ; c'est le
+   métier qui cède, et la jauge n'existe que pour qui est touché. */
 .roster-row-name {
   align-items: baseline;
   flex-wrap: nowrap;
   flex: 1 1 auto;
-  /* Garde : le nom est l'ancre de reconnaissance (doctrine « Chrome de
-     carte » § 1) — il ne peut plus tomber à 0 px, quelle que soit la largeur
-     des pastilles ; ce sont elles qui cèdent (`.roster-row-pools`). */
-  min-width: 12ch;
+  max-width: 100%;
   background: none;
   border: none;
   padding: var(--sp-1) 0;
@@ -1684,15 +1684,18 @@
   font: inherit;
 }
 .roster-row-name:hover .roster-row-nametext {
-  color: var(--accent);
-}
-.roster-row-nametext {
+  flex: none;
+  max-width: 100%;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .roster-row-arch {
+  /* Largeur nulle qui grandit : le métier prend ce qui reste, il ne réclame rien. */
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
   font-size: var(--fs-sm);
   color: var(--text-dim);
   white-space: nowrap;
@@ -1702,10 +1705,11 @@
 .roster-row-pools {
   align-items: stretch;
   flex-wrap: nowrap;
-  /* Cède avant le nom si la place manque (cf. `.roster-row-name`). */
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
+  flex: none;
+}
+.roster-row-pools:empty,
+.roster-row-life.is-intact {
+  display: none;
 }
 .roster-row-life {
   flex: 0 0 60px;
@@ -1717,13 +1721,13 @@
 .roster-row-life .encounter-life {
   flex: none;
 }
-.roster-row-life.is-intact .encounter-life {
-  display: none;
-}
 @media (max-width: 640px) {
-  .roster-row-arch,
-  .roster-row-life.is-intact {
-    display: none;
+  .pnj-card.roster-row {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .roster-row-name {
+    flex-basis: 100%;
   }
 }
 

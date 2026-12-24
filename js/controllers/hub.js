@@ -44,6 +44,7 @@ export const Hub = {
     pinned: new Set(),
     tags: new Set(),
     role: new Set(),
+    metier: new Set(),
     milieu: new Set(),
     meta: new Set(),
   },
@@ -56,6 +57,7 @@ export const Hub = {
       (OU au sein de l'axe = intersection non vide). `always` = rendu même à une
       seule valeur (l'axe « Épinglés » n'a qu'une valeur ★). */
   _facetDefs() {
+    const estContact = (e) => CardRenderer.isContact(e);
     const roleLabel = (v) =>
       (typeof Coherence !== "undefined" && Coherence.ROLES?.[v]?.label) || v;
     const milieuLabel = (v) =>
@@ -72,7 +74,10 @@ export const Hub = {
         labelOf: () => "★ Épinglés",
       },
       { key: "tags", label: "Tags", multi: true, getMany: tagsOf, labelOf: (v) => v },
-      { key: "role", label: "Rôle", get: (e) => e.role, labelOf: roleLabel },
+      { key: "role", label: "Rôle", get: (e) => (estContact(e) ? null : e.role), labelOf: roleLabel },
+      // Le `role` d'un contact est un métier en toutes lettres (« Barman »), pas
+      // une clé de la taxonomie des PNJ : deux axes, jamais mêlés.
+      { key: "metier", label: "Métier", get: (e) => (estContact(e) ? e.role : null), labelOf: (v) => v },
       { key: "milieu", label: "Milieu", get: (e) => e.milieu, labelOf: milieuLabel },
       { key: "meta", label: "Métatype", get: (e) => e.meta || e.metatype, labelOf: (v) => v },
     ];
@@ -151,12 +156,12 @@ export const Hub = {
     }
     const txt =
       days === null
-        ? "Vos fiches ne vivent que dans ce navigateur : aucune sauvegarde exportée pour l'instant."
-        : `Dernière sauvegarde exportée : il y a ${days} jours.`;
-    box.innerHTML = `<div class="cluster hub-save-reminder">
+        ? "Aucune sauvegarde exportée."
+        : `Dernière sauvegarde : il y a ${days} jours.`;
+    box.innerHTML = `<div class="cluster hub-save-reminder" title="Vos fiches ne vivent que dans ce navigateur.">
       <span>${txt}</span>
-      <button class="btn-secondary btn-small" data-action="backup-export"><svg class="icon icon-sm" aria-hidden="true"><use href="#ic-export"></use></svg> Exporter une sauvegarde</button>
-      <button class="btn-icon-tiny" data-hub data-action="dismiss-save-reminder" title="Masquer">✕</button>
+      <button class="btn-secondary btn-small" data-action="backup-export"><svg class="icon icon-sm" aria-hidden="true"><use href="#ic-export"></use></svg> Exporter</button>
+      <button class="btn-icon-tiny" data-hub data-action="dismiss-save-reminder" title="Masquer" aria-label="Masquer le rappel">✕</button>
     </div>`;
   },
 
@@ -183,20 +188,51 @@ export const Hub = {
     }
     btn.hidden = false;
     btn.dataset.panel = target.panel;
-    btn.textContent = `＋ Nouveau ${target.label}`;
+    btn.textContent = `＋ ${target.label[0].toUpperCase()}${target.label.slice(1)}`;
+    btn.title = `Créer : ${target.label}`;
   },
 
-  // `shown` = nombre d'entités réellement affichées après filtrage ; en
-  // recherche active on montre « affichées/total » pour que le compte ne mente
-  // pas quand le filtre masque des fiches du dossier.
-  _renderLabel(shown) {
-    const label = document.getElementById("hub-dossier-label");
-    if (!label) return;
-    // A4-bis.1 : le Monde = toute la bibliothèque, plus un dossier sélectionné.
-    const total = this._totalEntities();
-    label.textContent = this._filter.trim()
-      ? `Tout le contenu (${shown}/${total})`
-      : `Tout le contenu (${total})`;
+  /** Panneau des filtres : replié par défaut, état de session. */
+  _facetsOpen: false,
+
+  toggleFilters() {
+    this._facetsOpen = !this._facetsOpen;
+    this._syncFilters();
+  },
+
+  /** Le bouton dit combien de filtres jouent ; le panneau suit son état. */
+  _syncFilters() {
+    const n = Object.values(this._facets).reduce((t, s) => t + s.size, 0);
+    const box = document.getElementById("hub-facets");
+    const btn = document.getElementById("hub-filters-btn");
+    if (box) box.hidden = !this._facetsOpen || !box.innerHTML;
+    if (!btn) return;
+    // Rien à filtrer (une seule valeur partout) : pas de bouton sans effet.
+    btn.hidden = !box?.innerHTML;
+    btn.textContent = n ? `Filtres (${n})` : "Filtres";
+    btn.setAttribute("aria-expanded", String(this._facetsOpen));
+  },
+
+  /** Filtres actifs sur une ligne, chacun retirable, et le compte affiché. */
+  _renderActifs(shown) {
+    const box = document.getElementById("hub-actifs");
+    if (!box) return;
+    const q = this._filter.trim();
+    const puces = this._facetDefs().flatMap((def) =>
+      [...this._facets[def.key]].map((raw) => {
+        const lab = CardRenderer._esc(def.labelOf(raw));
+        return `<button type="button" class="chip hub-facet-chip is-active" data-hub data-action="hub-facet-off"
+          data-facet="${def.key}" data-value="${CardRenderer._esc(raw)}" title="Retirer ce filtre" aria-label="Retirer le filtre ${lab}">${lab} ✕</button>`;
+      }),
+    );
+    box.hidden = !q && !puces.length;
+    if (box.hidden) {
+      box.innerHTML = "";
+      return;
+    }
+    box.innerHTML = `<span class="hub-actifs-compte" role="status">${shown} sur ${this._totalEntities()}</span>
+      <div class="cluster hub-actifs-puces">${puces.join("")}</div>
+      <button type="button" class="btn-quiet btn-small" data-hub data-action="clear-filters">Tout effacer</button>`;
   },
 
   /** Nombre total d'entités (tous types) dans la bibliothèque — A4-bis.1 a
@@ -293,7 +329,8 @@ export const Hub = {
         ${cta}
       </div>`;
     }
-    this._renderLabel(total);
+    this._renderActifs(total);
+    this._syncFilters();
     // A3 : rappel du rôle du dossier dans la campagne, en tête du contenu.
     // Après le rendu des sections/état-vide (qui réécrivent #hub-sections),
     // pour survivre aux deux chemins.
@@ -481,6 +518,10 @@ export const Hub = {
       if (el.dataset.action === "hub-type") this.setType(el.dataset.type);
       else if (el.dataset.action === "hub-facet")
         this.toggleFacet(el.dataset.facet, el.dataset.value);
+      else if (el.dataset.action === "hub-facet-off") {
+        this.toggleFacet(el.dataset.facet, el.dataset.value);
+        document.getElementById("hub-filters-btn")?.focus();
+      } else if (el.dataset.action === "hub-filters") this.toggleFilters();
       else if (el.dataset.action === "dismiss-save-reminder") {
         this._saveReminderDismissed = true;
         this._renderSaveReminder();

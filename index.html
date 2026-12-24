@@ -402,8 +402,7 @@
 
         <!-- OMBRES PORTÉES — hub transverse (dossiers × types) -->
         <div class="panel active" id="panel-shadows">
-          <div class="cluster panel-title">Ombres portées<span class="panel-subtitle">vos PNJ, contacts et serveurs sauvegardés</span></div>
-          <div id="hub-save-reminder"></div>
+          <div class="cluster panel-title">Ombres portées<div id="hub-save-reminder"></div></div>
           <!-- A4-bis.1 (VISION_MONDE_ET_JEU §4.1) : le Monde n'a plus de dossiers.
                La barre de dossiers (une notion du JEU — campagne/run/scène) quitte
                le Hub ; le filtrage se fait par TAGS (facettes) sur toute la
@@ -412,7 +411,28 @@
           <div class="shadows-layout">
             <!-- Zone principale : sections par type sur toute la bibliothèque -->
             <div class="stack shadows-main">
-              <div class="cluster shadows-main-toolbar">
+              <!-- Lot 8 : une rangée d'outils, une rangée de types. Les filtres
+                   vivent dans un panneau replié ; seuls les actifs restent en vue. -->
+              <div class="cluster shadows-main-toolbar hub-toolbar">
+                <input type="search" class="filter-input" data-hub-filter
+                  placeholder="Rechercher" title="Nom, archétype, notes…" aria-label="Rechercher dans Ombres portées">
+                <button type="button" class="btn-secondary btn-small" id="hub-filters-btn" data-hub data-action="hub-filters"
+                  aria-expanded="false" aria-controls="hub-facets">Filtres</button>
+                <!-- Création contextuelle : NAVIGUE vers l'écran de création du
+                     type filtré (le hub reste consultation seule, CH-C3). Libellé
+                     et cible pilotés par Hub._renderCreate selon la puce active ;
+                     masqué en vue « Tout ». Seul chemin mobile vers Contacts/Serveurs. -->
+                <button class="btn-primary btn-small" id="hub-create-btn" data-action="show-panel" hidden>＋ Créer</button>
+                <div class="hub-toolbar-more">
+                  <button type="button" class="card-kebab" data-card-menu-toggle aria-haspopup="true" aria-expanded="false" title="Plus d'actions" aria-label="Plus d'actions">⋯</button>
+                  <div class="stack card-menu" role="menu" hidden>
+                    <button type="button" role="menuitem" class="card-menu-item" data-action="toggle-roster-row">☰ Annuaire</button>
+                    <button type="button" role="menuitem" class="card-menu-item" data-action="toggle-select-mode">Sélectionner plusieurs fiches</button>
+                    <button type="button" role="menuitem" class="card-menu-item" data-action="print-sheets">Imprimer les fiches affichées</button>
+                    <button type="button" role="menuitem" class="card-menu-item" data-action="foundry-dossier">Exporter vers Foundry VTT</button>
+                    <button type="button" role="menuitem" class="card-menu-item" data-action="foundry-import">Importer depuis Foundry VTT</button>
+                  </div>
+                </div>
                 <div class="cluster hub-type-chips" role="tablist" aria-label="Filtrer par type">
                   <button class="chip hub-type-chip is-active" data-hub data-action="hub-type" data-type="all">Tout</button>
                   <button class="chip hub-type-chip" data-hub data-action="hub-type" data-type="pnj">PNJ</button>
@@ -420,33 +440,11 @@
                   <button class="chip hub-type-chip" data-hub data-action="hub-type" data-type="server">Serveurs</button>
                   <button class="chip hub-type-chip" data-hub data-action="hub-type" data-type="pj">PJ</button>
                 </div>
-                <span id="hub-dossier-label" class="shadows-group-label">Tout le contenu</span>
-                <input type="search" class="filter-input" data-hub-filter
-                  placeholder="Rechercher (nom, archétype…)" aria-label="Rechercher dans Ombres portées">
-                <!-- Création contextuelle : NAVIGUE vers l'écran de création du
-                     type filtré (le hub reste consultation seule, CH-C3). Libellé
-                     et cible pilotés par Hub._renderCreate selon la puce active ;
-                     masqué en vue « Tout ». Seul chemin mobile vers Contacts/Serveurs. -->
-                <button class="btn-primary btn-small" id="hub-create-btn" data-action="show-panel" hidden>＋ Créer</button>
-                <button class="btn-secondary btn-small" data-action="encounter-open" title="Ouvrir la scène"><svg class="icon icon-sm" aria-hidden="true"><use href="#ic-combat"></use></svg> Scène</button>
-                <button class="btn-quiet btn-small" data-action="toggle-roster-row" title="Basculer entre cartes et annuaire dense (PNJ)">☰ Annuaire</button>
-                <!-- Actions occasionnelles du dossier rangées derrière le menu ⋯
-                     canonique (CardMenu, délégation globale) pour désencombrer la
-                     barre (#64). Sauvegarder/Charger n'y sont plus : globaux (toutes
-                     éditions), ils vivent dans la topbar (desktop) et Paramètres. -->
-                <div class="hub-toolbar-more">
-                  <button type="button" class="card-kebab" data-card-menu-toggle aria-haspopup="true" aria-expanded="false" title="Plus d'actions" aria-label="Plus d'actions">⋯</button>
-                  <div class="stack card-menu" role="menu" hidden>
-                    <button type="button" role="menuitem" class="card-menu-item" data-action="toggle-select-mode">Sélectionner plusieurs fiches</button>
-                    <button type="button" role="menuitem" class="card-menu-item" data-action="print-sheets">Imprimer les fiches affichées</button>
-                    <button type="button" role="menuitem" class="card-menu-item" data-action="foundry-dossier">Exporter vers Foundry VTT</button>
-                    <button type="button" role="menuitem" class="card-menu-item" data-action="foundry-import">Importer depuis Foundry VTT</button>
-                  </div>
-                </div>
               </div>
-              <!-- Puces de filtre auto (F1) : peuplées par Hub._renderFacets
-                   selon le contenu affiché (Rôle · Milieu · Métatype). -->
-              <div id="hub-facets" class="cluster hub-facets"></div>
+              <!-- Tous les filtres disponibles, selon le contenu affiché. -->
+              <div id="hub-facets" class="cluster hub-facets" hidden></div>
+              <!-- Les filtres ACTIFS, sur une ligne, chacun retirable. -->
+              <div id="hub-actifs" class="cluster hub-actifs" hidden></div>
               <div id="hub-sections"></div>
             </div>
           </div>
@@ -506,10 +504,17 @@
                   <input type="number" id="sg-count" min="1" max="20" value="1" inputmode="numeric" aria-label="Nombre de PNJ à générer">
                 </label>
                 <button class="btn-primary" data-tour="gen-generate" data-action="generate">Générer</button>
-                <button class="btn-secondary" data-action="clear">Effacer</button>
-                <button class="btn-secondary" data-action="add-all-to-encounter"><svg class="icon icon-sm" aria-hidden="true"><use href="#ic-combat"></use></svg> Tout envoyer en scène</button>
+                <button class="btn-secondary" data-action="clear" title="Efface la fiche affichée et tous les tirages">Effacer</button>
+                <button class="btn-secondary" data-action="add-all-to-encounter"><svg class="icon icon-sm" aria-hidden="true"><use href="#ic-combat"></use></svg> Envoyer en scène</button>
               </div>
-              <div class="cards-zone" id="gen-zone-single"></div>
+              <!-- Lot 8 : le dernier tirage au centre, les précédents en marge. -->
+              <div class="gen-atelier">
+                <div class="stack gen-centre">
+                  <div id="gen-relance" class="cluster gen-relance" hidden></div>
+                  <div class="cards-zone" id="gen-zone-single"></div>
+                </div>
+                <aside id="gen-tirages" class="stack gen-tirages" aria-label="Derniers tirages" hidden></aside>
+              </div>
             </div>
           </div>
         </div>

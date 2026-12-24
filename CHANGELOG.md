@@ -10,6 +10,32 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.238.0] — 2026-12-24
+
+### Ajouté
+
+- **Relancer un PNJ en gardant ce qui plaît** : nom, métatype, genre, profession, rang
+  et portrait se verrouillent un par un, le reste est tiré à nouveau.
+- **Les derniers tirages restent en marge du générateur.** Un tap remet l'un d'eux au
+  centre ; « Voir tout » ouvre les plus anciens.
+
+### Modifié
+
+- **Le générateur montre un PNJ à la fois**, au centre. Une bande garde la grille.
+  « Effacer » vide tous les tirages et s'annule.
+- **Ombres portées commence plus haut** : recherche, types et bouton « Filtres » en une
+  ou deux rangées. Seuls les filtres actifs restent en vue, chacun avec sa croix.
+- **Les noms sont entiers dans l'annuaire.** C'est le métier qui se raccourcit, et la
+  jauge n'apparaît que pour un PNJ touché.
+- Les métiers des contacts ont leur propre filtre, séparé des rôles de PNJ.
+- « Cartes / Annuaire » est dans le menu ⋯ ; le bouton « Scène », déjà dans la
+  navigation, a quitté la barre.
+
+### Corrigé
+
+- En poursuite et en Matrice sur mobile, la ligne du combattant qui agit revient
+  au-dessus de la réglette.
+
 ## [1.237.0] — 2026-12-24
 
 ### Ajouté
