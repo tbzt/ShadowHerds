@@ -23,9 +23,14 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.241.1";
-const EMPREINTE = "65c59329881cb452";
+const APP = "1.242.0";
+const EMPREINTE = "f8a10e18e16fc5f8";
 const FICHIERS = [
+  "assets/app/icone-192.png",
+  "assets/app/icone-512.png",
+  "assets/app/icone-apple-180.png",
+  "assets/app/icone-masque-512.png",
+  "assets/app/icone.svg",
   "assets/fonts/chakra-petch-400.woff2",
   "assets/fonts/chakra-petch-500.woff2",
   "assets/fonts/chakra-petch-600.woff2",
@@ -41,6 +46,7 @@ const FICHIERS = [
   "assets/fonts/saira-condensed-600.woff2",
   "assets/fonts/saira-condensed-700.woff2",
   "assets/fonts/share-tech-mono-400.woff2",
+  "assets/manifest.json",
   "css/base/aro.css",
   "css/base/backup.css",
   "css/base/breakdown.css",
@@ -106,6 +112,7 @@ const FICHIERS = [
   "js/controllers/foundryimport.js",
   "js/controllers/generator.js",
   "js/controllers/hub.js",
+  "js/controllers/install.js",
   "js/controllers/intrusion.js",
   "js/controllers/offline.js",
   "js/controllers/play.js",

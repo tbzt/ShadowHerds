@@ -682,6 +682,9 @@ select optgroup {
 #app {
   display: none;
   height: 100vh;
+  /* Encoche en paysage, barre de gestes en bas (l'app installée va d'un bord à
+     l'autre). Sous 640 px, la barre du bas porte elle-même cette marge. */
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   flex-direction: column;
 }
 #app.visible {

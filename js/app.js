@@ -13,6 +13,7 @@ import { Dossiers } from "./widgets/journal/dossiers.js";
 import { Encounter } from "./controllers/encounter.js";
 import { FocusTrap } from "./widgets/kit/focustrap.js";
 import { Nudge } from "./widgets/tour/nudge.js";
+import { Install } from "./controllers/install.js";
 import { Offline } from "./controllers/offline.js";
 import { Storage } from "./core/storage.js";
 
@@ -21,7 +22,7 @@ export const App = {
       Storage (qui versionne les données) : celui-ci versionne la RELEASE.
       Lisible en console pour le support ; future base de la révision « Quoi
       de neuf » (chantier V9). Voir CONTRIBUTING.md § Versionner les schémas. */
-  VERSION: "1.241.1",
+  VERSION: "1.242.0",
 
   edition: "none",
   editionModule: null,
@@ -833,6 +834,7 @@ document.addEventListener("DOMContentLoaded", () => {
   CharGen.bindDelegation();
   Portrait.bindDelegation();
   Tour.init({ navigate: (p) => App.showPanel(p), version: App.VERSION });
+  Install.init({ onChange: () => Settings.refreshInstall() });
   Offline.init({ version: App.VERSION, onChange: () => Settings.refreshOffline() });
   Mentions.wireAuto();
 

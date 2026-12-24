@@ -10,6 +10,15 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.242.0] — 2026-12-24
+
+### Ajouté
+
+- **ShadowHerds s'installe comme une app**, avec son icône et en plein écran. Le bouton est
+  dans Paramètres › Général ; sur iPhone et iPad, la marche à suivre y est indiquée.
+- Sur iPhone et iPad, l'app installée s'ouvre vide : elle ne partage pas les données de
+  Safari. Exportez une sauvegarde avant, puis importez-la dans l'app.
+
 ## [1.241.1] — 2026-12-24
 
 ### Corrigé

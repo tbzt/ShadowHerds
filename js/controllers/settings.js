@@ -9,6 +9,7 @@ import { Dialog } from "../widgets/kit/dialog.js";
 import { DicePanel } from "../widgets/dice/dicepanel.js";
 import { DiceRoller } from "../widgets/dice/diceroller.js";
 import { Gen } from "./generator.js";
+import { Install } from "./install.js";
 import { Nudge } from "../widgets/tour/nudge.js";
 import { Offline } from "./offline.js";
 import { Shadows } from "./shadows.js";
@@ -319,6 +320,29 @@ export const Settings = {
     this.renderSyncStatus();
   },
 
+  /** « Installer l'app » : le bouton, ou le geste à faire quand le navigateur
+      n'en permet pas. Vide une fois l'app installée. */
+  _installHtml() {
+    const mode = Install.mode();
+    if (!mode) return "";
+    const corps = {
+      bouton: `<button class="btn-secondary" data-action="install-app">Installer</button>`,
+      apple: `<p>Touchez Partager, puis « Sur l'écran d'accueil ».</p>
+        <p>L'app installée s'ouvre vide : elle ne partage pas les données de Safari. Exportez une sauvegarde ici, puis importez-la dans l'app.</p>
+        <button class="btn-secondary" data-action="backup-export">Exporter une sauvegarde</button>`,
+      menu: `<p>Dans le menu du navigateur, choisissez « Installer » ou « Ajouter à l'écran d'accueil ».</p>`,
+    }[mode];
+    return `<div class="settings-section">
+        <h3>Installer l'app</h3>
+        <p>ShadowHerds s'ouvre alors en plein écran, depuis son icône.</p>
+        ${corps}
+      </div>`;
+  },
+  refreshInstall() {
+    const el = document.querySelector("[data-install]");
+    if (el) el.innerHTML = this._installHtml();
+  },
+
   /** Met à jour la section « Hors ligne » en place (sans re-rendre : un champ
       en cours de saisie dans Paramètres ne doit rien perdre). */
   refreshOffline() {
@@ -348,6 +372,7 @@ export const Settings = {
         </div>
         <p class="settings-note">Réaffiche les astuces déjà vues : elles réapparaîtront au moment utile.</p>
       </div>
+      <div data-install>${this._installHtml()}</div>
       <div class="settings-section">
         <h3>Hors ligne</h3>
         <p>ShadowHerds garde une copie de lui-même dans ce navigateur pour s'ouvrir sans réseau. Cela ne touche pas à vos fiches, et n'en envoie aucune.</p>
@@ -562,6 +587,7 @@ export const Settings = {
       else if (el.dataset.action === "atomize-all") this.atomizeAll();
       else if (el.dataset.action === "reset-coach-tips") this.resetCoachTips();
       else if (el.dataset.action === "offline-reload") Offline.reload();
+      else if (el.dataset.action === "install-app") Install.demander();
       else if (el.dataset.action === "sync-now") this.syncNow();
       else if (el.dataset.action === "open-spectator") this.openSpectator();
       else if (el.dataset.action === "settings-cat") {

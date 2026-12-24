@@ -233,6 +233,7 @@
   /* Hauteur dynamique : évite le contenu coupé par la barre d'URL */
   #app {
     height: 100dvh;
+    padding-bottom: 0;
   }
 
   /* ---- Un seul contexte de scroll : #content porte tout ---- */
@@ -661,6 +662,16 @@
   }
   .modal-footer {
     padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+  }
+  /* Sans pied ni barre de tour, c'est la modale qui laisse la place aux gestes. */
+  .modal:not(:has(.modal-footer, .encounter-turn-bar)) {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .encounter-main-col {
+    --encounter-turn-bar-h: calc(44px + 2 * var(--sp-2) + 1px + env(safe-area-inset-bottom, 0px));
+  }
+  .encounter-turn-bar {
+    padding-bottom: calc(var(--sp-2) + env(safe-area-inset-bottom, 0px));
   }
   .modal-footer .btn-primary,
   .modal-footer .btn-secondary {

@@ -240,6 +240,7 @@ rendu**. Il ne génère rien lui-même et ne dessine pas de HTML directement.
 |---|---|---|
 | `generator.js` | `Gen` | Formulaire + génération PNJ individuel / bande (filtres multi-sélection). |
 | `offline.js` | `Offline` | Ouverture sans réseau, côté page : enregistre `sw.js`, état dans Paramètres, annonce d'une nouvelle version (jamais pendant une scène, jamais de rechargement automatique). |
+| `install.js` | `Install` | Installation sur l'écran d'accueil (`assets/manifest.json`, icônes `assets/app/`) : bouton si le navigateur sait demander, geste sur iPhone et iPad, rien une fois installée. Sur iOS, l'app installée a un stockage **séparé** de Safari. |
 | `rungen.js` | `RunGen` | Générateur de **runs** (missions). N'appartient **pas** au domaine contact. |
 | `shadows.js` | `Shadows` | Ombres portées : bibliothèque de PNJ (socle `Collection`). |
 | `servers.js` | `Servers` | Serveurs & CI (Matrice) : bibliothèque + génération (socle `Collection`). |

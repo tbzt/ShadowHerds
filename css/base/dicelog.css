@@ -16,7 +16,7 @@
 #dice-log-panel {
   position: fixed;
   top: 58px;
-  right: 0.75rem;
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
   width: min(360px, calc(100vw - 1.5rem));
   max-height: min(60vh, 480px);
   z-index: var(--z-popover);

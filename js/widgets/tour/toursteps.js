@@ -874,6 +874,11 @@ export const TourSteps = {
       body: "Dans Liens, « ＋ Lieu » garde les lieux de vos runs ou en crée un. Les événements de la chronologie s'y relient aussi, et la recherche les trouve.",
       try: "ouvrez une campagne, puis Liens, et gardez un lieu.",
     },
+    {
+      id: "wn-installer", anchor: "nav-settings", tours: ["whatsnew"], since: "1.242.0", fallback: "center",
+      title: "Installez ShadowHerds",
+      body: "L'app peut avoir son icône et s'ouvrir en plein écran, même sans réseau. Tout est dans Paramètres, « Installer l'app ».",
+    },
   ],
 };
 

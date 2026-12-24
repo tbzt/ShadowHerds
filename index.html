@@ -3,8 +3,17 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Shadow Herds</title>
+  <!-- Installation sur l'écran d'accueil. Barre d'état iOS « black » : la page
+       commence dessous, rien ne passe derrière l'heure. -->
+  <link rel="manifest" href="assets/manifest.json">
+  <link rel="icon" href="assets/app/icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/app/icone-apple-180.png">
+  <meta name="theme-color" content="#0b0a0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Shadow Herds">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <!-- Fontes auto-hébergées (CH-V10) : l'app reste fonctionnelle et fidèle
        à ses identités d'édition sans réseau (table de jeu = contexte nominal). -->
   <link rel="stylesheet" href="css/fonts.css">
@@ -1109,6 +1118,7 @@
   <script type="module" src="js/controllers/contactsbook.js"></script>
   <script type="module" src="js/controllers/hub.js"></script>
   <script type="module" src="js/controllers/offline.js"></script>
+  <script type="module" src="js/controllers/install.js"></script>
   <script type="module" src="js/controllers/settings.js"></script>
   <script type="module" src="js/controllers/backup.js"></script>
   <script type="module" src="js/controllers/printsheet.js"></script>

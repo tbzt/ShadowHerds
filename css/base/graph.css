@@ -7,7 +7,7 @@
 
 .graph-modal {
   width: min(1080px, 96vw);
-  max-width: 96vw;
+  max-width: min(96vw, 100%);
 }
 
 .graph-body {
