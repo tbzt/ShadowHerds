@@ -392,6 +392,8 @@ export const Play = {
     }
   },
 
+  _TITRE: `<div class="cluster panel-title">Jouer</div>`,
+
   render() {
     const box = document.getElementById("play-content");
     if (!box) return;
@@ -406,7 +408,7 @@ export const Play = {
     );
 
     if (!campaigns.length && !looseRuns.length) {
-      box.innerHTML = this._emptyHtml();
+      box.innerHTML = this._TITRE + this._emptyHtml();
       return;
     }
 
@@ -416,8 +418,8 @@ export const Play = {
     const heroId = this._currentRunId();
     const hero = heroId ? Dossiers.get(heroId) : null;
 
-    let html = "";
-    if (hero && hero.kind === "run") html += this._runCommandHtml(hero);
+    // Le titre de la page est son SUJET : le run ouvert, sinon « Jouer ».
+    let html = hero && hero.kind === "run" ? this._runCommandHtml(hero) : this._TITRE;
 
     for (const camp of campaigns) {
       const runs = Dossiers.children(camp.id).filter((d) => d.kind === "run");
@@ -1226,7 +1228,7 @@ export const Play = {
     const parent = run.parentId && typeof Dossiers !== "undefined" ? Dossiers.get(run.parentId) : null;
     const camp = parent && parent.kind === "campaign" ? `❖ ${esc(parent.name)}` : "◆ hors campagne";
     return `<div class="cluster play-cockpit-head">
-      <span class="pch-run"><button class="pch-name" data-action="play-focus" data-dossier="${run.id}" title="Ouvrir « ${esc(run.name)} » dans la bibliothèque">${esc(run.name)}</button><span class="pch-camp">${camp}</span></span>
+      <span class="pch-run"><button class="panel-title pch-name" data-action="play-focus" data-dossier="${run.id}" title="Ouvrir « ${esc(run.name)} » dans la bibliothèque">${esc(run.name)}</button><span class="pch-camp">${camp}</span></span>
       <span class="cluster pch-tools"><button class="btn-secondary btn-small" data-action="play-notes" data-dossier="${run.id}" title="Ouvrir le carnet de ce run">✎ Notes</button>${resumeBtn}</span>
     </div>`;
   },

@@ -525,29 +525,12 @@
   color: var(--text-dim);
 }
 
-/* V4-b — Poste de commandement de la run courante. Carte-héros : la run jouée
-   « ce soir » sortie en grand au-dessus de l'index. Scène = chaud (--accent),
-   prep (topos/casting) = froid (--border-ui). Tokens only. */
-/* B1 — la coquille Cockpit. Un seul token `--state` porte la COULEUR D'ÉTAT :
-   froid au repos (bord neutre), accent d'édition en combat, vert en Matrice.
-   Aucune couleur en dur, aucune branche d'édition — l'état vient de la classe
-   posée par `_cockpitState`. Le liseré supérieur épais donne la lecture d'un
-   coup d'œil avant même la barre d'état. */
+/* V4-b — Poste de commandement du run courant. Pas de cadre : le run EST la
+   page. `--state` porte la couleur d'état (neutre au repos, accent en combat,
+   vert en Matrice, or en clôture), lue par la pastille et l'onglet actif. */
 .play-command {
   --state: var(--border);
-  margin-bottom: var(--sp-3);
-  padding: var(--sp-3);
-  /* DA lot 5 — le filet RESTE, et c'est délibéré : ici il porte l'ÉTAT du
-     cockpit (--state, surchargé par .is-combat / .is-matrix / .is-close). C'est
-     un signal, pas une compensation de surface invisible — exactement la
-     distinction que le lot 4 a posée. */
-  border: 1px solid var(--state);
-  border-radius: var(--radius-lg);
-  /* Le poste de commandement est l'objet PRINCIPAL de l'écran signature, et il
-     était encore à 1,036:1 du fond — invisible — pendant que la ligne de
-     tracker et la ligne d'annuaire d'à côté avaient pris la masse. */
-  background: var(--bg-raised);
-  overflow: hidden;
+  margin-bottom: var(--sp-5);
 }
 .play-marge {
   --state: var(--text);
@@ -573,22 +556,10 @@
    D9 : les 6 tokens `--t-*` qui étaient redéclarés ici vivent désormais dans
    `foundation.css` (:root), déclarés UNE fois — ils étaient en double avec
    `.graph-scene-card`, aux mêmes valeurs. Ils s'héritent, plus rien à poser. */
-/* header plein-cadre (bleed par marges négatives) : dégradé d'état + liseré */
+/* En-tête : le nom du run, sa campagne, ses outils ; le filet passe dessous. */
 .play-cockpit-head {
-  position: relative;
-  margin: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-3)) 0;
-  padding: 14px 16px 15px;
-  border-bottom: 1px solid var(--border);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  background:
-    radial-gradient(140% 130% at 100% 0, color-mix(in srgb, var(--state) 24%, transparent), transparent 58%),
-    linear-gradient(180deg, color-mix(in srgb, var(--state) 12%, var(--bg-card)), var(--bg-card));
-}
-.play-cockpit-head::before {
-  content: "";
-  position: absolute; left: 0; right: 0; top: 0; height: 3px;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  background: linear-gradient(90deg, var(--state), transparent 60%);
+  align-items: flex-end;
+  margin-bottom: var(--sp-2);
 }
 .pch-state {
   display: inline-flex; align-items: center; gap: var(--sp-1);
@@ -599,31 +570,42 @@
 @media (prefers-reduced-motion: reduce) { .pch-dot { animation: none !important; } }
 .pch-cell .n { font-family: var(--font-mono); color: var(--text); font-variant-numeric: tabular-nums; }
 .pch-run { flex: 1 1 12em; min-width: 0; }
-.pch-name {
-  padding: 0; border: 0; background: transparent; cursor: pointer;
-  font-family: var(--font-display); font-weight: 600; font-size: var(--fs-lg); text-align: left;
-  color: var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+/* `.panel-title` donne le corps, la police et la marque d'édition. Le nom passe
+   à la ligne : un titre ne se tronque pas. */
+.panel-title.pch-name {
+  margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer;
+  max-width: 100%; text-align: left; overflow-wrap: anywhere;
   transition: color var(--dur-base);
 }
+.pch-name::before { margin-right: var(--sp-2); vertical-align: -0.12em; }
+.panel-title.pch-name::after { display: none; }
 .pch-name:hover { color: var(--accent-ink); }
 .pch-camp { display: block; font-size: var(--fs-sm); color: var(--text-dim); }
-/* bandeau de jalons */
+/* Les trois temps du run, en onglets sous le titre. */
 .play-cockpit-jalons {
   gap: var(--sp-1);
   align-items: stretch;
   flex-wrap: nowrap;
-  margin: 0 calc(-1 * var(--sp-3)) var(--sp-3);
-  padding: 8px 16px;
+  margin-bottom: var(--sp-4);
   border-bottom: 1px solid var(--border);
-  background: var(--bg-card);
-  font-family: var(--font-display, inherit);
-  font-weight: 600;
-  font-size: var(--fs-xs);
 }
-.play-jalon { flex: 1; text-align: center; padding: 5px 4px; border: 0; border-radius: var(--radius-sm); background: none; cursor: pointer; font: inherit; color: var(--faint, var(--text-dim)); transition: color var(--dur-base), background var(--dur-base); }
-.play-jalon:hover { color: var(--text); background: color-mix(in srgb, var(--state) 8%, transparent); }
-.play-jalon.is-now { color: var(--state); background: color-mix(in srgb, var(--state) 15%, transparent); }
-.play-command.is-prep .play-jalon.is-now { color: var(--text); }
+.play-jalon {
+  margin-bottom: -1px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  cursor: pointer;
+  font: 500 var(--fs-sm) / 1.4 var(--font-body);
+  color: var(--text-dim);
+  transition: color var(--dur-base), border-color var(--dur-base);
+}
+.play-jalon:hover { color: var(--text); }
+.play-jalon.is-now { color: var(--text); border-bottom-color: var(--state); }
+.play-command.is-prep .play-jalon.is-now { border-bottom-color: var(--text); }
+@media (pointer: coarse) {
+  .play-jalon { min-height: 44px; }
+}
 
 /* fil PARCOURU : glyphes teintés par TYPE de scène */
 .play-trame-trail { display: inline-flex; align-items: center; gap: var(--sp-1); font-family: var(--font-display, inherit); font-weight: 600; flex: 0 0 auto; }
