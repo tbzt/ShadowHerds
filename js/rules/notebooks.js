@@ -18,7 +18,6 @@ import { Storage } from "../core/storage.js";
 export const Notebooks = {
   _KEY: "notebooks",
   _GLOBAL: "__global__",
-  _cache: null,
   _observers: new Set(),
 
   /** Deux éditeurs montrent le même carnet (✎ et la marge de la scène) :
@@ -29,11 +28,12 @@ export const Notebooks = {
     return () => this._observers.delete(cb);
   },
 
+  /** Toujours relu. Une copie gardée en mémoire survivait au changement
+      d'édition, à l'import et à la synchronisation ; la frappe suivante
+      réécrivait alors les anciens carnets par-dessus les bons. */
   load() {
-    if (!this._cache) {
-      this._cache = Storage.get(this._KEY, null) || { version: 1, entries: {} };
-    }
-    return this._cache;
+    const data = Storage.get(this._KEY, null);
+    return data && data.entries ? data : { version: 1, entries: {} };
   },
 
   get(dossierId) {

@@ -16,6 +16,7 @@ export const Notepad = {
   _open: false,
   _releaseTrap: null,
   _saveTimer: null,
+  _sale: false, // une frappe pas encore écrite
   _mode: "read", // "read" (puces @/#) | "edit" (jeton brut)
   // R2 (Notebooks) : carnet courant, figé à l'ouverture (le panneau est un
   // overlay plein écran à backdrop bloquant — le dossier courant ne peut pas
@@ -74,6 +75,7 @@ export const Notepad = {
     const ta = panel.querySelector("#notepad-textarea");
     // Sauvegarde débouncée : on n'écrit pas à chaque frappe.
     ta.addEventListener("input", () => {
+      this._sale = true;
       clearTimeout(this._saveTimer);
       this._saveTimer = setTimeout(() => this._save(ta.value), 400);
     });
@@ -129,8 +131,23 @@ export const Notepad = {
     }
   },
 
+  /** N'écrit que ce qui a été TAPÉ : fermer un carnet resté ouvert pendant une
+      synchronisation ne doit pas remettre l'ancien texte. */
   _save(value) {
+    if (!this._sale) return;
+    this._sale = false;
     Notebooks.set(this._openDossierId, value);
+  },
+
+  /** Les carnets ont changé dessous (import, synchronisation) : montrer le bon
+      texte, sauf au milieu d'une frappe, qui l'emporte. */
+  relire() {
+    if (!this._open || this._sale) return;
+    const ta = document.getElementById("notepad-textarea");
+    const texte = Notebooks.get(this._openDossierId);
+    if (!ta || ta.value === texte) return;
+    ta.value = texte;
+    this._syncView();
   },
 
   /** Câble le bouton d'ouverture de la barre du haut (index.html). */

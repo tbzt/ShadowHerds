@@ -23,6 +23,7 @@
    fusion dédiée sur `_mergeEdition`, distincte des autres clés.
    ============================================================ */
 import { Dialog } from "../widgets/kit/dialog.js";
+import { Notepad } from "../widgets/journal/notepad.js";
 import { Storage } from "../core/storage.js";
 import { Sync } from "./sync.js";
 
@@ -385,6 +386,7 @@ export const Backup = {
     // Dossiers (arbre de dossiers) : recharger la structure + rafraîchir la barre.
     if (typeof Dossiers !== "undefined" && Dossiers.load) Dossiers.load();
     if (typeof DossierBar !== "undefined" && DossierBar.refresh) DossierBar.refresh();
+    Notepad.relire(); // un carnet ouvert suit l'import
   },
 
   /* ========================================================
