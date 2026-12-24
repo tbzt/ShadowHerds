@@ -177,7 +177,6 @@
   padding: var(--sp-2) 6px;
   cursor: pointer;
   transition: background var(--dur-base), color var(--dur-base);
-  text-transform: var(--title-transform);
   letter-spacing: 0.04em;
 }
 .entity-type-icon {

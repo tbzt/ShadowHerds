@@ -2861,7 +2861,6 @@ kbd {
 .encounter-strip-mode {
   font-family: var(--font-display);
   font-size: var(--fs-2xs);
-  letter-spacing: var(--title-spacing);
   text-transform: uppercase;
   color: var(--accent);
   flex: 0 0 auto;

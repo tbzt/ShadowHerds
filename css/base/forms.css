@@ -21,23 +21,15 @@
   display: block;
 }
 
-/* DA lot 1 — le titre d'écran CÈDE LE PREMIER RANG au contenu.
-   Mesuré avant : 24px/700 en --accent, soit 39 528 px² sur le tracker, contre
-   1 010 px² pour le nom du combattant actif — un rapport de 39:1 en faveur du
-   mot que le MJ connaissait déjà en cliquant. Le titre reste l'identité de
-   l'écran (il est seul à la porter sur Paramètres, Contacts, Serveurs), mais il
-   n'en est plus l'objet dominant.
-   L'ACCENT part avec la taille : il signale l'interactif et l'actif (§2), un
-   titre n'est ni l'un ni l'autre. Il reste sur le liseré ::before ci-dessous —
-   une MARQUE, pas une encre. La casse, elle, ne bouge pas : `--title-transform`
-   est une signature d'édition, son arbitrage est un autre lot. */
+/* Le sujet de la page (DESIGN-SYSTEM § 4.2) : le plus grand texte de l'écran,
+   en bas de casse. L'accent n'y entre pas (§ 2) : il reste sur le liseré
+   ::before, une MARQUE. L'identité d'édition passe par la police et le filet. */
 .panel-title {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--fs-md);
-  letter-spacing: var(--title-spacing);
+  font-weight: 600;
+  font-size: var(--fs-2xl);
+  line-height: 1.15;
   color: var(--text);
-  text-transform: var(--title-transform);
   margin-bottom: 1.25rem;
   padding-bottom: 0.6rem;
   border-bottom: 1px solid var(--border);
@@ -51,8 +43,6 @@
   font-family: var(--font-body);
   font-weight: 400;
   font-size: var(--fs-sm);
-  letter-spacing: 0;
-  text-transform: none;
   color: var(--text-dim);
 }
 .panel-title::before {
@@ -324,7 +314,6 @@
   font-family: var(--font-display);
   letter-spacing: 0.04em;
   color: var(--accent);
-  text-transform: var(--title-transform, uppercase);
   border-top: 1px solid var(--border);
   margin-top: 0.15rem;
 }

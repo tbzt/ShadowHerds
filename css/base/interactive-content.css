@@ -598,8 +598,6 @@
   font-family: var(--font-display);
   color: var(--accent);
   font-size: var(--fs-lg);
-  letter-spacing: var(--title-spacing);
-  text-transform: var(--title-transform);
   margin-bottom: 0.7rem;
   padding-right: var(--sp-5);
 }
@@ -655,8 +653,6 @@
   font-family: var(--font-display);
   color: var(--accent);
   font-size: var(--fs-lg);
-  letter-spacing: var(--title-spacing);
-  text-transform: var(--title-transform);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

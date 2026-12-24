@@ -582,10 +582,12 @@
   .gen-form {
     grid-template-columns: 1fr 1fr;
   }
-  /* DA lot 1 : le `font-size: var(--fs-lg)` (20px) qui vivait ici a été retiré.
-     La base est passée à --fs-md (16px) ; le garder aurait rendu le titre PLUS
-     GROS sur téléphone que sur ordinateur. Seule la respiration reste propre au
-     mobile. */
+  /* Sujet de la page : 28px au téléphone (DESIGN-SYSTEM § 4.2). Le jeton bouge,
+     pas les règles : `:root` ET `[data-edition]`, comme dans foundation.css. */
+  :root,
+  [data-edition] {
+    --fs-2xl: 1.75rem;
+  }
   .panel-title {
     margin-bottom: 0.9rem;
   }

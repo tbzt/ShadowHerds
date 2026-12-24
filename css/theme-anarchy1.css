@@ -69,9 +69,6 @@
   --scan: color-mix(in srgb, var(--accent2) 6%, transparent);
 
   --font-display: "Share Tech Mono", monospace;
-  --title-transform: uppercase;
-  --title-spacing: 0.02em;
-  --name-transform: uppercase;
 
   /* Réordre : décalage « risographe mal calée » — légère inclinaison
      inverse de la V2 (analogique, pas l'autocollant franc du fanzine). */

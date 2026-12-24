@@ -63,9 +63,6 @@
   --scan: color-mix(in srgb, var(--accent) 7%, transparent);
 
   --font-display: "Saira Condensed", sans-serif;
-  --title-transform: uppercase;
-  --title-spacing: 0.04em;
-  --name-transform: uppercase;
 
   /* Réordre : « décoller un autocollant et le reposer » — inclinaison
      franche + soulèvement marqué, pile l'identité fanzine (stickers). */

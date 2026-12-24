@@ -38,8 +38,6 @@
   --font-display: "Rajdhani", sans-serif;
   --font-mono: "Share Tech Mono", monospace;
   --font-body: "Inter", sans-serif;
-  --title-transform: uppercase;
-  --title-spacing: 0.12em;
   --card-clip: none;
   --hd-clip: none;
   --danger: #c0392b;
@@ -69,7 +67,7 @@
   --fs-md: 1rem; /* 16px */
   --fs-lg: 1.25rem; /* 20px — valeurs d'attributs, titres de carte */
   --fs-xl: 1.5rem; /* 24px — titres de panel */
-  --fs-2xl: 2rem; /* 32px */
+  --fs-2xl: 2rem; /* 32px — sujet de la page (28px au téléphone, responsive.css) */
 
   /* ---- Échelle d'espacement ---- base 4px, pour un rythme régulier. */
   --sp-1: 0.25rem; /* 4px */
@@ -289,9 +287,7 @@
   font: 600 var(--fs-lg) / 1.25 var(--font-display);
 }
 .t-panel {
-  font: 700 var(--fs-xl) / 1.2 var(--font-display);
-  letter-spacing: var(--title-spacing);
-  text-transform: var(--title-transform);
+  font: 600 var(--fs-2xl) / 1.15 var(--font-display);
 }
 
 /* ============================================================

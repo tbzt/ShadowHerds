@@ -205,9 +205,7 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-lg);
-  letter-spacing: var(--title-spacing);
   color: var(--text);
-  text-transform: var(--name-transform, none);
   line-height: 1.15;
   overflow-wrap: anywhere;
 }

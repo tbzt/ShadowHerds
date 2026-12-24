@@ -61,9 +61,6 @@
   --label-tint: #fd7325;
 
   --font-display: "Oswald", sans-serif;
-  --title-transform: uppercase;
-  --title-spacing: 0.08em;
-  --name-transform: uppercase;
   /* En-tête de carte biseauté façon dossier estampillé */
   --hd-clip: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 10px));
 
@@ -126,9 +123,9 @@
   width: 0;
   height: 0;
   background: transparent;
-  border-top: 0.6em solid transparent;
-  border-bottom: 0.6em solid transparent;
-  border-left: 0.6em solid var(--accent2);
+  border-top: 0.34em solid transparent;
+  border-bottom: 0.34em solid transparent;
+  border-left: 0.34em solid var(--accent2);
   border-radius: 0;
 }
 
