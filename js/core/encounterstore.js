@@ -69,17 +69,22 @@ export const EncounterStore = {
     return Storage.get(this._STASH_KEY, {});
   },
 
-  /** Bundle détaché du dossier, ou `null`. */
+  /** Bundle détaché du dossier, ou `null`. Sans `rangeeLe` : la date décrit le
+      rangement, pas la scène ; elle n'entre pas dans l'état joué. */
   readBundle(dossierId) {
     if (!dossierId) return null;
     const bundle = this._map()[dossierId];
-    return bundle ? structuredClone(bundle) : null;
+    if (!bundle) return null;
+    const { rangeeLe, ...scene } = structuredClone(bundle);
+    return scene;
   },
 
+  /** Range une scène et date le rangement (`rangeeLe`, ms). Champ ADDITIF : un
+      bundle d'avant ne l'a pas, `summary` rend alors 0. */
   writeBundle(dossierId, bundle) {
     if (!dossierId) return;
     const map = this._map();
-    map[dossierId] = structuredClone(bundle);
+    map[dossierId] = { ...structuredClone(bundle), rangeeLe: Date.now() };
     Storage.set(this._STASH_KEY, map);
   },
 
@@ -117,12 +122,16 @@ export const EncounterStore = {
   },
 
   /** Résumé STATIQUE d'une rencontre rangée (cockpit V4) : lit le bundle du
-      dossier sans le restaurer — `{ count, round }` (combattants + round au
-      moment du rangement). `null` si aucun bundle. */
+      dossier sans le restaurer — `{ count, round, rangeeLe }` (combattants et
+      round au moment du rangement, date ou 0). `null` si aucun bundle. */
   summary(dossierId) {
-    const bundle = this.readBundle(dossierId);
+    const bundle = dossierId ? this._map()[dossierId] : null;
     if (!bundle) return null;
-    return { count: (bundle.combatants || []).length, round: bundle.round || 1 };
+    return {
+      count: (bundle.combatants || []).length,
+      round: bundle.round || 1,
+      rangeeLe: bundle.rangeeLe || 0,
+    };
   },
 };
 

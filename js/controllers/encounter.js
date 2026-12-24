@@ -420,13 +420,17 @@ export const Encounter = {
       première à lancer. `sceneStatus(run)` ne voit pas une scène rangée sous S1 :
       le bouton du run ouvrait alors une scène vide au niveau du run. Une
       rencontre rangée VIDE passe après les peuplées ; entre plusieurs, la
-      dernière dans l'ordre du run (aucune date n'est enregistrée). Partagée par
+      dernière RANGÉE, puis (bundles d'avant la date) la dernière du run. Partagée par
       Jouer, la barre de dossiers, la carte de topos et `App.openCombat`. */
   sceneTarget(runId) {
     if (this.sceneStatus(runId) === "live")
       return { id: this.activeDossierId, status: "live", stash: null };
     const scenes = Dossiers.scenesOf(runId).map((s) => s.id);
-    const rangees = [runId, ...scenes].filter((id) => EncounterStore.has(id));
+    const date = (id) => EncounterStore.summary(id).rangeeLe;
+    // Tri stable : à date égale ou absente, l'ordre du run décide.
+    const rangees = [runId, ...scenes]
+      .filter((id) => EncounterStore.has(id))
+      .sort((a, b) => date(a) - date(b));
     const peuplees = rangees.filter((id) => EncounterStore.summary(id).count);
     const id =
       peuplees.at(-1) || rangees.filter((x) => x !== runId).at(-1) || scenes[0] || runId;
