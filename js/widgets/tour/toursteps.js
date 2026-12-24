@@ -41,7 +41,7 @@ export const TourSteps = {
     {
       id: "run", anchor: "nav-play", tours: ["full"], since: "1.0.0", fallback: "center",
       title: "Topos",
-      body: "Une amorce de mission en un clic : mandant, lieu, complication, objectif, paiement. Elle se génère depuis le Briefing d'un run — et quand les joueurs partent où vous ne l'aviez pas prévu, « Faire un run » promeut l'amorce en run.",
+      body: "Une amorce de mission en un clic : mandant, lieu, complication, objectif, paiement. Elle se génère depuis la Commande d'un run — et quand les joueurs partent où vous ne l'aviez pas prévu, « Faire un run » promeut l'amorce en run.",
     },
     {
       id: "play", anchor: "nav-play", tours: ["full"], since: "1.0.0", fallback: "center",
@@ -832,6 +832,12 @@ export const TourSteps = {
       id: "wn-cote-marge", anchor: "nav-play", tours: ["whatsnew"], since: "1.234.0", fallback: "center",
       title: "Chaque run et chaque scène a sa cote",
       body: "« R2 · S1 » : deuxième run de la campagne, première scène. La cote se lit dans la marge, à gauche de Jouer et en tête de la scène, avec l'état, le round et la passe.",
+    },
+    {
+      id: "wn-jouer-scenes", anchor: "nav-play", tours: ["whatsnew"], since: "1.235.0", fallback: "center",
+      title: "Jouer commence par vos scènes",
+      body: "Le nom du run fait le titre, ses scènes viennent en premier, et un seul bouton plein dit quoi faire ensuite. Pendant la partie, les convoqués pas encore entrés attendent dans En jeu, à un tap.",
+      try: "lancez une scène, puis ouvrez l'onglet En jeu.",
     },
   ],
 };

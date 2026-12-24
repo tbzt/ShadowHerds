@@ -22,6 +22,9 @@ est que l'ANCÊTRE déborde, pas l'élément fautif — et la mesure à 375px. L
 gagne son corollaire : un contrôle absent du bloc « CIBLES TACTILES » n'a pas
 été jugé trop petit, il n'a jamais été jugé.*
 
+*Version **2.3** — 24 décembre 2026 : lot 5 (1.235.0), Jouer recomposé. L'ombre du
+vivant entre au § 4.4 ; la ligne de liste y perd sa surface.*
+
 *Version **2.2** — 24 décembre 2026 : lot 4 de l'audit design (1.234.0), maquettes
 validées. Le sujet de la page passe à 32 px, **la casse cesse d'être une signature
 d'édition**, le plancher monte à 12 px, l'accent quitte les titres et les libellés.
@@ -515,12 +518,16 @@ et final.
 > `drop-shadow`. `--elev-1` reste disponible pour un survol discret (ligne dense,
 > item de liste) ; il n'est simplement pas le défaut des cartes.
 
-> **Validé le 24 décembre 2026, à poser aux lots 5 à 7 — pas encore dans le code.**
-> Une ombre franche, sans flou, décalée, **une seule par écran**, sous ce qui est
-> vivant (scène en cours, combattant actif, moniteur de la fiche) ; zéro là où rien ne
-> vit. La ligne de liste quitte le niveau 2 : un filet la sépare, `--bg-raised` revient
-> à l'objet en main. Le caviardage : lisible côté MJ, avec une marque en tête ; côté
-> joueurs, une barre de longueur fixe, et le texte n'est pas transmis.
+> **L'ombre du vivant (`.vif`, 1.235.0).** Une ombre franche, sans flou, décalée,
+> **une seule par écran**, sous ce qui est en cours ; zéro là où rien ne tourne. En
+> service dans Jouer, sous la scène vivante ; à venir : combattant actif, moniteur de
+> la fiche. Le thème pose `--vif-ombre`, `--vif-decalage` et `--vif-forme`, rien d'autre.
+>
+> **La ligne de liste quitte le niveau 2** : un filet la sépare, `--bg-raised` revient à
+> l'objet en main. En service : les scènes de Jouer.
+>
+> **Validé, pas encore dans le code** — le caviardage : lisible côté MJ, avec une marque
+> en tête ; côté joueurs, une barre de longueur fixe, et le texte n'est pas transmis.
 
 *Pourquoi le repos est plat* : sur fond sombre, une ombre noire ne détache
 rien — elle salit. Le figure/fond se fait par la **luminance**. Votre

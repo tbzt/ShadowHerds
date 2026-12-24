@@ -10,6 +10,30 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.235.0] — 2026-12-24
+
+### Ajouté
+
+- **Faire entrer quelqu'un en cours de partie** : dans Jouer, onglet En jeu, les
+  convoqués pas encore en scène s'affichent avec leur ⚔. Un tap, ils entrent.
+- **La scène en cours porte une ombre franche**, la seule de l'écran.
+
+### Modifié
+
+- **Dans Jouer, le nom du run devient le titre**, et les scènes passent en premier.
+  Chacune tient sur une ligne : sa cote, où elle en est, et ce que son casting
+  ajoute à celui du run.
+- **Un seul bouton plein par écran** : lancer, rouvrir ou retrouver la scène, puis
+  faire le débrief en Clôture. « Commencer » la trame devient un bouton simple.
+- Le casting se lit en noms ; en préparation, les ⚔ se déplient sous « Envoyer en
+  scène ». Le Briefing s'appelle désormais Commande.
+
+### Corrigé
+
+- Dans Jouer, rouvrir la scène d'un run rouvre bien la scène rangée, au lieu d'en
+  ouvrir une vide au niveau du run.
+- Jouer se met à jour quand on referme le suivi de la scène.
+
 ## [1.234.0] — 2026-12-24
 
 ### Ajouté

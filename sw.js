@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.234.0";
-const EMPREINTE = "4d826bda2b8837a5";
+const APP = "1.235.0";
+const EMPREINTE = "a9270e9315d0acff";
 const FICHIERS = [
   "assets/fonts/chakra-petch-400.woff2",
   "assets/fonts/chakra-petch-500.woff2",
