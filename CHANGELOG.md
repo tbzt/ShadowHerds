@@ -10,6 +10,23 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.236.0] — 2026-12-24
+
+### Ajouté
+
+- **La scène a sa marge MJ** : l'étape de trame en cours, les indices, les horloges,
+  les notes de la scène et le dernier jet se lisent à côté du suivi. On y coche un
+  indice, on y avance une horloge et on y écrit sans quitter la scène ; Jouer et
+  Trames montrent aussitôt la même chose.
+- **« La suite »**, repliée sous la situation, fait passer la trame à l'étape suivante.
+- Le bouton **Marge MJ** replie la colonne, et l'app s'en souvient. Sur tablette et
+  mobile, ou quand la Matrice ou une poursuite prend la place, il ouvre une feuille
+  en bas de l'écran.
+
+### Modifié
+
+- Échap, dans la note de la marge, quitte le champ au lieu de fermer la scène.
+
 ## [1.235.2] — 2026-12-24
 
 ### Modifié

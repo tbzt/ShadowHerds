@@ -839,6 +839,12 @@ export const TourSteps = {
       body: "Le nom du run fait le titre, ses scènes viennent en premier, et un seul bouton plein dit quoi faire ensuite. Pendant la partie, les convoqués pas encore entrés attendent dans En jeu, à un tap.",
       try: "lancez une scène, puis ouvrez l'onglet En jeu.",
     },
+    {
+      id: "wn-scene-marge", anchor: "nav-play", tours: ["whatsnew"], since: "1.236.0", fallback: "center",
+      title: "Vos notes et vos indices dans la scène",
+      body: "La marge MJ montre la situation, les indices, les horloges, vos notes et le dernier jet à côté du suivi. Le bouton Marge MJ la replie ; sur tablette et mobile, il l'ouvre en bas de l'écran.",
+      try: "lancez une scène et écrivez une note dans la marge.",
+    },
   ],
 };
 

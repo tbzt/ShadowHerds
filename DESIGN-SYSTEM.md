@@ -779,6 +779,18 @@ journal qui la recopierait finirait par mentir.
 
 En service : Jouer, et l'en-tête de la scène.
 
+**La marge MJ de la scène (`.encounter-mj`, 1.236.0) est autre chose** malgré le nom :
+une colonne de contenu (248 px) où l'on agit. Situation, indices, horloges, notes,
+dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
+
+- **Un seul hôte, deux formes.** Colonne à partir de 1280 px si aucun autre moteur
+  n'occupe la troisième colonne ; feuille basse sinon. `SceneMarge._enColonne()` est
+  seul à en décider, le CSS lit la classe posée.
+- **Elle ne possède rien.** La trame vit dans `ScenarioStore`, les notes dans
+  `Notebooks`, le jet dans `DiceLog`. Indices et horloges ont un seul rendu,
+  `TrameBlocs`, partagé avec Jouer.
+- **Elle est au MJ.** L'écran joueurs n'en lit rien.
+
 ### 5.2 Pile et grappe
 
 Deux mises en page couvrent la quasi-totalité des besoins. Les nommer évite
