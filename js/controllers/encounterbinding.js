@@ -28,6 +28,7 @@ import { SceneMarge } from "../widgets/play/scenemarge.js";
 import { Servers } from "./servers.js";
 import { Storage } from "../core/storage.js";
 import { Utils } from "../core/utils.js";
+import { ListSheet } from "../widgets/kit/listsheet.js";
 
 export const EncounterBinding = {
   /** Délégation globale, scopée au conteneur (jamais recréé — modèle
@@ -131,6 +132,7 @@ export const EncounterBinding = {
           EncounterRenderer.ouvrirQui();
           break;
         case "toggle-add-picker":
+          ListSheet.close();
           Encounter.toggleAddPicker();
           break;
         /* ---- ⇉ Course-poursuite (lot P2) ----
@@ -548,6 +550,7 @@ export const EncounterBinding = {
           // pour survivre à un F5 et se propager à l'écran spectateur via
           // l'event "storage" (_commit, pas juste _render) ; render() clampe
           // si le combattant disparaît.
+          ListSheet.close(); // au téléphone, choisir un nom referme l'effectif
           EncounterRenderer._narrativeFocusId = id;
           Encounter.state.focusId = id;
           Encounter._commit();
@@ -633,6 +636,7 @@ export const EncounterBinding = {
           else Encounter.toggleAddPicker();
           break;
         case "focus-combatant":
+          ListSheet.close();
           Encounter.focusCombatant(id);
           break;
       }

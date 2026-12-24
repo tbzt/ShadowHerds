@@ -797,6 +797,8 @@ dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
 - **Au téléphone, une rangée de noms ne s'étale pas et ne défile pas de côté.** Elle
   devient un bouton (« Phantom, 2/11 ont joué ▾ ») qui ouvre `ListSheet`
   (`js/widgets/kit/listsheet.js`) : un nom entier par ligne, défilement vertical.
+- **Jamais deux listes du même effectif (1.244.0).** La feuille n'en fabrique pas une
+  seconde : elle accueille la vraie file (`noeuds`) et la rend à sa place en se fermant.
 - **Des puces trop nombreuses passent à la ligne.** Pas de `overflow-x` sur un choix
   sous 900 px ; il reste permis pour un contenu large, jamais pour des noms.
 

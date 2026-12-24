@@ -199,7 +199,7 @@ Pour placer un nouveau widget : le tiroir de son sujet ; à défaut, `kit/`.
 | `contentmodal.js` | `ContentModal` | **Le modèle de délégation d'événements** : un écouteur global sur `data-*`, aucun nom d'objet figé dans le HTML. |
 | `dialog.js` | `Dialog` | Remplace `prompt()`/`confirm()` natifs par des modales thémées. |
 | `grouppicker.js` | `GroupPicker` | Popover d'appartenance multi-groupes, partagé par toutes les collections. |
-| `listsheet.js` | `ListSheet` | Liste verticale en feuille (mobile) : une ligne à l'écran, tout au toucher. Posée dans son hôte, elle réutilise sa délégation. |
+| `listsheet.js` | `ListSheet` | Liste verticale en feuille (mobile) : une ligne à l'écran, tout au toucher. Posée dans son hôte, elle réutilise sa délégation ; elle peut accueillir des éléments vivants (la file de combat) et les rend en se fermant. |
 | `multiselect.js` | `MultiSelect` | Filtre « ajouter / enlever » (choix multiples en puces). Remplace un `<select>` natif. |
 | `singleselect.js` | `SingleSelect` | Menu déroulant stylé à choix unique. |
 | `profcategories.js` | `ProfCategories` | Regroupement des professions par archétype (filtre double niveau). |

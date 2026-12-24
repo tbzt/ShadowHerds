@@ -206,7 +206,7 @@ export const Gen = {
   /** Tous les tirages sauf celui du centre, en feuille (mobile, tablette). */
   ouvrirTirages() {
     const autres = this._maitres().filter((p) => !this._courant.includes(p.id)).reverse();
-    if (autres.length) ListSheet.open(document.getElementById("panel-generator"), "Derniers tirages", this._lignesTirages(autres));
+    if (autres.length) ListSheet.open(document.getElementById("panel-generator"), "Derniers tirages", { html: this._lignesTirages(autres) });
   },
 
   /** Remet un tirage au centre. */

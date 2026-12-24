@@ -885,6 +885,12 @@ export const TourSteps = {
       body: "Sur téléphone, une scène n'affiche plus que le personnage en cours. Touchez son nom pour voir les autres. Les tirages du générateur s'ouvrent de la même façon.",
       try: "ouvrez une scène et touchez le nom en haut.",
     },
+    {
+      id: "wn-liste-unique", anchor: "nav-play", tours: ["whatsnew"], since: "1.244.0", fallback: "center",
+      title: "Tout l'effectif en une liste",
+      body: "Sur téléphone, le nom en haut du combat ouvre la file complète : santé, blessures et menu de chacun. L'écran ne garde que le personnage en cours.",
+      try: "touchez le nom, puis blessez deux gardes à la suite.",
+    },
   ],
 };
 

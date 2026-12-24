@@ -10,6 +10,18 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.244.0] — 2026-12-24
+
+### Modifié
+
+- **Sur téléphone, la scène de combat n'a plus qu'une liste.** Touchez le nom en haut : la file
+  complète s'ouvre, avec la santé, les états, les blessures et le menu ⋯ de chacun. Il n'y a
+  plus rien sous les actions du personnage en cours.
+- La barre du haut montre la santé du personnage en cours, et un drapeau quand le moral de
+  quelqu'un est à surveiller.
+- « État de groupe », « Matrice » et « Fin de scène » sont dans le menu ⋯ à droite du nom.
+- « Tour suivant » reste en bas de l'écran, même quand la fiche est courte.
+
 ## [1.243.0] — 2026-12-24
 
 ### Modifié

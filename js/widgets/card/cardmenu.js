@@ -56,6 +56,8 @@ export const CardMenu = {
     const menuHeight = menu.getBoundingClientRect().height;
     const spaceAbove = toggleTop - clipTop;
     menu.classList.toggle("card-menu--down", spaceAbove < menuHeight);
+    // Dans une feuille, le menu du bas dépasse : on l'amène à l'écran.
+    if (toggle.closest(".list-sheet")) menu.scrollIntoView({ block: "nearest" });
   },
 
   _clippingAncestor(el) {

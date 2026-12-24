@@ -1297,7 +1297,13 @@
      l'actif isolée #encounter-active-lead, liste d'attente) et la console
      (sœur hors colonne) deviennent frères dans .encounter-body, donc
      intercalables par `order`. Corps en colonne unique, pleine largeur. */
+  /* La barre « Tour suivant » reste sous le pouce, même si la fiche est courte. */
+  .encounter-modal {
+    display: flex;
+    flex-direction: column;
+  }
   .encounter-body {
+    flex: 1 0 auto;
     flex-direction: column;
     align-items: stretch;
   }
@@ -1347,6 +1353,7 @@
   }
   .encounter-turn-bar {
     order: 7;
+    margin-top: auto;
   }
   .encounter-matrix-dock {
     order: 8;
@@ -1354,8 +1361,8 @@
 }
 
 /* ---- Qui agit (mobile, combat) ----
-   Un nom et le compte dans la barre d'outils ; l'effectif entier s'ouvre en
-   feuille (list-sheet.css). La ligne de l'actif et la file suivent la console. */
+   Un nom, sa santé et le compte dans la barre d'outils ; la file entière
+   s'ouvre en feuille (list-sheet.css) et n'est plus sous la console. */
 .encounter-rail {
   display: none;
 }
@@ -1375,12 +1382,13 @@
 }
 .encounter-qui {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-2);
+  gap: var(--sp-1) var(--sp-2);
   flex: 1 1 auto;
   min-width: 0;
   min-height: 44px;
-  padding: 0 var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
   background: var(--bg-raised);
   border: 1px solid var(--accent);
   border-radius: var(--radius-sm);
@@ -1390,7 +1398,7 @@
   cursor: pointer;
 }
 .encounter-qui-nom {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
   font-weight: 600;
   overflow: hidden;
@@ -1413,72 +1421,25 @@
   background: color-mix(in srgb, var(--accent) 18%, var(--bg-raised));
   color: var(--text);
 }
-/* Une ligne de l'effectif, dans la feuille. */
-.encounter-ligne {
-  flex-wrap: nowrap;
-  gap: 0;
-  border-bottom: 1px solid var(--border);
+.encounter-qui > .life {
+  flex: 1 1 100%;
 }
-.encounter-ligne.est-actif {
-  --text-dim: var(--text-dim-tinted);
-  background: color-mix(in srgb, var(--accent) 18%, var(--bg-overlay));
+.menu-file {
+  display: none;
 }
-.encounter-ligne.est-passe .encounter-ligne-qui {
-  color: var(--text-dim);
+@media (max-width: 640px) {
+  /* Combat seul : la file ne vit que dans la feuille. Social, poursuite et
+     Matrice la gardent à l'écran (pas de barre, ou pas de console). */
+  .encounter-modal:not(.is-social, .is-matrix-only, .has-chase, .has-matrix) .encounter-main-col:has(.encounter-rail:not(:empty)) > #encounter-active-lead,
+  .encounter-modal:not(.is-social, .is-matrix-only, .has-chase, .has-matrix) .encounter-main-col:has(.encounter-rail:not(:empty)) > #encounter-list {
+    display: none;
+  }
+  .encounter-modal:not(.is-social, .is-matrix-only, .has-chase, .has-matrix) .encounter-main-col:has(.encounter-rail:not(:empty)) .menu-file:not([hidden]) {
+    display: block;
+  }
 }
-.encounter-ligne-marque {
-  flex: none;
-  width: 48px;
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  background: none;
-  border: none;
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: var(--fs-md);
-}
-button.encounter-ligne-marque {
-  cursor: pointer;
-}
-.encounter-ligne.is-matrix .encounter-ligne-marque {
-  color: var(--accent2-ink);
-}
-.encounter-ligne-nom {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-1) var(--sp-2);
-  background: none;
-  border: none;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.encounter-ligne-nom:disabled {
-  cursor: default;
-}
-.encounter-ligne-qui {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.encounter-ligne-etat {
-  flex: none;
-  font-size: var(--fs-xs);
-  color: var(--text-dim);
-}
-.encounter-ligne-vie {
-  flex: none;
-  width: 48px;
-  height: 4px;
+.list-sheet .encounter-scene-actions {
+  display: none;
 }
 .encounter-head-acts,
 .encounter-head-sheet {

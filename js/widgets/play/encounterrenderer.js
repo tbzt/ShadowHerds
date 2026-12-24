@@ -373,9 +373,7 @@ export const EncounterRenderer = {
     const narrative = !!model.narrative;
     const visible = rows.map((r, i) => ({ r, i })).filter((x) => x.r.pnj);
     const liveList = visible.filter((x) => !x.r.down);
-    const downList = visible.filter((x) => x.r.down);
     const pos = Math.max(0, liveList.findIndex((x) => x.i === state.turnIndex));
-    const file = narrative ? visible : liveList.slice(pos).concat(liveList.slice(0, pos), downList);
     const actif = narrative
       ? visible.find((x) => x.r.pnjId === this._narrativeFocusId)
       : liveList[pos];
@@ -393,32 +391,33 @@ export const EncounterRenderer = {
     const compte = narrative
       ? `${liveList.filter((x) => x.r.hasActed).length}/${liveList.length} ont joué`
       : `${liveList.length ? pos + 1 : 0}/${liveList.length}`;
+    // Le moral d'un combattant se lisait sur sa ligne : la barre le signale.
+    const moral = liveList.some((x) => x.r.morale && x.r.morale !== "steady");
     const coche =
       narrative && actif
         ? `<button type="button" class="btn-secondary encounter-qui-coche" data-action="narrative-toggle" data-id="${actif.r.pnjId}" aria-pressed="${!!actif.r.hasActed}" title="Marquer « joué »" aria-label="Marquer joué — ${Utils.escHtml(actif.r.pnj.name)}">✓</button>`
         : "";
     rail.innerHTML = `${coche}<button type="button" class="encounter-qui" data-action="qui-liste" aria-haspopup="dialog" title="Voir tout l'effectif">
         <span class="encounter-qui-nom">${actif ? this._compactName(actif.r.pnj.name, actif.r.pnjId) : "Effectif"}</span>
-        <span class="encounter-qui-compte">${compte} ▾</span>
+        <span class="encounter-qui-compte">${moral ? `<span class="status is-warning" title="Moral à surveiller">⚑</span> ` : ""}${compte} ▾</span>
+        ${actif ? this._lifeGauge(actif.r) : ""}
       </button>`;
-    this._quiHtml =
-      file
-        .map((x) => this._ligneQui(x.r, narrative, x === actif, !narrative && this._outOfPass(x.r, state, model)))
-        .join("") +
-      `<div class="cluster list-sheet-pied">
-        <button type="button" class="btn-secondary" data-action="toggle-add-picker">＋ Ajouter</button>
-        ${narrative ? "" : `<button type="button" class="btn-secondary" data-action="roll-and-sort" title="Lancer l'initiative de tous et classer">⚄ Initiative</button>`}
-      </div>`;
-    if (this._quiOuverte()) ListSheet.refresh(this._quiHtml);
+    for (const [id, vu] of [
+      ["encounter-menu-groupe", Encounter.groupStatusAvailable()],
+      ["encounter-menu-matrice", !!Servers.data.all.length],
+    ])
+      document.getElementById(id).hidden = !vu;
   },
 
-  _quiHtml: "",
-  _quiOuverte() {
-    return !!document.querySelector("#encounter-overlay > .list-sheet");
-  },
-  /** L'effectif en feuille (mobile) : la barre n'en montre qu'un. */
+  /** L'effectif (mobile) : la VRAIE file, ligne de l'actif comprise, accueillie
+      en feuille. Mêmes lignes, mêmes gestes qu'à l'écran d'un ordinateur. */
   ouvrirQui() {
-    ListSheet.open(document.getElementById("encounter-overlay"), "À qui le tour ?", this._quiHtml);
+    const narrative = !!(App.editionModule.combatModel || {}).narrative;
+    ListSheet.open(document.querySelector(".encounter-modal"), "À qui le tour ?", {
+      noeuds: ["encounter-active-lead", "encounter-list"].map((id) => document.getElementById(id)),
+      pied: `<button type="button" class="btn-secondary" data-action="toggle-add-picker">＋ Ajouter</button>
+        ${narrative ? "" : `<button type="button" class="btn-secondary" data-action="roll-and-sort" title="Lancer l'initiative de tous et classer">⚄ Initiative</button>`}`,
+    });
   },
 
   /** B2.3 — chemin RAPIDE de `nextTurn()` (appelé par `Encounter._render`,
@@ -1140,49 +1139,6 @@ export const EncounterRenderer = {
         ${this._turnVerb(r, isActive)}
         ${this._rowMenu(this._menuOrdonne(r, isActive))}
       </div>
-    </div>`;
-  },
-
-  /** La santé sur une ligne de l'effectif : un trait, muet tant que rien n'est touché. */
-  _jaugeQui(r) {
-    const g = r.down ? null : r.gauge;
-    if (!g || !(g.frac > 0)) return "";
-    return `<span class="encounter-life encounter-ligne-vie" title="${Utils.escHtml(g.label)}"><span class="encounter-life-fill${g.level ? ` is-${g.level}` : ""}" style="width:${Math.round(g.frac * 100)}%"></span></span>`;
-  },
-
-  /** Une ligne de l'effectif (mobile). Mêmes gestes que la file : le nom met en
-      focus (narratif) ou ouvre la fiche (ordonné) ; en narratif, la coche est un
-      bouton à part, qui laisse la feuille ouverte pour cocher en série. */
-  _ligneQui(r, narrative, actif, horsPasse) {
-    const { pnjId, init, pnj } = r;
-    const joue = !!r.hasActed;
-    const etat = r.down
-      ? "hors de combat"
-      : actif
-        ? "agit"
-        : r.delayed
-          ? "retarde"
-          : joue
-            ? "a joué"
-            : horsPasse
-              ? "hors passe"
-              : "";
-    const marque = narrative
-      ? `<button type="button" class="encounter-ligne-marque" data-action="narrative-toggle" data-garde data-id="${pnjId}" aria-pressed="${joue}" title="Marquer « joué »" aria-label="Marquer joué — ${Utils.escHtml(pnj.name)}">${joue ? "✓" : "•"}</button>`
-      : `<span class="encounter-ligne-marque">${r.down ? "—" : r.delayed ? "⏸" : init == null ? "·" : init}</span>`;
-    // Une ligne libre (PJ ad hoc) n'a pas de fiche à ouvrir ; une CI ouvre la Matrice.
-    const tappable = narrative || r.kind === "matrix" || !pnj._adhoc;
-    const geste = tappable ? ` data-action="${narrative ? "focus-active" : "focus-combatant"}" data-id="${pnjId}"` : " disabled";
-    const cls = ["cluster", "encounter-ligne", actif && "est-actif", (joue || horsPasse || r.down) && "est-passe", r.kind === "matrix" && "is-matrix"]
-      .filter(Boolean)
-      .join(" ");
-    return `<div class="${cls}"${actif ? ' aria-current="true"' : ""}>
-      ${marque}
-      <button type="button" class="encounter-ligne-nom"${geste}>
-        <span class="encounter-ligne-qui">${r.isPJ ? CardRenderer._pcAvatar(pnj) : ""}${this._compactName(pnj.name, pnjId)}</span>
-        ${etat ? `<span class="encounter-ligne-etat">${etat}</span>` : ""}
-        ${this._jaugeQui(r)}
-      </button>
     </div>`;
   },
 
