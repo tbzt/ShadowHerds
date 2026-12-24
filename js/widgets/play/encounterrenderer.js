@@ -24,6 +24,7 @@ import { ItemResolver } from "../../rules/itemresolver.js";
 import { Matrix } from "../../rules/matrix.js";
 import { Movement } from "../../rules/movement.js";
 import { Pursuit } from "../../controllers/pursuit.js";
+import { ListSheet } from "../kit/listsheet.js";
 import { RovingGroup } from "../kit/rovinggroup.js";
 import { ServerRenderer } from "./serverrenderer.js";
 import { Servers } from "../../controllers/servers.js";
@@ -300,11 +301,9 @@ export const EncounterRenderer = {
     const restHtml = waitingHtml + downHtml;
     const html = leadHtml + restHtml;
 
-    // Réglette compacte (rail de jetons) — factorisée (`_renderRail`) pour
+    // Barre « qui agit » (mobile) — factorisée (`_renderRail`) pour
     // être appelable seule par `renderTurnAdvance` (B2.3), qui ne passe pas
-    // par ici. Ses jetons restent assez légers pour être reconstruits en
-    // entier à chaque appel (mesuré : la ligne complète est le coût dominant,
-    // pas la réglette).
+    // par ici.
     this._renderRail(state, rows, model);
 
     const activeLead = document.getElementById("encounter-active-lead");
@@ -343,7 +342,7 @@ export const EncounterRenderer = {
     // (dégâts, état posé, note, coche) : ils payaient deux layouts pour animer
     // zéro ligne. Comparer les identités d'abord — lire un attribut ne force
     // aucun layout, lire un rect en force un. L'ordre rendu est exactement celui
-    // de la réglette ci-dessus (`liveQueue` puis `downList`), actif compris.
+    // de la file ci-dessus (`liveQueue` puis `downList`), actif compris.
     const flipRoot = list.parentElement || list;
     const nouvelOrdre = liveQueue.concat(downList).map((x) => x.r.pnjId);
     const ancienOrdre = [...flipRoot.querySelectorAll(".encounter-row[data-id], .encounter-nrow[data-id]")].map(
@@ -365,12 +364,9 @@ export const EncounterRenderer = {
     this._playFlip(flipRoot, flipPrev);
   },
 
-  /** Réglette compacte (rail de jetons), factorisée hors de `render()` pour
-      être appelable seule par `renderTurnAdvance` (B2.3) — celui-ci ne passe
-      pas par `render()`, mais la réglette doit quand même suivre le tour.
-      Toujours reconstruite en entier : ses jetons sont assez légers (mesuré,
-      cf. B2.1) pour que ça ne vaille pas la complexité d'un patch ciblé,
-      contrairement à la ligne complète. */
+  /** La barre « qui agit » (mobile, combat) : UN nom et le compte, l'effectif
+      entier derrière (`ouvrirQui`). Factorisée hors de `render()` pour être
+      appelable seule par `renderTurnAdvance` (B2.3), qui n'y passe pas. */
   _renderRail(state, rows, model) {
     const rail = document.getElementById("encounter-rail");
     if (!rail) return;
@@ -378,18 +374,51 @@ export const EncounterRenderer = {
     const visible = rows.map((r, i) => ({ r, i })).filter((x) => x.r.pnj);
     const liveList = visible.filter((x) => !x.r.down);
     const downList = visible.filter((x) => x.r.down);
-    let liveQueue = liveList;
-    if (!narrative) {
-      const startPos = Math.max(0, liveList.findIndex((x) => x.i === state.turnIndex));
-      liveQueue = liveList.slice(startPos).concat(liveList.slice(0, startPos));
+    const pos = Math.max(0, liveList.findIndex((x) => x.i === state.turnIndex));
+    const file = narrative ? visible : liveList.slice(pos).concat(liveList.slice(0, pos), downList);
+    const actif = narrative
+      ? visible.find((x) => x.r.pnjId === this._narrativeFocusId)
+      : liveList[pos];
+    // Lu par le CSS : « Initiative » reste en clair tant qu'il en manque une, ou
+    // que personne n'a agi au premier round (SR6 entre en scène avec sa base).
+    const debut = state.round === 1 && !rows.some((r) => r.hasActed);
+    rail
+      .closest(".encounter-modal")
+      .classList.toggle("init-a-lancer", !narrative && (debut || liveList.some((x) => x.r.init == null)));
+    if (!visible.length) {
+      rail.innerHTML = ""; // vide : le CSS l'efface, « Ajouter » revient en clair
+      ListSheet.close();
+      return;
     }
-    const railHtml = narrative
-      ? visible.map((x) => this._tokenNarrative(x.r)).join("")
-      : liveQueue
-          .concat(downList)
-          .map((x) => this._token(x.r, x.i === state.turnIndex, this._outOfPass(x.r, state, model)))
-          .join("");
-    rail.innerHTML = railHtml; // vide : le CSS l'efface, la liste dit déjà « Aucun combattant »
+    const compte = narrative
+      ? `${liveList.filter((x) => x.r.hasActed).length}/${liveList.length} ont joué`
+      : `${liveList.length ? pos + 1 : 0}/${liveList.length}`;
+    const coche =
+      narrative && actif
+        ? `<button type="button" class="btn-secondary encounter-qui-coche" data-action="narrative-toggle" data-id="${actif.r.pnjId}" aria-pressed="${!!actif.r.hasActed}" title="Marquer « joué »" aria-label="Marquer joué — ${Utils.escHtml(actif.r.pnj.name)}">✓</button>`
+        : "";
+    rail.innerHTML = `${coche}<button type="button" class="encounter-qui" data-action="qui-liste" aria-haspopup="dialog" title="Voir tout l'effectif">
+        <span class="encounter-qui-nom">${actif ? this._compactName(actif.r.pnj.name, actif.r.pnjId) : "Effectif"}</span>
+        <span class="encounter-qui-compte">${compte} ▾</span>
+      </button>`;
+    this._quiHtml =
+      file
+        .map((x) => this._ligneQui(x.r, narrative, x === actif, !narrative && this._outOfPass(x.r, state, model)))
+        .join("") +
+      `<div class="cluster list-sheet-pied">
+        <button type="button" class="btn-secondary" data-action="toggle-add-picker">＋ Ajouter</button>
+        ${narrative ? "" : `<button type="button" class="btn-secondary" data-action="roll-and-sort" title="Lancer l'initiative de tous et classer">⚄ Initiative</button>`}
+      </div>`;
+    if (this._quiOuverte()) ListSheet.refresh(this._quiHtml);
+  },
+
+  _quiHtml: "",
+  _quiOuverte() {
+    return !!document.querySelector("#encounter-overlay > .list-sheet");
+  },
+  /** L'effectif en feuille (mobile) : la barre n'en montre qu'un. */
+  ouvrirQui() {
+    ListSheet.open(document.getElementById("encounter-overlay"), "À qui le tour ?", this._quiHtml);
   },
 
   /** B2.3 — chemin RAPIDE de `nextTurn()` (appelé par `Encounter._render`,
@@ -409,7 +438,7 @@ export const EncounterRenderer = {
       dès qu'une hypothèse ne tient pas : narratif (ordre manuel, pas de
       tour), retardataire sauté (plus de deux lignes bougeraient), ou DOM
       absent/inattendu — la sûreté prime toujours la vitesse. Ne touche pas
-      la réglette (`_renderRail`, à charge de l'appelant) ni la fiche active,
+      la fiche active,
       le résumé sidebar ou le tiroir Matrice : leur contenu dépend du
       combattant actif et doit de toute façon être reconstruit. */
   renderTurnAdvance(state, rows, model, prevId, nextId) {
@@ -472,6 +501,7 @@ export const EncounterRenderer = {
         { el: nextNewEl, oldTop: nextOldTop },
       ]);
     }
+    this._renderRail(state, rows, model);
     return true;
   },
 
@@ -1113,77 +1143,46 @@ export const EncounterRenderer = {
     </div>`;
   },
 
-  /** La santé sur un jeton : un trait, muet tant que rien n'est touché. Le
-      libellé exact est dans l'info-bulle et sur la ligne complète. */
-  _tokenVie(r) {
+  /** La santé sur une ligne de l'effectif : un trait, muet tant que rien n'est touché. */
+  _jaugeQui(r) {
     const g = r.down ? null : r.gauge;
     if (!g || !(g.frac > 0)) return "";
-    return `<span class="encounter-life encounter-token-vie" aria-hidden="true"><span class="encounter-life-fill${g.level ? ` is-${g.level}` : ""}" style="width:${Math.round(g.frac * 100)}%"></span></span>`;
-  },
-  _tokenEtat(r) {
-    return r.down ? " · hors de combat" : r.gauge && r.gauge.frac > 0 ? ` · ${Utils.escHtml(r.gauge.label)}` : "";
+    return `<span class="encounter-life encounter-ligne-vie" title="${Utils.escHtml(g.label)}"><span class="encounter-life-fill${g.level ? ` is-${g.level}` : ""}" style="width:${Math.round(g.frac * 100)}%"></span></span>`;
   },
 
-  /** Jeton compact de la réglette (ordonné) : init + nom tronqué, mêmes
-      classes d'état que la ligne complète, mêmes tap-actions (focus-combatant,
-      comme le nom de la ligne) — rien de nouveau côté contrôleur. */
-  _token(r, isActive, outOfPass) {
+  /** Une ligne de l'effectif (mobile). Mêmes gestes que la file : le nom met en
+      focus (narratif) ou ouvre la fiche (ordonné) ; en narratif, la coche est un
+      bouton à part, qui laisse la feuille ouverte pour cocher en série. */
+  _ligneQui(r, narrative, actif, horsPasse) {
     const { pnjId, init, pnj } = r;
-    const isMatrix = r.kind === "matrix";
-    const { full } = Utils.parseName(pnj.name);
-    const name = this._compactName(pnj.name, pnjId);
-    const fullName = Utils.escHtml(full);
-    const avatar = r.isPJ ? CardRenderer._pcAvatar(pnj) : "";
-    const initLabel = r.down ? "—" : r.delayed ? "⏸" : init == null ? "·" : String(init);
-    const cls = [
-      "stack",
-      "encounter-token",
-      isMatrix && "is-matrix", // canal --accent2 (jeton CI)
-      isActive && "active-turn",
-      r.hasActed && "has-acted",
-      outOfPass && "out-of-pass",
-      r.down && "down",
-      r.delayed && !r.down && "delayed",
-    ]
+    const joue = !!r.hasActed;
+    const etat = r.down
+      ? "hors de combat"
+      : actif
+        ? "agit"
+        : r.delayed
+          ? "retarde"
+          : joue
+            ? "a joué"
+            : horsPasse
+              ? "hors passe"
+              : "";
+    const marque = narrative
+      ? `<button type="button" class="encounter-ligne-marque" data-action="narrative-toggle" data-garde data-id="${pnjId}" aria-pressed="${joue}" title="Marquer « joué »" aria-label="Marquer joué — ${Utils.escHtml(pnj.name)}">${joue ? "✓" : "•"}</button>`
+      : `<span class="encounter-ligne-marque">${r.down ? "—" : r.delayed ? "⏸" : init == null ? "·" : init}</span>`;
+    // Une ligne libre (PJ ad hoc) n'a pas de fiche à ouvrir ; une CI ouvre la Matrice.
+    const tappable = narrative || r.kind === "matrix" || !pnj._adhoc;
+    const geste = tappable ? ` data-action="${narrative ? "focus-active" : "focus-combatant"}" data-id="${pnjId}"` : " disabled";
+    const cls = ["cluster", "encounter-ligne", actif && "est-actif", (joue || horsPasse || r.down) && "est-passe", r.kind === "matrix" && "is-matrix"]
       .filter(Boolean)
       .join(" ");
-    // Une CI matricielle est _adhoc mais reste tappable (focusCombatant
-    // ouvre le tiroir Matrice, pas une fiche de pool).
-    const tappable = isMatrix || !pnj._adhoc;
-    const action = tappable ? ` data-action="focus-combatant" data-id="${pnjId}"` : "";
-    const tag = tappable ? "button" : "div";
-    return `<${tag} class="${cls}"${action} title="${fullName}${this._tokenEtat(r)}">
-      <span class="encounter-token-init">${initLabel}</span>
-      <span class="encounter-token-name">${avatar}${name}</span>${this._tokenVie(r)}
-    </${tag}>`;
-  },
-
-  /** Jeton narratif (Anarchy) : puce/✓ au lieu d'une init. Le jeton ENTIER
-      met le combattant en focus (data-action="focus-active", même geste
-      dominant que _rowNarrative) — la puce ✓/• est un contrôle dédié imbriqué
-      (data-action="narrative-toggle", gagne via closest() sur le tap précis)
-      pour marquer « joué » sans changer le focus. Avant ce split, la réglette
-      compacte (seule vue dispo sous 640px en mode rail) ne posait QUE
-      narrative-toggle : aucune affordance mobile pour choisir le PNJ actif. */
-  _tokenNarrative(r) {
-    const { pnjId, hasActed, pnj } = r;
-    const { full } = Utils.parseName(pnj.name);
-    const name = this._compactName(pnj.name, pnjId);
-    const fullName = Utils.escHtml(full);
-    const avatar = r.isPJ ? CardRenderer._pcAvatar(pnj) : "";
-    const isFocused = pnjId === this._narrativeFocusId;
-    const cls = [
-      "stack",
-      "encounter-token",
-      hasActed && "has-acted",
-      r.down && "down",
-      isFocused && "active-turn",
-    ]
-      .filter(Boolean)
-      .join(" ");
-    return `<div class="${cls}" data-action="focus-active" data-id="${pnjId}" role="button" tabindex="0" aria-current="${isFocused ? "true" : "false"}" title="Toucher pour voir ses actions">
-      <button type="button" class="encounter-token-init" data-action="narrative-toggle" data-id="${pnjId}" aria-pressed="${hasActed}" title="Marquer « joué »" aria-label="Marquer joué — ${fullName}">${hasActed ? "✓" : "•"}</button>
-      <span class="encounter-token-name">${avatar}${name}</span>${this._tokenVie(r)}
+    return `<div class="${cls}"${actif ? ' aria-current="true"' : ""}>
+      ${marque}
+      <button type="button" class="encounter-ligne-nom"${geste}>
+        <span class="encounter-ligne-qui">${r.isPJ ? CardRenderer._pcAvatar(pnj) : ""}${this._compactName(pnj.name, pnjId)}</span>
+        ${etat ? `<span class="encounter-ligne-etat">${etat}</span>` : ""}
+        ${this._jaugeQui(r)}
+      </button>
     </div>`;
   },
 

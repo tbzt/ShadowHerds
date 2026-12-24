@@ -458,28 +458,19 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-3);
   }
-  /* Au doigt : une rangée qui défile, au-dessus de la fiche (longue). */
-  .gen-tirages {
-    order: -1;
-    gap: var(--sp-1);
-  }
-  .gen-tirages-titre,
-  .gen-tirage-quoi {
+  /* Au doigt : le bouton « Tirages » de la barre ouvre la liste en feuille. */
+  .gen-atelier > .gen-tirages {
     display: none;
   }
-  .gen-tirages-liste {
-    flex-direction: row;
-    overflow-x: auto;
-    scrollbar-width: thin;
+}
+@media (min-width: 901px) {
+  .gen-actions > .gen-tirages-btn {
+    display: none;
   }
-  .gen-tirage {
-    flex: 0 0 auto;
-    width: auto;
-    max-width: 220px;
-  }
-  .gen-tirages-liste > .btn-quiet {
-    flex: none;
-  }
+}
+.list-sheet .gen-tirage {
+  min-height: 48px;
+  margin-top: var(--sp-2);
 }
 /* #54 : le nombre à générer, variable de génération posée à côté de « Générer ». */
 .gen-count {

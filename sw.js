@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.242.0";
-const EMPREINTE = "c537b7f6afac94b6";
+const APP = "1.243.0";
+const EMPREINTE = "142225f9739c0174";
 const FICHIERS = [
   "assets/app/icone-192.png",
   "assets/app/icone-512.png",
@@ -68,6 +68,7 @@ const FICHIERS = [
   "css/base/gearlist.css",
   "css/base/graph.css",
   "css/base/interactive-content.css",
+  "css/base/list-sheet.css",
   "css/base/matrix.css",
   "css/base/mentions.css",
   "css/base/modal-core.css",
@@ -265,6 +266,7 @@ const FICHIERS = [
   "js/widgets/kit/dialog.js",
   "js/widgets/kit/factionpicker.js",
   "js/widgets/kit/focustrap.js",
+  "js/widgets/kit/listsheet.js",
   "js/widgets/kit/multiselect.js",
   "js/widgets/kit/profcategories.js",
   "js/widgets/kit/rovinggroup.js",

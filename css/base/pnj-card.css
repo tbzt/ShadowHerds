@@ -453,7 +453,7 @@
 /* Vue curée : moniteurs à l'HORIZONTAL — une bande par piste (P/E) empilées,
    pas l'escalier 3-colonnes de la fiche. On sort les pistes du `display:grid`
    (l'escalier des paliers de malus) vers un flex nowrap ; cases un cran plus
-   petites pour tenir la colonne ; débordement → scroll horizontal. */
+   petites pour tenir la colonne ; débordement → à la ligne au téléphone. */
 .curated-monitor .monitor-block {
   /* `display` porté ICI et pas par un utilitaire dans le gabarit : le contexte
      flex de `.monitor-block` est CONDITIONNEL (cette vue-ci, et le moniteur
@@ -473,6 +473,12 @@
   flex-wrap: nowrap;
   width: auto;
   overflow-x: auto;
+}
+@media (max-width: 640px) {
+  .curated-monitor .monitor-block .monitor-phys,
+  .curated-monitor .monitor-block .monitor-stun {
+    flex-wrap: wrap;
+  }
 }
 /* [data-action] ajouté pour battre .monitor-box[data-action] (même
    spécificité 0,2,0 sinon — l'ordre de fichier déciderait, fragile) : la

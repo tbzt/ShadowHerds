@@ -260,9 +260,16 @@
   .hub-toolbar > .hub-type-chips {
     order: 1;
     flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+  .hub-actifs {
+    align-items: flex-start;
+  }
+  .hub-actifs-puces {
+    flex-wrap: wrap;
   }
 }
-/* Filtres actifs : une ligne, les puces défilent si elles débordent. */
+/* Filtres actifs : une ligne sur grand écran, repliée au doigt. */
 .hub-actifs {
   flex-wrap: nowrap;
   gap: var(--sp-2);
@@ -1876,6 +1883,23 @@ body.reordering .reorder-handle {
 @media (max-width: 640px) {
   #pin-row {
     padding: 0.3rem 0.85rem;
+  }
+}
+@media (max-width: 900px) {
+  /* Dépliée, la rangée prend sa propre ligne et ses puces passent à la ligne. */
+  .context-row:has(.pin-row-chips) {
+    flex-wrap: wrap;
+  }
+  #pin-row:has(.pin-row-chips) {
+    flex: 1 1 100%;
+    align-items: flex-start;
+    padding-inline: 0;
+  }
+  .pin-row-chips {
+    flex-wrap: wrap;
+  }
+  .pin-row-chips > .pin-chip {
+    max-width: 100%;
   }
 }
 

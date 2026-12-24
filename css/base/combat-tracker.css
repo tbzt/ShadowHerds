@@ -793,7 +793,7 @@
   line-height: 1.35;
   color: var(--text-dim);
 }
-/* La réglette porte des scores : en social, la liste des présents suffit. */
+/* En social, la liste des présents suffit. */
 .encounter-modal.is-social .encounter-rail {
   display: none;
 }
@@ -1310,11 +1310,8 @@
   #encounter-add-panel {
     order: 2;
   }
-  .encounter-rail {
-    order: 3;
-  }
-  /* La réglette dit déjà qui agit : sa ligne complète suit la console, en
-     tête de file. En social il n'y a pas de réglette, elle reste devant. */
+  /* La barre dit déjà qui agit : sa ligne complète suit la console, en tête de
+     file. En social la barre n'a pas de nom, elle reste devant. */
   #encounter-active-lead {
     order: 6;
   }
@@ -1322,7 +1319,7 @@
     order: 4;
   }
   /* Poursuite ou Matrice : la console cède sa place, la ligne de l'actif est
-     alors le seul endroit où jouer son tour. Elle passe devant la réglette. */
+     alors le seul endroit où jouer son tour. Elle passe devant. */
   .has-chase #encounter-active-lead,
   .has-matrix #encounter-active-lead {
     order: 2;
@@ -1356,21 +1353,132 @@
   }
 }
 
-/* ---- La réglette (mobile, combat) ----
-   Tout l'effectif d'un coup d'œil, au-dessus de la console : quatre jetons par
-   rangée, trois rangées au plus avant de défiler. La ligne de l'actif et la file
-   suivent la console, complètes. */
+/* ---- Qui agit (mobile, combat) ----
+   Un nom et le compte dans la barre d'outils ; l'effectif entier s'ouvre en
+   feuille (list-sheet.css). La ligne de l'actif et la file suivent la console. */
 .encounter-rail {
   display: none;
 }
 @media (max-width: 640px) {
   .encounter-rail:not(:empty) {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-    max-height: calc(3 * 50px + 2 * 6px);
-    overflow-y: auto;
+    display: flex;
+    gap: var(--sp-2);
+    flex: 1 1 0;
+    min-width: 0;
   }
+  /* « Ajouter » et « Initiative » vivent au pied de la feuille. Ils restent en
+     clair quand ils servent : tiroir d'ajout ouvert, initiative à lancer. */
+  .encounter-modal:not(.is-social, .is-matrix-only) .encounter-rail:not(:empty) ~ [data-action="toggle-add-picker"][aria-expanded="false"],
+  .encounter-modal:not(.init-a-lancer) .encounter-rail:not(:empty) ~ [data-action="roll-and-sort"] {
+    display: none;
+  }
+}
+.encounter-qui {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  background: var(--bg-raised);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.encounter-qui-nom {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.encounter-qui-compte {
+  flex: none;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.encounter-qui-coche {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.encounter-qui-coche[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg-raised));
+  color: var(--text);
+}
+/* Une ligne de l'effectif, dans la feuille. */
+.encounter-ligne {
+  flex-wrap: nowrap;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+}
+.encounter-ligne.est-actif {
+  --text-dim: var(--text-dim-tinted);
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg-overlay));
+}
+.encounter-ligne.est-passe .encounter-ligne-qui {
+  color: var(--text-dim);
+}
+.encounter-ligne-marque {
+  flex: none;
+  width: 48px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--fs-md);
+}
+button.encounter-ligne-marque {
+  cursor: pointer;
+}
+.encounter-ligne.is-matrix .encounter-ligne-marque {
+  color: var(--accent2-ink);
+}
+.encounter-ligne-nom {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-1) var(--sp-2);
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.encounter-ligne-nom:disabled {
+  cursor: default;
+}
+.encounter-ligne-qui {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.encounter-ligne-etat {
+  flex: none;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.encounter-ligne-vie {
+  flex: none;
+  width: 48px;
+  height: 4px;
 }
 .encounter-head-acts,
 .encounter-head-sheet {
@@ -1392,95 +1500,6 @@
     justify-content: flex-end;
     padding: var(--sp-2) var(--sp-2) 0;
   }
-}
-.encounter-token {
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-1);
-  min-width: 0;
-  padding: 0.3rem 0.1rem;
-  /* DA lot 5 — le jeton prend la masse comme la ligne, mais GARDE son filet :
-     c'est une puce cliquable, et le paragraphe 6.5 fait de la bordure son
-     affordance — « si c'est cliquable, ça se voit sans survol », et le survol
-     n'existe pas au doigt. Migrer la surface sans retirer le contour est le
-     bon découpage ici, pas une demi-mesure. */
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  font-family: inherit;
-  cursor: pointer;
-}
-.encounter-token-init {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: var(--fs-md);
-  color: var(--text);
-}
-/* Jeton narratif : la puce ✓/• est un <button> imbriqué (narrative-toggle
-   dédié, cf. _tokenNarrative) — reset du chrome par défaut, le jeton parent
-   porte déjà le focus-active dominant. */
-button.encounter-token-init {
-  border: none;
-  background: none;
-  min-width: 44px;
-  padding: 0.2rem;
-  margin: -0.2rem;
-  cursor: pointer;
-  border-radius: var(--radius-sm);
-}
-button.encounter-token-init:active {
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-}
-.encounter-token-name {
-  font-size: var(--fs-xs);
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.encounter-token-vie {
-  flex: none;
-  width: 100%;
-  height: 4px;
-}
-.encounter-token-name .pc-avatar {
-  width: 16px;
-  height: 16px;
-  margin: -1px 2px 0 0;
-  border-width: 1px;
-}
-.encounter-token.active-turn {
-  --text-dim: var(--text-dim-tinted);
-  border-color: var(--accent);
-  /* DA lot 5 : base du mélange alignée sur la surface du jeton. */
-  background: color-mix(in srgb, var(--accent) 18%, var(--bg-raised));
-  box-shadow: inset 0 -3px 0 var(--accent);
-}
-.encounter-token.has-acted {
-  opacity: 0.55;
-}
-.encounter-token.out-of-pass {
-  opacity: 0.45;
-}
-.encounter-token.down {
-  opacity: 0.5;
-}
-.encounter-token.delayed {
-  border-style: dashed;
-}
-/* K4 : jeton d'une CI matricielle — canal --accent2 (init + bordure). */
-.encounter-token.is-matrix {
-  border-color: color-mix(in srgb, var(--accent2) 55%, var(--border));
-}
-.encounter-token.is-matrix .encounter-token-init {
-  color: var(--accent2-ink);
-}
-.encounter-token.is-matrix.active-turn {
-  border-color: var(--accent2);
-  /* DA lot 5 — cf. .encounter-token.active-turn, canal Matrice. */
-  background: color-mix(in srgb, var(--accent2) 18%, var(--bg-raised));
-  box-shadow: inset 0 -3px 0 var(--accent2);
 }
 /* Champ de recherche du picker de combattants. */
 .encounter-picker-search {

@@ -23,6 +23,7 @@ import { Debug } from "../core/debug.js";
 import { Encounter } from "./encounter.js";
 import { Infected } from "../rules/infected.js";
 import { Metavariants } from "../rules/metavariants.js";
+import { ListSheet } from "../widgets/kit/listsheet.js";
 import { MultiSelect } from "../widgets/kit/multiselect.js";
 import { Shadows } from "./shadows.js";
 import { ProfCategories } from "../widgets/kit/profcategories.js";
@@ -177,21 +178,35 @@ export const Gen = {
     if (!box) return;
     const autres = maitres.filter((p) => !this._courant.includes(p.id)).reverse();
     box.hidden = !autres.length;
+    // Au doigt, un bouton de la barre remplace la marge ; il ouvre la liste.
+    const btn = document.getElementById("gen-tirages-btn");
+    btn.hidden = !autres.length;
+    btn.textContent = `Tirages (${autres.length}) ▾`;
     const vus = this._tousTirages ? autres : autres.slice(0, this._TIRAGES_VUS);
+    const plus = autres.length > this._TIRAGES_VUS
+      ? `<button type="button" class="btn-quiet btn-small" data-action="tirages-tous" aria-expanded="${this._tousTirages}">${this._tousTirages ? "Réduire" : `Voir tout (${autres.length})`}</button>`
+      : "";
+    box.innerHTML = autres.length
+      ? `<span class="gen-tirages-titre">Derniers tirages</span><div class="stack gen-tirages-liste">${this._lignesTirages(vus)}${plus}</div>`
+      : "";
+  },
+
+  _lignesTirages(tirages) {
     const esc = CardRenderer._esc;
-    const lignes = vus.map((p) => {
+    const lignes = tirages.map((p) => {
       const quoi = [p.metavariant || p.meta, p.archetype !== p.name ? p.archetype : ""].filter(Boolean).join(" · ");
       return `<button type="button" class="stack gen-tirage" data-action="tirage" data-id="${esc(p.id)}">
         <span class="gen-tirage-nom">${esc(p.name)}${this._estRange(p) ? ` <span class="gen-tirage-range" title="Rangé dans Ombres portées">✓</span>` : ""}</span>
         <span class="gen-tirage-quoi">${esc(quoi)}</span>
       </button>`;
     });
-    const plus = autres.length > this._TIRAGES_VUS
-      ? `<button type="button" class="btn-quiet btn-small" data-action="tirages-tous" aria-expanded="${this._tousTirages}">${this._tousTirages ? "Réduire" : `Voir tout (${autres.length})`}</button>`
-      : "";
-    box.innerHTML = autres.length
-      ? `<span class="gen-tirages-titre">Derniers tirages</span><div class="stack gen-tirages-liste">${lignes.join("")}${plus}</div>`
-      : "";
+    return lignes.join("");
+  },
+
+  /** Tous les tirages sauf celui du centre, en feuille (mobile, tablette). */
+  ouvrirTirages() {
+    const autres = this._maitres().filter((p) => !this._courant.includes(p.id)).reverse();
+    if (autres.length) ListSheet.open(document.getElementById("panel-generator"), "Derniers tirages", this._lignesTirages(autres));
   },
 
   /** Remet un tirage au centre. */
@@ -903,6 +918,9 @@ export const Gen = {
           break;
         case "tirage":
           this.montrer(el.dataset.id);
+          break;
+        case "tirages-liste":
+          this.ouvrirTirages();
           break;
         case "tirages-tous":
           this._tousTirages = !this._tousTirages;

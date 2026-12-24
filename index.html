@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="css/base/pnj-card.css">
   <link rel="stylesheet" href="css/base/shadows-contacts.css">
   <link rel="stylesheet" href="css/base/modal-core.css">
+  <link rel="stylesheet" href="css/base/list-sheet.css">
   <link rel="stylesheet" href="css/base/edit-modal.css">
   <link rel="stylesheet" href="css/base/combat-tracker.css">
   <link rel="stylesheet" href="css/base/settings.css">
@@ -516,6 +517,7 @@
                 <button class="btn-primary" data-tour="gen-generate" data-action="generate">Générer</button>
                 <button class="btn-secondary" data-action="clear" title="Efface la fiche affichée et tous les tirages">Effacer</button>
                 <button class="btn-secondary" data-action="add-all-to-encounter"><svg class="icon icon-sm" aria-hidden="true"><use href="#ic-combat"></use></svg> Envoyer en scène</button>
+                <button class="btn-secondary gen-tirages-btn" id="gen-tirages-btn" data-action="tirages-liste" aria-haspopup="dialog" hidden></button>
               </div>
               <!-- Lot 8 : le dernier tirage au centre, les précédents en marge. -->
               <div class="gen-atelier">
@@ -774,6 +776,8 @@
                canonique .card-menu, CardMenu déjà bindé au boot). « Lancer &
                classer » → « Initiative » (plus court). -->
           <div class="cluster encounter-toolbar">
+            <!-- Sous 641px, en combat : qui agit, et l'effectif entier au toucher (liste en feuille). -->
+            <div id="encounter-rail" class="encounter-rail"></div>
             <button class="btn-secondary btn-small" id="encounter-add-toggle" data-action="toggle-add-picker" title="Ajouter un combattant" aria-expanded="false">➕ Ajouter</button>
             <button class="btn-secondary btn-small" data-action="roll-and-sort" title="Lancer l'initiative de tous et classer">⚄ Initiative</button>
             <div class="encounter-toolbar-more">
@@ -795,8 +799,6 @@
                ChaseRenderer écrit dans les deux, le CSS n'en montre qu'un. -->
           <div id="encounter-chase-inline" class="encounter-chase-inline" hidden></div>
           <div id="encounter-add-panel" class="encounter-add-panel" hidden></div>
-          <!-- Réglette : tout l'effectif en jetons, sous 641px, en combat. La liste complète suit la console. -->
-          <div id="encounter-rail" class="encounter-rail"></div>
           <!-- Lot 3 : la console EN VEILLE. Quand un autre moteur mène la scène
                (⇉ poursuite, ⚡︎ Matrice), la console de combat n'a pas à tenir
                520px au centre : elle se replie en un bandeau d'une ligne monté
@@ -1050,6 +1052,7 @@
   <script type="module" src="js/widgets/collection/rosterview.js"></script>
   <script type="module" src="js/widgets/play/runrenderer.js"></script>
   <script type="module" src="js/widgets/kit/focustrap.js"></script>
+  <script type="module" src="js/widgets/kit/listsheet.js"></script>
   <script type="module" src="js/widgets/kit/contentmodal.js"></script>
   <script type="module" src="js/widgets/kit/dialog.js"></script>
   <script type="module" src="js/widgets/play/contactcreate.js"></script>

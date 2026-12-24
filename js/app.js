@@ -12,6 +12,7 @@ import { DossierBar } from "./widgets/journal/dossierbar.js";
 import { Dossiers } from "./widgets/journal/dossiers.js";
 import { Encounter } from "./controllers/encounter.js";
 import { FocusTrap } from "./widgets/kit/focustrap.js";
+import { ListSheet } from "./widgets/kit/listsheet.js";
 import { Nudge } from "./widgets/tour/nudge.js";
 import { Install } from "./controllers/install.js";
 import { Offline } from "./controllers/offline.js";
@@ -22,7 +23,7 @@ export const App = {
       Storage (qui versionne les données) : celui-ci versionne la RELEASE.
       Lisible en console pour le support ; future base de la révision « Quoi
       de neuf » (chantier V9). Voir CONTRIBUTING.md § Versionner les schémas. */
-  VERSION: "1.242.0",
+  VERSION: "1.243.0",
 
   edition: "none",
   editionModule: null,
@@ -522,6 +523,7 @@ export const App = {
       .querySelectorAll(".nav-btn, .bnav-btn")
       .forEach((b) => b.classList.remove("active"));
     this.closeMore();
+    ListSheet.close();
     // Un popover ancré à un panneau ne lui survit pas (D4, CODIR 2026-09-04) —
     // même réflexe que son `resize`.
     ConvokePicker.close();
@@ -1001,6 +1003,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (document.getElementById("palette-overlay")?.classList.contains("open")) return void Palette.close();
       if (document.getElementById("shortcuts-overlay")?.classList.contains("open")) return void App.toggleCheatsheet(false);
       if (document.getElementById("more-sheet-overlay")?.classList.contains("open")) return void App.closeMore();
+      if (ListSheet.isOpen()) return void ListSheet.close();
       if (SceneMarge.echap()) return;
       Encounter.close();
       return;

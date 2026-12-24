@@ -848,7 +848,7 @@ export const TourSteps = {
     {
       id: "wn-scene-resserree", anchor: "nav-play", tours: ["whatsnew"], since: "1.237.0", fallback: "center",
       title: "Tout le combat d'un coup d'œil",
-      body: "Sur mobile, une réglette de jetons montre tout l'effectif au-dessus de la console. En Anarchy, sept combattants tiennent sur un écran d'ordinateur. Côté Matrice, une CI en réserve tient sur une ligne et s'ouvre d'un tap.",
+      body: "En Anarchy, sept combattants tiennent sur un écran d'ordinateur. Côté Matrice, une CI en réserve tient sur une ligne et s'ouvre d'un tap.",
     },
     {
       id: "wn-relancer", anchor: "gen-generate", panel: "generator", tours: ["whatsnew"], since: "1.238.0", fallback: "center",
@@ -878,6 +878,12 @@ export const TourSteps = {
       id: "wn-installer", anchor: "nav-settings", tours: ["whatsnew"], since: "1.242.0", fallback: "center",
       title: "Installez ShadowHerds",
       body: "L'app peut avoir son icône et s'ouvrir en plein écran, même sans réseau. Tout est dans Paramètres, « Installer l'app ».",
+    },
+    {
+      id: "wn-listes", anchor: "nav-play", tours: ["whatsnew"], since: "1.243.0", fallback: "center",
+      title: "Moins de noms, plus de place",
+      body: "Sur téléphone, une scène n'affiche plus que le personnage en cours. Touchez son nom pour voir les autres. Les tirages du générateur s'ouvrent de la même façon.",
+      try: "ouvrez une scène et touchez le nom en haut.",
     },
   ],
 };

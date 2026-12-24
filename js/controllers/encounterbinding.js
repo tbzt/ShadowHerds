@@ -127,6 +127,9 @@ export const EncounterBinding = {
         case "roll-and-sort":
           Encounter.rollAndSort();
           break;
+        case "qui-liste":
+          EncounterRenderer.ouvrirQui();
+          break;
         case "toggle-add-picker":
           Encounter.toggleAddPicker();
           break;

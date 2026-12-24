@@ -25,6 +25,7 @@ import { SceneMarge } from "../widgets/play/scenemarge.js";
 import { DiceRoller } from "../widgets/dice/diceroller.js";
 import { EncounterRenderer } from "../widgets/play/encounterrenderer.js";
 import { FocusTrap } from "../widgets/kit/focustrap.js";
+import { ListSheet } from "../widgets/kit/listsheet.js";
 import { Gen } from "./generator.js";
 import { Intrusion } from "./intrusion.js";
 import { ItemResolver } from "../rules/itemresolver.js";
@@ -3597,6 +3598,7 @@ export const Encounter = {
     this._renderPicker();
   },
   close() {
+    ListSheet.close();
     const el = document.getElementById("encounter-overlay");
     if (el) el.classList.remove("open");
     document.documentElement.classList.remove("is-cockpit-open");

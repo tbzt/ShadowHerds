@@ -792,11 +792,19 @@ dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
   `TrameBlocs`, partagé avec Jouer.
 - **Elle est au MJ.** L'écran joueurs n'en lit rien.
 
+### 5.1 ter Une ligne, puis une liste (1.243.0)
+
+- **Au téléphone, une rangée de noms ne s'étale pas et ne défile pas de côté.** Elle
+  devient un bouton (« Phantom, 2/11 ont joué ▾ ») qui ouvre `ListSheet`
+  (`js/widgets/kit/listsheet.js`) : un nom entier par ligne, défilement vertical.
+- **Des puces trop nombreuses passent à la ligne.** Pas de `overflow-x` sur un choix
+  sous 900 px ; il reste permis pour un contenu large, jamais pour des noms.
+
 ### 5.1 bis La file du combat (1.237.0)
 
 - **L'effectif se voit en entier avant tout le reste.** 7 combattants et l'action de
-  tour sur 1440 × 900 ; sur mobile, la réglette de jetons (quatre par rangée) le tient
-  au-dessus de la console. Une ligne ne dépasse pas deux étages sans état ni moral.
+  tour sur 1440 × 900 ; sur mobile, une barre nomme l'actif et ouvre
+  l'effectif en feuille (§ ci-dessous). Une ligne ne dépasse pas deux étages sans état ni moral.
 - **Un geste ne s'éloigne pas quand sa ligne s'éloigne.** Sur mobile, la ligne de l'actif
   passe sous la console : ses gestes montent dans le bandeau (`_headActs`), lus dans la
   même liste que son menu ⋯ (`_menuOrdonne`, `_menuNarratif`).

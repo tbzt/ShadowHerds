@@ -10,6 +10,23 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.243.0] — 2026-12-24
+
+### Modifié
+
+- **Sur téléphone, une scène n'affiche plus que le personnage en cours**, avec le nombre de
+  ceux qui ont joué. Touchez son nom pour voir tout le monde, un par ligne. « Ajouter » et
+  « Initiative » sont au bas de cette liste.
+- **Les tirages du générateur s'ouvrent en liste** depuis le bouton « Tirages », sur téléphone
+  et tablette.
+- Les filtres de la bibliothèque, les fiches épinglées, les filtres du journal et les cases
+  de blessure passent à la ligne au lieu de défiler de côté.
+
+### Corrigé
+
+- Sur téléphone, « Tour suivant » ne mettait pas à jour le personnage en cours en haut de la
+  scène, en SR5 et SR6.
+
 ## [1.242.0] — 2026-12-24
 
 ### Ajouté

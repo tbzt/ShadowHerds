@@ -425,6 +425,16 @@
   .topbar-locator .ctx-trigger-label {
     display: none;
   }
+  /* Le fil se raccourcit, il ne défile pas ; « En cours » garde sa largeur. */
+  .context-row .topbar-locator {
+    overflow: hidden;
+  }
+  .topbar-locator .tb-crumb:not(.tb-crumb-scene, .is-here) {
+    min-width: 3ch;
+  }
+  .topbar-locator .tb-crumb-scene {
+    flex: none;
+  }
   /* Sélecteur de contexte (R3-C) : feuille basse pleine largeur sur mobile. */
   .ctx-selector {
     left: 0 !important;
@@ -710,15 +720,9 @@
     width: 44px;
     height: 44px;
   }
-  /* ⇉ Piste de poursuite (P2) — et, du même coup, le JETON DU RAIL, qui
-     n'avait JAMAIS été réglé ici : c'est un oubli, pas un choix, exactement
-     comme `.monitor-box` à 20px l'était (relevé au CODIR du 2026-07-31).
-     La piste en fait le geste le plus fréquent de la scène : déplacer d'une
-     bande, cocher un test. Les chevrons et les marques montent à 32px (geste
-     répété, plancher WCAG 24px), le jeton à 44. */
-  .encounter-token {
-    min-height: 44px;
-  }
+  /* ⇉ Piste de poursuite (P2) : le geste le plus fréquent de la scène, déplacer
+     d'une bande, cocher un test. Les chevrons et les marques montent à 32px
+     (geste répété, plancher WCAG 24px). */
   .chase-tok {
     min-height: 48px;
   }
