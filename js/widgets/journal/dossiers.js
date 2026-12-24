@@ -403,6 +403,14 @@ export const Dossiers = {
     return doomed;
   },
 
+  /** La racine de l'arbre où vit `id` : c'est elle qui porte la mémoire de
+      campagne (contacts grillés, faveurs). */
+  rootOf(id) {
+    let node = this.get(id);
+    for (let i = 0; node && node.parentId && i < 50; i++) node = this.get(node.parentId);
+    return node ? node.id : id;
+  },
+
   /** id + tous ses descendants (parcours en profondeur). */
   descendantIds(id) {
     const out = new Set([id]);

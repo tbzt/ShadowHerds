@@ -147,9 +147,7 @@ export const Debrief = {
   /** Racine de campagne d'un run (remontée `parentId`) — la portée des arêtes
       de stance grillé/redevable (elles valent pour toute la campagne). */
   _campaignRoot(runId) {
-    let node = Dossiers.get(runId);
-    for (let i = 0; node && node.parentId && i < 50; i++) node = Dossiers.get(node.parentId);
-    return node ? node.id : runId;
+    return Dossiers.rootOf(runId);
   },
 
   /** VIS-12 (P6) / Trame S6 — « Moments clés » : les bangs des scènes VISITÉES

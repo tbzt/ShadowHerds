@@ -20,6 +20,7 @@ import { GraphProjections } from "./graphprojections.js";
 import { GraphEngine } from "./graphengine.js";
 import { CardRenderer } from "../card/cardrenderer.js";
 import { FocusTrap } from "../kit/focustrap.js";
+import { Dossiers } from "../journal/dossiers.js";
 import { UI } from "../kit/ui.js";
 import { Utils } from "../../core/utils.js";
 
@@ -47,9 +48,10 @@ export const GraphView = {
 
   /** Ouvre le graphe. `focusId` = centrer sur une entité + ses voisines ;
       `memberIds` = restreindre à un ensemble (portée dossier, résolue par
-      l'appelant) ; ni l'un ni l'autre = toutes les entités reliées. */
-  open({ focusId = null, memberIds = null, title = "Liens" } = {}) {
-    this._lastScope = { focusId, memberIds };
+      l'appelant) ; ni l'un ni l'autre = toutes les entités reliées. `portee` =
+      le dossier regardé : borne les marques à sa campagne. */
+  open({ focusId = null, memberIds = null, portee = null, title = "Liens" } = {}) {
+    this._lastScope = { focusId, memberIds, racine: portee && Dossiers.rootOf(portee) };
     this._weave = false; // chaque ouverture démarre en mode déplacement
     this._groupMode = false; // ni en construction de faction
     this._groupSel = new Set();
@@ -88,8 +90,8 @@ export const GraphView = {
     const split = overlay.querySelector(".graph-split");
     const host = overlay.querySelector('[data-graph="canvas"]');
     const empty = overlay.querySelector('[data-graph="empty"]');
-    const { focusId, memberIds } = this._lastScope || {};
-    const graph = GraphProjections.buildRelationGraph({ focusId, memberIds, halo: this._halo });
+    const { focusId, memberIds, racine } = this._lastScope || {};
+    const graph = GraphProjections.buildRelationGraph({ focusId, memberIds, racine, halo: this._halo });
 
     if (!graph.nodes.length) {
       split.hidden = true;
@@ -99,6 +101,7 @@ export const GraphView = {
     }
     split.hidden = false;
     empty.hidden = true;
+    this._nodes = graph.nodes;
     this._edges = graph.edges; // mémorisées pour l'inspecteur d'arête (Lot 3)
     const accent =
       (typeof App !== "undefined" && App.editionModule && App.editionModule.mapAccent) || "#35e0e6";
@@ -106,6 +109,7 @@ export const GraphView = {
       nodes: graph.nodes,
       edges: graph.edges,
       accent,
+      aere: true,
       onNodeTap: (id) => this._onNodeTap(id),
       onEdgeTap: (id) => this._selectEdge(id),
       onBackgroundTap: () => this._clearInspector(),
@@ -142,6 +146,9 @@ export const GraphView = {
       "beforeend",
       `<button type="button" class="graph-group-start" data-graph-action="group-start">◈ En faire une faction</button>`,
     );
+    const marque = (this._nodes || []).find((n) => n.id === id)?.marque;
+    if (marque)
+      panel.insertAdjacentHTML("beforeend", `<p class="graph-marque is-${marque.type}">${marque.glyph} ${marque.type === "burned" ? "Contact grillé" : "Vous doit une faveur"}</p>`);
     const ent = typeof PnjLookup !== "undefined" ? PnjLookup.find(id) : null;
     if (ent && this._renderable(id)) {
       // Rangée « couleur du nœud » (Lot 4) AU-DESSUS de la fiche, puis la vraie

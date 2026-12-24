@@ -24,6 +24,7 @@ import { Dialog } from "../kit/dialog.js";
 import { DiceLog } from "../dice/dicelog.js";
 import { ChronicleStore } from "../../core/chroniclestore.js";
 import { EncounterStore } from "../../core/encounterstore.js";
+import { RelationsStore } from "../../core/relationsstore.js";
 import { Dossiers } from "./dossiers.js";
 
 export const DossierBar = {
@@ -496,7 +497,9 @@ export const DossierBar = {
       // s'en vont avec lui. Le contenu du Monde reste intact.
       // La purge du stash, elle, est SILENCIEUSE (le MJ vient de la confirmer).
       EncounterStore.purge(doomed);
-      ChronicleStore.purger(doomed);
+      const evenements = ChronicleStore.purger(doomed);
+      // Contacts grillés et faveurs partent d'une campagne ; un événement a ses liens.
+      RelationsStore.purgeEntities(new Set([...doomed, ...evenements]));
       Dossiers.remove(id);
       if (!Dossiers.has(this.current)) this.current = "all";
       this._applyCurrent();

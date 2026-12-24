@@ -9,7 +9,7 @@
    l'édition, au store, ni au DOM métier — les couleurs viennent d'un
    accent passé en paramètre (token DA de la vue) + une palette de type
    EN DUR (comme MapGen/TopologyGen). Layout Fruchterman-Reingold léger,
-   O(n²) trivial à 15-40 nœuds : la simulation REFROIDIT puis S'ARRÊTE
+   O(n²), tenu à 60 images/s jusqu'à 150 nœuds : la simulation REFROIDIT puis S'ARRÊTE
    (0 CPU au repos) ; un glisser la relance brièvement. Le « feel »
    (juice : soulevé, ressorts voisins, momentum) = phase B2, pas ici.
    VIS-15 B1, cf. PLAN_MOTEUR_GRAPHE_UNIFIE.md.
@@ -30,6 +30,11 @@ const TYPE_GLYPH = { pj: "◆", pnj: "●", contact: "◈", server: "▤" };
 const PATTERN_DASH = { solid: "", dotted: "2 3", dashed: "6 4" };
 
 const CIRCLE_R = 16;
+// Graphe d'entités (`aere`) : place par nœud et écart minimal entre centres.
+// Le cadre grandit avec le nombre de nœuds ; les noms gardent leur taille à
+// l'écran et ne s'affichent que s'ils ne se recouvrent pas.
+const PLACE = 74;
+const ECART = 46;
 const SHAPE_VERTS = {
   rect:    [[-15, -11], [15, -11], [15, 11], [-15, 11]],
   diamond: [[0, -17], [17, 0], [0, 17], [-17, 0]],
@@ -169,13 +174,17 @@ export const GraphEngine = {
 
   /** Monte un graphe dans `container`. `onNodeTap(id)` est appelé sur un
       tap net (clic sans glisser). Rappeler `mount` remonte proprement. */
-  mount(container, { nodes = [], edges = [], accent = "#35e0e6", onNodeTap = null, onWeave = null, onBackgroundTap = null, onEdgeTap = null, static: staticLayout = false, onNodeMoved = null } = {}) {
+  mount(container, { nodes = [], edges = [], accent = "#35e0e6", onNodeTap = null, onWeave = null, onBackgroundTap = null, onEdgeTap = null, static: staticLayout = false, onNodeMoved = null, aere = false } = {}) {
     this.destroy();
     let W = Math.max(320, container.clientWidth || 640);
     let H = Math.max(240, container.clientHeight || 460);
+    if (aere) {
+      const f = Math.sqrt((nodes.length * PLACE * PLACE) / (W * H));
+      if (f > 1) { W = Math.round(W * f); H = Math.round(H * f); }
+    }
     // Sous-titre/casting repliés sous petite largeur (mobile) : pas assez de
     // place pour lire ces lignes sans zoomer, le titre seul reste lisible.
-    const showExtra = W >= 480;
+    const showExtra = (container.clientWidth || 640) >= 480;
 
     // Positions initiales : couronne + jitter (déterminisme non requis ici,
     // le layout converge ; MapGen/TopologyGen sont les leaves déterministes).
@@ -205,7 +214,7 @@ export const GraphEngine = {
        graphe est mis à l'échelle pour tenir, au lieu d'être rogné. Rien ne
        change pour la couronne (son étendue est déjà dans le cadre) ni sur
        grand écran (le cadre y est déjà assez large). */
-    if (N.length) {
+    if (N.length && !aere) {
       const marge = 8;
       const maxX = Math.max(...N.map((n) => n.x)) + HW + marge;
       const maxY = Math.max(...N.map((n) => n.y)) + HH + marge;
@@ -344,7 +353,25 @@ export const GraphEngine = {
         label.setAttribute("text-anchor", "middle");
         label.setAttribute("dy", "2.4em");
         label.textContent = n.label.length > 18 ? n.label.slice(0, 17) + "…" : n.label;
+        n._label = label;
         g.appendChild(label);
+        if (n.marque) {
+          const m = document.createElementNS(NS, "text");
+          m.setAttribute("class", `graph-node-marque is-${n.marque.type}`);
+          m.setAttribute("x", 17); m.setAttribute("y", -9);
+          m.setAttribute("text-anchor", "middle");
+          m.textContent = n.marque.glyph;
+          g.appendChild(m);
+          g.setAttribute("aria-label", `${n.label}, ${n.marque.dit}`);
+        }
+        if (aere) {
+          label.removeAttribute("dy"); // placé par `_placerNoms`
+          // Le disque rapetisse avec le cadre : la prise, elle, reste large.
+          const prise = document.createElementNS(NS, "circle");
+          prise.setAttribute("r", ECART / 2);
+          prise.setAttribute("class", "graph-node-prise");
+          g.insertBefore(prise, g.firstChild);
+        }
       }
 
       n._g = g;
@@ -360,6 +387,7 @@ export const GraphEngine = {
 
     const state = {
       container, svg, W, H, N, E, idx, accent, onNodeTap, onWeave, onBackgroundTap, onEdgeTap,
+      aere, tics: 0, rafNoms: 0,
       staticLayout, onNodeMoved, // mode auteur : pas de simulation ; persiste au lâcher
       raf: 0, alpha: 1, drag: null, weave: false, weaving: null, weaveLine,
       selectedId: null, selectedEdgeId: null, bg: null, edgeTap: null,
@@ -369,6 +397,13 @@ export const GraphEngine = {
     };
     this._state = state;
     container.appendChild(svg);
+    if (aere) {
+      svg.classList.add("aere");
+      for (const n of N) n._deg = 0;
+      for (const e of E) { N[e.a]._deg++; N[e.b]._deg++; }
+      state.taille = new ResizeObserver(() => this._demanderNoms(state));
+      state.taille.observe(container);
+    }
     this._wire(state);
     this._loop(state);
   },
@@ -387,7 +422,7 @@ export const GraphEngine = {
     const CHARGE = k * k;        // intensité de répulsion
     const FMAX = k * 0.6;        // accélération de répulsion plafonnée
     const SPRING = 0.05;         // raideur des liens
-    const CENTER = 0.015;        // rappel au centre
+    const CENTER = s.aere ? 0.006 : 0.015; // rappel au centre
     const DECAY = 0.82;          // rétention de vitesse (frottement)
     const VMAX = k * 0.5;        // vitesse max (anti-téléportation)
     const alpha = s.alpha;
@@ -433,7 +468,112 @@ export const GraphEngine = {
       if (nd.x < 20) { nd.x = 20; nd.vx = 0; } else if (nd.x > W - 20) { nd.x = W - 20; nd.vx = 0; }
       if (nd.y < 24) { nd.y = 24; nd.vy = 0; } else if (nd.y > H - 28) { nd.y = H - 28; nd.vy = 0; }
     }
+    if (s.aere) this._ecarter(s);
     s.alpha *= 0.98; // refroidissement
+  },
+
+  /** Deux disques ne se touchent pas : on repousse les paires trop proches. */
+  _ecarter(s) {
+    const { N, W, H } = s;
+    for (let i = 0; i < N.length; i++)
+      for (let j = i + 1; j < N.length; j++) {
+        const a = N[i], b = N[j];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        if (dx > ECART || dx < -ECART || dy > ECART || dy < -ECART) continue;
+        const d = Math.hypot(dx, dy);
+        if (d >= ECART) continue;
+        if (!d) { dx = 1; dy = 0; }
+        const p = (ECART - d) / (d || 1) / (a.pinned || b.pinned ? 1 : 2);
+        if (!a.pinned) { a.x -= dx * p; a.y -= dy * p; }
+        if (!b.pinned) { b.x += dx * p; b.y += dy * p; }
+      }
+    for (const n of N) {
+      if (n.pinned) continue;
+      n.x = Math.max(20, Math.min(W - 20, n.x));
+      n.y = Math.max(24, Math.min(H - 28, n.y));
+    }
+  },
+
+  /* ---- Noms (graphe `aere`) : taille constante à l'écran, et un nom qui en
+     recouvrirait un autre se tait. D'abord le nœud choisi et ses voisins, puis
+     les plus reliés. Zoomer écarte les nœuds, donc rend les autres noms. ---- */
+  _demanderNoms(s) {
+    if (!s.aere || s.rafNoms) return;
+    s.rafNoms = requestAnimationFrame(() => {
+      s.rafNoms = 0;
+      if (this._state === s) this._placerNoms(s);
+    });
+  },
+  _placerNoms(s) {
+    const u = 1 / this._screenScale(s); // unités SVG par px écran
+    // N'écrire que ce qui change : chaque écriture recalcule le style de tout le graphe.
+    if (s.u !== u.toFixed(3)) s.svg.style.setProperty("--u", (s.u = u.toFixed(3)));
+    if (!s.mesure) {
+      for (const n of s.N) n._lw = n._label ? n._label.getComputedTextLength() / u : 0;
+      s.mesure = true;
+    }
+    const pres = new Set();
+    if (s.selectedId)
+      for (const e of s.E) {
+        const a = s.N[e.a].id, b = s.N[e.b].id;
+        if (a === s.selectedId) pres.add(b);
+        if (b === s.selectedId) pres.add(a);
+      }
+    const rang = (n) => (n.id === s.selectedId ? 2e6 : pres.has(n.id) ? 1e6 : 0) + n._deg * 2 + (n._nomme ? 1 : 0);
+    // Le coin des boutons de zoom est pris d'avance.
+    const v = s.view, coin = [v.x + v.w - 46 * u, v.y + v.h - 118 * u, v.x + v.w, v.y + v.h];
+    const poses = [coin];
+    const libre = (b) => !poses.some((p) => b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]);
+    const horsDisque = (b, moi) => !s.N.some((m) => m !== moi && b[0] < m.x + 15 && b[2] > m.x - 15 && b[1] < m.y + 15 && b[3] > m.y - 15);
+    for (const n of s.N.slice().sort((a, b) => rang(b) - rang(a))) {
+      if (!n._label) continue;
+      const w = (n._lw + 4) * u, h = 15 * u, R = 18;
+      // Sous le disque, au-dessus, à droite, à gauche ; la place d'avant d'abord,
+      // pour que le nom ne saute pas pendant que le graphe se pose.
+      const boites = [
+        [n.x - w / 2, n.y + R, n.x + w / 2, n.y + R + h],
+        [n.x - w / 2, n.y - R - h, n.x + w / 2, n.y - R],
+        [n.x + R, n.y - h / 2, n.x + R + w, n.y + h / 2],
+        [n.x - R - w, n.y - h / 2, n.x - R, n.y + h / 2],
+      ];
+      const tient = (b) => b[0] >= 0 && b[2] <= s.W && b[1] >= 0 && b[3] <= s.H && horsDisque(b, n);
+      let ou = [n._ou || 0, 0, 1, 2, 3].find((i) => libre(boites[i]) && tient(boites[i]));
+      if (ou == null && n.id === s.selectedId) ou = 0; // le nœud choisi a toujours son nom
+      const ok = ou != null;
+      if (ok) {
+        poses.push(boites[ou]);
+        if (ou !== n._ou || s.u !== n._u) {
+          n._label.setAttribute("text-anchor", ["middle", "middle", "start", "end"][ou]);
+          n._label.setAttribute("x", [0, 0, R + 2 * u, -R - 2 * u][ou]);
+          n._label.setAttribute("y", [R + 12 * u, -R - 3 * u, 4 * u, 4 * u][ou]);
+          n._ou = ou;
+          n._u = s.u;
+        }
+      }
+      if (ok !== n._nomme) n._g.classList.toggle("sans-nom", !(n._nomme = ok));
+    }
+    // Le mot d'un lien passe après les noms.
+    for (const e of s.E) {
+      const mot = e._label.textContent;
+      if (!mot) continue;
+      const a = s.N[e.a], b = s.N[e.b];
+      const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, w = (mot.length * 3.4 + 3) * u;
+      const box = [x - w, y - 14 * u, x + w, y + 2 * u];
+      const ok = libre(box) && horsDisque(box);
+      if (ok) poses.push(box);
+      if (ok !== e._place) e._label.classList.toggle("sans-place", !(e._place = ok));
+    }
+  },
+  /** Renomme un nœud en place. */
+  setNodeLabel(id, texte) {
+    const s = this._state;
+    const n = s && s.N.find((x) => x.id === id);
+    if (!n || !n._label) return;
+    n.label = texte;
+    n._label.textContent = texte.length > 18 ? texte.slice(0, 17) + "…" : texte;
+    n._g.setAttribute("aria-label", texte);
+    s.mesure = false;
+    this._demanderNoms(s);
   },
 
   /** Contenu HTML d'une carte de nœud (foreignObject centré à l'origine locale).
@@ -505,10 +645,12 @@ export const GraphEngine = {
     const frame = () => {
       if (!s.staticLayout) this._step(s); // mode auteur : aucune simulation
       this._render(s);
+      if (s.aere && s.tics++ % 15 === 0) this._demanderNoms(s);
       // S'arrête au repos — 0 CPU. En mode auteur, seul un glisser en cours
       // anime ; en mode forces, le refroidissement d'alpha décide.
       const keepGoing = s.staticLayout ? !!s.drag : s.alpha > 0.02 || s.drag;
       s.raf = keepGoing ? requestAnimationFrame(frame) : 0;
+      if (!s.raf) this._demanderNoms(s); // positions finales
     };
     if (!s.raf) s.raf = requestAnimationFrame(frame);
   },
@@ -527,6 +669,7 @@ export const GraphEngine = {
     s.selectedEdgeId = null;
     for (const n of s.N) n._g.classList.toggle("selected", n.id === s.selectedId);
     for (const e of s.E) e._line.classList.remove("selected");
+    this._demanderNoms(s);
   },
 
   /** A3b — marque/démarque un nœud comme MULTI-sélectionné (construction d'une
@@ -733,6 +876,7 @@ export const GraphEngine = {
   _applyView(s) {
     const v = s.view;
     s.svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`);
+    this._demanderNoms(s);
   },
   _clampView(s) {
     const v = s.view;
@@ -761,7 +905,7 @@ export const GraphEngine = {
   _zoomAt(s, factor, cx, cy) {
     const v = s.view;
     const ZMAX = 5;                       // rapprochement maximum
-    const minW = s.W / ZMAX, maxW = s.W;  // 1× = cadre entier (tout visible)
+    const minW = Math.min(s.W, s.container.clientWidth || s.W) / ZMAX, maxW = s.W;  // 1× = cadre entier (tout visible)
     const p = this._clientToSvg(s, cx, cy);
     const nw = Math.max(minW, Math.min(maxW, v.w / factor));
     const nh = nw * (s.H / s.W);          // ratio verrouillé sur le cadre de base
@@ -972,6 +1116,8 @@ export const GraphEngine = {
     const s = this._state;
     if (!s) return;
     if (s.raf) cancelAnimationFrame(s.raf);
+    if (s.rafNoms) cancelAnimationFrame(s.rafNoms);
+    if (s.taille) s.taille.disconnect();
     if (s.svg && s.svg.parentNode) s.svg.parentNode.removeChild(s.svg);
     this._state = null;
   },

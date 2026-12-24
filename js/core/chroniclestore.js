@@ -101,11 +101,13 @@ export const ChronicleStore = {
     this._ecrire(l);
   },
 
-  /** Purge à la suppression d'une campagne (`ids` = Set de dossiers retirés). */
+  /** Purge à la suppression d'une campagne (`ids` = Set de dossiers retirés).
+      Rend les ids d'événements partis, pour que l'appelant retire leurs liens. */
   purger(ids) {
     const l = this._tout();
     const reste = l.filter((x) => !ids.has(x.campaignId));
     if (reste.length !== l.length) this._ecrire(reste);
+    return l.filter((x) => x.kind === "evenement" && ids.has(x.campaignId)).map((x) => x.id);
   },
   compter(ids) {
     return this._tout().filter((x) => x.kind === "evenement" && ids.has(x.campaignId)).length;

@@ -74,6 +74,10 @@ const FLOW_KIND_PATTERN = { libre: "solid", conditionnelle: "dotted", evenement:
 // interdit de nommer différemment la même chose, pas de réemployer une
 // primitive géométrique sur deux familles d'objets. Aucune forme libre ne
 // permettait d'éviter tout recouvrement (le moteur en offre cinq).
+const MARQUES = {
+  burned: { glyph: "⚑", dit: "grillé" },
+  favor: { glyph: "★", dit: "doit une faveur" },
+};
 const ENTITY_SHAPE = { pj: "diamond", pnj: "circle", contact: "circle-double", server: "rect" };
 
 export const GraphProjections = {
@@ -98,9 +102,17 @@ export const GraphProjections = {
       portée est bornée (focus ou membres), ajoute une couronne de voisins
       immédiats HORS portée, marqués `inScope:false` — le périmètre en plein, ses
       voisins estompés. */
-  buildRelationGraph({ focusId = null, memberIds = null, halo = false } = {}) {
+  buildRelationGraph({ focusId = null, memberIds = null, halo = false, racine = null } = {}) {
     const store = typeof RelationsStore !== "undefined" ? RelationsStore : null;
     const edges = (store ? store.all() : []).filter((e) => e && e.from && e.to);
+
+    // Grillé ou redevable : posé au débrief, d'une CAMPAGNE vers un contact.
+    // La campagne n'est pas un nœud, donc l'arête ne se voit pas : le contact
+    // porte la marque, bornée à la campagne regardée.
+    const marques = new Map();
+    for (const e of edges)
+      if (MARQUES[e.type] && Dossiers.has(e.from) && (!racine || e.from === racine))
+        if (!marques.has(e.to) || e.type === "burned") marques.set(e.to, { type: e.type, ...MARQUES[e.type] });
 
     // 1. Le CŒUR (in-scope) selon la portée.
     let core;
@@ -135,6 +147,7 @@ export const GraphProjections = {
           shape: ENTITY_SHAPE[loc.type] || "circle",
           inScope: core.has(id),
           portrait: loc.portraitUrl || null,
+          marque: marques.get(id) || null,
         });
     }
 

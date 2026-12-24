@@ -122,6 +122,7 @@ export const Play = {
           // VIS-15 B4 — le graphe scopé au run (convenedIds), même lentille que le Hub.
           GraphView.open({
             memberIds: DossierBar.convenedIds(id),
+            portee: id,
             title: `Liens — ${(Dossiers.get(id) || {}).name || "run"}`,
           });
           break;
@@ -404,8 +405,6 @@ export const Play = {
       cote: Dossiers.coteOf(r.id)?.text || "",
       closedAt: r.closedAt || "",
     }));
-    let racine = camp;
-    for (let i = 0; racine.parentId && i < 50; i++) racine = Dossiers.get(racine.parentId) || racine;
 
     // Ce qui tourne, sinon la dernière scène rangée, sinon le premier run ouvert.
     const cibles = runs.map((r) => ({ run: r, cible: Encounter.sceneTarget(r.id) }));
@@ -435,7 +434,7 @@ export const Play = {
       </div>`;
     }
     const page = CampaignPage.html(
-      { id: camp.id, name: camp.name, racine: racine.id, runs, courant: ici ? ici.run.id : null },
+      { id: camp.id, name: camp.name, racine: Dossiers.rootOf(camp.id), runs, courant: ici ? ici.run.id : null },
       reprise,
     );
     const tous = runs.length

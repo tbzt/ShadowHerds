@@ -533,6 +533,7 @@ export const Hub = {
         const node = Dossiers.get(id);
         GraphView.open({
           memberIds: DossierBar.convenedIds(id),
+          portee: id,
           title: node ? `Liens — ${node.name}` : "Liens",
         });
       } else if (el.dataset.action === "root-flow-graph") {

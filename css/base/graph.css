@@ -207,6 +207,43 @@
   pointer-events: none;
   user-select: none;
 }
+/* Graphe d'entités : le cadre grandit, les noms gardent leur taille à l'écran
+   (`--u` = unités SVG par px). Un nom sans place se tait ; le survol, le focus
+   et la sélection le rendent. */
+.graph-svg.aere .graph-node-label,
+.graph-svg.aere .graph-edge-label {
+  font-size: calc(var(--fs-xs) * var(--u, 1));
+}
+.graph-svg.aere .graph-node-label {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: calc(3px * var(--u, 1));
+  stroke-linejoin: round;
+}
+.graph-node.sans-nom:not(:hover, :focus-visible, .selected) .graph-node-label,
+.graph-edge-label.sans-place {
+  visibility: hidden;
+}
+.graph-node-prise {
+  fill: transparent;
+}
+/* Contact grillé ou redevable : le signe à côté du disque, dit aussi sur la fiche. */
+.graph-node-marque {
+  font-size: 15px;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  pointer-events: none;
+}
+.graph-node-marque.is-burned { fill: var(--danger-ink); }
+.graph-node-marque.is-favor { fill: var(--warning); }
+.graph-marque {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.graph-marque.is-burned { color: var(--danger-ink); }
+.graph-marque.is-favor { color: var(--warning); }
 /* ============================================================
    « Cartes à silhouette » — le contenu de la maquette DANS le nœud (posé en
    foreignObject sur la silhouette SVG, cf. graphengine `_cardNode`). Teinté par

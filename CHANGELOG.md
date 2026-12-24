@@ -10,6 +10,17 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.240.1] — 2026-12-24
+
+### Corrigé
+
+- **Liens reste lisible quand il y a du monde.** Les pastilles ne se touchent plus, les
+  noms non plus : ceux qui n'ont pas la place se taisent, et reviennent quand vous zoomez
+  ou touchez la pastille.
+- Un contact grillé ou qui vous doit une faveur le montre dans Liens et sur sa fiche.
+- Supprimer une campagne emporte aussi ses contacts grillés, ses faveurs et les liens de
+  ses événements.
+
 ## [1.240.0] — 2026-12-24
 
 ### Ajouté
