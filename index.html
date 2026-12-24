@@ -698,7 +698,10 @@
       <div class="cluster modal-header">
         <div class="marge encounter-marge">
           <span class="cote" id="encounter-cote" hidden></span>
-          <span id="encounter-clock">Round <span id="encounter-round">1</span><span id="encounter-pass"></span></span>
+          <span class="encounter-marge-ligne">
+            <span id="encounter-clock">Round <span id="encounter-round">1</span><span id="encounter-pass"></span></span>
+            <span id="encounter-matrix-etat" title="Matrice : alerte et surveillance" hidden></span>
+          </span>
         </div>
         <span class="modal-title" id="encounter-title">Scène <span id="encounter-register-word"></span></span>
         <!-- Registre de scène : ce qu'on REGARDE (face des fiches, titre), pas
@@ -715,29 +718,29 @@
                badge topbar (DiceRoller._threat). Affiché selon combatModel.threatReserve. -->
           <span class="encounter-threat" id="encounter-threat" hidden title="Réserve de Menace (Anarchy) — même compteur que la topbar">
             <span class="encounter-threat-lbl">Menace</span>
-            <button class="btn-icon-tiny" data-action="threat-step" data-delta="-1" aria-label="Menace −1">−</button>
+            <button class="btn-icon-tiny" data-action="threat-step" data-delta="-1" title="Menace −1" aria-label="Menace −1">−</button>
             <span id="encounter-threat-val">0</span>
-            <button class="btn-icon-tiny" data-action="threat-step" data-delta="1" aria-label="Menace +1">＋</button>
+            <button class="btn-icon-tiny" data-action="threat-step" data-delta="1" title="Menace +1" aria-label="Menace +1">＋</button>
             <button class="btn-icon-tiny" data-action="threat-reset" title="Réinitialiser" aria-label="Réinitialiser la menace"><svg class="icon" aria-hidden="true"><use href="#ic-reset"></use></svg></button>
           </span>
           <!-- M6 : Bruit matriciel de scène (SR5 p.232), visible fiche active
                (SR5/SR6) et narratif (A2) — un seul point d'affichage désormais. -->
           <span class="encounter-noise" id="encounter-noise" hidden title="Bruit matriciel (SR5 p.232) — retranché des jets du decker">
             <span class="encounter-noise-lbl">Bruit</span>
-            <button class="btn-icon-tiny" data-action="noise-step" data-delta="-1" aria-label="Bruit −1">−</button>
+            <button class="btn-icon-tiny" data-action="noise-step" data-delta="-1" title="Bruit −1" aria-label="Bruit −1">−</button>
             <span id="encounter-noise-val">0</span>
-            <button class="btn-icon-tiny" data-action="noise-step" data-delta="1" aria-label="Bruit +1">＋</button>
+            <button class="btn-icon-tiny" data-action="noise-step" data-delta="1" title="Bruit +1" aria-label="Bruit +1">＋</button>
           </span>
         </span>
         <button type="button" class="btn-secondary btn-small encounter-mj-btn" id="encounter-mj-btn" aria-controls="encounter-mj" aria-expanded="false">Marge MJ</button>
-        <button class="modal-close" data-action="encounter-close" aria-label="Fermer">✕</button>
+        <button class="modal-close" data-action="encounter-close" title="Fermer" aria-label="Fermer">✕</button>
       </div>
       <div class="cluster modal-body encounter-body">
         <!-- Marge MJ : la trame lue sans quitter la scène. Hôte unique, blocs
              remplis par SceneMarge (js/widgets/play/scenemarge.js). -->
         <aside class="encounter-mj" id="encounter-mj" aria-label="Marge du meneur">
           <div class="mj-corps">
-            <button type="button" class="btn-icon-tiny mj-fermer" data-action="mj-fermer" aria-label="Fermer la marge">✕</button>
+            <button type="button" class="btn-icon-tiny mj-fermer" data-action="mj-fermer" title="Fermer la marge" aria-label="Fermer la marge">✕</button>
             <section class="mj-bloc" id="mj-situation" hidden></section>
             <section class="mj-bloc" id="mj-indices" hidden></section>
             <section class="mj-bloc" id="mj-horloges" hidden></section>
@@ -759,7 +762,7 @@
             <button class="btn-secondary btn-small" id="encounter-add-toggle" data-action="toggle-add-picker" title="Ajouter un combattant" aria-expanded="false">➕ Ajouter</button>
             <button class="btn-secondary btn-small" data-action="roll-and-sort" title="Lancer l'initiative de tous et classer">⚄ Initiative</button>
             <div class="encounter-toolbar-more">
-              <button type="button" class="card-kebab" data-card-menu-toggle aria-haspopup="true" aria-expanded="false" aria-label="Plus d'actions">⋯</button>
+              <button type="button" class="card-kebab" data-card-menu-toggle aria-haspopup="true" aria-expanded="false" title="Plus d'actions" aria-label="Plus d'actions">⋯</button>
               <div class="stack card-menu" role="menu" hidden>
                 <button type="button" role="menuitem" class="card-menu-item" data-action="next-round">↻ Round suivant</button>
                 <!-- R2-E : scène Matrice autonome (moteur Matrice seul, pas d'initiative). -->

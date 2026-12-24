@@ -284,6 +284,36 @@
   opacity: 0.8;
   border-style: dashed;
 }
+/* CI en réserve : une ligne, le détail au tap. */
+.ic-reserve {
+  opacity: 1;
+  padding: 0 7px;
+}
+.ic-reserve > summary {
+  min-height: 32px;
+  margin: 0;
+  cursor: pointer;
+  list-style: none;
+  flex-wrap: nowrap;
+}
+.ic-reserve > summary::-webkit-details-marker {
+  display: none;
+}
+.ic-reserve > summary .ic-status {
+  margin-left: auto;
+}
+.ic-reserve > summary::after {
+  content: "▾";
+  color: var(--text-dim);
+}
+.ic-reserve[open] > summary::after {
+  content: "▴";
+}
+@media (pointer: coarse) {
+  .ic-reserve > summary {
+    min-height: 44px;
+  }
+}
 .ic-row-head {
   margin-bottom: 2px;
 }

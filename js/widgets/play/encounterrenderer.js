@@ -848,7 +848,7 @@ export const EncounterRenderer = {
       d'Encounter existante — ce helper ne décide d'aucune action métier. */
   _rowMenu(items) {
     const esc = Utils.escHtml;
-    return `<button type="button" class="card-kebab" data-card-menu-toggle aria-haspopup="true" aria-expanded="false" aria-label="Plus d'actions">⋯</button>
+    return `<button type="button" class="card-kebab" data-card-menu-toggle aria-haspopup="true" aria-expanded="false" title="Plus d'actions" aria-label="Plus d'actions">⋯</button>
       <div class="stack card-menu" role="menu" hidden>${items
         .map(
           (a) =>
@@ -1573,9 +1573,9 @@ export const EncounterRenderer = {
       return `<div class="monitor-box${filled ? " filled" : ""}${penalty ? " penalty" : ""}" data-action="device-box" ${idAttrs} data-idx="${i}"></div>`;
     }).join("");
     const rating = `<span class="encounter-device-rating" title="Indice d'appareil (défaut 2 « Moyen »)">
-      <button class="btn-icon-tiny" data-action="device-rating-step" data-delta="-1" ${idAttrs} aria-label="Indice −1">−</button>
+      <button class="btn-icon-tiny" data-action="device-rating-step" data-delta="-1" ${idAttrs} title="Indice −1" aria-label="Indice −1">−</button>
       Ind. ${d.indice}
-      <button class="btn-icon-tiny" data-action="device-rating-step" data-delta="1" ${idAttrs} aria-label="Indice +1">＋</button>
+      <button class="btn-icon-tiny" data-action="device-rating-step" data-delta="1" ${idAttrs} title="Indice +1" aria-label="Indice +1">＋</button>
     </span>`;
     return `<div class="cluster encounter-device-row${d.bricked ? " is-bricked" : ""}">
       <span class="encounter-device-name">${el}</span>
@@ -1655,9 +1655,9 @@ export const EncounterRenderer = {
         : "";
     return `<div class="cluster encounter-anarchy" title="Points d'Anarchy de scène (Anarchy 2.0 — atouts p.77, drogues p.159)">
       <span class="encounter-anarchy-lbl">Points d'Anarchy</span>
-      <button class="btn-icon-tiny" data-action="anarchy-step" data-delta="-1" data-id="${r.pnjId}" aria-label="Points d'Anarchy −1">−</button>
+      <button class="btn-icon-tiny" data-action="anarchy-step" data-delta="-1" data-id="${r.pnjId}" title="Points d'Anarchy −1" aria-label="Points d'Anarchy −1">−</button>
       <span class="encounter-anarchy-val">${ap}</span>
-      <button class="btn-icon-tiny" data-action="anarchy-step" data-delta="1" data-id="${r.pnjId}" aria-label="Points d'Anarchy +1">＋</button>
+      <button class="btn-icon-tiny" data-action="anarchy-step" data-delta="1" data-id="${r.pnjId}" title="Points d'Anarchy +1" aria-label="Points d'Anarchy +1">＋</button>
       ${creditBtn}${narration}
     </div>`;
   },
@@ -1674,10 +1674,10 @@ export const EncounterRenderer = {
     const tokens = Array.from({ length: 7 }, (_, i) => `<span class="edge-token${i < edge ? " filled" : ""}" data-id="${r.pnjId}" data-idx="${i}"></span>`).join("");
     return `<div class="cluster encounter-edge" title="Atout SR6 (max 7, gain +2/tour de personnage — p.50)">
       <span class="encounter-edge-lbl">Atout</span>
-      <button class="btn-icon-tiny" data-action="edge-step" data-delta="-1" data-id="${r.pnjId}" aria-label="Atout −1">−</button>
+      <button class="btn-icon-tiny" data-action="edge-step" data-delta="-1" data-id="${r.pnjId}" title="Atout −1" aria-label="Atout −1">−</button>
       <span class="cluster edge-tokens" aria-hidden="true">${tokens}</span>
       <span class="encounter-edge-val">${edge}/7</span>
-      <button class="btn-icon-tiny" data-action="edge-step" data-delta="1" data-id="${r.pnjId}" aria-label="Atout +1">＋</button>
+      <button class="btn-icon-tiny" data-action="edge-step" data-delta="1" data-id="${r.pnjId}" title="Atout +1" aria-label="Atout +1">＋</button>
     </div>`;
   },
 
@@ -2281,8 +2281,8 @@ export const EncounterRenderer = {
     const sens = !gain || gain.free ? 0 : gain.dir || r.forward;
     const chev = (d, g, aria) =>
       r.ancre
-        ? `<button class="chase-mv${gain ? " is-earned" : ""}${sens === d ? " is-forward" : ""}" data-action="chase-move-anchor" data-delta="${d}" aria-label="${aria}">${g}</button>`
-        : `<button class="chase-mv${gain ? " is-earned" : ""}${sens === d ? " is-forward" : ""}" data-action="chase-move" data-id="${r.key}" data-delta="${d}" aria-label="${aria}">${g}</button>`;
+        ? `<button class="chase-mv${gain ? " is-earned" : ""}${sens === d ? " is-forward" : ""}" data-action="chase-move-anchor" data-delta="${d}" title="${aria}" aria-label="${aria}">${g}</button>`
+        : `<button class="chase-mv${gain ? " is-earned" : ""}${sens === d ? " is-forward" : ""}" data-action="chase-move" data-id="${r.key}" data-delta="${d}" title="${aria}" aria-label="${aria}">${g}</button>`;
     const moves =
       r.ancre && !gain
         ? "" // l'ancre immobile (SR6) n'a rien à proposer
@@ -3044,9 +3044,9 @@ export const EncounterRenderer = {
           const reste = Encounter.counterspellLeft(pnj.id, u.reserve);
           return `<span class="cluster react-cs-reserve" title="${Utils.escHtml(info)}">
             <span class="react-cs-lbl">${Utils.escHtml(u.label)}</span>
-            <button class="btn-icon-tiny" data-action="counterspell-step" data-delta="-1" data-id="${pnj.id}" data-max="${u.reserve}" aria-label="Allouer un dé de ${Utils.escHtml(u.label)}">−</button>
+            <button class="btn-icon-tiny" data-action="counterspell-step" data-delta="-1" data-id="${pnj.id}" data-max="${u.reserve}" title="Allouer un dé de ${Utils.escHtml(u.label)}" aria-label="Allouer un dé de ${Utils.escHtml(u.label)}">−</button>
             <span class="react-cs-val">${reste}/${u.reserve}</span>
-            <button class="btn-icon-tiny" data-action="counterspell-step" data-delta="1" data-id="${pnj.id}" data-max="${u.reserve}" aria-label="Rendre un dé de ${Utils.escHtml(u.label)}">＋</button>
+            <button class="btn-icon-tiny" data-action="counterspell-step" data-delta="1" data-id="${pnj.id}" data-max="${u.reserve}" title="Rendre un dé de ${Utils.escHtml(u.label)}" aria-label="Rendre un dé de ${Utils.escHtml(u.label)}">＋</button>
           </span>`;
         }
         // Usage à JET (Dissipation dans les deux éditions, Défense augmentée en
@@ -3280,7 +3280,7 @@ export const EncounterRenderer = {
       <div class="stack risk-panel" role="dialog" aria-label="Poser un état sur plusieurs PNJ">
         <div class="cluster cluster--between risk-panel-head">
           <span class="risk-panel-title">Poser un état sur plusieurs</span>
-          <button class="risk-panel-close" id="group-status-close" aria-label="Fermer">✕</button>
+          <button class="risk-panel-close" id="group-status-close" title="Fermer" aria-label="Fermer">✕</button>
         </div>
         <div class="cluster status-sheet" id="group-status-etats"></div>
         <div class="stack group-targets" id="group-status-cibles"></div>
@@ -3484,7 +3484,7 @@ export const EncounterRenderer = {
         <div class="cluster cluster--between risk-panel-head">
           <span class="risk-panel-title" id="round-panel-title">Fin de round</span>
           <span class="round-progress" id="round-panel-count" aria-live="polite"></span>
-          <button class="risk-panel-close" id="round-panel-close" aria-label="Fermer">✕</button>
+          <button class="risk-panel-close" id="round-panel-close" title="Fermer" aria-label="Fermer">✕</button>
         </div>
         <div id="round-panel-body"></div>
         <button class="react-btn" id="round-panel-purge" data-action="round-purge" hidden></button>
@@ -3697,6 +3697,14 @@ export const EncounterRenderer = {
           ? `Matrice — ${srv.name} · la piste occupe la colonne. Ouvrir le tiroir, ou allumer le moteur Matrice (⋯ › ⚡︎ Scène Matrice) pour lui rendre sa place.`
           : "Matrice — " + srv.name;
       }
+    }
+
+    // L'alerte et la surveillance montent près du round, lisibles même quand le
+    // panneau est replié ou défilé.
+    const etat = document.getElementById("encounter-matrix-etat");
+    if (etat) {
+      etat.textContent = srv ? ServerRenderer.margeEtat(srv) : "";
+      etat.hidden = !etat.textContent;
     }
 
     const drawerTitle = document.getElementById("matrix-drawer-title");

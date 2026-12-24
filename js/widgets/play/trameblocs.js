@@ -139,8 +139,8 @@ export const TrameBlocs = {
             <span class="play-clock-title">${esc(c.title || "(horloge)")}<small>${TL[c.type] || esc(c.type)}</small></span>
             <span class="play-clock-count">${fill}/${c.segments}</span>
             <span class="cluster play-clock-btns">
-              <button class="play-clock-btn" data-action="play-trame-clock" data-scenario="${sc.id}" data-clock="${c.id}" data-delta="-1"${fill <= 0 ? " disabled" : ""} aria-label="Baisser l'horloge">−</button>
-              <button class="play-clock-btn" data-action="play-trame-clock" data-scenario="${sc.id}" data-clock="${c.id}" data-delta="1"${fill >= c.segments ? " disabled" : ""} aria-label="Monter l'horloge">＋</button>
+              <button class="play-clock-btn" data-action="play-trame-clock" data-scenario="${sc.id}" data-clock="${c.id}" data-delta="-1"${fill <= 0 ? " disabled" : ""} title="Baisser l'horloge" aria-label="Baisser l'horloge">−</button>
+              <button class="play-clock-btn" data-action="play-trame-clock" data-scenario="${sc.id}" data-clock="${c.id}" data-delta="1"${fill >= c.segments ? " disabled" : ""} title="Monter l'horloge" aria-label="Monter l'horloge">＋</button>
             </span>
           </div>
           <div class="cluster play-segs">${segs}</div>

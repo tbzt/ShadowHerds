@@ -492,6 +492,7 @@ export const Servers = Object.assign(
     _wire() {
       if (this._wired) return;
       this._wired = true;
+      ServerRenderer.bindReserves();
       // Cartes serveur rendues à la fois dans le hub et dans l'écran de
       // génération Serveurs : la délégation est posée sur le conteneur
       // applicatif qui couvre tous les panneaux.

@@ -480,6 +480,16 @@ export const ServerRenderer = {
             : `<button class="btn-secondary btn-small" data-action="launch-ic" data-id="${srv.id}" data-k="${k}" title="Envoyer cette CI dans l'ordre d'initiative"><svg class="icon icon-sm" aria-hidden="true"><use href="#ic-combat"></use></svg> Init</button>`;
         }
 
+        // En réserve : une ligne, le détail se déplie. Ce qui est déployé ou
+        // détruit se joue maintenant, et reste entier.
+        if (!isActive && !st.down) {
+          const cle = `${srv.id}:${k}`;
+          return `<details class="ic-row ic-reserve" data-ic-pli="${esc(cle)}"${this._reservesOuvertes.has(cle) ? " open" : ""}>
+          <summary class="cluster ic-row-head"><span class="ic-row-name">${esc(label)}</span>${status}</summary>
+          <div class="ic-row-effect">${ic.def ? `<b>Défense :</b> ${esc(ic.def)} — ` : ""}${esc(eff)}</div>
+        </details>`;
+        }
+
         return `<div class="ic-row ${isActive ? "on" : ""} ${st.down ? "dead" : ""}">
           <div class="cluster ic-row-head">
             <span class="ic-row-name">${esc(label)}</span>
@@ -528,10 +538,10 @@ export const ServerRenderer = {
       · Équipe → serveur : un stepper unique (accès du decker ; 3 = propriétaire). */
   _marksBlock(srv, intr) {
     const esc = CardRenderer._esc.bind(CardRenderer);
-    const stepper = (action, extra, val) =>
-      `<button class="btn-icon-tiny" data-action="${action}" data-id="${srv.id}" ${extra} data-n="-1">−</button>` +
+    const stepper = (action, extra, val, nom) =>
+      `<button class="btn-icon-tiny" data-action="${action}" data-id="${srv.id}" ${extra} data-n="-1" title="${nom} −1" aria-label="${nom} −1">−</button>` +
       `<b>${val}</b>/3` +
-      `<button class="btn-icon-tiny" data-action="${action}" data-id="${srv.id}" ${extra} data-n="1">＋</button>`;
+      `<button class="btn-icon-tiny" data-action="${action}" data-id="${srv.id}" ${extra} data-n="1" title="${nom} +1" aria-label="${nom} +1">＋</button>`;
 
     // Personas PJ exposés dans la scène (combattants `kind:"pj"`) — clés de
     // marksOn. Le MJ ignore simplement les lignes qui ne sont pas connectées.
@@ -547,7 +557,7 @@ export const ServerRenderer = {
               (typeof PnjLookup !== "undefined" && PnjLookup.find(c.pnjId)?.name) ||
               c.name ||
               "PJ";
-            return `<span class="ss-marks">${esc(name)} : ${stepper("mark-on", `data-pj="${c.pnjId}"`, onMap[c.pnjId] || 0)}</span>`;
+            return `<span class="ss-marks">${esc(name)} : ${stepper("mark-on", `data-pj="${c.pnjId}"`, onMap[c.pnjId] || 0, `Marks sur ${esc(name)}`)}</span>`;
           })
           .join("")
       : `<span class="ss-marks"><small>Aucun PJ connecté dans la scène.</small></span>`;
@@ -555,7 +565,38 @@ export const ServerRenderer = {
     return `
       <div class="ss-marks-head" title="Max 3 par cible (p.233). Une mark posée par une CI ou le spider l'est au nom du serveur : toutes ses CI la partagent (p.247).">Marks du serveur sur les PJ <small>(+2 VD CI/mark · Traqueuse à 2+ · convergence pose 3 marks, p.232)</small></div>
       ${pjRows}
-      <span class="ss-marks" title="Marks du decker sur le serveur : monnaie d'accès (Manipulation). 3 marks = accès propriétaire (miroir SR5 de l'échelle SR6).">Marks de l'équipe sur le serveur : ${stepper("mark-held", "", intr.marksHeld || 0)} <small>(3 = propriétaire)</small></span>`;
+      <span class="ss-marks" title="Marks du decker sur le serveur : monnaie d'accès (Manipulation). 3 marks = accès propriétaire (miroir SR5 de l'échelle SR6).">Marks de l'équipe sur le serveur : ${stepper("mark-held", "", intr.marksHeld || 0, "Marks de l'équipe")} <small>(3 = propriétaire)</small></span>`;
+  },
+
+  /** Les CI en réserve que le MJ a dépliées : état de vue, il survit aux
+      re-rendus du panneau (chaque coup sur une CI en fait un). `toggle` ne
+      bulle pas, d'où l'écoute en capture. */
+  _reservesOuvertes: new Set(),
+  bindReserves() {
+    document.addEventListener(
+      "toggle",
+      (e) => {
+        const cle = e.target.dataset && e.target.dataset.icPli;
+        if (!cle || !e.target.isConnected) return;
+        if (e.target.open) this._reservesOuvertes.add(cle);
+        else this._reservesOuvertes.delete(cle);
+      },
+      true,
+    );
+  },
+
+  /** L'état de l'intrusion en deux mots, pour la marge de la scène, à côté du
+      round. Lecture seule : les gestes restent dans le panneau. Muet tant que
+      rien ne s'est passé. */
+  margeEtat(srv) {
+    const intr = this._intr(srv);
+    const mots = [];
+    if (intr.alerted) mots.push("Alerte");
+    if (Matrix.use(srv.edition).hasAttrs()) {
+      if (intr.ss > 0) mots.push(`Surveillance ${intr.ss}/40`);
+    } else if (intr.converged) mots.push("Convergence");
+    else if (intr.minor || intr.critical) mots.push(`Complications ${intr.minor + intr.critical}`);
+    return mots.join(" · ");
   },
 
   /* ---- Jauge SS (SR5/SR6) ---- */
@@ -590,14 +631,14 @@ export const ServerRenderer = {
         : `<button class="btn-secondary btn-small" data-action="add-ss" data-id="${srv.id}" data-n="1" data-label="programme de hacking"
             title="+1 SS par action matricielle modifiée par un programme de hacking (p.178)">+1 prog.</button>
           <span class="ss-marks">Accès illégaux maintenus —
-            Utilisateur <button class="btn-icon-tiny" data-action="set-illegal" data-id="${srv.id}" data-kind="user" data-n="-1">−</button><b>${intr.illUser}</b><button class="btn-icon-tiny" data-action="set-illegal" data-id="${srv.id}" data-kind="user" data-n="1">＋</button>
-            · Admin <button class="btn-icon-tiny" data-action="set-illegal" data-id="${srv.id}" data-kind="admin" data-n="-1">−</button><b>${intr.illAdmin}</b><button class="btn-icon-tiny" data-action="set-illegal" data-id="${srv.id}" data-kind="admin" data-n="1">＋</button>
+            Utilisateur <button class="btn-icon-tiny" data-action="set-illegal" data-id="${srv.id}" data-kind="user" data-n="-1" title="Accès utilisateur −1" aria-label="Accès utilisateur −1">−</button><b>${intr.illUser}</b><button class="btn-icon-tiny" data-action="set-illegal" data-id="${srv.id}" data-kind="user" data-n="1" title="Accès utilisateur +1" aria-label="Accès utilisateur +1">＋</button>
+            · Admin <button class="btn-icon-tiny" data-action="set-illegal" data-id="${srv.id}" data-kind="admin" data-n="-1" title="Accès admin −1" aria-label="Accès admin −1">−</button><b>${intr.illAdmin}</b><button class="btn-icon-tiny" data-action="set-illegal" data-id="${srv.id}" data-kind="admin" data-n="1" title="Accès admin +1" aria-label="Accès admin +1">＋</button>
             <small>(+1/+3 SS par Round, appliqués à « Round suivant »)</small>
           </span>
           <span class="ss-marks" title="Score Défensif de la cible = Traitement de données + Firewall (p.177), opposition de Forcer l'accès / Sonder l'accès">Accès obtenu —
-            <button class="btn-icon-tiny" data-action="set-access" data-id="${srv.id}" data-n="-1">−</button>
+            <button class="btn-icon-tiny" data-action="set-access" data-id="${srv.id}" data-n="-1" title="Baisser l'accès obtenu" aria-label="Baisser l'accès obtenu">−</button>
             <b>${esc(Matrix.use(srv.edition).accessLevels()[intr.access || 0] || "Invité")}</b>
-            <button class="btn-icon-tiny" data-action="set-access" data-id="${srv.id}" data-n="1">＋</button>
+            <button class="btn-icon-tiny" data-action="set-access" data-id="${srv.id}" data-n="1" title="Monter l'accès obtenu" aria-label="Monter l'accès obtenu">＋</button>
             <small>(SD cible ${Matrix.use(srv.edition).defenseScore(srv)})</small>
           </span>`;
 
@@ -634,7 +675,7 @@ export const ServerRenderer = {
           ${[1, 2, 3, 4, 5]
             .map(
               (n) =>
-                `<button class="btn-secondary btn-small" data-action="add-ss" data-id="${srv.id}" data-n="${n}">+${n}</button>`,
+                `<button class="btn-secondary btn-small" data-action="add-ss" data-id="${srv.id}" data-n="${n}" title="Surveillance +${n}" aria-label="Surveillance +${n}">+${n}</button>`,
             )
             .join("")}
           <button class="btn-icon-tiny" data-action="undo-ss" data-id="${srv.id}" title="Annuler le dernier ajout">⌫</button>
@@ -683,7 +724,7 @@ export const ServerRenderer = {
       : [1, 2, 3, 4, 5]
           .map(
             (n) =>
-              `<button class="btn-secondary btn-small" data-action="add-variance" data-id="${srv.id}" data-n="${n}">+${n}</button>`,
+              `<button class="btn-secondary btn-small" data-action="add-variance" data-id="${srv.id}" data-n="${n}" title="Variance +${n}" aria-label="Variance +${n}">+${n}</button>`,
           )
           .join("");
 
@@ -712,9 +753,9 @@ export const ServerRenderer = {
 
     const stepper = (label, key, val, tip) => `
       <span class="ss-marks" title="${tip}">${label}
-        <button class="btn-icon-tiny" data-action="dieu" data-id="${srv.id}" data-k="${key}" data-n="-1">−</button>
+        <button class="btn-icon-tiny" data-action="dieu" data-id="${srv.id}" data-k="${key}" data-n="-1" title="${label} −1" aria-label="${label} −1">−</button>
         <b>${val}</b>
-        <button class="btn-icon-tiny" data-action="dieu" data-id="${srv.id}" data-k="${key}" data-n="1">＋</button>
+        <button class="btn-icon-tiny" data-action="dieu" data-id="${srv.id}" data-k="${key}" data-n="1" title="${label} +1" aria-label="${label} +1">＋</button>
       </span>`;
 
     return `

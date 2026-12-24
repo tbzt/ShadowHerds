@@ -228,10 +228,23 @@
   background: var(--bg-raised);
 }
 .encounter-marge {
-  flex: 0 0 var(--marge);
+  flex: 0 0 auto;
+  min-width: var(--marge);
+}
+/* Round, alerte et surveillance sur UNE ligne : l'en-tête ne grandit pas. */
+.encounter-marge-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--sp-3);
+}
+@media (min-width: 901px) {
+  .encounter-marge-ligne {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
 }
 /* Scène libre et sociale : ni cote ni round, la marge s'efface. */
-.encounter-marge:not(:has(> :not([hidden]))) {
+.encounter-marge:not(:has(.cote:not([hidden]), .encounter-marge-ligne > :not([hidden]))) {
   display: none;
 }
 @media (max-width: 900px) {
@@ -983,6 +996,13 @@
 .encounter-nrow-tete:has(.encounter-state),
 .encounter-nrow:has(.encounter-flee) {
   flex-wrap: wrap;
+}
+/* Le « ＋ » de tête de console dit ce qu'il pose. */
+.encounter-active-card .status-add::after {
+  content: "＋ État";
+}
+.encounter-active-card .status-add[aria-expanded="true"]::after {
+  content: "− État";
 }
 /* Le combattant qui agit porte l'ombre du vivant (DESIGN-SYSTEM § 4.4) : la
    silhouette du thème remplace le cadre, la teinte et la barre passent sur elle. */
@@ -2689,6 +2709,17 @@ button.encounter-token-init:active {
    Interlettrage un cran plus serré pour tenir sur deux lignes propres. */
 #encounter-matrix-dock .monitor-label {
   white-space: normal;
+}
+
+/* La colonne est ouverte : le bouton qui l'ouvre n'a plus d'objet. Il revient
+   dès que le dock se retire (écran étroit, ou poursuite sans moteur Matrice). */
+@media (min-width: 1100px) {
+  .has-combat.has-matrix-dock:not(.has-chase) .encounter-matrix-btn,
+  .has-combat.has-matrix-dock.has-matrix .encounter-matrix-btn,
+  .has-combat.has-matrix-dock:not(.has-chase) [data-action="scene-matrix"],
+  .has-combat.has-matrix-dock.has-matrix [data-action="scene-matrix"] {
+    display: none;
+  }
 }
 
 /* LOT 2, volet Matrice — quand la Matrice MÈNE la scène (`is-matrix-only` :
