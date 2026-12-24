@@ -3600,6 +3600,7 @@ export const Encounter = {
     const el = document.getElementById("encounter-overlay");
     if (el) el.classList.remove("open");
     document.documentElement.classList.remove("is-cockpit-open");
+    SceneMarge.fermer();
     if (this._releaseTrap) {
       this._releaseTrap();
       this._releaseTrap = null;

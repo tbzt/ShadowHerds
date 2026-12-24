@@ -729,6 +729,7 @@
             <button class="btn-icon-tiny" data-action="noise-step" data-delta="1" aria-label="Bruit +1">＋</button>
           </span>
         </span>
+        <button type="button" class="btn-secondary btn-small encounter-mj-btn" id="encounter-mj-btn" aria-controls="encounter-mj" aria-expanded="false">Marge MJ</button>
         <button class="modal-close" data-action="encounter-close" aria-label="Fermer">✕</button>
       </div>
       <div class="cluster modal-body encounter-body">
@@ -736,6 +737,7 @@
              remplis par SceneMarge (js/widgets/play/scenemarge.js). -->
         <aside class="encounter-mj" id="encounter-mj" aria-label="Marge du meneur">
           <div class="mj-corps">
+            <button type="button" class="btn-icon-tiny mj-fermer" data-action="mj-fermer" aria-label="Fermer la marge">✕</button>
             <section class="mj-bloc" id="mj-situation" hidden></section>
             <section class="mj-bloc" id="mj-indices" hidden></section>
             <section class="mj-bloc" id="mj-horloges" hidden></section>

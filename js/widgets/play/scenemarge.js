@@ -8,27 +8,40 @@
 
    Un bloc sans contenu ne se rend pas. Chaque bloc n'est réécrit que si son
    HTML a changé : un tour qui avance ne touche pas à la marge.
+
+   Deux formes, un seul hôte : COLONNE quand la place existe (repli retenu),
+   FEUILLE basse sinon (fermée au départ, elle couvre le suivi). `_forme` est
+   le seul endroit qui en décide ; le CSS lit la classe posée.
    ============================================================ */
 import { ScenarioStore } from "../../core/scenariostore.js";
+import { Storage } from "../../core/storage.js";
 import { Notebooks } from "../../rules/notebooks.js";
 import { DiceLog } from "../dice/dicelog.js";
 import { Dossiers } from "../journal/dossiers.js";
+import { FocusTrap } from "../kit/focustrap.js";
 import { TrameBlocs } from "./trameblocs.js";
 
 export const SceneMarge = {
   _dossierId: null, // la scène (ou le run) ouverte ; null = scène libre
   _ecrit: {},
+  _REPLI: "sceneMargeRepliee",
+  _feuille: null, // libère le piège de focus quand la feuille est ouverte
 
   init() {
     const hote = document.getElementById("encounter-mj");
     if (!hote) return;
     hote.addEventListener("click", (e) => {
+      // Le fond de la feuille EST l'hôte : taper à côté la ferme.
+      if (e.target === hote) return void this._fermerFeuille();
       const el = e.target.closest("[data-action]");
       if (!el) return;
+      if (el.dataset.action === "mj-fermer") return void this._fermerFeuille();
       TrameBlocs.geste(el, () => this._blocs());
       // L'horloge s'est peinte en place : le HTML gardé ne décrit plus le DOM.
       delete this._ecrit.horloges;
     });
+    document.getElementById("encounter-mj-btn").addEventListener("click", () => this.basculer());
+    window.addEventListener("resize", () => this._forme());
     this._note().addEventListener("input", (e) => Notebooks.set(this._dossierId, e.target.value));
     ScenarioStore.subscribe(() => {
       if (!TrameBlocs.enCours) this._blocs();
@@ -40,14 +53,73 @@ export const SceneMarge = {
     this._dossierId = dossierId || null;
     this._relireNote();
     this._blocs();
+    this._forme();
   },
 
-  /** Échap, une couche à la fois : dans la note, il quitte le champ. Rend `true`
-      s'il a servi (sinon l'appelant ferme la scène). */
+  /** Colonne ou feuille : 1280px au moins, et aucun autre moteur (Matrice,
+      poursuite) déjà en troisième colonne. */
+  _enColonne() {
+    const modal = document.querySelector(".encounter-modal");
+    return (
+      window.innerWidth >= 1280 &&
+      !!modal &&
+      !modal.classList.contains("has-matrix-dock") &&
+      !modal.classList.contains("has-chase")
+    );
+  },
+  _forme() {
+    const modal = document.querySelector(".encounter-modal");
+    const btn = document.getElementById("encounter-mj-btn");
+    if (!modal || !btn) return;
+    const colonne = this._enColonne();
+    if (colonne) this._fermerFeuille();
+    const ouverte = colonne && !Storage.getGlobal(this._REPLI, false);
+    modal.classList.toggle("mj-colonne", ouverte);
+    btn.setAttribute("aria-expanded", String(ouverte || !!this._feuille));
+  },
+  basculer() {
+    if (this._enColonne()) {
+      Storage.setGlobal(this._REPLI, !Storage.getGlobal(this._REPLI, false));
+      return void this._forme();
+    }
+    if (this._feuille) return void this._fermerFeuille();
+    const hote = document.getElementById("encounter-mj");
+    hote.classList.add("is-feuille");
+    hote.setAttribute("role", "dialog");
+    hote.setAttribute("aria-modal", "true");
+    this._feuille = FocusTrap.activate(hote);
+    hote.querySelector(".mj-fermer").focus();
+    this._forme();
+  },
+  _fermerFeuille() {
+    if (!this._feuille) return;
+    const hote = document.getElementById("encounter-mj");
+    hote.classList.remove("is-feuille");
+    hote.removeAttribute("role");
+    hote.removeAttribute("aria-modal");
+    const rendre = this._feuille;
+    this._feuille = null;
+    rendre();
+    this._forme();
+  },
+  /** La scène se ferme : la feuille ne lui survit pas. */
+  fermer() {
+    this._fermerFeuille();
+  },
+
+  /** Échap, une couche à la fois : dans la note, il quitte le champ ; sinon il
+      ferme la feuille. Rend `true` s'il a servi (sinon l'appelant ferme la
+      scène). */
   echap() {
     const ta = this._note();
-    if (!ta || document.activeElement !== ta) return false;
-    ta.blur();
+    if (ta && document.activeElement === ta) {
+      // Dans la feuille, le focus reste derrière son piège.
+      if (this._feuille) document.querySelector("#encounter-mj .mj-fermer").focus();
+      else ta.blur();
+      return true;
+    }
+    if (!this._feuille) return false;
+    this._fermerFeuille();
     return true;
   },
 

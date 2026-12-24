@@ -33,10 +33,15 @@
   gap: var(--sp-4);
   align-items: flex-start;
 }
-/* La marge MJ : une colonne étroite, sans boîte, à gauche de l'effectif. Elle
-   exige la place : 1280px, et aucun autre moteur en troisième colonne. */
+/* La marge MJ, deux formes posées par SceneMarge : une colonne étroite sans
+   boîte à gauche de l'effectif (`.mj-colonne`), ou une feuille basse qui le
+   couvre le temps d'une lecture (`.is-feuille`). */
 .encounter-mj {
   display: none;
+}
+.encounter-mj-btn[aria-expanded="true"] {
+  color: var(--text);
+  border-color: var(--text-dim);
 }
 .mj-corps {
   display: flex;
@@ -87,15 +92,59 @@
 .mj-suite {
   align-items: flex-start;
 }
-@media (min-width: 1280px) {
-  .encounter-modal:not(.has-matrix-dock, .has-chase) .encounter-mj {
-    display: block;
-    flex: 0 0 248px;
-    max-height: 100%;
-    overflow-y: auto;
-    padding: var(--sp-2) var(--sp-2) var(--sp-2) 0;
+.mj-colonne .encounter-mj {
+  display: block;
+  flex: 0 0 248px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) 0;
+}
+.mj-colonne .mj-fermer {
+  display: none;
+}
+/* L'hôte est le rideau ; le corps, la feuille. */
+.encounter-mj.is-feuille {
+  position: fixed;
+  inset: 0;
+  /* Au-dessus de l'en-tête et de la barre de tour, collants. */
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--scrim);
+}
+/* Dans le cadre de la scène dès qu'il ne remplit plus l'écran : un thème peut
+   en couper les coins, une feuille fixée à l'écran y serait rognée. */
+@media (min-width: 641px) {
+  .encounter-modal {
+    position: relative;
+  }
+  .encounter-mj.is-feuille {
+    position: absolute;
   }
 }
+.is-feuille .mj-corps {
+  position: relative;
+  width: min(100%, 640px);
+  max-height: 75vh;
+  overflow-y: auto;
+  padding: var(--sp-4) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+  background: var(--bg-overlay);
+  box-shadow: var(--elev-up);
+}
+.is-feuille .mj-fermer {
+  position: absolute;
+  top: var(--sp-3);
+  right: var(--sp-3);
+}
+@media (pointer: coarse) {
+  .encounter-mj-btn,
+  .mj-fermer {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 /* Zone « Effectif » : surface froide et scannable (--bg-mid), détachée. Ses
    lignes passent en --bg-card (cf. .encounter-row) pour ressortir du fond. */
 .encounter-main-col {
@@ -1718,9 +1767,15 @@ button.encounter-token-init:active {
   .encounter-scene-resources {
     order: 2;
   }
+  /* « Marge MJ » partage la ligne de la cote : l'en-tête ne grandit pas. */
+  .encounter-mj-btn {
+    order: -1;
+    margin-left: auto;
+  }
   /* La marge passe en ligne au-dessus du titre : il garde sa largeur. */
   .encounter-marge {
-    flex-basis: 100%;
+    order: -1;
+    flex: 1 1 0;
   }
 }
 /* La console en registre social : l'incarnation d'abord, séparée de
