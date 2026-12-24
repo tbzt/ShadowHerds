@@ -1321,6 +1321,12 @@
   .is-social #encounter-active-lead {
     order: 4;
   }
+  /* Poursuite ou Matrice : la console cède sa place, la ligne de l'actif est
+     alors le seul endroit où jouer son tour. Elle passe devant la réglette. */
+  .has-chase #encounter-active-lead,
+  .has-matrix #encounter-active-lead {
+    order: 2;
+  }
   /* Le bandeau de veille (lot 3) prend EXACTEMENT la place de la console
      qu'il remplace : sans `order`, il retombait à 0 et se retrouvait mesuré
      à y=835 entre la barre « Tour suivant » et la barre d'outils — la pile
