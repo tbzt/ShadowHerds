@@ -273,12 +273,16 @@ export const Play = {
           const cid = el.dataset.id;
           const loc = PnjLookup.locate(cid);
           if (loc && loc.type !== "server") {
+            // Un même participant est rendu en nom ET en puce : `Set`.
             const siblings = [
-              ...document
-                .getElementById("play-content")
-                .querySelectorAll('[data-action="play-cast-consult"]'),
+              ...new Set(
+                [
+                  ...document
+                    .getElementById("play-content")
+                    .querySelectorAll('[data-action="play-cast-consult"]'),
+                ].map((b) => b.dataset.id),
+              ),
             ]
-              .map((b) => b.dataset.id)
               .filter((sid) => {
                 const l = PnjLookup.locate(sid);
                 return l && l.type !== "server";
@@ -365,19 +369,22 @@ export const Play = {
     if (server) await Encounter.linkServer(server.id);
   },
 
-  /** Re-rend LE CASTING d'un run — le bloc `.play-cast` et la cellule
-      « Casting » de la tête de cockpit — sans reconstruire tout Jouer. C'est le
-      chemin des coches du ConvokePicker : `render()` entier faisait clignoter
-      le panneau et déplaçait le bouton « ＋ convoquer » sous le popover ouvert
-      (D4, CODIR 2026-09-03). Repli sur `render()` si le bloc n'est pas à
-      l'écran (autre onglet du cockpit, autre run affiché). */
+  /** Re-rend LE CASTING (blocs `[data-cast]` : celui du run et le pli de chaque
+      scène, qui en hérite) et le compteur « Casting » de la marge, sans
+      reconstruire tout Jouer. C'est le chemin des coches du ConvokePicker :
+      `render()` entier faisait clignoter le panneau et déplaçait le bouton
+      « ＋ Convoquer » sous le popover ouvert (D4, CODIR 2026-09-03). Repli sur
+      `render()` si le bloc n'est pas à l'écran. */
   refreshCast(scopeId) {
     const box = document.getElementById("play-content");
     const esc = window.CSS && CSS.escape ? CSS.escape(String(scopeId)) : scopeId;
-    const btn = box && box.querySelector(`[data-action="play-cast-convoke"][data-dossier="${esc}"]`);
-    const block = btn && btn.closest(".play-cast");
-    if (!block) return void this.render();
-    block.outerHTML = this._castHtml(scopeId, { convokeCta: true });
+    if (!box || !box.querySelector(`[data-cast="${esc}"]`)) return void this.render();
+    const plis = this._plisOuverts(box);
+    for (const b of box.querySelectorAll("[data-cast]"))
+      b.outerHTML = b.matches("details")
+        ? this._castPliHtml(b.dataset.cast)
+        : this._castingHtml(b.dataset.cast);
+    this._rouvrirPlis(box, plis);
     // Cellule « Casting » de la tête de cockpit — seulement si la tête est
     // celle de CE run (le libellé est la clé : `_cockpitCells` la nomme ainsi).
     const head = box.querySelector(`.play-cockpit-head .pch-name[data-dossier="${esc}"]`);
@@ -390,6 +397,16 @@ export const Play = {
       const n = typeof DossierBar !== "undefined" ? DossierBar.convenedIds(scopeId).length : 0;
       cell.querySelector(".n").textContent = String(n);
     }
+  },
+
+  /** Les plis ouverts survivent au re-rendu : envoyer quelqu'un en scène depuis
+      un casting déplié ne doit pas le refermer sous la main. */
+  _plisOuverts(box) {
+    return new Set([...box.querySelectorAll("details[data-pli][open]")].map((d) => d.dataset.pli));
+  },
+  _rouvrirPlis(box, plis) {
+    for (const d of box.querySelectorAll("details[data-pli]"))
+      if (plis.has(d.dataset.pli)) d.open = true;
   },
 
   _TITRE: `<div class="cluster panel-title">Jouer</div>`,
@@ -434,7 +451,9 @@ export const Play = {
         otherLoose.map((r) => this._runRow(r)).join(""),
       );
     }
+    const plis = this._plisOuverts(box);
     box.innerHTML = html;
+    this._rouvrirPlis(box, plis);
   },
 
   /** Le run « courant » qui mérite le poste de commandement : le contexte
@@ -655,11 +674,53 @@ export const Play = {
       vivante : le bundle n'est pas restauré). Lu via l'accesseur propriétaire
       `EncounterStore.summary` (le format de clé du stash reste privé à
       ce store — prohibition n°2). */
-  _stashSummaryHtml({ stash: s }) {
-    if (!s) return "";
+  _stashSummaryHtml({ stash }) {
+    if (!stash) return "";
     return `<div class="play-scene is-stashed">
-      <span class="play-stash-note">Rangée · ${s.count} combattant${s.count > 1 ? "s" : ""} · round ${s.round}</span>
+      <span class="play-stash-note">${this._stashNote(stash)}</span>
     </div>`;
+  },
+  _stashNote(s) {
+    return `Rangée · ${s.count} combattant${s.count > 1 ? "s" : ""} · round ${s.round}`;
+  },
+
+  /** « En jeu » — la scène visée en tête d'écran : son nom, ses gestes, puis ce
+      qui s'y passe (vivante) ou où on l'a laissée (rangée). */
+  _enjeuSceneHtml(run, cible) {
+    const live = cible.status === "live";
+    const corps = live
+      ? this._liveSceneHtml() || `<p class="play-stash-note">Personne en scène.</p>`
+      : `<p class="play-stash-note">${cible.stash ? this._stashNote(cible.stash) : "Pas encore lancée."}</p>`;
+    return `<section class="play-enjeu${live ? " is-live" : ""}">
+      <div class="cluster play-scene-head">
+        <span class="play-scene-name">${CardRenderer._esc(Dossiers.nameOf(cible.id) || "?")}</span>
+        <span class="cluster play-scene-tools">${this._sceneActions(cible, { primary: true, closeId: run.id })}</span>
+      </div>
+      ${corps}
+    </section>`;
+  },
+
+  /** Convoqués PAS ENCORE entrés dans la scène vivante, avec leur geste (⚔ / ⚡︎)
+      à découvert : en pleine partie, faire entrer quelqu'un reste à un tap.
+      Partout ailleurs ces gestes sont repliés. Au-delà de 15, le reste aussi. */
+  _entrantsHtml({ id, status }) {
+    if (status !== "live") return "";
+    const inScene = new Set(((Encounter.state && Encounter.state.combatants) || []).map((c) => c.pnjId));
+    const inMatrix = new Set(Encounter.activeMatrixServerIds());
+    const puces = DossierBar.convenedIds(id, { includeAncestors: true })
+      .filter((x) => {
+        const loc = PnjLookup.locate(x);
+        if (!loc || loc.type === "contact") return false;
+        return loc.type === "server" ? !inMatrix.has(x) : !inScene.has(x);
+      })
+      .map((x) => this._entityChipHtml(x));
+    if (!puces.length) return "";
+    const reste = puces.slice(15);
+    return `<section class="play-cast play-entrants">
+      <div class="play-bloc-t">Pas encore en scène</div>
+      <div class="cluster play-cast-chips">${puces.slice(0, 15).join("")}</div>
+      ${reste.length ? `<details class="play-pli" data-pli="entrants"><summary>${reste.length} de plus</summary><div class="cluster play-cast-chips">${reste.join("")}</div></details>` : ""}
+    </section>`;
   },
 
   /** V4-b — Poste de commandement du run COURANT : un seul lieu pour la
@@ -669,23 +730,6 @@ export const Play = {
       ces données (garde-fous Kernel/Failsafe). */
   _runCommandHtml(run) {
     const cible = this._cible(run.id);
-    const live = cible.status === "live";
-    const stashed = cible.status === "stashed";
-    // Corps de scène : vivante (projection) · rangée (résumé) · aucune (invite).
-    const scene = live
-      ? this._liveSceneHtml()
-      : stashed
-        ? this._stashSummaryHtml(cible)
-        : `<div class="play-scene is-idle"><span class="play-stash-note">Aucune scène en cours — préparez, puis lancez le combat.</span></div>`;
-
-    // Le corps de l'onglet « Préparation ». Le nom `avant` est le dernier
-    // vestige des trois MOMENTS DE JEU (VIS-8 étape 2, empilés et nommés
-    // Avant/Pendant/Après) — remplacés par les ONGLETS ci-dessous en 1.109.0.
-    // Ce n'est plus un moment, c'est le contenu d'un onglet.
-    const avant =
-      this._toposGlanceHtml(run.id) +
-      this._castHtml(run.id, { convokeCta: true }) +
-      this._scenesHtml(run.id);
     // ONGLETS — les jalons Préparation · En jeu · Clôture deviennent la
     // NAVIGATION entre les 4 parties (Briefing / Combat|Matrice / Clôture),
     // chacune affichée EN PLEIN. L'état LIVE est l'onglet par défaut ; le MJ peut
@@ -703,10 +747,12 @@ export const Play = {
     const trame = typeof ScenarioStore !== "undefined" ? ScenarioStore.byRun(run.id) : null;
     let body;
     if (tab === "prep") {
-      // Briefing : la trame (froide, structure honnête) mène, puis topos + casting + scènes.
-      body =
-        this._trameHtml(run) +
-        (avant || `<div class="play-scene is-idle"><span class="play-stash-note">Rien de préparé — générez un topos, convoquez un casting.</span></div>`);
+      // Les scènes d'abord (ce qu'on va jouer), la trame dessous ; ce qu'on
+      // consulte — commande, casting — à côté.
+      body = `<div class="play-duo">
+        <div>${this._scenesHtml(run, cible)}${this._trameHtml(run)}</div>
+        <aside>${this._toposGlanceHtml(run.id)}${this._castingHtml(run.id)}</aside>
+      </div>`;
     } else if (tab === "close") {
       // Clôture : le bilan en plein.
       body = this._clotureHtml(run.id);
@@ -728,15 +774,17 @@ export const Play = {
         drawers.push(this._drawerHtml("Fronts", this._frontsSummary(trame), frontsBody, teach));
       }
       body =
+        this._enjeuSceneHtml(run, cible) +
+        this._matrixClockHtml() +
+        this._entrantsHtml(cible) +
         (trame ? this._trameBarHtml(run, trame) : "") +
-        `<div class="play-hot-scene">${scene}${this._matrixClockHtml()}</div>` +
         (drawers.length ? `<div class="play-drawers">${drawers.join("")}</div>` : "");
     }
 
     return `<div class="rang">
       ${this._margeHtml(run, headState)}
       <div class="play-command is-${headState}">
-        ${this._cockpitHeadHtml(run, tab === "close" ? "" : this._sceneActions(cible, { primary: true, closeId: run.id }))}
+        ${this._cockpitHeadHtml(run)}
         ${this._cockpitJalonsHtml(run, tab)}
         ${body}
       </div>
@@ -1222,14 +1270,15 @@ export const Play = {
       ${this._cockpitCells(run, state)}
     </div>`;
   },
-  /** Le HEADER du cockpit : le run, sa campagne, les outils (Notes / scène). */
-  _cockpitHeadHtml(run, resumeBtn) {
+  /** Le HEADER du cockpit : le run, sa campagne, et le carnet. L'action de
+      scène vit avec la scène, pas ici. */
+  _cockpitHeadHtml(run) {
     const esc = CardRenderer._esc;
     const parent = run.parentId && typeof Dossiers !== "undefined" ? Dossiers.get(run.parentId) : null;
     const camp = parent && parent.kind === "campaign" ? `❖ ${esc(parent.name)}` : "◆ hors campagne";
     return `<div class="cluster play-cockpit-head">
       <span class="pch-run"><button class="panel-title pch-name" data-action="play-focus" data-dossier="${run.id}" title="Ouvrir « ${esc(run.name)} » dans la bibliothèque">${esc(run.name)}</button><span class="pch-camp">${camp}</span></span>
-      <span class="cluster pch-tools"><button class="btn-secondary btn-small" data-action="play-notes" data-dossier="${run.id}" title="Ouvrir le carnet de ce run">✎ Notes</button>${resumeBtn}</span>
+      <span class="cluster pch-tools"><button class="btn-secondary btn-small" data-action="play-notes" data-dossier="${run.id}" title="Ouvrir le carnet de ce run">✎ Notes</button></span>
     </div>`;
   },
   /** Compteurs de la marge, par partie active. */
@@ -1362,47 +1411,29 @@ export const Play = {
     // briefing rempli (aucune classe neuve) : le MJ voit la même chose à sa
     // place, une fois vide, une fois pleine.
     if (!topoi.length)
-      return `<div class="play-topos play-briefing is-empty">
-        <div class="stack play-brief-head">
-          <span class="play-brief-label">◈ Briefing</span>
-          <div class="play-brief-obj">Pas encore d'amorce</div>
-          <div class="play-brief-meta">Objectif · mandant · lieu · complication · paie</div>
-        </div>
+      return `<section class="play-bloc play-topos">
+        <h2 class="play-bloc-t">Commande</h2>
+        <p class="play-stash-note">Pas encore d'amorce.</p>
         <div class="cluster play-prep-actions">
           <button class="btn-secondary btn-small" data-action="play-topos-new" data-dossier="${runId}" title="Générer une amorce de mission et la rattacher à ce run">◈ Générer un topos</button>
         </div>
-      </div>`;
+      </section>`;
     const t = topoi[0];
     const esc = CardRenderer._esc;
-    // Briefing (§4.2) — le topos rendu comme un VRAI briefing, pas une table
-    // plate : l'Objectif (`t.type`) mène en titre, le Mandant · Lieu donnent le
-    // contexte, la Complication (« ce qui peut mal tourner ») est mise en garde,
-    // la paie ferme. Froid, tabulaire. 0 donnée neuve — même topos projeté.
-    const obj = t.type ? `<div class="play-brief-obj">${esc(t.type)}</div>` : "";
-    const metaBits = [t.client, t.lieu].filter(Boolean).map((v) => esc(v));
-    const meta = metaBits.length
-      ? `<div class="play-brief-meta">${metaBits.join(" · ")}</div>`
-      : "";
-    // Rien de briefing à montrer (topos sans objectif/mandant/lieu/complication) :
-    // repli sur l'ancien silence (mais on garde les verbes de prépa si le topos
-    // existe — éditer reste utile). On n'affiche le cadre que s'il porte du sens.
-    const compl = t.complication
-      ? `<div class="play-brief-compl"><span class="play-brief-compl-k">Complication</span> ${esc(t.complication)}</div>`
-      : "";
-    if (!obj && !meta && !compl) return "";
-    const pay = t.payment
-      ? `<div class="play-topos-pay">${esc(t.payment)}${t.difficulte ? ` · ${esc(t.difficulte)}` : ""}</div>`
-      : "";
-    return `<div class="play-topos play-briefing">
-      <div class="stack play-brief-head">
-        <span class="play-brief-label">◈ Briefing</span>
-        ${obj}
-        ${meta}
-      </div>
-      ${compl}
-      ${pay}
+    // La commande : l'objectif (`t.type`) mène, le reste se lit en regard de son
+    // libellé. Même topos projeté, zéro donnée neuve. Rien à dire → rien.
+    const paie = [t.payment, t.difficulte].filter(Boolean).join(" · ");
+    const lignes = [["Client", t.client], ["Lieu", t.lieu], ["Paie", paie], ["Complication", t.complication]]
+      .filter(([, v]) => v)
+      .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
+      .join("");
+    if (!t.type && !lignes) return "";
+    return `<section class="play-bloc play-topos">
+      <h2 class="play-bloc-t">Commande</h2>
+      ${t.type ? `<p class="play-brief-obj">${esc(t.type)}</p>` : ""}
+      ${lignes ? `<dl class="play-brief-dl">${lignes}</dl>` : ""}
       ${this._prepActionsHtml(t, runId)}
-    </div>`;
+    </section>`;
   },
 
   /** VIS-8 étape 3 — verbes de PRÉPA du run, inline dans Avant, PAR DÉLÉGATION :
@@ -1444,45 +1475,82 @@ export const Play = {
     return typeof ScenarioStore !== "undefined" && !!ScenarioStore.byRun(runId);
   },
 
-  /** Casting préparé, RENDU PAR RÉFÉRENCE (Fil B · §4.2). Le run/scène convoque
-      le Monde (`node.convokes`) : une Faction reste UNE unité (chip dépliable,
-      « convoquer ≠ recopier »), les entités directes sont des chips, et ce que la
-      campagne parente convoque descend en « hérité » (grisé). Chaque membre : tap
-      = consulter (CardPeek/Palette) ; PNJ/PJ portent ⚔ « envoyer en scène »
-      (geste-roi), serveurs ⚡︎ « mettre en jeu », contacts = consultation seule.
-      `convokeCta` (run/Briefing) montre toujours « ＋ convoquer », même à vide —
-      invitation Silk ; une scène (défaut) reste muette tant qu'elle n'a rien. */
-  _castHtml(scopeId, { convokeCta = false } = {}) {
-    const direct = typeof Dossiers !== "undefined" ? Dossiers.convokesOf(scopeId) : [];
-    const inherited = this._inheritedConvokes(scopeId);
+  /** Les PUCES d'un casting, RENDUES PAR RÉFÉRENCE (Fil B · §4.2). Le run/scène
+      convoque le Monde (`node.convokes`) : une Faction reste UNE unité, dépliée,
+      les entités directes sont des puces, et ce que les ancêtres convoquent
+      descend en « hérité » (grisé). Chaque membre : tap = consulter ; PNJ/PJ
+      portent ⚔ « envoyer en scène », serveurs ⚡︎ « mettre en jeu ». Toujours
+      dans un pli : au repos l'écran dit des noms (`_castingHtml`) ou un écart. */
+  _castPucesHtml(scopeId) {
+    const direct = Dossiers.convokesOf(scopeId).filter(Boolean);
     const inScene = new Set(
       ((Encounter.state && Encounter.state.combatants) || []).map((c) => c.pnjId),
     );
     const ctx = { inScene, inMatrix: new Set(Encounter.activeMatrixServerIds()) };
-    // Ordre spec §4.2 : [hérité] [Factions directes] [entités directes] [＋ convoquer].
-    const chips =
-      inherited.map((c) => this._castRefChip(c, { ...ctx, inherited: true })).join("") +
-      direct
-        .filter((c) => c && c.ref === "faction")
-        .map((c) => this._castRefChip(c, ctx))
-        .join("") +
-      direct
-        .filter((c) => c && c.ref === "entity")
-        .map((c) => this._castRefChip(c, ctx))
-        .join("");
-    if (!chips && !convokeCta) return "";
-    // Option C — « ＋ convoquer » : bâtir le casting depuis le Briefing sans quitter
-    // Jouer. Délégué à ConvokePicker (`Dossiers.convoke`/`unconvoke`).
-    const convokeBtn = `<button class="play-cast-convoke" data-action="play-cast-convoke" data-dossier="${scopeId}" title="Convoquer une entité ou une faction sur ce run">＋ convoquer</button>`;
-    // VIS-15 B4 — « ◈ Liens » : le graphe des relations scopé (casting + voisins en
-    // halo). Sans casting, pas de graphe à montrer.
-    const links = chips
-      ? `<button class="btn-secondary btn-small" data-action="play-relations-graph" data-dossier="${scopeId}" title="Voir les liens du casting en graphe">◈ Liens</button>`
-      : "";
-    return `<div class="play-cast">
-      <div class="play-cast-label">Casting préparé ${links}</div>
-      <div class="cluster play-cast-chips">${chips}${convokeBtn}</div>
-    </div>`;
+    // Ordre spec §4.2 : [hérité] [Factions directes] [entités directes].
+    return (
+      this._inheritedConvokes(scopeId).map((c) => this._castRefChip(c, { ...ctx, inherited: true })).join("") +
+      ["faction", "entity"]
+        .map((ref) => direct.filter((c) => c.ref === ref).map((c) => this._castRefChip(c, ctx)).join(""))
+        .join("")
+    );
+  },
+  /** « ＋ Convoquer » (→ ConvokePicker). UN SEUL par nœud à l'écran : le picker
+      s'ancre sur lui après chaque coche (`ConvokePicker._trigger`). */
+  _convoquerBtn(scopeId) {
+    return `<button class="play-cast-convoke" data-action="play-cast-convoke" data-dossier="${scopeId}" title="Convoquer une entité ou une faction sur « ${CardRenderer._esc(Dossiers.nameOf(scopeId) || "?")} »">＋ Convoquer</button>`;
+  },
+  /** VIS-15 B4 — le graphe des relations scopé au casting. */
+  _liensBtn(scopeId) {
+    return `<button class="btn-secondary btn-small" data-action="play-relations-graph" data-dossier="${scopeId}" title="Voir les liens du casting en graphe">◈ Liens</button>`;
+  },
+  /** Nom court d'une ref de casting : l'alias, sinon le nom ; "" si elle ne
+      résout plus rien. */
+  _castNom(c) {
+    if (c.ref === "faction") {
+      const f = typeof FactionStore !== "undefined" ? FactionStore.get(c.id) : null;
+      return f ? f.name || "Faction" : "";
+    }
+    const loc = PnjLookup.locate(c.id);
+    return loc ? Utils.parseName(loc.name).alias || loc.name : "";
+  },
+
+  /** Le CASTING du run : des noms, en texte. Taper un nom le consulte ; les
+      gestes de scène sont dans le pli. */
+  _castingHtml(runId) {
+    const esc = CardRenderer._esc;
+    const refs = [...this._inheritedConvokes(runId), ...Dossiers.convokesOf(runId).filter(Boolean)];
+    const noms = refs
+      .map((c) => {
+        const nom = this._castNom(c);
+        if (!nom) return "";
+        if (c.ref === "faction") return `<span>${esc(nom)} (${(FactionStore.get(c.id).members || []).length})</span>`;
+        const plein = esc(PnjLookup.locate(c.id).name);
+        return `<button class="play-nom" data-action="play-cast-consult" data-id="${c.id}" title="Consulter « ${plein} »">${esc(nom)}</button>`;
+      })
+      .filter(Boolean);
+    return `<section class="play-bloc" data-cast="${runId}">
+      <h2 class="play-bloc-t">Casting</h2>
+      <p class="play-noms">${noms.length ? noms.join(", ") : "Personne pour l'instant."}</p>
+      <div class="cluster play-prep-actions">${this._convoquerBtn(runId)}${noms.length ? this._liensBtn(runId) : ""}</div>
+      ${noms.length ? `<details class="play-pli" data-pli="cast-${runId}"><summary>Envoyer en scène</summary><div class="cluster play-cast-chips">${this._castPucesHtml(runId)}</div></details>` : ""}
+    </section>`;
+  },
+
+  /** Le casting d'une SCÈNE : elle hérite de tout celui du run, donc sa ligne ne
+      dit que l'ÉCART (« Même casting, + 2 : Slash, Nail »). Déplié : tout le
+      monde, et de quoi convoquer sur elle seule. */
+  _castPliHtml(sceneId) {
+    const plus = Dossiers.convokesOf(sceneId).filter(Boolean).map((c) => this._castNom(c)).filter(Boolean);
+    const herite = this._inheritedConvokes(sceneId).some((c) => this._castNom(c));
+    const noms = CardRenderer._esc(plus.slice(0, 4).join(", ")) + (plus.length > 4 ? "…" : "");
+    const dit = herite
+      ? plus.length ? `Même casting, + ${plus.length} : ${noms}` : "Même casting"
+      : plus.length ? noms : "Personne de convoqué";
+    return `<details class="play-pli" data-cast="${sceneId}" data-pli="cast-${sceneId}">
+      <summary>${dit}</summary>
+      <div class="cluster play-cast-chips">${this._castPucesHtml(sceneId)}${this._convoquerBtn(sceneId)}${herite || plus.length ? this._liensBtn(sceneId) : ""}</div>
+    </details>`;
   },
 
   /** Les convokes HÉRITÉS d'un nœud : ceux de ses ancêtres (campagne au-dessus du
@@ -1558,44 +1626,49 @@ export const Play = {
       .filter(Boolean)
       .join("");
     const cls = inherited ? "play-cast-faction is-inherited" : "play-cast-faction";
-    return `<details class="${cls}">
+    return `<details class="${cls}" open>
       <summary class="play-cast-fsum">${dot}<span class="play-cast-fname">${name}</span><span class="play-cast-fcount">${members.length}</span>${inh}<span class="play-cast-fchev" aria-hidden="true">▾</span></summary>
       <div class="cluster play-cast-fmembers">${body || `<span class="play-cast-fempty">Faction vide</span>`}</div>
     </details>`;
   },
 
-  /** VIS-16 étape 2 — les SCÈNES d'un run, dans « Avant ». La scène est la
-      cellule de jeu : son casting = les entités rangées DEDANS (`_castHtml`
-      scopé sur l'id de scène — l'appartenance est par id depuis 1-bis) et son
-      carnet (✎ = `play-notes` sur l'id de scène, `Notebooks` étant par dossier).
-      « ▷ Nouvelle scène » délègue la création. Aucune donnée ici : tout est
-      projeté/délégué (une vérité, des lentilles). */
-  _scenesHtml(runId) {
-    const scenes = typeof Dossiers !== "undefined" ? Dossiers.scenesOf(runId) : [];
-    const rows = scenes
-      .map((s) => {
-        const name = CardRenderer._esc(s.name);
-        const cast = this._castHtml(s.id);
-        // VIS-16 étape 3 — la scène est JOUABLE : son suivi tourne keyé par
-        // son id. Toujours en secondaire ici : l'action pleine est en tête.
-        const status = Encounter.sceneStatus(s.id);
-        const live = status === "live";
-        return `<div class="play-scene-row${live ? " is-live" : ""}">
-          <div class="cluster play-scene-head">
-            <span class="play-scene-icon" aria-hidden="true">▷</span>
-            <span class="play-scene-name">${name}</span>
-            <button class="btn-icon-tiny" data-action="play-scene-map" data-id="${s.id}" title="Plan de lieu de « ${name} »">▦</button>
-            <button class="btn-icon-tiny" data-action="play-notes" data-dossier="${s.id}" title="Carnet de « ${name} »">✎</button>
-            ${this._sceneActions({ id: s.id, status })}
-          </div>
-          ${cast || `<div class="play-scene-castempty">Personne de rangé — glissez une fiche, ou utilisez « ＋ convoquer ».</div>`}
-        </div>`;
-      })
-      .join("");
+  /** VIS-16 étape 2 — les SCÈNES d'un run, une ligne chacune : sa cote, son nom,
+      où elle en est, l'écart de son casting. La scène visée (`_cible`) porte
+      l'action pleine de l'écran. Un run sans scène, ou dont la rencontre se joue
+      à son propre niveau, a sa ligne à lui. Tout est projeté ou délégué. */
+  _scenesHtml(run, cible) {
+    const scenes = Dossiers.scenesOf(run.id);
+    const auRun = cible.id === run.id ? this._sceneRowHtml(run, cible, run.id) : "";
     return `<div class="play-scenes">
-      <div class="play-scenes-label">Scènes</div>
-      ${rows}
-      <button class="btn-secondary btn-small" data-action="play-add-scene" data-dossier="${runId}" title="Ajouter une scène à ce run">▷ Nouvelle scène</button>
+      <h2 class="play-bloc-t">Scènes</h2>
+      ${auRun}${scenes.map((s) => this._sceneRowHtml(s, cible, run.id)).join("")}
+      <button class="btn-secondary btn-small" data-action="play-add-scene" data-dossier="${run.id}" title="Ajouter une scène à ce run">＋ Nouvelle scène</button>
+    </div>`;
+  },
+  _sceneRowHtml(node, cible, runId) {
+    const esc = CardRenderer._esc;
+    const id = node.id;
+    const visee = id === cible.id;
+    const status = visee ? cible.status : Encounter.sceneStatus(id);
+    const live = status === "live";
+    const auRun = id === runId;
+    const cote = auRun ? null : Dossiers.coteOf(id);
+    const st = Encounter.state;
+    const etat = live
+      ? `En cours · ${st.combatants.length} en scène · round ${st.round}`
+      : status === "stashed" ? this._stashNote(EncounterStore.summary(id)) : "";
+    const nom = esc(node.name);
+    return `<div class="play-scene-row${live ? " is-live" : ""}">
+      <div class="cluster play-scene-head">
+        ${cote ? `<span class="play-scene-cote" title="${esc(cote.title)}">${esc(cote.text.split(" · ").pop())}</span>` : ""}
+        <span class="play-scene-name">${auRun ? "Scène du run" : nom}</span>
+        <span class="cluster play-scene-tools">
+          ${this._sceneActions({ id, status }, { primary: visee, closeId: visee ? runId : id })}
+          ${auRun ? "" : `<button class="btn-icon-tiny" data-action="play-scene-map" data-id="${id}" title="Plan de lieu de « ${nom} »" aria-label="Plan de lieu">▦</button><button class="btn-icon-tiny" data-action="play-notes" data-dossier="${id}" title="Carnet de « ${nom} »" aria-label="Carnet">✎</button>`}
+        </span>
+      </div>
+      ${etat ? `<p class="play-stash-note">${etat}</p>` : ""}
+      ${auRun ? "" : this._castPliHtml(id)}
     </div>`;
   },
 
