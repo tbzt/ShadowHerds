@@ -416,6 +416,23 @@ export const Encounter = {
     return EncounterStore.has(dossierId) ? "stashed" : "none";
   },
 
+  /** LA scène que vise le bouton d'un RUN — la vivante, sinon la rangée, sinon la
+      première à lancer. `sceneStatus(run)` ne voit pas une scène rangée sous S1 :
+      le bouton du run ouvrait alors une scène vide au niveau du run. Une
+      rencontre rangée VIDE passe après les peuplées ; entre plusieurs, la
+      dernière dans l'ordre du run (aucune date n'est enregistrée). Partagée par
+      Jouer, la barre de dossiers, la carte de topos et `App.openCombat`. */
+  sceneTarget(runId) {
+    if (this.sceneStatus(runId) === "live")
+      return { id: this.activeDossierId, status: "live", stash: null };
+    const scenes = Dossiers.scenesOf(runId).map((s) => s.id);
+    const rangees = [runId, ...scenes].filter((id) => EncounterStore.has(id));
+    const peuplees = rangees.filter((id) => EncounterStore.summary(id).count);
+    const id =
+      peuplees.at(-1) || rangees.filter((x) => x !== runId).at(-1) || scenes[0] || runId;
+    return { id, status: this.sceneStatus(id), stash: EncounterStore.summary(id) };
+  },
+
   /** Fermer la rencontre : snapshot de la scène active dans le slot du
       dossier, puis remise à vide (sans confirmation — c'est un rangement,
       pas une suppression : le bundle reste récupérable via `restore`).

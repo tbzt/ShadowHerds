@@ -132,15 +132,15 @@ export const RunRenderer = {
       rangé dans un dossier réellement typé « run ». */
   _rencontreAction(r) {
     if (!r.dossierId || Dossiers.kindOf(r.dossierId) !== "run") return [];
-    // Prédicat unique (Encounter.sceneStatus) — le même que Jouer et la barre
-    // de dossiers, pour qu'aucune surface ne dise « ouvrir » sur un run vivant.
-    const status = Encounter.sceneStatus(r.dossierId);
+    // Cible unique (Encounter.sceneTarget) — la même que Jouer et la barre de
+    // dossiers : ouvrir vise la bonne scène, fermer se fait depuis le run.
+    const { id, status } = Encounter.sceneTarget(r.dossierId);
     const active = status === "live";
     const action = active ? "close-rencontre" : "open-rencontre";
     const label = active
       ? "⏹ Fermer la scène"
       : `▶ ${status === "stashed" ? "Rouvrir" : "Ouvrir"} la scène`;
-    return [{ kind: "secondary", label, attrs: `data-action="${action}" data-dossier="${r.dossierId}"` }];
+    return [{ kind: "secondary", label, attrs: `data-action="${action}" data-dossier="${active ? r.dossierId : id}"` }];
   },
 
   /** « Générer la trame » — seulement sur un topos promu en run (`dossierId`) et

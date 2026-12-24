@@ -21,7 +21,7 @@ export const App = {
       Storage (qui versionne les données) : celui-ci versionne la RELEASE.
       Lisible en console pour le support ; future base de la révision « Quoi
       de neuf » (chantier V9). Voir CONTRIBUTING.md § Versionner les schémas. */
-  VERSION: "1.235.0",
+  VERSION: "1.235.1",
 
   edition: "none",
   editionModule: null,
@@ -642,8 +642,14 @@ export const App = {
   openCombat() {
     const focus = this.context.dossier;
     const run = !Encounter.activeDossierId && focus ? Dossiers.runOf(focus) : null;
-    if (!run || Encounter.sceneStatus(run) !== "stashed") return void Encounter.open();
-    DossierBar.openRencontre(run).then((ok) => {
+    if (!run) return void Encounter.open();
+    // La scène en contexte si elle est rangée, sinon celle que vise son run.
+    const cible =
+      Encounter.sceneStatus(focus) === "stashed"
+        ? { id: focus, status: "stashed" }
+        : Encounter.sceneTarget(run);
+    if (cible.status !== "stashed") return void Encounter.open();
+    DossierBar.openRencontre(cible.id).then((ok) => {
       if (!ok) Encounter.open();
     });
   },

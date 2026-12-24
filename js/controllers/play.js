@@ -506,22 +506,6 @@ export const Play = {
     </div>`;
   },
 
-  /** LA scène d'un run que son bouton vise — la vivante, sinon la rangée, sinon
-      la première à lancer. `sceneStatus(run)` ne voit pas une scène rangée sous
-      S1 : le bouton du run ouvrait alors une scène vide au niveau du run. Une
-      rencontre rangée VIDE passe après les peuplées ; entre plusieurs, la
-      dernière dans l'ordre du run (aucune date n'est enregistrée). */
-  _cible(runId) {
-    if (Encounter.sceneStatus(runId) === "live")
-      return { id: Encounter.activeDossierId, status: "live", stash: null };
-    const scenes = Dossiers.scenesOf(runId).map((s) => s.id);
-    const rangees = [runId, ...scenes].filter((id) => EncounterStore.has(id));
-    const peuplees = rangees.filter((id) => EncounterStore.summary(id).count);
-    const id =
-      peuplees.at(-1) || rangees.filter((x) => x !== runId).at(-1) || scenes[0] || runId;
-    return { id, status: Encounter.sceneStatus(id), stash: EncounterStore.summary(id) };
-  },
-
   /** Les gestes d'une scène. Vivante : revenir (ouvrir le suivi) ou fermer —
       jamais `play-resume`, qui passe par `restore`. Sinon : rouvrir ou lancer.
       `primary` : une seule action pleine par écran, c'est l'appelant qui sait. */
@@ -559,7 +543,7 @@ export const Play = {
     // Un seul prédicat pour « vivante / rangée » (Encounter.sceneStatus) —
     // partagé avec le poste de commandement, la carte de topos et la barre
     // de dossiers : un run dont une scène tourne est vivant ici aussi.
-    const cible = this._cible(run.id);
+    const cible = Encounter.sceneTarget(run.id);
     const { status } = cible;
     const live = status === "live";
     const stashed = status === "stashed";
@@ -729,7 +713,7 @@ export const Play = {
       Encounter, Notebooks via Notepad) — Jouer n'est propriétaire d'aucune de
       ces données (garde-fous Kernel/Failsafe). */
   _runCommandHtml(run) {
-    const cible = this._cible(run.id);
+    const cible = Encounter.sceneTarget(run.id);
     // ONGLETS — les jalons Préparation · En jeu · Clôture deviennent la
     // NAVIGATION entre les 4 parties (Briefing / Combat|Matrice / Clôture),
     // chacune affichée EN PLEIN. L'état LIVE est l'onglet par défaut ; le MJ peut
@@ -1633,7 +1617,7 @@ export const Play = {
   },
 
   /** VIS-16 étape 2 — les SCÈNES d'un run, une ligne chacune : sa cote, son nom,
-      où elle en est, l'écart de son casting. La scène visée (`_cible`) porte
+      où elle en est, l'écart de son casting. La scène visée (`Encounter.sceneTarget`) porte
       l'action pleine de l'écran. Un run sans scène, ou dont la rencontre se joue
       à son propre niveau, a sa ligne à lui. Tout est projeté ou délégué. */
   _scenesHtml(run, cible) {

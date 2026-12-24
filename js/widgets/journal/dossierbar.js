@@ -269,13 +269,14 @@ export const DossierBar = {
     // R4 : geste « rencontre » (ouvrir/fermer), seul concept d'UI neuf de ce
     // chantier — un seul item, réutilise le même popover ⋯ que le typage
     // (aucun CSS/handler neuf). Visible seulement sur un dossier « run ».
-    // Prédicat unique `Encounter.sceneStatus` (partagé avec Jouer et la carte
+    // Cible unique `Encounter.sceneTarget` (partagée avec Jouer et la carte
     // de topos) : un run dont une scène tourne propose « Fermer », pas « Ouvrir ».
+    const cible = node.kind === "run" ? Encounter.sceneTarget(node.id) : null;
     const rencontreItem =
-      node.kind === "run"
-        ? Encounter.sceneStatus(node.id) === "live"
+      cible
+        ? cible.status === "live"
           ? `<button type="button" role="menuitem" class="card-menu-item" data-dossier-bar data-action="close-rencontre" data-dossier="${node.id}">⏹ Fermer la scène</button>`
-          : `<button type="button" role="menuitem" class="card-menu-item" data-dossier-bar data-action="open-rencontre" data-dossier="${node.id}">▶ ${Encounter.sceneStatus(node.id) === "stashed" ? "Rouvrir" : "Ouvrir"} la scène</button>`
+          : `<button type="button" role="menuitem" class="card-menu-item" data-dossier-bar data-action="open-rencontre" data-dossier="${cible.id}">▶ ${cible.status === "stashed" ? "Rouvrir" : "Ouvrir"} la scène</button>`
         : "";
     // VIS-16 étape 1 : créer une scène (cellule de jeu) sous un run. Réutilise
     // le popover ⋯ et la délégation existants — aucun CSS ni handler neuf.

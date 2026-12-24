@@ -10,6 +10,13 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.235.1] — 2026-12-24
+
+### Corrigé
+
+- Le menu ⋯ des dossiers, la carte de topos et la touche « c » rouvrent eux aussi
+  la scène rangée d'un run, au lieu d'en ouvrir une vide.
+
 ## [1.235.0] — 2026-12-24
 
 ### Ajouté
