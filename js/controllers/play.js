@@ -58,6 +58,10 @@ export const Play = {
             this._embarkCasting(id).then(() => this.render());
           });
           break;
+        case "play-return":
+          // Revenir au suivi d'une scène VIVANTE : ouvrir, jamais restaurer.
+          Encounter.open();
+          break;
         case "play-close":
           // La moitié manquante de la porte : Jouer savait ouvrir une scène,
           // pas la refermer (`close-rencontre` ne vivait qu'au menu ⋯ de la
@@ -481,6 +485,48 @@ export const Play = {
     </div>`;
   },
 
+  /** LA scène d'un run que son bouton vise — la vivante, sinon la rangée, sinon
+      la première à lancer. `sceneStatus(run)` ne voit pas une scène rangée sous
+      S1 : le bouton du run ouvrait alors une scène vide au niveau du run. Une
+      rencontre rangée VIDE passe après les peuplées ; entre plusieurs, la
+      dernière dans l'ordre du run (aucune date n'est enregistrée). */
+  _cible(runId) {
+    if (Encounter.sceneStatus(runId) === "live")
+      return { id: Encounter.activeDossierId, status: "live", stash: null };
+    const scenes = Dossiers.scenesOf(runId).map((s) => s.id);
+    const rangees = [runId, ...scenes].filter((id) => EncounterStore.has(id));
+    const peuplees = rangees.filter((id) => EncounterStore.summary(id).count);
+    const id =
+      peuplees.at(-1) || rangees.filter((x) => x !== runId).at(-1) || scenes[0] || runId;
+    return { id, status: Encounter.sceneStatus(id), stash: EncounterStore.summary(id) };
+  },
+
+  /** Les gestes d'une scène. Vivante : revenir (ouvrir le suivi) ou fermer —
+      jamais `play-resume`, qui passe par `restore`. Sinon : rouvrir ou lancer.
+      `primary` : une seule action pleine par écran, c'est l'appelant qui sait. */
+  _sceneActions({ id, status }, { primary = false, closeId = id } = {}) {
+    const main = primary ? "btn-primary" : "btn-secondary";
+    const cote = Dossiers.coteOf(id);
+    const nom = CardRenderer._esc(`${cote ? `${cote.text}, ` : ""}${Dossiers.nameOf(id) || "?"}`);
+    if (status === "live")
+      return `<button class="${main} btn-small" data-action="play-return" data-dossier="${id}" title="Revenir à « ${nom} »">▶ Revenir à la scène</button><button class="btn-secondary btn-small" data-action="play-close" data-dossier="${closeId}" title="Fermer (ranger) « ${nom} »">⏹ Fermer</button>`;
+    const verbe = status === "stashed" ? "Rouvrir" : "Lancer";
+    return `<button class="${main} btn-small" data-action="play-resume" data-dossier="${id}" title="${verbe} « ${nom} »">▶ ${verbe} la scène</button>`;
+  },
+
+  /** Le suivi vient de se fermer : ce que Jouer projette (round, présents, à
+      faire entrer) a pu bouger dessous. Rend le focus au bouton équivalent. */
+  onTrackerClosed() {
+    const panel = document.getElementById("panel-play");
+    if (!panel || !panel.classList.contains("active")) return;
+    const f = document.activeElement;
+    const el = f && panel.contains(f) ? f.closest("[data-action]") : null;
+    const cles = el && [el.dataset.action, "play-return"];
+    this.render();
+    const next = cles && cles.map((a) => panel.querySelector(`[data-action="${a}"]`)).find(Boolean);
+    if (next) next.focus();
+  },
+
   /** Une ligne de run : nom + badge « en cours » si sa scène est vivante, +
       actions (Reprendre / Focus / Voir le topos). L'état vivant/rangé dérive
       d'`App.context.scene` et d'`Encounter` — jamais recopié sur le dossier.
@@ -492,7 +538,8 @@ export const Play = {
     // Un seul prédicat pour « vivante / rangée » (Encounter.sceneStatus) —
     // partagé avec le poste de commandement, la carte de topos et la barre
     // de dossiers : un run dont une scène tourne est vivant ici aussi.
-    const status = Encounter.sceneStatus(run.id);
+    const cible = this._cible(run.id);
+    const { status } = cible;
     const live = status === "live";
     const stashed = status === "stashed";
     const hasTopos = typeof RunGen !== "undefined" && RunGen.forDossier(run.id).length > 0;
@@ -505,25 +552,14 @@ export const Play = {
       : closed
         ? `<span class="play-run-closed" title="Run débriefé et clos">✓ Clos</span>`
         : "";
-    // 1a : toujours UN bouton, et c'est la même BASCULE qu'au poste de
-    // commandement — ▶ Lancer / ▶ Rouvrir / ⏹ Fermer. Cette rangée portait
-    // encore « Reprendre la scène » sur une scène VIVANTE, c'est-à-dire le
-    // chemin destructeur corrigé en 1.139.1 : `openRencontre` → `restore`
-    // relit le stash, jamais resynchronisé pendant qu'on joue, et vidait la
-    // scène. Le correctif ne couvrait qu'une des deux surfaces.
-    const resumeLabel = live
-      ? "⏹ Fermer la scène"
-      : stashed
-        ? "▶ Rouvrir la scène"
-        : "▶ Lancer la scène";
-    const resumeBtn = `<button class="btn-secondary btn-small" data-action="${live ? "play-close" : "play-resume"}" data-dossier="${run.id}">${resumeLabel}</button>`;
+    const resumeBtn = this._sceneActions(cible, { closeId: run.id });
     const toposBtn = hasTopos
       ? `<button class="btn-secondary btn-small" data-action="show-panel" data-panel="run">Voir le topos</button>`
       : "";
 
     // Corps projeté : le vivant a la priorité (scène active) ; sinon le résumé
     // rangé ; sinon rien (run préparé sans scène encore jouée).
-    const body = live ? this._liveSceneHtml() : stashed ? this._stashSummaryHtml(run.id) : "";
+    const body = live ? this._liveSceneHtml() : stashed ? this._stashSummaryHtml(cible) : "";
 
     return `<div class="play-run${live ? " is-live" : stashed ? " is-stashed" : ""}${closed ? " is-closed" : ""}">
       <div class="cluster play-run-head">
@@ -617,8 +653,7 @@ export const Play = {
       vivante : le bundle n'est pas restauré). Lu via l'accesseur propriétaire
       `EncounterStore.summary` (le format de clé du stash reste privé à
       ce store — prohibition n°2). */
-  _stashSummaryHtml(runId) {
-    const s = EncounterStore.summary(runId);
+  _stashSummaryHtml({ stash: s }) {
     if (!s) return "";
     return `<div class="play-scene is-stashed">
       <span class="play-stash-note">Rangée · ${s.count} combattant${s.count > 1 ? "s" : ""} · round ${s.round}</span>
@@ -631,41 +666,14 @@ export const Play = {
       Encounter, Notebooks via Notepad) — Jouer n'est propriétaire d'aucune de
       ces données (garde-fous Kernel/Failsafe). */
   _runCommandHtml(run) {
-    const status = Encounter.sceneStatus(run.id);
-    const live = status === "live";
-    const stashed = status === "stashed";
-    // 1a : toujours UN bouton, et c'est une BASCULE — la scène se FERME
-    // (vivante), se ROUVRE (rangée) ou se LANCE (jamais jouée). Miroir exact du
-    // couple déjà écrit en une ligne à `runrenderer.js:_rencontreAction` ; même
-    // verbe, même mot, même glyphe que le menu ⋯ de la barre de dossiers
-    // (Grammaire, loi 3). Jouer ne crée rien : tout délègue à DossierBar.
-    //
-    // ⚠ Pourquoi la branche vivante ne peut PAS rester « Reprendre la scène » :
-    // `openRencontre` → `Encounter.restore` REMPLACE l'état par le bundle rangé
-    // (`encounter.js:430`), et `save()` n'écrit que la scène courante — le stash
-    // n'est jamais resynchronisé pendant qu'on joue. Sur une scène vivante
-    // jamais rangée, ce bouton restaurait donc une scène VIDE. Mesuré sur cette
-    // build avant correction : 3 combattants / round 4 → 0 combattant / round 1
-    // en un clic. Le tracker reste joignable par la topbar, la nav « Combat »,
-    // la sidebar, la bottom-nav et le raccourci « c ».
-    const resumeLabel = live
-      ? "⏹ Fermer la scène"
-      : stashed
-        ? "▶ Rouvrir la scène"
-        : "▶ Lancer la scène";
-    // Briefing (§4.2) — décision utilisateur : le CTA de lancement CHAUFFE en
-    // accent même dans une coquille FROIDE (il fait basculer vers le chaud). En
-    // live, le shell est déjà chaud → fermer reste secondaire (pas de redondance
-    // criée, et ranger n'est pas détruire : jamais `--danger`). Un seul CTA
-    // primaire par poste de commandement.
-    const launchClass = live ? "btn-secondary" : "btn-primary";
-    const resumeAction = live ? "play-close" : "play-resume";
-    const resumeBtn = `<button class="${launchClass} btn-small" data-action="${resumeAction}" data-dossier="${run.id}">${resumeLabel}</button>`;
+    const cible = this._cible(run.id);
+    const live = cible.status === "live";
+    const stashed = cible.status === "stashed";
     // Corps de scène : vivante (projection) · rangée (résumé) · aucune (invite).
     const scene = live
       ? this._liveSceneHtml()
       : stashed
-        ? this._stashSummaryHtml(run.id)
+        ? this._stashSummaryHtml(cible)
         : `<div class="play-scene is-idle"><span class="play-stash-note">Aucune scène en cours — préparez, puis lancez le combat.</span></div>`;
 
     // Le corps de l'onglet « Préparation ». Le nom `avant` est le dernier
@@ -726,7 +734,7 @@ export const Play = {
     return `<div class="rang">
       ${this._margeHtml(run, headState)}
       <div class="play-command is-${headState}">
-        ${this._cockpitHeadHtml(run, resumeBtn)}
+        ${this._cockpitHeadHtml(run, tab === "close" ? "" : this._sceneActions(cible, { primary: true, closeId: run.id }))}
         ${this._cockpitJalonsHtml(run, tab)}
         ${body}
       </div>
@@ -778,7 +786,7 @@ export const Play = {
     if (!cur) {
       const start = sc.sceneNodes.find((n) => n.type === "accroche") || sc.sceneNodes[0];
       const body = start
-        ? `<button class="btn-primary btn-small" data-action="play-trame-goto" data-scenario="${sc.id}" data-node="${start.id}">▶ Commencer : ${esc(start.title || "(sans titre)")}</button>`
+        ? `<button class="btn-secondary btn-small" data-action="play-trame-goto" data-scenario="${sc.id}" data-node="${start.id}">▶ Commencer : ${esc(start.title || "(sans titre)")}</button>`
         : `<span class="play-trame-note">Trame sans étape — ouvrez l'atelier pour en poser.</span>`;
       return `<div class="play-trame">${head}<div class="cluster play-trame-body">${body}</div></div>`;
     }
@@ -841,7 +849,7 @@ export const Play = {
       const start = sc.sceneNodes.find((n) => n.type === "accroche") || sc.sceneNodes[0];
       return `<div class="play-trame">${head}<div class="cluster play-trame-body">${
         start
-          ? `<button class="btn-primary btn-small" data-action="play-trame-goto" data-scenario="${sc.id}" data-node="${start.id}">▶ Commencer : ${esc(start.title || "(sans titre)")}</button>`
+          ? `<button class="btn-secondary btn-small" data-action="play-trame-goto" data-scenario="${sc.id}" data-node="${start.id}">▶ Commencer : ${esc(start.title || "(sans titre)")}</button>`
           : `<span class="play-trame-note">Trame sans étape.</span>`
       }</div></div>`;
     }
@@ -1305,7 +1313,7 @@ export const Play = {
       <div class="play-cloture-head">Ce que ce run a laissé</div>
       ${corps}
       <div class="cluster play-cloture-cta">
-        <button class="btn-secondary btn-small play-cloture-btn" data-action="play-debrief" data-dossier="${runId}" title="Débrief : ce que ce run a laissé (paie, karma, réputation, retombées)">✓ Faire le débrief</button>
+        <button class="btn-primary btn-small" data-action="play-debrief" data-dossier="${runId}" title="Débrief : ce que ce run a laissé (paie, karma, réputation, retombées)">✓ Faire le débrief</button>
         <span class="play-cloture-note">Versé au carnet et au registre.</span>
       </div>
     </div>`;
@@ -1566,32 +1574,17 @@ export const Play = {
       .map((s) => {
         const name = CardRenderer._esc(s.name);
         const cast = this._castHtml(s.id);
-        // VIS-16 étape 3 — la scène est JOUABLE : son moteur (Encounter) tourne
-        // au niveau de la scène, keyé par son id. Réutilise `play-resume` →
-        // DossierBar.openRencontre (le stash est déjà générique par id de
-        // dossier) : aucune migration, l'encounter run-level (rétro-compat)
-        // et scène-level coexistent.
-        // Même bascule que la ligne de run (1a) : ⏹ Fermer / ▶ Rouvrir /
-        // ▶ Jouer, un seul bouton, lu sur le prédicat unique. « Reprendre »
-        // sur une scène vivante déclenchait `play-resume` → `restore`, le
-        // chemin destructeur de 1.139.1 sur une troisième surface.
+        // VIS-16 étape 3 — la scène est JOUABLE : son suivi tourne keyé par
+        // son id. Toujours en secondaire ici : l'action pleine est en tête.
         const status = Encounter.sceneStatus(s.id);
         const live = status === "live";
-        const stashed = status === "stashed";
-        const playLabel = live ? "⏹ Fermer" : stashed ? "▶ Rouvrir" : "▶ Jouer";
-        const playAction = live ? "play-close" : "play-resume";
-        const playTitle = live
-          ? `Fermer (ranger) la scène « ${name} »`
-          : stashed
-            ? `Rouvrir la scène « ${name} »`
-            : `Lancer la scène « ${name} »`;
         return `<div class="play-scene-row${live ? " is-live" : ""}">
           <div class="cluster play-scene-head">
             <span class="play-scene-icon" aria-hidden="true">▷</span>
             <span class="play-scene-name">${name}</span>
             <button class="btn-icon-tiny" data-action="play-scene-map" data-id="${s.id}" title="Plan de lieu de « ${name} »">▦</button>
             <button class="btn-icon-tiny" data-action="play-notes" data-dossier="${s.id}" title="Carnet de « ${name} »">✎</button>
-            <button class="btn-secondary btn-small" data-action="${playAction}" data-dossier="${s.id}" title="${playTitle}">${playLabel}</button>
+            ${this._sceneActions({ id: s.id, status })}
           </div>
           ${cast || `<div class="play-scene-castempty">Personne de rangé — glissez une fiche, ou utilisez « ＋ convoquer ».</div>`}
         </div>`;

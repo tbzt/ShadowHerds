@@ -3591,6 +3591,7 @@ export const Encounter = {
     // constaté à la vérification. La fermeture n'est pas un chemin chaud : on
     // paie une fois, au moment où le MJ quitte le combat.
     if (this._refreshDue) this._refreshCards();
+    if (typeof Play !== "undefined") Play.onTrackerClosed();
   },
 };
 
