@@ -10,6 +10,7 @@ import { DicePanel } from "../widgets/dice/dicepanel.js";
 import { DiceRoller } from "../widgets/dice/diceroller.js";
 import { Gen } from "./generator.js";
 import { Nudge } from "../widgets/tour/nudge.js";
+import { Offline } from "./offline.js";
 import { Shadows } from "./shadows.js";
 import { Storage } from "../core/storage.js";
 import { Sync } from "./sync.js";
@@ -318,6 +319,15 @@ export const Settings = {
     this.renderSyncStatus();
   },
 
+  /** Met à jour la section « Hors ligne » en place (sans re-rendre : un champ
+      en cours de saisie dans Paramètres ne doit rien perdre). */
+  refreshOffline() {
+    const s = document.querySelector("[data-offline-status]");
+    if (!s) return;
+    s.textContent = Offline.status();
+    document.querySelector('[data-action="offline-reload"]').hidden = !Offline.pending();
+  },
+
   /* ---- Panneaux du maître-détail ---- */
   _catGeneral() {
     const dp = this.getDicePrefs();
@@ -337,6 +347,19 @@ export const Settings = {
           <button class="btn-secondary" data-action="reset-coach-tips">Revoir les astuces</button>
         </div>
         <p class="settings-note">Réaffiche les astuces déjà vues : elles réapparaîtront au moment utile.</p>
+      </div>
+      <div class="settings-section">
+        <h3>Hors ligne</h3>
+        <p>ShadowHerds garde une copie de lui-même dans ce navigateur pour s'ouvrir sans réseau. Cela ne touche pas à vos fiches, et n'en envoie aucune.</p>
+        <div class="stack stack--tight display-prefs">
+          <div class="cluster cluster--between display-pref-row">
+            <label for="offline_on">Ouvrir sans réseau</label>
+            <input type="checkbox" id="offline_on" ${Offline.enabled() ? "checked" : ""} ${Offline.supported() ? "" : "disabled"}
+              data-action="set-offline">
+          </div>
+        </div>
+        <p class="settings-note" role="status" data-offline-status>${CardRenderer._esc(Offline.status())}</p>
+        <button class="btn-secondary" data-action="offline-reload" ${Offline.pending() ? "" : "hidden"}>Recharger maintenant</button>
       </div>
       <div class="settings-section">
         <h3>Lanceur de dés</h3>
@@ -514,6 +537,7 @@ export const Settings = {
       if (!el) return;
       if (el.dataset.action === "set-coach-tips")
         this.setCoachTips(el.checked);
+      else if (el.dataset.action === "set-offline") Offline.setEnabled(el.checked);
       else if (el.dataset.action === "set-dice-quick-roll")
         this.setDiceQuickRoll(el.checked);
       else if (el.dataset.action === "set-dice-default-count")
@@ -537,6 +561,7 @@ export const Settings = {
       if (el.dataset.action === "atomize") this.atomize();
       else if (el.dataset.action === "atomize-all") this.atomizeAll();
       else if (el.dataset.action === "reset-coach-tips") this.resetCoachTips();
+      else if (el.dataset.action === "offline-reload") Offline.reload();
       else if (el.dataset.action === "sync-now") this.syncNow();
       else if (el.dataset.action === "open-spectator") this.openSpectator();
       else if (el.dataset.action === "settings-cat") {

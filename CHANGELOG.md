@@ -10,6 +10,17 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.233.0] — 2026-12-24
+
+### Ajouté
+
+- **ShadowHerds s'ouvre sans réseau.** Après une première visite, l'app entière
+  est disponible hors ligne, y compris les éditions jamais ouvertes. En ligne,
+  rien ne change : c'est toujours la dernière version qui se charge.
+- **Une nouvelle version s'annonce**, avec un bouton « Recharger ». Jamais
+  pendant une scène, jamais de rechargement automatique.
+- Paramètres › Hors ligne dit où en est la copie et permet de la retirer.
+
 ## [1.232.1] — 2026-12-24
 
 *(Les versions 1.159.1 à 1.232.0 ne sont décrites que dans l'historique git.)*

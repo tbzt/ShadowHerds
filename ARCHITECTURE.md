@@ -239,6 +239,7 @@ rendu**. Il ne génère rien lui-même et ne dessine pas de HTML directement.
 | Fichier | Objet | Responsabilité |
 |---|---|---|
 | `generator.js` | `Gen` | Formulaire + génération PNJ individuel / bande (filtres multi-sélection). |
+| `offline.js` | `Offline` | Ouverture sans réseau, côté page : enregistre `sw.js`, état dans Paramètres, annonce d'une nouvelle version (jamais pendant une scène, jamais de rechargement automatique). |
 | `rungen.js` | `RunGen` | Générateur de **runs** (missions). N'appartient **pas** au domaine contact. |
 | `shadows.js` | `Shadows` | Ombres portées : bibliothèque de PNJ (socle `Collection`). |
 | `servers.js` | `Servers` | Serveurs & CI (Matrice) : bibliothèque + génération (socle `Collection`). |
@@ -481,6 +482,31 @@ modules d'édition ni du gros catalogue de créatures (~280 Ko + 238 Ko) :
 > à son arrivée), toujours depuis une méthode appelée *après* la sélection
 > d'édition — jamais à l'évaluation d'un module. C'est la seule entorse assumée
 > à la règle « importe ce que tu utilises », et elle est intentionnelle.
+
+### Hors ligne (`sw.js`)
+
+`sw.js` garde une copie complète de l'app. **En ligne, tout vient du réseau** ;
+la copie ne sert que sans lui, ou si la page ne répond pas en 4 s. Elle est
+écrite d'un bloc (tout ou rien) et remplacée quand un fichier change.
+
+- **Après tout ajout, retrait ou modification de fichier :**
+  `python3 outils/hors_ligne.py`. `--verifier` échoue si `sw.js` est en retard.
+  La publication relance l'outil : un oubli ne peut pas atteindre les joueurs.
+- **Désactiver pour soi :** Paramètres › Hors ligne. Retire le service worker et
+  la copie, jamais les données.
+- **Désactiver pour tout le monde :** ne pas supprimer `sw.js` (les navigateurs
+  garderaient l'ancien). Remplacer son contenu par :
+
+  ```js
+  self.addEventListener("install", () => self.skipWaiting());
+  self.addEventListener("activate", (e) => e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k.startsWith("shadowherds-app-")) await caches.delete(k);
+    await self.registration.unregister();
+  })()));
+  ```
+
+  puis retirer l'appel `Offline.init` de `js/app.js` et l'étape `hors_ligne.py`
+  du déploiement.
 
 ---
 

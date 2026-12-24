@@ -13,6 +13,7 @@ import { Dossiers } from "./widgets/journal/dossiers.js";
 import { Encounter } from "./controllers/encounter.js";
 import { FocusTrap } from "./widgets/kit/focustrap.js";
 import { Nudge } from "./widgets/tour/nudge.js";
+import { Offline } from "./controllers/offline.js";
 import { Storage } from "./core/storage.js";
 
 export const App = {
@@ -20,7 +21,7 @@ export const App = {
       Storage (qui versionne les données) : celui-ci versionne la RELEASE.
       Lisible en console pour le support ; future base de la révision « Quoi
       de neuf » (chantier V9). Voir CONTRIBUTING.md § Versionner les schémas. */
-  VERSION: "1.232.1",
+  VERSION: "1.233.0",
 
   edition: "none",
   editionModule: null,
@@ -523,6 +524,7 @@ export const App = {
     // Un popover ancré à un panneau ne lui survit pas (D4, CODIR 2026-09-04) —
     // même réflexe que son `resize`.
     ConvokePicker.close();
+    Offline.recheck(); // annonce de version retenue pendant une scène
 
     const panel = document.getElementById(`panel-${name}`);
     if (panel) panel.classList.add("active");
@@ -825,6 +827,7 @@ document.addEventListener("DOMContentLoaded", () => {
   CharGen.bindDelegation();
   Portrait.bindDelegation();
   Tour.init({ navigate: (p) => App.showPanel(p), version: App.VERSION });
+  Offline.init({ version: App.VERSION, onChange: () => Settings.refreshOffline() });
   Mentions.wireAuto();
 
   // D6 : un `[data-action]` porté par un non-bouton (div/span) ne reçoit ni

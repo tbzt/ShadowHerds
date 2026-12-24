@@ -4,6 +4,8 @@
 
 Application web à page unique, **100 % locale** : aucun serveur, aucune dépendance externe, aucune donnée transmise. Tout tourne dans le navigateur et se range dans son `localStorage`. Pensée pour la table de jeu — ordinateur, tablette ou téléphone.
 
+Après une première visite, l'app **s'ouvre aussi sans réseau**, dans les quatre éditions (réglable dans Paramètres › Hors ligne).
+
 → [tbzt.github.io/ShadowHerds](https://tbzt.github.io/ShadowHerds)
 
 Éditions prises en charge : **Shadowrun 5**, **Shadowrun 6**, **Anarchy 1re édition** et **Anarchy 2e édition** — quatre identités visuelles et quatre jeux de règles distincts, pas des variantes l'une de l'autre. L'édition se change à tout moment via le badge en haut à gauche ; chaque édition a ses propres règles, son thème visuel et son export.
