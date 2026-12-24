@@ -24,6 +24,7 @@ import { Matrix } from "../rules/matrix.js";
 import { PnjLookup } from "./pnjlookup.js";
 import { Pursuit } from "./pursuit.js";
 import { RovingGroup } from "../widgets/kit/rovinggroup.js";
+import { SceneMarge } from "../widgets/play/scenemarge.js";
 import { Servers } from "./servers.js";
 import { Storage } from "../core/storage.js";
 import { Utils } from "../core/utils.js";
@@ -36,6 +37,7 @@ export const EncounterBinding = {
     if (!overlay) return;
 
     EncounterDrag.init(overlay);
+    SceneMarge.init();
 
     // Le tiroir Matrice est hors de #encounter-overlay (overlay séparé,
     // cf. index.html) — Servers._wire() y pose sa propre délégation pour le

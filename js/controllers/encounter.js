@@ -21,6 +21,7 @@ import { Dice } from "../rules/dice.js";
 import { Dossiers } from "../widgets/journal/dossiers.js";
 import { EdgeActions } from "../rules/edgeactions.js";
 import { EncounterStore } from "../core/encounterstore.js";
+import { SceneMarge } from "../widgets/play/scenemarge.js";
 import { DiceRoller } from "../widgets/dice/diceroller.js";
 import { EncounterRenderer } from "../widgets/play/encounterrenderer.js";
 import { FocusTrap } from "../widgets/kit/focustrap.js";
@@ -3335,6 +3336,7 @@ export const Encounter = {
     // ⇉ La piste. `viewModel()` renvoie null quand aucune poursuite n'est
     // ouverte : le rendu se masque alors tout seul, sans garde ici.
     ChaseRenderer.render(Pursuit.viewModel());
+    SceneMarge.render(this.activeDossierId);
   },
   /** RÉVISION D'ÉTAT — incrémentée dès que quelque chose change dans la scène
       ou chez un de ses combattants. Sert de clé de cache à la fiche active du

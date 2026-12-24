@@ -732,6 +732,15 @@
         <button class="modal-close" data-action="encounter-close" aria-label="Fermer">✕</button>
       </div>
       <div class="cluster modal-body encounter-body">
+        <!-- Marge MJ : la trame lue sans quitter la scène. Hôte unique, blocs
+             remplis par SceneMarge (js/widgets/play/scenemarge.js). -->
+        <aside class="encounter-mj" id="encounter-mj" aria-label="Marge du meneur">
+          <div class="mj-corps">
+            <section class="mj-bloc" id="mj-situation" hidden></section>
+            <section class="mj-bloc" id="mj-indices" hidden></section>
+            <section class="mj-bloc" id="mj-horloges" hidden></section>
+          </div>
+        </aside>
         <div class="encounter-main-col">
           <!-- V7 : barre d'outils sur UNE ligne — les deux actions primaires
                (Ajouter · Initiative) en clair, le reste replié dans ⋯ (menu
@@ -1032,6 +1041,7 @@
   <script type="module" src="js/widgets/card/personarenderer.js"></script>
   <script type="module" src="js/widgets/play/encounterrenderer.js"></script>
   <script type="module" src="js/widgets/play/trameblocs.js"></script>
+  <script type="module" src="js/widgets/play/scenemarge.js"></script>
   <script type="module" src="js/widgets/play/chaserenderer.js"></script>
   <script type="module" src="js/widgets/play/spectatorview.js"></script>
   <script type="module" src="js/controllers/servergen.js"></script>

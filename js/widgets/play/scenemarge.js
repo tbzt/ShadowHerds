@@ -1,0 +1,95 @@
+"use strict";
+
+/* ============================================================
+   SCENE MARGE — la marge MJ de la scène : ce que le meneur doit relire
+   sans quitter le suivi (situation, indices, horloges). Une lentille : la
+   trame vit dans `ScenarioStore`, partagée avec Jouer et Trames ; les gestes
+   passent par `TrameBlocs`. Réservée au MJ : l'écran joueurs n'en lit rien.
+
+   Un bloc sans contenu ne se rend pas. Chaque bloc n'est réécrit que si son
+   HTML a changé : un tour qui avance ne touche pas à la marge.
+   ============================================================ */
+import { ScenarioStore } from "../../core/scenariostore.js";
+import { Dossiers } from "../journal/dossiers.js";
+import { TrameBlocs } from "./trameblocs.js";
+
+export const SceneMarge = {
+  _dossierId: null, // la scène (ou le run) ouverte ; null = scène libre
+  _ecrit: {},
+
+  init() {
+    const hote = document.getElementById("encounter-mj");
+    if (!hote) return;
+    hote.addEventListener("click", (e) => {
+      const el = e.target.closest("[data-action]");
+      if (!el) return;
+      TrameBlocs.geste(el, () => this._blocs());
+      // L'horloge s'est peinte en place : le HTML gardé ne décrit plus le DOM.
+      delete this._ecrit.horloges;
+    });
+    ScenarioStore.subscribe(() => {
+      if (!TrameBlocs.enCours) this._blocs();
+    });
+  },
+
+  /** Appelé à chaque rendu du suivi. */
+  render(dossierId) {
+    this._dossierId = dossierId || null;
+    this._blocs();
+  },
+
+  _blocs() {
+    const run = this._dossierId ? Dossiers.runOf(this._dossierId) : null;
+    const sc = run ? ScenarioStore.byRun(run) : null;
+    const indices = sc ? TrameBlocs.indices(sc) : [];
+    this._poser("situation", "Situation", sc ? this._situationHtml(sc) : "");
+    this._poser(
+      "indices",
+      `Indices <span class="mj-compte">${indices.filter(({ c }) => ScenarioStore.isClueRevealed(sc, c.id)).length}/${indices.length}</span>`,
+      indices.length ? TrameBlocs.indicesHtml(sc, indices) : "",
+    );
+    this._poser("horloges", "Horloges", sc ? TrameBlocs.horlogesHtml(sc, { bare: true }) : "");
+    const hote = document.getElementById("encounter-mj");
+    if (hote) hote.classList.toggle("is-vide", !hote.querySelector(".mj-bloc:not([hidden])"));
+  },
+
+  /** Écrit un bloc si son contenu a changé, et rend le focus au bouton jumeau. */
+  _poser(cle, titre, corps) {
+    const box = document.getElementById(`mj-${cle}`);
+    if (!box) return;
+    const html = corps ? `<h2 class="mj-t">${titre}</h2>${corps}` : "";
+    box.hidden = !html;
+    if (this._ecrit[cle] === html) return;
+    this._ecrit[cle] = html;
+    const f = document.activeElement;
+    const { action, clue, clock, delta } = (box.contains(f) && f.dataset) || {};
+    box.innerHTML = html;
+    if (!action) return;
+    const jumeau = [...box.querySelectorAll(`[data-action="${action}"]`)].find(
+      (b) => b.dataset.clue === clue && b.dataset.clock === clock && b.dataset.delta === delta,
+    );
+    (jumeau || box.querySelector("button, summary"))?.focus();
+  },
+
+  /** L'étape de trame courante, et de quoi en changer (« La suite », repliée). */
+  _situationHtml(sc) {
+    const esc = CardRenderer._esc;
+    const curId = sc.runtime && sc.runtime.currentSceneId;
+    const cur = curId && sc.sceneNodes.find((n) => n.id === curId);
+    if (!cur) {
+      const start = sc.sceneNodes.find((n) => n.type === "accroche") || sc.sceneNodes[0];
+      return start
+        ? `<button class="btn-secondary btn-small" data-action="play-trame-goto" data-scenario="${sc.id}" data-node="${start.id}">▶ Commencer : ${esc(start.title || "(sans titre)")}</button>`
+        : "";
+    }
+    const tint = TrameBlocs.TINT[cur.type];
+    const suites = TrameBlocs.sorties(sc, cur);
+    return `<p class="mj-etape"><span aria-hidden="true"${tint ? ` style="color:var(${tint})"` : ""}>${TrameBlocs.GLYPH[cur.type] || "●"}</span> ${esc(cur.title || "(sans titre)")}</p>
+      ${cur.body ? `<p>${esc(cur.body)}</p>` : ""}
+      ${cur.bang ? `<p class="mj-bang">${esc(cur.bang)}</p>` : ""}
+      <div class="cluster mj-suite">${TrameBlocs.retour(sc)}<details class="play-pli"><summary>La suite${suites.n ? ` <span class="mj-compte">${suites.n}</span>` : ""}</summary><div class="cluster play-trame-exits">${suites.html}</div></details></div>`;
+  },
+};
+
+// Pont couche 4 (migration modules ES) — retiré en fin de migration.
+window.SceneMarge = SceneMarge;

@@ -24,7 +24,7 @@
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
 const APP = "1.235.2";
-const EMPREINTE = "fae722e01eac546d";
+const EMPREINTE = "5f6223ea89193da0";
 const FICHIERS = [
   "assets/fonts/chakra-petch-400.woff2",
   "assets/fonts/chakra-petch-500.woff2",
@@ -266,6 +266,7 @@ const FICHIERS = [
   "js/widgets/play/encounterrenderer.js",
   "js/widgets/play/foundationview.js",
   "js/widgets/play/runrenderer.js",
+  "js/widgets/play/scenemarge.js",
   "js/widgets/play/serverrenderer.js",
   "js/widgets/play/spectatorview.js",
   "js/widgets/play/summonpanel.js",
