@@ -1,0 +1,204 @@
+"use strict";
+
+/* ============================================================
+   TRAME BLOCS — les morceaux de trame qu'on lit EN PARTIE : indices,
+   horloges, sorties de l'étape courante. Deux surfaces les montrent, Jouer
+   et la marge MJ de la scène : un seul rendu, un seul chemin d'écriture
+   (`ScenarioStore`, qui émet), aucune donnée ici.
+   Les actions gardent le préfixe `play-` : même geste, même nom partout.
+   ============================================================ */
+import { ScenarioStore } from "../../core/scenariostore.js";
+
+export const TrameBlocs = {
+  /** Vrai pendant un geste qui peint le DOM en place : les abonnés de
+      `ScenarioStore` s'abstiennent alors de tout re-rendre. */
+  enCours: false,
+
+  /** Les gestes partagés. Rend `true` si `el` en portait un. `refaire` re-rend
+      la surface appelante quand un effet de seuil a changé l'étape ou les
+      sorties ; ailleurs, l'abonnement s'en charge. */
+  geste(el, refaire) {
+    const { action, scenario, node, clock, clue, delta } = el.dataset;
+    switch (action) {
+      case "play-trame-goto":
+        if (scenario && node) ScenarioStore.patchRuntime(scenario, { currentSceneId: node });
+        return true;
+      case "play-trame-back":
+        // Dépile le fil : un 2ᵉ patchRuntime ré-empilerait.
+        if (scenario) ScenarioStore.stepBack(scenario);
+        return true;
+      case "play-trame-clock":
+        if (scenario && clock) this._patchClock(el, scenario, clock, parseInt(delta, 10) || 0, refaire);
+        return true;
+      case "play-clue-reveal": {
+        const sc = scenario && clue ? ScenarioStore.get(scenario) : null;
+        if (sc) ScenarioStore.setClueRevealed(scenario, clue, !ScenarioStore.isClueRevealed(sc, clue));
+        return true;
+      }
+    }
+    return false;
+  },
+
+  /** Les sorties de l'étape : `{ n, html }`. Une sortie FERMÉE par une horloge
+      disparaît des choix (runtime). */
+  sorties(sc, cur) {
+    const esc = CardRenderer._esc;
+    const closed = new Set((sc.runtime && sc.runtime.closedEdgeIds) || []);
+    const exits = sc.sceneEdges.filter((e) => e.from === cur.id && !closed.has(e.id));
+    const html = exits
+      .map((e) => {
+        const to = sc.sceneNodes.find((n) => n.id === e.to);
+        const lbl = to ? to.title || "(sans titre)" : "?";
+        const hint = e.isEscapeHatch ? " ⚑" : e.gateway === "parallel" ? " ∥" : e.gateway === "exclusive" ? " ⋔" : "";
+        const cls = e.isEscapeHatch ? "play-trame-exit is-hatch" : "play-trame-exit";
+        return `<button class="${cls}" data-action="play-trame-goto" data-scenario="${sc.id}" data-node="${e.to}" title="${e.label ? esc(e.label) : "Aller à cette étape"}">→ ${esc(lbl)}${hint}</button>`;
+      })
+      .join("");
+    return {
+      n: exits.length,
+      html: html || `<span class="play-trame-note">Fin de la trame (aucune suite).</span>`,
+    };
+  },
+
+  GLYPH: {
+    accroche: "◎", "repérage": "⌕", action: "⚔", sociale: "❝", "décision": "⑂", "retombée": "⚑",
+  },
+  /* Peau calibrée — couleur par TYPE de scène (flair « trame McCarthy »),
+     universelle (0 branche d'édition) : des tokens `--t-*` définis sur
+     `.play-command` (accroche = accent d'édition ; les autres = tokens
+     sémantiques + un cyan pour le repérage). */
+  TINT: {
+    accroche: "--t-accroche", "repérage": "--t-reperage", action: "--t-action",
+    sociale: "--t-sociale", "décision": "--t-decision", "retombée": "--t-retombee",
+  },
+  /** Les indices à montrer pour la scène courante : ancrés à elle, puis
+      flottants (aucune ancre). `{ c, floating }` — l'ordre place l'ancré d'abord. */
+  indices(sc) {
+    const cur = sc.runtime && sc.runtime.currentSceneId;
+    const clues = sc.clues || [];
+    const anchored = cur ? clues.filter((c) => (c.anchorSceneNodes || []).includes(cur)) : [];
+    const floating = clues.filter((c) => !(c.anchorSceneNodes || []).length);
+    return [
+      ...anchored.map((c) => ({ c, floating: false })),
+      ...floating.map((c) => ({ c, floating: true })),
+    ];
+  },
+  /** Résumé glanceable du drawer Indices : compte + révélés (règle des 3 indices). */
+  indicesResume(sc, list) {
+    const rev = list.reduce((n, { c }) => n + (ScenarioStore.isClueRevealed(sc, c.id) ? 1 : 0), 0);
+    return `${list.length} · révélés ${rev}/${list.length}`;
+  },
+  /** Chaque indice : le FAIT visé (glyphe de rôle), badges (jet / flottant /
+      via-contact), sa description, et une coche « révélé » (délégation). */
+  indicesHtml(sc, list) {
+    const esc = CardRenderer._esc;
+    const factOf = (id) => (sc.infoNodes || []).find((n) => n.id === id) || null;
+    const rows = list
+      .map(({ c, floating }) => {
+        const fact = factOf(c.toInfoNode);
+        const factText = fact ? fact.fact || "(fait sans texte)" : "(fait supprimé)";
+        const glyph = fact && fact.role === "progression" ? "◆" : "◇";
+        const revealed = ScenarioStore.isClueRevealed(sc, c.id);
+        const badges =
+          (c.gated ? `<span class="play-clue-gate" title="Derrière un jet — non garanti">jet</span>` : "") +
+          (floating ? `<span class="play-clue-gate is-floating" title="Flottant — révélable n'importe où">flottant</span>` : "");
+        const via = (c.viaContactIds || [])
+          .map((id) => (typeof PnjLookup !== "undefined" && PnjLookup.locate(id) ? PnjLookup.locate(id).name : ""))
+          .filter(Boolean)
+          .join(", ");
+        return `<div class="cluster play-clue${revealed ? " revealed" : ""}">
+          <button type="button" class="play-clue-check" data-action="play-clue-reveal" data-scenario="${sc.id}" data-clue="${c.id}" aria-pressed="${revealed}" title="${revealed ? "Marquer non révélé" : "Marquer révélé"}"><span aria-hidden="true">${revealed ? "✓" : "○"}</span></button>
+          <span class="stack play-clue-body">
+            <span class="play-clue-fact"><span class="play-clue-mark" aria-hidden="true">${glyph}</span> ${esc(factText)}${badges}</span>
+            ${c.description ? `<span class="play-clue-desc">${esc(c.description)}</span>` : ""}
+            ${via ? `<span class="play-clue-via">via ${esc(via)}</span>` : ""}
+          </span>
+        </div>`;
+      })
+      .join("");
+    return `<div class="stack stack--tight play-clues">${rows}</div>`;
+  },
+
+  /** S5a — la PRESSION en cockpit : chaque horloge de la trame, remplissable en
+      live (−/＋ → `setClockFill`, qui applique les effets et émet ; l'abonnement
+      re-rend le poste). Anneau réutilisé de l'atelier (ScenarioGraph). */
+  horlogesHtml(sc, { bare = false } = {}) {
+    const esc = CardRenderer._esc;
+    const clocks = sc.clocks || [];
+    if (!clocks.length) return "";
+    const TL = { alerte: "Alerte", menace: "Danger", objectif: "Objectif" };
+    const rows = clocks
+      .map((c) => {
+        const fill = ScenarioStore.clockFill(sc, c.id);
+        // Horloge SEGMENTÉE (flair « trame McCarthy »), couleur sémantique par
+        // type (alerte/menace/objectif) : chaque case se remplit et rougeoie.
+        let segs = "";
+        for (let i = 0; i < c.segments; i++) segs += `<span class="play-seg${i < fill ? " on" : ""}"></span>`;
+        return `<div class="play-clock t-${c.type}">
+          <div class="cluster play-clock-top">
+            <span class="play-clock-title">${esc(c.title || "(horloge)")}<small>${TL[c.type] || esc(c.type)}</small></span>
+            <span class="play-clock-count">${fill}/${c.segments}</span>
+            <span class="cluster play-clock-btns">
+              <button class="play-clock-btn" data-action="play-trame-clock" data-scenario="${sc.id}" data-clock="${c.id}" data-delta="-1"${fill <= 0 ? " disabled" : ""} aria-label="Baisser l'horloge">−</button>
+              <button class="play-clock-btn" data-action="play-trame-clock" data-scenario="${sc.id}" data-clock="${c.id}" data-delta="1"${fill >= c.segments ? " disabled" : ""} aria-label="Monter l'horloge">＋</button>
+            </span>
+          </div>
+          <div class="cluster play-segs">${segs}</div>
+        </div>`;
+      })
+      .join("");
+    return `<div class="stack stack--tight play-trame-pression">${bare ? "" : '<span class="play-trame-word">Horloges</span>'}${rows}</div>`;
+  },
+
+  /** ↩ revenir à l'étape précédente — rendu seulement s'il y a un AVANT dans le
+      fil parcouru (une trame qui vient de commencer n'a nulle part où revenir).
+      Nomme sa destination : on revient à une scène précise, pas « en arrière ».
+      Même registre que le ↩ du résumé de round : réversible, sans limite de temps. */
+  retour(sc) {
+    // ⚠ `slice(-2)[0]` sur un fil d'UNE étape rend cette étape elle-même (et le
+    // ↩ proposerait de revenir là où l'on est déjà) : exiger deux étapes, le
+    // même seuil que `stepBack`, sinon l'affordance ment.
+    const path = ScenarioStore.visited(sc);
+    if (path.length < 2) return "";
+    const prevId = path[path.length - 2];
+    const prev = sc.sceneNodes.find((n) => n.id === prevId);
+    if (!prev) return "";
+    const name = CardRenderer._esc(prev.title || "(sans titre)");
+    return `<button class="play-trame-back" data-action="play-trame-back" data-scenario="${sc.id}" title="Revenir à « ${name} »" aria-label="Revenir à l'étape précédente : ${name}">↩</button>`;
+  },
+
+  /** Patch-in-place d'une horloge : mute le runtime, puis DÉTECTE un éventuel
+      effet de seuil (étape activée / sortie fermée) — seul cas où l'on re-rend le
+      poste ; sinon on peint la case dans le DOM existant (la transition de token
+      joue et l'état ouvert des tiroirs survit). */
+  _patchClock(btn, scId, ckId, delta, refaire) {
+    const sc = ScenarioStore.get(scId);
+    const clock = sc && (sc.clocks || []).find((c) => c && c.id === ckId);
+    if (!clock) return;
+    const before = ScenarioStore.clockFill(sc, ckId);
+    const curBefore = sc.runtime && sc.runtime.currentSceneId;
+    const closedBefore = ((sc.runtime && sc.runtime.closedEdgeIds) || []).join(",");
+    this.enCours = true;
+    ScenarioStore.setClockFill(scId, ckId, before + delta);
+    this.enCours = false;
+    const curAfter = sc.runtime && sc.runtime.currentSceneId;
+    const closedAfter = ((sc.runtime && sc.runtime.closedEdgeIds) || []).join(",");
+    if (curAfter !== curBefore || closedAfter !== closedBefore) return void refaire();
+    this._paintClock(btn.closest(".play-clock"), ScenarioStore.clockFill(sc, ckId), clock.segments);
+  },
+  /** Peint le remplissage sur les cases EXISTANTES (la transition `fill` joue),
+      le compteur et l'état des boutons. */
+  _paintClock(row, fill, segments) {
+    if (!row) return;
+    row.querySelectorAll(".play-seg").forEach((sl, i) => sl.classList.toggle("on", i < fill));
+    const count = row.querySelector(".play-clock-count");
+    if (count) count.textContent = `${fill}/${segments}`;
+    const minus = row.querySelector('[data-delta="-1"]');
+    const plus = row.querySelector('[data-delta="1"]');
+    if (minus) minus.disabled = fill <= 0;
+    if (plus) plus.disabled = fill >= segments;
+  },
+};
+
+// Pont couche 4 (migration modules ES) — retiré en fin de migration.
+window.TrameBlocs = TrameBlocs;
