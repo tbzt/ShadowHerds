@@ -582,7 +582,7 @@ export const Play = {
     // rangé ; sinon rien (run préparé sans scène encore jouée).
     const body = live ? this._liveSceneHtml() : stashed ? this._stashSummaryHtml(cible) : "";
 
-    return `<div class="play-run${live ? " is-live" : stashed ? " is-stashed" : ""}${closed ? " is-closed" : ""}">
+    return `<div class="play-run${live ? " is-live vif" : stashed ? " is-stashed" : ""}${closed ? " is-closed" : ""}">
       <div class="cluster play-run-head">
         <button class="play-run-name" data-action="play-enter" data-dossier="${run.id}" title="Ouvrir « ${CardRenderer._esc(run.name)} » ici — poste de commandement">
           <span class="play-run-icon" aria-hidden="true">◆</span>${CardRenderer._esc(run.name)}
@@ -691,7 +691,7 @@ export const Play = {
     const corps = live
       ? this._liveSceneHtml() || `<p class="play-stash-note">Personne en scène.</p>`
       : `<p class="play-stash-note">${cible.stash ? this._stashNote(cible.stash) : "Pas encore lancée."}</p>`;
-    return `<section class="play-enjeu${live ? " is-live" : ""}">
+    return `<section class="play-enjeu${live ? " is-live vif" : ""}">
       <div class="cluster play-scene-head">
         <span class="play-scene-name">${CardRenderer._esc(Dossiers.nameOf(cible.id) || "?")}</span>
         <span class="cluster play-scene-tools">${this._sceneActions(cible, { primary: true, closeId: run.id })}</span>
@@ -1524,14 +1524,14 @@ export const Play = {
       .map((c) => {
         const nom = this._castNom(c);
         if (!nom) return "";
-        if (c.ref === "faction") return `<span>${esc(nom)} (${(FactionStore.get(c.id).members || []).length})</span>`;
+        if (c.ref === "faction") return `${esc(nom)} (${(FactionStore.get(c.id).members || []).length})`;
         const plein = esc(PnjLookup.locate(c.id).name);
         return `<button class="play-nom" data-action="play-cast-consult" data-id="${c.id}" title="Consulter « ${plein} »">${esc(nom)}</button>`;
       })
       .filter(Boolean);
     return `<section class="play-bloc" data-cast="${runId}">
       <h2 class="play-bloc-t">Casting</h2>
-      <p class="play-noms">${noms.length ? noms.join(", ") : "Personne pour l'instant."}</p>
+      <p class="play-noms">${noms.map((n, i) => `<span>${n}${i < noms.length - 1 ? "," : ""}</span>`).join(" ") || "Personne pour l'instant."}</p>
       <div class="cluster play-prep-actions">${this._convoquerBtn(runId)}${noms.length ? this._liensBtn(runId) : ""}</div>
       ${noms.length ? `<details class="play-pli" data-pli="cast-${runId}"><summary>Envoyer en scène</summary><div class="cluster play-cast-chips">${this._castPucesHtml(runId)}</div></details>` : ""}
     </section>`;
@@ -1658,7 +1658,7 @@ export const Play = {
       ? `En cours · ${st.combatants.length} en scène · round ${st.round}`
       : status === "stashed" ? this._stashNote(EncounterStore.summary(id)) : "";
     const nom = esc(node.name);
-    return `<div class="play-scene-row${live ? " is-live" : ""}">
+    return `<div class="play-scene-row${live ? " is-live vif" : ""}">
       <div class="cluster play-scene-head">
         ${cote ? `<span class="play-scene-cote" title="${esc(cote.title)}">${esc(cote.text.split(" · ").pop())}</span>` : ""}
         <span class="play-scene-name">${auRun ? "Scène du run" : nom}</span>

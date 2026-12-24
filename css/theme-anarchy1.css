@@ -247,3 +247,10 @@
     linear-gradient(var(--accent2-ink) 0 0) left center / 5px 1px no-repeat,
     linear-gradient(var(--accent2-ink) 0 0) right center / 5px 1px no-repeat;
 }
+
+/* ---- L'ombre du vivant : le filet or, décalé à gauche ---- */
+[data-edition="anarchy1"] {
+  --vif-ombre: #c89a2e;
+  --vif-decalage: translate(-6px, 6px);
+  --vif-forme: none;
+}

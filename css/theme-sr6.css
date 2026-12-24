@@ -284,3 +284,10 @@
   border-bottom: 2px solid var(--accent2-ink);
   clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
 }
+
+/* ---- L'ombre du vivant : le panneau à coin coupé ---- */
+[data-edition="sr6"] {
+  --vif-ombre: #e24fa8;
+  --vif-decalage: translate(8px, 8px);
+  --vif-forme: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+}

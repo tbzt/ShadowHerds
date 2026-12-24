@@ -420,9 +420,9 @@
   background: var(--bg-raised);
 }
 .play-run.is-live {
-  box-shadow: var(--elev-1);
+  margin: var(--sp-1) 0 var(--sp-4);
+  border-color: transparent;
 }
-.play-run.is-live::before,
 .play-run.is-stashed::before {
   content: "";
   position: absolute;
@@ -432,27 +432,6 @@
   width: 3px;
   border-radius: var(--radius-sm);
   background: var(--text-dim);
-}
-.play-run.is-live::before {
-  background: var(--text);
-  transform-origin: center;
-  animation: play-bridge-pulse 2.2s ease-in-out infinite;
-}
-@keyframes play-bridge-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-  50% {
-    opacity: 0.35;
-    transform: scaleY(0.7);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .play-run.is-live::before {
-    animation: none;
-  }
 }
 
 /* Cockpit V4 — projection lecture seule de la scène vivante sous la ligne de
@@ -574,13 +553,13 @@
 .pch-run { flex: 1 1 12em; min-width: 0; }
 /* `.panel-title` donne le corps, la police et la marque d'édition. Le nom passe
    à la ligne : un titre ne se tronque pas. */
-.panel-title.pch-name {
+.play-cockpit-head .panel-title.pch-name {
   margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer;
   max-width: 100%; text-align: left; overflow-wrap: anywhere;
   transition: color var(--dur-base);
 }
 .pch-name::before { margin-right: var(--sp-2); vertical-align: -0.12em; }
-.panel-title.pch-name::after { display: none; }
+.play-cockpit-head .panel-title.pch-name::after { display: none; }
 .pch-name:hover { color: var(--accent-ink); }
 .pch-camp { display: block; font-size: var(--fs-sm); color: var(--text-dim); }
 /* Les trois temps du run, en onglets sous le titre. */
@@ -1181,10 +1160,10 @@
 p.play-stash-note { margin: var(--sp-1) 0 0; }
 .play-scene-row.is-live,
 .play-enjeu.is-live {
-  margin: var(--sp-1) 0 var(--sp-3);
+  /* Le pas du dessous laisse la place à l'ombre de `.vif`. */
+  margin: var(--sp-1) 0 var(--sp-5);
   padding: var(--sp-3);
   border: 0;
-  background: var(--bg-raised);
 }
 .play-scene-row.is-live + .play-scene-row { border-top: 0; }
 .play-enjeu { margin-bottom: var(--sp-4); }
@@ -1194,6 +1173,7 @@ p.play-stash-note { margin: var(--sp-1) 0 0; }
 
 /* Le casting au repos : des noms dans une phrase. */
 .play-noms { margin: 0; line-height: 1.8; }
+.play-noms > span { display: inline-block; max-width: 100%; }
 .play-nom {
   padding: 0;
   border: 0;

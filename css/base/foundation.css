@@ -256,6 +256,37 @@
    PRIMITIVES — DESIGN-SYSTEM.md § 5
    Des mises en page sans sens métier : rang et marge, pile, grappe.
    ============================================================ */
+/* Le VIVANT — DESIGN-SYSTEM.md § 4.4. Une ombre franche, sans flou, sous ce qui
+   est en cours : UNE par écran, zéro là où rien ne tourne. Deux calques derrière
+   le contenu : l'ombre et la surface, de même silhouette, donc rien n'est rogné.
+   Le thème pose la teinte, le décalage et la forme ; jamais la marge ni le pas. */
+:root {
+  --vif-ombre: #000;
+  --vif-decalage: translate(6px, 6px);
+  --vif-forme: none;
+}
+.vif {
+  position: relative;
+  isolation: isolate;
+  background: none;
+}
+.vif::before,
+.vif::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--vif-forme);
+}
+.vif::before {
+  z-index: -2;
+  background: var(--vif-ombre);
+  transform: var(--vif-decalage);
+}
+.vif::after {
+  background: var(--bg-raised);
+}
+
 /* La MARGE et la COTE — DESIGN-SYSTEM.md § 5. `.rang` pose une colonne étroite à
    gauche du contenu ; `.marge` y porte ce qui SITUE (cote, état, round). Sous
    900px la marge passe sur une ligne, au-dessus. La cote garde le même texte, la
