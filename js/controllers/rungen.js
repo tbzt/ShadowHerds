@@ -183,7 +183,7 @@ export const RunGen = {
             : null;
       dossier = Dossiers.add(name, parentId, "run");
     }
-    const run = this._runs.find((r) => r.id === runId);
+    const run = this.trouver(runId);
     if (run && dossier) {
       // R0 : jointure par id (stable au renommage) ; dossierName gardé en
       // secours d'affichage 1 release pour les topos pas encore migrés.
@@ -269,7 +269,7 @@ export const RunGen = {
       fronts, calque d'indices, casting distribué par rôle. Ne duplique pas : si
       une trame est déjà liée, propose de l'ouvrir. */
   generateTrameForRun(runId) {
-    const run = this._runs.find((r) => r.id === runId);
+    const run = this.trouver(runId);
     if (!run || !run.dossierId) {
       toast("Faites d'abord un run (dossier) pour y ancrer la trame.", "warning");
       return;
@@ -460,6 +460,14 @@ export const RunGen = {
   _save() {
     Storage.set(this._RUNS_KEY, this._runs);
   },
+  /** Le topos `id`, relu de Storage — la seule porte des gestes par id. `_runs`
+      n'est peuplé qu'à l'ouverture du panneau Topos : s'y fier rendait muets
+      « Éditer », « Plan tactique » et « Générer la trame » de Jouer après un
+      rechargement. Toute mutation passe par `_save()` : la clé fait foi. */
+  trouver(id) {
+    this._runs = Storage.get(this._RUNS_KEY, []);
+    return this._runs.find((r) => r.id === id) || null;
+  },
   /** Runs rattachés à un dossier, par id (R0 — stable au renommage). Lit
       Storage frais — utilisable depuis n'importe quel panneau (le Hub
       notamment), sans dépendre de `_runs`, qui n'est restauré qu'à
@@ -531,11 +539,12 @@ export const RunGen = {
   /** Applique les champs édités (ToposEdit) à un topos et persiste. Ne touche
       qu'aux libellés plats ; les clés structurées de génération sont conservées. */
   updateTopos(id, fields) {
-    const run = this._runs.find((r) => r.id === id);
+    const run = this.trouver(id);
     if (!run) return;
     Object.assign(run, fields);
     this._save();
     this._refreshCard(id);
+    Play.render(); // « Éditer » existe aussi dans la Commande de Jouer
   },
 
   /** « Ambiance du lieu » — génère une IMAGE D'AMBIANCE (plan large, ressenti :
@@ -547,7 +556,7 @@ export const RunGen = {
       (une scène a toujours une ambiance). RunGen ne connaît pas la plomberie :
       file d'attente + token gérés par Pollinations, token lu dans Settings. */
   generatePlan(runId, btn) {
-    const run = this._runs.find((r) => r.id === runId);
+    const run = this.trouver(runId);
     if (!run || !run.lieu) return;
     const prompt =
       `atmospheric establishing shot of ${run.lieu}, Shadowrun cyberpunk sixth world, ` +
@@ -561,7 +570,10 @@ export const RunGen = {
       btn,
       label: "Ambiance du lieu",
       onSuccess: (url) => {
-        run.planUrl = url;
+        // Relu : la liste a pu être rechargée pendant l'attente du réseau.
+        const frais = this.trouver(runId);
+        if (!frais) return;
+        frais.planUrl = url;
         this._save();
         this._refreshCard(runId);
         // Le bouton « ✨ Ambiance » existe AUSSI dans Jouer (VIS-8 étape 3,
@@ -581,7 +593,7 @@ export const RunGen = {
       dans la lightbox de Portrait (un data URL SVG dans le même <img>). L'accent
       DA est lu sur le module d'édition (jamais `if (App.edition === …)`). */
   showMap(runId) {
-    const run = this._runs.find((r) => r.id === runId);
+    const run = this.trouver(runId);
     if (!run) return;
     if (!run.mapSeed) {
       run.mapSeed = Utils.uid();

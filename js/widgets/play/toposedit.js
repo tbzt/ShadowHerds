@@ -78,11 +78,9 @@ export const ToposEdit = {
     return overlay;
   },
 
-  /** Ouvre la modale sur le topos `runId` (dans RunGen._runs). */
+  /** Ouvre la modale sur le topos `runId`. */
   open(runId) {
-    const t = (typeof RunGen !== "undefined" ? RunGen._runs : []).find(
-      (r) => r.id === runId,
-    );
+    const t = RunGen.trouver(runId);
     if (!t) return;
     this._runId = runId;
     const overlay = this._ensure();
