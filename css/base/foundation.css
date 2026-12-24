@@ -27,6 +27,13 @@
 }
 
 /* Variables typographiques par défaut — surchargées par thème d'édition */
+/* Encre secondaire sur un fond TEINTÉ (tour actif, trame, focus) : la teinte
+   éclaircit la surface et --text-dim y passait sous 4,5:1. Le conteneur teinté
+   écrit `--text-dim: var(--text-dim-tinted)` ; ses descendants suivent. */
+:root,
+[data-edition] {
+  --text-dim-tinted: color-mix(in srgb, var(--text-dim) 55%, var(--text));
+}
 :root {
   --font-display: "Rajdhani", sans-serif;
   --font-mono: "Share Tech Mono", monospace;
@@ -36,6 +43,7 @@
   --card-clip: none;
   --hd-clip: none;
   --danger: #c0392b;
+  --danger-ink: #ee8376; /* le même rouge, en TEXTE (≥ 4,5:1 sur --bg-raised) */
   /* Palette sémantique — une teinte = un token unique (cf. --danger).
      Universels par défaut ; à surcharger par thème seulement en cas de
      collision avec l'identité d'édition. --warning/--info sont déclarés
@@ -826,7 +834,7 @@ select optgroup {
      l'icone et quelques lettres, jamais une puce nue. */
   flex-shrink: 1;
   min-width: 7ch;
-  max-width: 15ch;
+  max-width: 28ch;
   padding: 3px var(--sp-2);
   border: 0;
   border-radius: var(--radius-sm);
@@ -842,6 +850,20 @@ select optgroup {
   transition:
     background var(--dur-base),
     color var(--dur-base);
+}
+/* L'ellipse vit sur le NOM : `text-overflow` est sans effet sur le texte nu
+   d'un conteneur flex, qui se coupait donc net, sans rien dire. */
+.tb-crumb-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+.tb-crumb:not(.is-here) {
+  flex-shrink: 6;
+}
+.tb-crumb.is-here {
+  min-width: 11ch;
 }
 .tb-crumb:hover {
   background: var(--glow);
@@ -1130,6 +1152,20 @@ select optgroup {
   -webkit-appearance: none;
   margin: 0;
 }
+/* Par l'id : la règle générale des champs (forms.css) est plus spécifique que
+   la classe et imposait 8px de marge à un champ de 38px : « 6 » s'y lisait
+   « € ». Les flèches natives doublaient les boutons − et +. */
+#dice-count {
+  padding: 3px 2px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+#dice-count::-webkit-inner-spin-button,
+#dice-count::-webkit-outer-spin-button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+}
 .dice-roll-btn {
   flex-wrap: nowrap;
   height: 28px;
@@ -1188,7 +1224,7 @@ select optgroup {
 }
 #dice-result.is-crit .dice-result-hits,
 #dice-result.is-crit .dice-result-state {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 #dice-result.is-crit .dice-result-state {
   border-color: var(--danger);

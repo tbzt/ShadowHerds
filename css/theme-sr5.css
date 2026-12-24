@@ -28,6 +28,10 @@
   --bg-header: #140a08;
   --accent: #d9646d;
   --accent2: #8b1a1a;
+  /* Encres : la même teinte, lisible en TEXTE sur --bg-raised (≥ 4,5:1,
+     contrôlé par outils/da.py). --accent2 reste un fond ou un filet. */
+  --accent-ink: #de777f;
+  --accent2-ink: #d98a7c;
   --text: #d8cfc0;
   /* DA lot 4 — relevé avec la surface. Sur #3a2e26 l'ancienne valeur tombait à
      3,73:1, sous AA : élargir l'élévation sans relever l'encre secondaire aurait
@@ -80,11 +84,11 @@
 }
 [data-edition="sr5"] .topbar-logo::before {
   content: "» ";
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 [data-edition="sr5"] .topbar-logo::after {
   content: " «";
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 
 /* ---- Sidebar : onglets de classeur ---- */
@@ -92,7 +96,7 @@
   border-right: 2px solid var(--border);
 }
 [data-edition="sr5"] .nav-section-label {
-  color: var(--accent2);
+  color: var(--accent2-ink);
   border-bottom: 1px solid var(--border);
   margin: 0 var(--sp-2);
   padding-left: var(--sp-2);
@@ -168,7 +172,7 @@
 
 /* ---- Limites — couleur secondaire ---- */
 [data-edition="sr5"] .limite-cell .attr-label {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 [data-edition="sr5"] .limite-cell .attr-value {
   color: #c0392b;
@@ -240,7 +244,7 @@
 }
 [data-edition="sr5"] .modal-close:hover {
   border-color: var(--accent2);
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 
 /* ---- Formulaires : champs anguleux façon fiche administrative ---- */

@@ -27,6 +27,10 @@
   --bg-raised: #1a2f47; /* surface élevée (cartes) — plus claire que --bg pour le figure/fond */
   --accent: #e24fa8;
   --accent2: #7b2fff;
+  /* Encres : la même teinte, lisible en TEXTE sur --bg-raised (≥ 4,5:1,
+     contrôlé par outils/da.py). --accent2 reste un fond ou un filet. */
+  --accent-ink: #e76bb6;
+  --accent2-ink: #b382ff;
   /* Libellés de section — 5,60:1 sur --bg-card, 5,01:1 sur --bg-raised. Remplace
      un #8b5cff écrit EN DUR dans la règle (4,19:1 au pire) : une teinte se
      déclare en token, et la convention I2 exige qu'elle soit lisible. */
@@ -90,14 +94,14 @@
   border-right: 1px solid var(--border);
 }
 [data-edition="sr6"] .nav-section-label {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 [data-edition="sr6"] .nav-btn.active {
   background: color-mix(in srgb, var(--accent) 7%, transparent);
   border-left-color: var(--accent);
 }
 [data-edition="sr6"] .nav-btn.active .nav-icon {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 
 /* ---- Contenu : double reflet néon discret ---- */
@@ -182,10 +186,10 @@
 
 /* ---- Défenses d'attribut — teinte violette ---- */
 [data-edition="sr6"] .def-attr .attr-value {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 [data-edition="sr6"] .def-attr .attr-label {
-  color: #5a2acc;
+  color: var(--label-tint);
 }
 [data-edition="sr6"] .def-section .card-section-label {
   /* Lisait --accent2 (3,05:1) : canal de décor sur du texte, cf. convention I2. */
@@ -259,12 +263,12 @@
 }
 [data-edition="sr6"] .modal-close:hover {
   border-color: var(--accent2);
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 
 /* ---- Formulaires : champs épurés, arrondis doux ---- */
 [data-edition="sr6"] .form-group label {
-  color: #5a7a94;
+  color: var(--text-dim);
 }
 [data-edition="sr6"] .form-group input,
 [data-edition="sr6"] .form-group select,

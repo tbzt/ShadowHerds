@@ -298,17 +298,24 @@ export const GraphProjections = {
     // sortent du cadre et celles d'une même couche se chevauchent. La couche
     // suivante est posée au moins une hauteur de carte plus bas — le câble doit
     // rester lisible entre deux étages.
-    const padX = 95, padY = 60, ROW_MIN = 110;
-    const usableH = Math.max(1, H - 2 * padY);
-    for (const [d, row] of byDepth) {
-      const y = maxDepth
-        ? padY + (d / maxDepth) * Math.max(usableH, maxDepth * ROW_MIN)
-        : H / 2;
-      row.forEach((id, i) => {
-        const x = (Math.max(1, W - 2 * padX) / (row.length + 1)) * (i + 1) + padX;
-        pos.set(id, { x, y });
-      });
+    // Une couche trop peuplée pour la largeur se PLIE sur plusieurs lignes :
+    // l'écart entre deux cartes ne descend jamais sous PITCH_MIN.
+    const padX = 95, padY = 60, ROW_MIN = 110, PITCH_MIN = 184;
+    const perLine = Math.max(1, Math.floor((W - 2 * padX) / PITCH_MIN) + 1);
+    const lines = [];
+    for (let d = 0; d <= maxDepth; d++) {
+      const row = byDepth.get(d) || [];
+      for (let i = 0; i < row.length; i += perLine) lines.push(row.slice(i, i + perLine));
     }
+    const span = lines.length - 1;
+    const usableH = Math.max(1, H - 2 * padY);
+    lines.forEach((line, l) => {
+      const y = span ? padY + (l / span) * Math.max(usableH, span * ROW_MIN) : H / 2;
+      const pitch = Math.max(PITCH_MIN, (W - 2 * padX) / (line.length + 1));
+      line.forEach((id, i) => {
+        pos.set(id, { x: W / 2 + (i - (line.length - 1) / 2) * pitch, y });
+      });
+    });
     return pos;
   },
 };

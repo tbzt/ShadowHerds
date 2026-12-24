@@ -217,6 +217,7 @@
    simple bordore fine — repérable d'un coup d'œil sur petit écran sombre. */
 .encounter-row.active-turn {
   border-color: var(--accent);
+  --text-dim: var(--text-dim-tinted);
   /* DA lot 4 : la base du mélange suit la surface. La laisser sur --bg-card
      aurait fait du tour actif la SEULE ligne restée sombre — le point focal en
      retrait de ses voisines. */
@@ -386,7 +387,7 @@
   color: var(--accent);
 }
 .encounter-init-eff.spent {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .encounter-main {
   flex: 1;
@@ -519,7 +520,7 @@
   text-transform: none;
 }
 .encounter-services.is-depleted {
-  color: var(--danger);
+  color: var(--danger-ink);
   border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
 }
 
@@ -597,7 +598,7 @@
   flex: none;
   min-height: 44px;
   border-color: var(--accent2);
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .encounter-matrix-btn.is-alert {
   background: color-mix(in srgb, var(--accent2) 16%, var(--bg-card));
@@ -846,6 +847,7 @@
    savoir quel combattant la fiche active montre. Distinct du vert « joué ». */
 .encounter-nrow.is-focused {
   border-color: var(--accent);
+  --text-dim: var(--text-dim-tinted);
   box-shadow: inset 3px 0 0 var(--accent);
 }
 /* DA lot 1-bis, versant ANARCHY — le pendant exact de
@@ -1309,6 +1311,7 @@ button.encounter-token-init:active {
   border-width: 1px;
 }
 .encounter-token.active-turn {
+  --text-dim: var(--text-dim-tinted);
   border-color: var(--accent);
   /* DA lot 5 : base du mélange alignée sur la surface du jeton. */
   background: color-mix(in srgb, var(--accent) 18%, var(--bg-raised));
@@ -1331,7 +1334,7 @@ button.encounter-token-init:active {
   border-color: color-mix(in srgb, var(--accent2) 55%, var(--border));
 }
 .encounter-token.is-matrix .encounter-token-init {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .encounter-token.is-matrix.active-turn {
   border-color: var(--accent2);
@@ -1497,7 +1500,7 @@ button.encounter-token-init:active {
   margin-top: 0.2rem;
 }
 .encounter-react-devices .encounter-devices-lbl {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .encounter-device-owner {
   font-size: var(--fs-xs);
@@ -1526,7 +1529,7 @@ button.encounter-token-init:active {
   font-size: var(--fs-2xs);
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: var(--danger);
+  color: var(--danger-ink);
   font-weight: 600;
 }
 .encounter-device-row.is-bricked .encounter-device-name {
@@ -1769,7 +1772,7 @@ button.encounter-token-init:active {
 .matrix-drawer-title {
   flex: 1;
   font-weight: 700;
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .matrix-drawer-stats {
   margin-bottom: var(--sp-3);
@@ -1800,7 +1803,7 @@ button.encounter-token-init:active {
   box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent2) 60%, transparent);
 }
 .encounter-row.is-matrix .encounter-name {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .encounter-row.is-matrix.active-turn {
   border-color: var(--accent2);
@@ -1810,7 +1813,7 @@ button.encounter-token-init:active {
 }
 .encounter-row.is-matrix .encounter-kind,
 .encounter-kind.is-matrix {
-  color: var(--accent2);
+  color: var(--accent2-ink);
   border-color: color-mix(in srgb, var(--accent2) 45%, transparent);
 }
 /* Fiche CI minimale (fiche active) : cadre --accent2, informations denses. */
@@ -1825,7 +1828,7 @@ button.encounter-token-init:active {
 }
 .encounter-ic-name {
   font-weight: 700;
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .encounter-ic-server {
   font-size: var(--fs-xs);
@@ -1837,7 +1840,7 @@ button.encounter-token-init:active {
 .encounter-ic-open {
   align-self: flex-start;
   border-color: var(--accent2);
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 
 /* ---- K5 : organes d'édition ---- */
@@ -1909,7 +1912,7 @@ button.encounter-token-init:active {
   font-family: var(--font-mono);
   font-size: var(--fs-2xs);
   letter-spacing: 0.04em;
-  color: var(--accent2);
+  color: var(--accent2-ink);
   background: transparent;
   border: 1px solid color-mix(in srgb, var(--accent2) 40%, transparent);
   border-radius: var(--radius-pill);
@@ -2271,7 +2274,7 @@ button.encounter-token-init:active {
 /* K8 : bouton « Dégâts » — le rouge se mérite, réservé à ce seul contrôle
    (décision DA de la table ronde K8) : le reste de la console reste neutre. */
 .react-glyph-danger {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .react-damage-btn.is-open {
   border-color: var(--danger);
@@ -2483,15 +2486,40 @@ button.encounter-token-init:active {
    ≥1100 : dock élargi, 3ᵉ colonne = tiroir Matrice docké en permanence,
    seulement si un serveur est lié (état ≥1 — état 0 reste 2 colonnes, la
    fiche respire). Canal --accent2 systématisé sur le liseré de colonne. */
+.life {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.life-num {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--text);
+}
+.life.is-intact .life-num {
+  color: var(--text-dim);
+}
 .encounter-life {
+  flex: 1;
   height: 4px;
   border-radius: var(--radius-pill);
   background: var(--bg);
   overflow: hidden;
-  margin-top: 2px;
   position: relative;
 }
-.encounter-nrow .encounter-life {
+/* Indemne : un contour creux, pas une masse noire. */
+.life.is-intact .encounter-life {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.life.is-intact .encounter-life::after {
+  content: none;
+}
+.encounter-nrow .life {
   flex-basis: 100%;
 }
 /* D6 (CODIR 2026-09-03) — dans la FILE du cockpit, la jauge est l'état de
@@ -2706,6 +2734,7 @@ kbd {
   padding: 0 var(--sp-4) var(--sp-5);
 }
 .spectator-row {
+  flex-wrap: wrap;
   gap: var(--sp-4);
   padding: var(--sp-3) var(--sp-4);
   /* DA lot 5 : transparent, pas retiré — .is-active ne change que border-color. */
@@ -2721,6 +2750,7 @@ kbd {
   background: var(--bg-raised);
 }
 .spectator-row.is-active {
+  --text-dim: var(--text-dim-tinted);
   border-color: var(--accent);
   /* DA lot 5 : base alignée sur .spectator-row. */
   background: color-mix(in srgb, var(--accent) 12%, var(--bg-raised));
@@ -2743,6 +2773,7 @@ kbd {
 /* Identité du combattant côté joueurs : portrait (si dispo) + nom + type, à
    gauche de la ligne. Les joueurs doivent reconnaître QUI est en jeu. */
 .spectator-identity {
+  flex: 1 1 12rem;
   flex-wrap: nowrap;
   gap: var(--sp-3);
   min-width: 0;
@@ -2755,12 +2786,13 @@ kbd {
   object-fit: cover;
   border: 1px solid var(--border);
 }
+/* Le nom passe à la ligne au lieu de se couper : c'est la seule chose que
+   les joueurs cherchent ici, et le moniteur prenait toute la largeur. */
 .spectator-name {
   font-size: var(--fs-lg);
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 .spectator-type {
   flex: none;
@@ -2774,9 +2806,16 @@ kbd {
   padding: 0.1rem 0.5rem;
 }
 .spectator-gauge {
+  max-width: 58%;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--sp-2);
+}
+/* Écran étroit : le moniteur passe SOUS le nom, jamais contre lui. */
+@media (max-width: 640px) {
+  .spectator-gauge {
+    max-width: 100%;
+  }
 }
 /* Moniteur à l'échelle PROJECTEUR : la case fait 16px sur la carte du MJ, trop
    petite lue à distance. On l'agrandit — la FORME reste celle du descripteur
@@ -2940,5 +2979,5 @@ kbd {
    celui de la Matrice partout ailleurs, pour que le lieu se lise à la couleur
    sans lire le glyphe. */
 .encounter-engage.is-matrix {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }

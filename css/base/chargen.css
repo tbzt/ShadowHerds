@@ -102,7 +102,7 @@
   padding-left: 0;
 }
 .cg-budget-cell.over {
-  color: var(--danger);
+  color: var(--danger-ink);
   font-weight: 600;
 }
 .cg-budget-bar {
@@ -188,7 +188,7 @@
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 .cg-error-text {
-  color: var(--danger);
+  color: var(--danger-ink);
   font-size: var(--fs-xs);
 }
 /* Tuiles d'attributs : code, valeur entre −/+, fourchette. */
@@ -239,7 +239,7 @@
   align-items: center;
   gap: 4px;
   font-size: var(--fs-2xs);
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .cg-attr-adjust input {
   width: 3em;
@@ -304,7 +304,7 @@
   gap: var(--sp-2);
   font-family: var(--font-mono);
   font-size: var(--fs-2xs);
-  color: var(--accent2);
+  color: var(--accent2-ink);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   margin-top: var(--sp-4);
@@ -331,7 +331,7 @@
   margin-bottom: var(--sp-3);
 }
 .cg-error {
-  color: var(--danger);
+  color: var(--danger-ink);
   font-size: var(--fs-sm);
 }
 .cg-ok {
@@ -348,7 +348,7 @@
    jamais quittée ne rougit pas — rien n'y est faux, rien n'y est fait. */
 .cg-step-tab.has-error {
   border-color: var(--danger);
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .cg-step-tab.is-done {
   border-color: color-mix(in srgb, var(--success) 60%, var(--border));
@@ -358,7 +358,7 @@
   color: var(--success);
 }
 .cg-step-tab.has-error .cg-tab-num {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .cg-tab-num {
   display: inline-block;
@@ -394,7 +394,7 @@
   font-size: var(--fs-2xs);
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--accent2);
+  color: var(--accent2-ink);
   margin-bottom: 2px;
 }
 /* Cellules de budget : celles de l'étape courante ressortent. */
@@ -409,7 +409,7 @@
 }
 .cg-budget-cell em {
   font-style: normal;
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 /* Abandonner, à gauche et discret : ce n'est pas une étape de navigation. */
 .cg-footer-left {
@@ -425,7 +425,7 @@
 .cg-skill-attr {
   font-family: var(--font-mono);
   font-size: var(--fs-2xs);
-  color: var(--accent2);
+  color: var(--accent2-ink);
   letter-spacing: 0.08em;
 }
 .cg-step-errors {
@@ -502,7 +502,7 @@
   white-space: nowrap;
 }
 .cg-pool-spec {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .cg-skill-row {
   flex-wrap: wrap;
@@ -519,7 +519,7 @@
   font-size: var(--fs-xs);
   border: 1px solid var(--accent2);
   border-radius: var(--radius-sm);
-  color: var(--accent2);
+  color: var(--accent2-ink);
   white-space: nowrap;
 }
 .cg-spec-chip strong {
@@ -535,7 +535,7 @@
   padding: 0 1px;
 }
 .cg-spec-x:hover {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .cg-spec-add {
   display: inline-flex;
@@ -600,7 +600,7 @@
   text-decoration: underline;
 }
 .cg-error-goto {
-  color: var(--accent2);
+  color: var(--accent2-ink);
   font-size: var(--fs-xs);
 }
 
@@ -1053,7 +1053,7 @@
 /* Réserve d'emplacements dépassée : la puce le dit, pas seulement le texte. */
 .cg-tag-over {
   border-color: var(--danger);
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 /* Une puce de mod posé : nom, indice à choisir s'il y a lieu, retrait. */
 .cg-mod-tag {

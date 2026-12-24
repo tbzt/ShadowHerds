@@ -534,9 +534,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.encounter-life.play-life {
+.life.play-life {
   flex: 1;
-  margin-top: 0;
 }
 .play-stash-note {
   font-size: var(--fs-xs);
@@ -670,7 +669,7 @@
 }
 .play-clock-title small { display: block; font-family: var(--font-mono, monospace); font-size: var(--fs-2xs); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 1px; color: var(--text-dim); }
 .play-clock.t-alerte .play-clock-title small { color: var(--warning); }
-.play-clock.t-menace .play-clock-title small { color: var(--danger); }
+.play-clock.t-menace .play-clock-title small { color: var(--danger-ink); }
 .play-clock.t-objectif .play-clock-title small { color: var(--success); }
 .play-segs {
   align-items: stretch;
@@ -686,6 +685,7 @@
    commandement. Sobre et glanceable (question n°1 du MJ) ; l'accent d'édition
    porte l'étape courante et les sorties. Aucune couleur en dur, 0 branche. */
 .play-trame {
+  --text-dim: var(--text-dim-tinted);
   margin-bottom: var(--sp-2);
   padding: var(--sp-2);
   border: 1px solid var(--border);
@@ -923,7 +923,7 @@
 }
 .play-portent.revealed::before {
   content: "◉";
-  color: var(--danger, #d05050);
+  color: var(--danger-ink);
 }
 .play-portent-doom {
   margin-top: 4px;
@@ -1273,7 +1273,7 @@
   flex-wrap: nowrap;
 }
 .play-scene-icon {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .play-scene-name {
   flex: 1;
@@ -1335,7 +1335,7 @@
   border: 0;
   border-left: 1px solid var(--border-ui, var(--border));
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-ink);
   cursor: pointer;
   transition: background var(--dur-base);
 }
@@ -1614,7 +1614,7 @@
   color: var(--text);
 }
 .btn-icon-tiny.danger:hover {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 .btn-small {
@@ -2033,7 +2033,7 @@ body.reordering .reorder-handle {
   font-size: var(--fs-2xs);
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .group-picker-list {
   flex: 1;
@@ -2077,7 +2077,7 @@ body.reordering .reorder-handle {
 }
 .group-picker-new:hover {
   border-color: var(--accent2);
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 
 /* ---- Bande « Factions » (fiche) + rangées du picker — Le Monde et le Jeu ---- */
@@ -2118,7 +2118,7 @@ body.reordering .reorder-handle {
   line-height: 1;
 }
 .faction-chip-x:hover {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .faction-add {
   cursor: pointer;
@@ -2126,7 +2126,7 @@ body.reordering .reorder-handle {
   color: var(--text-dim);
 }
 .faction-add:hover {
-  color: var(--accent2);
+  color: var(--accent2-ink);
   border-color: var(--accent2);
 }
 
@@ -2151,7 +2151,7 @@ body.reordering .reorder-handle {
   line-height: 1;
 }
 .entity-tag-chip-x:hover {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .tag-add {
   cursor: pointer;
@@ -2159,7 +2159,7 @@ body.reordering .reorder-handle {
   color: var(--text-dim);
 }
 .tag-add:hover {
-  color: var(--accent2);
+  color: var(--accent2-ink);
   border-color: var(--accent2);
 }
 
@@ -2200,7 +2200,7 @@ body.reordering .reorder-handle {
 }
 .pjlink-unlink:hover,
 .pjlink-unlink:focus-visible {
-  color: var(--danger);
+  color: var(--danger-ink);
   outline: none;
 }
 .contact-pjlink-wrap {
@@ -2322,7 +2322,7 @@ body.reordering .reorder-handle {
 /* Modale de création (ContactCreate) : astérisque de champ requis. Les champs
    eux-mêmes sont habillés par contact-form.css. */
 .cc-req {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 /* ============================================================

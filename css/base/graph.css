@@ -299,7 +299,7 @@
   border-radius: 5px;
   white-space: nowrap;
 }
-.gsc-chip.is-danger { color: var(--danger, #e0574f); border-color: var(--danger, #e0574f); }
+.gsc-chip.is-danger { color: var(--danger-ink); border-color: var(--danger, #e0574f); }
 
 .graph-empty {
   padding: 48px 24px;
@@ -550,7 +550,7 @@
   border: 1px solid color-mix(in srgb, var(--danger, #e0533d) 60%, transparent);
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--danger, #e0533d);
+  color: var(--danger-ink);
   font: inherit;
   font-size: var(--fs-sm);
   cursor: pointer;
@@ -650,7 +650,7 @@
   opacity: 0.4;
   cursor: default;
 }
-.scenario-menu-danger { color: var(--danger, #e0533d); }
+.scenario-menu-danger { color: var(--danger-ink); }
 .scenario-picker {
   max-width: 240px;
   padding: 4px 8px;
@@ -722,7 +722,7 @@
   padding: 0 2px;
 }
 .scenario-cast-x:hover {
-  color: var(--danger, #e0533d);
+  color: var(--danger-ink);
 }
 .scenario-cast-add {
   /* CIBLE TACTILE — 23px avec le seul padding, un pixel sous la règle. */
@@ -865,7 +865,7 @@
   border: none; background: none; cursor: pointer;
   color: var(--text-dim, #9fb0c0); font-size: 0.9rem; padding: 2px 4px;
 }
-.scenario-clock-del:hover { color: var(--danger, #d05050); }
+.scenario-clock-del:hover { color: var(--danger-ink); }
 .scenario-clock-effects {
   margin-top: 6px;
   gap: var(--sp-1);
@@ -903,7 +903,7 @@
 .scenario-front-head {
   flex-wrap: nowrap;
 }
-.scenario-front-glyph { color: var(--danger, #d05050); }
+.scenario-front-glyph { color: var(--danger-ink); }
 .scenario-front-title { flex: 1; min-width: 0; }
 .scenario-front-head select { max-width: 40%; }
 .scenario-danger {

@@ -98,7 +98,7 @@
 .contact-meta {
   font-family: var(--font-mono);
   font-size: var(--fs-2xs);
-  color: var(--accent);
+  color: var(--accent-ink);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   margin-top: 0.1rem;

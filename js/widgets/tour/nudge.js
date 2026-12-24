@@ -29,6 +29,7 @@ export const Nudge = {
   _open: null, // id du nudge affiché (file à un seul élément)
   _cta: null, // closure du CTA courant
   _anchor: null,
+  _pos: null, // position courante de la carte { x, y }
   _root: null,
 
   /** app.js : maître on/off (réglage « Astuces du co-MJ »). */
@@ -103,8 +104,9 @@ export const Nudge = {
     q('.nudge-actions [data-action="nudge-dismiss"]').textContent =
       dismissLabel || (cta && cta.run ? "Plus tard" : "Compris");
     this._anchor = anchor || null;
-    this._place();
-    this._root.hidden = false;
+    this._pos = null;
+    // Nulle place libre : l'astuce attend son prochain déclencheur, non vue.
+    if (!this._place()) return;
     this._open = id;
     if (throttled) this._shownThisScene = true; // les nudges hors scène ne consomment pas le budget
     this._markSeen(id); // T1 : marquer vu À L'AFFICHAGE
@@ -144,35 +146,115 @@ export const Nudge = {
     };
     window.addEventListener("resize", reflow);
     window.addEventListener("scroll", reflow, true);
+    // L'écran bouge aussi sans défiler : un champ prend le focus, une scène se
+    // re-rend, une modale s'ouvre. Après le geste, on revérifie la place.
+    document.addEventListener("focusin", () => requestAnimationFrame(reflow));
+    document.addEventListener("click", () => requestAnimationFrame(reflow));
+  },
+
+  /** Un élément est-il réellement SOUS LES YEUX : dans la fenêtre, et pas caché
+      derrière une modale ? La carte du nudge ne compte pas (l'appelant la rend
+      transparente aux clics le temps de la mesure). */
+  _exposed(el) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) return null;
+    const hit = document.elementFromPoint(x, y);
+    return hit && (el.contains(hit) || hit.contains(el)) ? r : null;
   },
 
   /** Ancre visible (sidebar OU bottom-nav — celle réellement affichée). */
   _resolveAnchor() {
     if (!this._anchor) return null;
     const els = [...document.querySelectorAll(`[data-tour="${this._anchor}"]`)];
-    return els.find((el) => el.offsetParent !== null && el.getClientRects().length) || null;
+    return els.find((el) => this._exposed(el)) || null;
   },
 
-  /** Sur mobile OU sans ancre visible : mode « coin » (position portée par le
-      CSS, au-dessus de la bottom-nav). Sur desktop : à côté de l'ancre, replié à
-      gauche si ça déborde (même logique que Tour._place, sans scrim ni anneau). */
+  /** Ce qu'une astuce ne recouvre JAMAIS : le geste attendu à l'écran, le champ
+      en cours de saisie, le message. La zone du toast est réservée même quand il
+      est absent : il peut arriver pendant que l'astuce est ouverte. */
+  _PROTECTED: ".btn-primary, [data-action='next-turn'], [data-action='next-round'], .bottom-nav, #bottom-nav",
+
+  _protectedRects() {
+    const out = [];
+    for (const el of document.querySelectorAll(this._PROTECTED)) {
+      if (this._root.contains(el)) continue;
+      const r = this._exposed(el);
+      if (r) out.push(r);
+    }
+    const field = document.activeElement;
+    if (field && /^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName)) out.push(field.getBoundingClientRect());
+    const t = document.getElementById("toast");
+    if (t) {
+      const r = t.getBoundingClientRect();
+      // Au repos le toast est vide : on lui garde la hauteur de deux lignes.
+      const h = Math.max(r.height, 64);
+      const w = Math.max(r.width, Math.min(320, window.innerWidth - 32));
+      if (r.bottom > 0) out.push({ left: r.right - w, right: r.right, top: r.bottom - h, bottom: r.bottom });
+    }
+    return out;
+  },
+
+  /** Place la carte au plus près de son ancre (ou du coin bas droit sans ancre)
+      SANS recouvrir une zone protégée ; à distance égale, là où elle couvre le
+      moins de commandes. Une position encore valable n'est pas quittée : la
+      carte ne se promène pas à chaque clic. Aucune place libre → `false`. */
   _place() {
     const card = this._root.querySelector(".nudge-card");
-    const el = window.innerWidth <= this._MOBILE ? null : this._resolveAnchor();
-    this._root.classList.toggle("nudge-corner", !el);
-    if (!el) {
-      card.style.left = card.style.top = "";
-      return;
-    }
-    const r = el.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const mobile = vw <= this._MOBILE;
+    const PAD = 12;
+    const GAP = 8;
+    this._root.hidden = false;
+    card.style.pointerEvents = "none"; // le temps des mesures elementFromPoint
     const cw = card.offsetWidth || 300;
     const ch = card.offsetHeight || 140;
-    let left = r.right + 14;
-    if (left + cw > window.innerWidth - 12) left = r.left - cw - 14;
-    if (left < 12) left = 12;
-    const top = Math.max(12, Math.min(r.top, window.innerHeight - ch - 12));
-    card.style.left = left + "px";
-    card.style.top = top + "px";
+    const anchor = mobile ? null : this._resolveAnchor();
+    const forbidden = this._protectedRects();
+    const controls = [...document.querySelectorAll("button, input, select, textarea, a[href]")]
+      .filter((el) => !this._root.contains(el))
+      .map((el) => this._exposed(el))
+      .filter(Boolean);
+    card.style.pointerEvents = "";
+
+    const hits = (x, y, r, m) =>
+      x < r.right + m && x + cw > r.left - m && y < r.bottom + m && y + ch > r.top - m;
+    const free = (x, y) => !forbidden.some((r) => hits(x, y, r, GAP));
+
+    const cur = this._pos;
+    const inside = cur && cur.x + cw <= vw - PAD + 1 && cur.y + ch <= vh - PAD + 1;
+    if (inside && free(cur.x, cur.y)) return true;
+
+    let wish = { x: vw - cw - (mobile ? PAD : 24), y: vh - ch - (mobile ? 84 : 24) };
+    if (anchor) {
+      const a = anchor.getBoundingClientRect();
+      wish = { x: a.right + 14 + cw > vw - PAD ? a.left - cw - 14 : a.right + 14, y: a.top };
+    }
+    const maxX = Math.max(PAD, vw - cw - PAD);
+    const maxY = Math.max(PAD, vh - ch - PAD);
+    let best = null;
+    const test = (x0, y0) => {
+      const x = Math.max(PAD, Math.min(maxX, x0));
+      const y = Math.max(PAD, Math.min(maxY, y0));
+      if (!free(x, y)) return;
+      const cost =
+        Math.hypot(x - wish.x, y - wish.y) + 60 * controls.filter((r) => hits(x, y, r, 0)).length;
+      if (!best || cost < best.cost) best = { x, y, cost };
+    };
+    test(wish.x, wish.y);
+    for (let y = PAD; y <= maxY; y += 16) for (let x = PAD; x <= maxX; x += 16) test(x, y);
+    if (!best) {
+      this._root.hidden = true;
+      this._pos = null;
+      return false;
+    }
+    this._pos = { x: best.x, y: best.y };
+    card.style.left = best.x + "px";
+    card.style.top = best.y + "px";
+    return true;
   },
 
   _runCta() {

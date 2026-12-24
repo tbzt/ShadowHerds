@@ -133,6 +133,33 @@ RE_SURFACE = re.compile(r"background(?:-color)?\s*:\s*[^;]*var\(--bg-(?:card|mid
 RE_ETAT = re.compile(r":(hover|active|focus|checked)|\.(is-|has-|active|open|selected|down|delayed)")
 
 
+def mesure_encres():
+    """Les encres TEINTÉES : l'angle mort qui laissait une complication de run à
+    1,49:1 pendant que --text passait. Seule mesure BLOQUANTE de l'outil."""
+    print("1 bis. ENCRES TEINTÉES — un texte coloré reste-t-il lisible ?")
+    print(f"   cible : ≥ {CIBLE_AA}:1 sur --bg-raised · --accent2 jamais employé comme encre\n")
+    ko = 0
+    for nom, rel in THEMES.items():
+        t = tokens(rel)
+        ligne = f"   {nom:11}"
+        for encre in ("--accent-ink", "--accent2-ink"):
+            if encre not in t:
+                ligne += f"  {encre} ABSENT ✗"
+                ko += 1
+                continue
+            c = contraste(t["--bg-raised"], t[encre])
+            ko += c < CIBLE_AA
+            ligne += f"  {encre} {c:5.2f}{'' if c >= CIBLE_AA else ' ✗'}"
+        print(ligne)
+    for rel in fichiers_css() + list(THEMES.values()):
+        for sel, corps in RE_REGLE.findall(decommente(lire(rel))):
+            if re.search(r"(?<![\w-])color\s*:\s*var\(--accent2\)", corps):
+                ko += 1
+                print(f"   ✗ {rel} : {' '.join(sel.split())[:60]}")
+    print(f"\n   → {ko} écart(s)\n")
+    return ko
+
+
 def mesure_migration():
     print("2. MIGRATION — objets encore peints à la couleur du chrome")
     print("   cible : 0 variante d'état ; les règles restantes doivent être du VRAI chrome\n")
@@ -186,7 +213,7 @@ def mesure_hierarchie():
             hors.append((os.path.basename(rel), v))
         maj += len(re.findall(r"text-transform\s*:\s*uppercase", css))
         for sel, corps in RE_REGLE.findall(css):
-            if not re.search(r"(?<!-)\bcolor\s*:\s*var\(--accent2?\)", corps):
+            if not re.search(r"(?<!-)\bcolor\s*:\s*var\(--accent2?(?:-ink)?\)", corps):
                 continue
             # L'accent EST autorisé sur l'interactif et l'actif (§ 2) : un
             # `:hover` en accent n'est pas une faute, c'en est l'emploi. On ne
@@ -242,8 +269,9 @@ def mesure_couche2():
 if __name__ == "__main__":
     print()
     ko = mesure_elevation()
+    encres = mesure_encres()
     etats = mesure_migration()
     hors = mesure_hierarchie()
     mesure_couche2()
     print("— un lot est fini quand son compteur tombe, pas quand on est fatigué —\n")
-    sys.exit(0)
+    sys.exit(1 if encres else 0)

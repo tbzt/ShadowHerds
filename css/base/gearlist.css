@@ -93,7 +93,7 @@
 .cg-pick-cat {
   grid-area: cat;
   font-size: var(--fs-2xs);
-  color: var(--accent2);
+  color: var(--accent2-ink);
   white-space: nowrap;
 }
 .cg-pick-detail {

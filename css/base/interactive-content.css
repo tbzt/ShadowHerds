@@ -69,7 +69,7 @@
 }
 .drug-tag.drug-side {
   border-color: var(--danger);
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .drug-tag.drug-side .drug-next {
   background: var(--danger);
@@ -99,7 +99,7 @@
 .status-clear:hover,
 .status-clear:focus-visible {
   opacity: 1;
-  color: var(--danger);
+  color: var(--danger-ink);
   outline: none;
 }
 /* Le « ＋ » et « tous… » : mêmes cibles que les tags, jamais des glyphes nus

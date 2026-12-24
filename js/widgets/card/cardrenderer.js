@@ -1910,12 +1910,14 @@ export const CardRenderer = {
   lifeBar(gauge, extraClass = "") {
     if (!gauge) return "";
     const tone = gauge.level ? ` is-${gauge.level}` : "";
-    const cls = `encounter-life${extraClass ? ` ${extraClass}` : ""}`;
+    // Le trait seul était muet : vide, il se lisait « mort » autant qu'« indemne ».
+    // L'état s'ÉCRIT à côté (`gauge.short`), sans dépendre de la teinte.
+    const cls = `life${gauge.frac > 0 ? "" : " is-intact"}${extraClass ? ` ${extraClass}` : ""}`;
     // `--segs` = le nombre de crans de la forme (cases d'une échelle, paliers
     // d'un moniteur à seuils) : le CSS du cockpit dessine les séparations
     // (D6) — la jauge dit COMBIEN il reste, pas seulement « à peu près ».
     const segs = gauge.form === "tiers" ? (gauge.tiers || []).length : gauge.total || 0;
-    return `<div class="${cls}" style="--segs:${segs || 1}" title="Moniteur : ${gauge.label}" aria-hidden="true"><span class="encounter-life-fill${tone}" style="width:${Math.round(gauge.frac * 100)}%"></span></div>`;
+    return `<div class="${cls}" title="Dégâts subis : ${gauge.label}"><div class="encounter-life" style="--segs:${segs || 1}" aria-hidden="true"><span class="encounter-life-fill${tone}" style="width:${Math.round(gauge.frac * 100)}%"></span></div><span class="life-num">${this._esc(gauge.short)}</span></div>`;
   },
 
   /** Cases de moniteur en LECTURE SEULE (aucune interaction — pas de

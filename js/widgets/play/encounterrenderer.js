@@ -62,6 +62,10 @@ export const EncounterRenderer = {
 
   render(state, rows, model) {
     model = model || { passDecrement: 0 };
+    // Homonymes départagés pour TOUTES les surfaces du suivi (cf. _compactName).
+    this._names = Utils.distinctNames(
+      rows.filter((r) => r.pnj).map((r) => ({ id: r.pnjId, name: r.pnj.name })),
+    );
 
     const roundEl = document.getElementById("encounter-round");
     if (roundEl) roundEl.textContent = state.round;
@@ -638,7 +642,9 @@ export const EncounterRenderer = {
       active, console de réaction) : alias de rue s'il existe, sinon le dernier
       mot du nom civil (cf. Utils.parseName). Échappé pour insertion HTML —
       même règle partout, jamais l'id ni le nom complet en clair dans le rack. */
-  _compactName(raw) {
+  _compactName(raw, id = null) {
+    const known = id != null && this._names && this._names.get(id);
+    if (known) return Utils.escHtml(known);
     const { alias, family, full } = Utils.parseName(raw);
     return Utils.escHtml(alias || family || full);
   },
@@ -665,8 +671,8 @@ export const EncounterRenderer = {
     const { pnjId, pnj } = r;
     const isMatrix = r.kind === "matrix";
     const isFocused = pnjId === this._narrativeFocusId;
-    const { alias, family, full } = Utils.parseName(pnj.name);
-    const name = Utils.escHtml(alias || family || full);
+    const { full } = Utils.parseName(pnj.name);
+    const name = this._compactName(pnj.name, pnjId);
     const colorDot = r.isPJ ? CardRenderer._pcAvatar(pnj) : "";
     const line = isMatrix ? "" : CardRenderer.attitudeLine(pnj);
     const menuItems = [
@@ -688,8 +694,8 @@ export const EncounterRenderer = {
   _rowNarrative(r) {
     const { pnjId, hasActed, pnj } = r;
     const isFocused = pnjId === this._narrativeFocusId;
-    const { alias, family, full } = Utils.parseName(pnj.name);
-    const name = Utils.escHtml(alias || family || full);
+    const { full } = Utils.parseName(pnj.name);
+    const name = this._compactName(pnj.name, pnjId);
     const fullName = Utils.escHtml(full);
     const kind = this._kindLabel(r);
     // Combativité (Anarchy 2.0, champ threatLevel) affichée en pastille — c'est
@@ -962,8 +968,8 @@ export const EncounterRenderer = {
     // les CI, la surveillance — jamais un id de participant). L'inventer ici
     // afficherait une information que l'app ne tient pas.
     const engageHtml = this._engageBadge(pnjId, isMatrix);
-    const { alias, family, full } = Utils.parseName(pnj.name);
-    const name = Utils.escHtml(alias || family || full);
+    const { full } = Utils.parseName(pnj.name);
+    const name = this._compactName(pnj.name, pnjId);
     // PJ : avatar constant avant le nom — couleur + anneau + initiale du
     // joueur (CardRenderer._pcAvatar), jamais un indice isolé.
     const colorDot = r.isPJ ? CardRenderer._pcAvatar(pnj) : "";
@@ -1081,8 +1087,8 @@ export const EncounterRenderer = {
   _token(r, isActive, outOfPass) {
     const { pnjId, init, pnj } = r;
     const isMatrix = r.kind === "matrix";
-    const { alias, family, full } = Utils.parseName(pnj.name);
-    const name = Utils.escHtml(alias || family || full);
+    const { full } = Utils.parseName(pnj.name);
+    const name = this._compactName(pnj.name, pnjId);
     const fullName = Utils.escHtml(full);
     const avatar = r.isPJ ? CardRenderer._pcAvatar(pnj) : "";
     const initLabel = r.down ? "—" : r.delayed ? "⏸" : init == null ? "·" : String(init);
@@ -1118,8 +1124,8 @@ export const EncounterRenderer = {
       narrative-toggle : aucune affordance mobile pour choisir le PNJ actif. */
   _tokenNarrative(r) {
     const { pnjId, hasActed, pnj } = r;
-    const { alias, family, full } = Utils.parseName(pnj.name);
-    const name = Utils.escHtml(alias || family || full);
+    const { full } = Utils.parseName(pnj.name);
+    const name = this._compactName(pnj.name, pnjId);
     const fullName = Utils.escHtml(full);
     const avatar = r.isPJ ? CardRenderer._pcAvatar(pnj) : "";
     const isFocused = pnjId === this._narrativeFocusId;
@@ -2152,8 +2158,8 @@ export const EncounterRenderer = {
       return `<p class="encounter-strip-void">Aucun combattant actif — la scène tourne sur son autre moteur.</p>`;
     const pnj = active.pnj;
     const isMatrix = active.kind === "matrix";
-    const { alias, family, full } = Utils.parseName(pnj.name);
-    const nom = Utils.escHtml(alias || family || full);
+    const { full } = Utils.parseName(pnj.name);
+    const nom = this._compactName(pnj.name, active.pnjId);
     // Le mot du mode dit d'un coup d'œil à qui appartient le tour : au MJ
     // (Agir) ou à un joueur (Réagir). En narratif, ni l'un ni l'autre — le
     // livre Anarchy n'a pas d'ordre de tour, on écrit « En scène ».
@@ -2574,7 +2580,7 @@ export const EncounterRenderer = {
       // comportement, jets sociaux du livre, compétences.
       const social = this._isSocial();
       const exchange = social ? CardRenderer.exchangeBlocks(pnj, CardRenderer.liveDeps()) : "";
-      box.innerHTML = `<div class="cluster encounter-mode-head is-agir${modeEnter ? " mode-enter" : ""}">${social ? "Incarner" : "Agir"} · ${this._compactName(pnj.name)}</div>
+      box.innerHTML = `<div class="cluster encounter-mode-head is-agir${modeEnter ? " mode-enter" : ""}">${social ? "Incarner" : "Agir"} · ${this._compactName(pnj.name, active.pnjId)}</div>
         ${exchange ? `<div class="stack stack--tight encounter-exchange">${exchange}</div>` : ""}
         <div class="encounter-active-top">${this._activeTop(active, state)}</div>
         ${this._chaseRow(active)}
@@ -2738,7 +2744,7 @@ export const EncounterRenderer = {
     // mode — persona Tom : « à qui c'est le tour »). Édition-neutre : lit le nom
     // du combattant, aucun App.edition.
     const pjName = active
-      ? this._compactName((active.pnj && active.pnj.name) || active.name || "un PJ")
+      ? this._compactName((active.pnj && active.pnj.name) || active.name || "un PJ", active.pnjId)
       : "un PJ";
     box.hidden = false;
     // Lot C — la rangée de poursuite du PJ ACTIF, en tête du rack froid. C'est
@@ -2767,7 +2773,7 @@ export const EncounterRenderer = {
     const mod = App.editionModule;
     const cm = mod && mod.combatModel;
     // Nom compact — même règle que la file (alias, sinon dernier mot du civil).
-    const name = this._compactName(pnj.name);
+    const name = this._compactName(pnj.name, r.pnjId);
     // Défense totale (SR5/SR6) : déclarée pour le round → +Volonté à la réserve
     // affichée. fullDefenseFor renvoie null hors SR5/SR6 (Anarchy narratif).
     const fd = !pnj._adhoc && mod && mod.fullDefenseFor ? mod.fullDefenseFor(pnj) : null;
@@ -2975,7 +2981,7 @@ export const EncounterRenderer = {
     const mod = App.editionModule;
     const cs = !pnj._adhoc && mod && mod.counterspellFor ? mod.counterspellFor(pnj) : null;
     if (!cs) return "";
-    const name = this._compactName(pnj.name);
+    const name = this._compactName(pnj.name, pnj.id);
     const puces = cs.uses
       .map((u) => {
         const info = [
@@ -3197,7 +3203,7 @@ export const EncounterRenderer = {
         const hors = this._groupChoix && !t.keys.includes(this._groupChoix);
         return `<label class="cluster group-target${hors ? " is-off" : ""}">
           <input type="checkbox" data-group-target="${t.pnjId}"${this._groupSel.has(t.pnjId) ? " checked" : ""}${hors ? " disabled" : ""}>
-          <span>${this._compactName(t.name)}</span>
+          <span>${this._compactName(t.name, t.pnjId)}</span>
           ${hors ? `<span class="group-target-note">état absent de son édition</span>` : ""}
         </label>`;
       })
@@ -3327,7 +3333,7 @@ export const EncounterRenderer = {
       · test de round   → ⚄ le jet, avec son seuil du moment
       · durée échue     → aucun bouton propre, la purge groupée s'en charge */
   _roundLigne(l, i) {
-    const nom = this._compactName(l.pnj.name);
+    const nom = this._compactName(l.pnj.name, l.pnj.id);
     const quand = l.when === "startOfRound" ? "début" : "fin";
     if (l.kind === "degat") {
       const type = l.type === "stun" ? "E" : l.type === "choice" ? "P ou E" : "P";

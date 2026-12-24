@@ -293,6 +293,9 @@ et `graph.css` en porte 131 à lui seul.
 | `--bg-raised` | **surface d'un objet manipulable** |
 | `--bg-header` | en-tête teinté |
 | `--accent` / `--accent2` | identité d'édition — interactif et actif |
+| `--accent-ink` / `--accent2-ink` | les mêmes teintes, **en texte** (≥ 4,5:1 sur `--bg-raised`, bloquant dans `outils/da.py`). `--accent2` n'est jamais une encre |
+| `--danger-ink` | le rouge d'alerte, en texte |
+| `--text-dim-tinted` | encre secondaire sur fond teinté : le conteneur écrit `--text-dim: var(--text-dim-tinted)` |
 | `--text` / `--text-dim` | encre principale / secondaire |
 | `--border` | filet de séparation |
 | `--border-ui` | bordure de **contrôle** (≥ 3:1) — distincte du filet |

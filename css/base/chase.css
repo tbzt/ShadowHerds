@@ -235,7 +235,7 @@
 /* Les noms restent en police de LECTURE : c'est une phrase, pas un relevé.
    (Le mono d'origine venait de la version sténo, remplacée en 1.138.1.) */
 .chase-state b.is-danger {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .chase-state b.is-good {
   color: var(--success);
@@ -319,7 +319,7 @@
   );
 }
 .chase-outcome.is-caught .chase-outcome-word {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .chase-outcome.is-lost {
   border-top: 1px solid var(--border);
@@ -508,7 +508,7 @@ button.chase-tok-val.is-void {
   flex: none;
 }
 .chase-trend.is-up {
-  color: var(--danger);
+  color: var(--danger-ink);
   border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
 }
 .chase-trend.is-down {
@@ -540,7 +540,7 @@ button.chase-tok-val.is-void {
   border-color: color-mix(in srgb, var(--success) 45%, var(--border));
 }
 .chase-mark.is-ko {
-  color: var(--danger);
+  color: var(--danger-ink);
   border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
 }
 .chase-mark.is-edge {
@@ -641,7 +641,7 @@ button.chase-tok-val.is-void {
   cursor: default;
 }
 .chase-mark.is-retest.is-last {
-  color: var(--danger);
+  color: var(--danger-ink);
   border-color: var(--danger);
 }
 
@@ -1423,7 +1423,7 @@ button.chase-tok-val.is-void {
   border-color: var(--warning);
 }
 .encounter-matrix-row .emr-ss.is-conv {
-  color: var(--danger);
+  color: var(--danger-ink);
   border-color: var(--danger);
   font-weight: 700;
 }
@@ -1481,7 +1481,7 @@ button.chase-tok-val.is-void {
 }
 .encounter-matrix-row .emr-more-summary:hover,
 .encounter-matrix-row .emr-more-summary:focus-visible {
-  color: var(--accent2);
+  color: var(--accent2-ink);
   border-color: var(--accent2);
 }
 /* Ouvert, les puces prennent toute la largeur restante plutôt que de

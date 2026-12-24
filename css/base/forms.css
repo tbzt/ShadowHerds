@@ -526,7 +526,7 @@
   padding: var(--sp-2) 1.2rem;
   background: transparent;
   border: 1px solid #6b1a1a;
-  color: var(--danger);
+  color: var(--danger-ink);
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-base);

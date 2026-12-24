@@ -53,7 +53,7 @@
   color: var(--accent);
 }
 .dice-quick-crit .dice-quick-main {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .dice-quick-zero .dice-quick-main {
   color: var(--text-dim);
@@ -69,10 +69,10 @@
   font-size: var(--fs-2xs);
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .dice-quick-crit .dice-quick-tag {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .dice-quick-sub {
   font-family: var(--font-mono);

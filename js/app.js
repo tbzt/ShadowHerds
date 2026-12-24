@@ -20,7 +20,7 @@ export const App = {
       Storage (qui versionne les données) : celui-ci versionne la RELEASE.
       Lisible en console pour le support ; future base de la révision « Quoi
       de neuf » (chantier V9). Voir CONTRIBUTING.md § Versionner les schémas. */
-  VERSION: "1.232.0",
+  VERSION: "1.232.1",
 
   edition: "none",
   editionModule: null,
@@ -165,10 +165,12 @@ export const App = {
       }
       const esc = CardRenderer._esc;
       const ICON = { campaign: "❖", run: "◆", folder: "▸" };
+      // Le dernier dossier du fil = où l'on EST : il se comprime en dernier.
+      const here = trail.filter((s) => s.scale !== "scene").pop();
       const crumbHtml = (seg) =>
         seg.scale === "scene"
           ? `<button type="button" class="tb-crumb tb-crumb-scene is-live" data-action="crumb-scene" title="Reprendre la scène en cours : ${esc(seg.name)}"><span class="tb-crumb-live" aria-hidden="true"></span>En cours</button>`
-          : `<button type="button" class="tb-crumb" data-action="crumb-open" data-id="${seg.id}" title="Aller à « ${esc(seg.name)} »"><span class="tb-crumb-icon" aria-hidden="true">${ICON[seg.scale] || "▸"}</span>${esc(seg.name)}</button>`;
+          : `<button type="button" class="tb-crumb${seg === here ? " is-here" : ""}" data-action="crumb-open" data-id="${seg.id}" title="Aller à « ${esc(seg.name)} »"><span class="tb-crumb-icon" aria-hidden="true">${ICON[seg.scale] || "▸"}</span><span class="tb-crumb-name">${esc(seg.name)}</span></button>`;
       // Loi 5 : un fil d'Ariane qui se coupe en silence ment sur sa seule
       // fonction. Au-delà de LOCATOR_MAX maillons (donnée : profondeur du
       // chemin, jamais la largeur d'écran), on replie les intermédiaires

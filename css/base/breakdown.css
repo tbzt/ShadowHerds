@@ -64,7 +64,7 @@
 }
 .breakdown-line[data-negative="true"] > span:last-child,
 .breakdown-sub[data-negative="true"] > span:last-child {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 /* Bottom-sheet mobile (≤640px) : même contenu, ancré en bas d'écran plutôt

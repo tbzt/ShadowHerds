@@ -267,7 +267,7 @@ export const Utils = {
     if (!t) return null;
     const f = Utils.clamp(filled || 0, 0, t);
     const frac = f / t;
-    return { form: "ladder", filled: f, total: t, frac, level: Utils.woundTone(frac), label: `${f} / ${t}` };
+    return { form: "ladder", filled: f, total: t, frac, level: Utils.woundTone(frac), label: `${f} / ${t}`, short: f ? `${f}/${t}` : "indemne" };
   },
 
   /* ---- Moniteur MATRICIEL (sprite, persona) : une piste unique
@@ -313,7 +313,9 @@ export const Utils = {
     const frac = worstIdx < 0 ? 0 : (worstIdx + 1) / list.length;
     const level = worstIdx < 0 ? "" : worstIdx >= last ? "crit" : worstIdx >= 1 ? "warn" : "";
     const label = worstIdx < 0 ? "indemne" : `blessure ${list[worstIdx].label}`;
-    return { form: "tiers", tiers: list, frac, level, label };
+    const worst = list[worstIdx];
+    const short = worst ? `${worst.label} ${worst.filled}/${worst.cap}` : "indemne";
+    return { form: "tiers", tiers: list, frac, level, label, short };
   },
 
   /** Vibration courte (Android ; iOS Safari l'ignore silencieusement, le
@@ -1767,6 +1769,39 @@ export const Utils = {
     const family = parts.length ? parts[parts.length - 1] : "";
     const given = parts.length > 1 ? parts.slice(0, -1).join(" ") : "";
     return { alias: "", given, family, civil: full, full };
+  },
+
+  /** Libellés DISTINCTS d'un groupe affiché ensemble (scène, écran joueurs).
+      Nom compact par défaut (alias, sinon famille) ; si deux entités le
+      partagent, le prénom départage, et à nom complet identique un numéro.
+      Le numéro suit l'id, pas l'ordre d'initiative : il ne saute pas d'un
+      combattant à l'autre quand la file se trie. Rend Map id → texte brut. */
+  distinctNames(list, { compact = true } = {}) {
+    const base = (raw) => {
+      const p = this.parseName(raw);
+      return compact ? p.alias || p.family || p.full : p.full;
+    };
+    const count = (labels) => {
+      const n = new Map();
+      for (const l of labels.values()) n.set(l, (n.get(l) || 0) + 1);
+      return n;
+    };
+    const items = [...(list || [])].sort((a, b) => String(a.id).localeCompare(String(b.id)));
+    const out = new Map(items.map((e) => [e.id, base(e.name)]));
+    let n = count(out);
+    for (const e of items) {
+      const { given } = this.parseName(e.name);
+      if (compact && given && n.get(out.get(e.id)) > 1) out.set(e.id, `${out.get(e.id)} · ${given}`);
+    }
+    n = count(out);
+    const rank = new Map();
+    for (const e of items) {
+      const l = out.get(e.id);
+      if (n.get(l) < 2) continue;
+      rank.set(l, (rank.get(l) || 0) + 1);
+      out.set(e.id, `${l} (${rank.get(l)})`);
+    }
+    return out;
   },
 
   /** Échappe &, <, > et " pour une insertion sûre dans du HTML (texte ou attribut). */

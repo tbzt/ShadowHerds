@@ -4,9 +4,8 @@
    scrim, ne bloque jamais le geste en cours. Entrée douce SANS rebond (le
    combat reste sec, cadrage CODIR/Juice) : fondu + légère montée sur les
    tokens de mouvement partagés — `prefers-reduced-motion` tombe seul (les
-   `--dur-*` valent 0ms). Positionnement porté par nudge.js (ancré à droite de
-   la cible sur desktop) ou par ce fichier (mode « coin » : mobile, ou desktop
-   sans ancre visible).
+   `--dur-*` valent 0ms). Positionnement porté par nudge.js : près de
+   l'ancre, jamais sur une action primaire, un champ actif ou un message.
    ============================================================ */
 .nudge-root {
   position: fixed;
@@ -37,25 +36,6 @@
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-/* Mode « coin » : mobile toujours (au-dessus de la bottom-nav), ou desktop
-   quand l'ancre n'est pas visible. Positionné par marges (jamais par
-   transform, que l'animation d'entrée réquisitionne). */
-.nudge-corner .nudge-card {
-  top: auto;
-  left: 12px;
-  right: 12px;
-  width: auto;
-  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-}
-@media (min-width: 641px) {
-  .nudge-corner .nudge-card {
-    left: auto;
-    right: 24px;
-    bottom: 24px;
-    width: min(340px, calc(100vw - 48px));
   }
 }
 

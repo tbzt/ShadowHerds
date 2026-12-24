@@ -29,6 +29,10 @@
   --bg-header: #1a0d06;
   --accent: #f0b800;
   --accent2: #ff8800;
+  /* Encres : la même teinte, lisible en TEXTE sur --bg-raised (≥ 4,5:1,
+     contrôlé par outils/da.py). --accent2 reste un fond ou un filet. */
+  --accent-ink: #f0b800;
+  --accent2-ink: #ff8800;
   /* DA lot 5 — l'accent lisible EN TEXTE, aux quatre éditions.
      Ce token existait en SR5 et SR6 seulement, calibré sur l'ancienne surface
      élevée. Le lot 4 l'ayant élargie, ses valeurs sont tombées sous AA (3,68 et
@@ -88,7 +92,7 @@
   border-right: 3px solid var(--border);
 }
 [data-edition^="anarchy"] .nav-section-label {
-  color: var(--accent2);
+  color: var(--accent2-ink);
   font-weight: 700;
 }
 [data-edition^="anarchy"] .nav-btn {
@@ -156,7 +160,7 @@
 
 /* ---- Labels de section : orange brut ---- */
 [data-edition^="anarchy"] .card-section-label {
-  color: var(--accent2);
+  color: var(--accent2-ink);
   font-weight: 700;
 }
 
@@ -181,7 +185,7 @@
 
 /* ---- Métavariante (Anarchy n'en a pas, mais cohérence) ---- */
 [data-edition^="anarchy"] .pnj-metavariant {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 
 /* ============================================================
@@ -195,7 +199,7 @@
   background: transparent;
 }
 [data-edition^="anarchy"] .pnj-rank-badge.rang-lieutenant {
-  color: var(--accent2);
+  color: var(--accent2-ink);
   border-color: color-mix(in srgb, var(--accent2) 30%, transparent);
   background: color-mix(in srgb, var(--accent2) 6%, transparent);
 }

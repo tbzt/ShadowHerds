@@ -34,7 +34,7 @@
 }
 #toast.toast-danger {
   border-color: var(--danger);
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 #toast.toast-info {
   border-color: var(--info);

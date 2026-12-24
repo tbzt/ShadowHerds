@@ -179,7 +179,7 @@ details[open] > summary.modal-section-title::before {
 }
 .em-skill-del:hover {
   border-color: var(--danger);
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .em-add-skill {
   gap: var(--sp-2);

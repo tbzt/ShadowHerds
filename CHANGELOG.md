@@ -10,6 +10,27 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.232.1] — 2026-12-24
+
+*(Les versions 1.159.1 à 1.232.0 ne sont décrites que dans l'historique git.)*
+
+### Corrigé
+
+- **Tout se lit.** La complication et l'objectif secondaire d'un run, les
+  sections de la barre latérale et les étiquettes colorées passent toutes le
+  seuil de 4,5:1 dans les quatre éditions.
+- **Une astuce ne cache plus « Tour suivant »**, ni un champ en cours de saisie,
+  ni un message.
+- **Un PNJ indemne se dit « indemne »**, un blessé porte son compte (« 3/22 »,
+  « légère 1/2 ») à côté de la jauge.
+- **Deux combattants de même nom se distinguent** : « Sans-Visage · Dan »,
+  « Ganger (2) ». Sur l'écran joueurs, les noms ne sont plus coupés.
+- Le nombre de dés s'affiche en entier ; le fil de contexte montre des noms
+  complets, ou une ellipse.
+- Dans Flux, les runs non reliés ne se chevauchent plus ; les nœuds des graphes
+  prennent la couleur de l'édition.
+- Les noms utilisent les vraies graisses d'Inter.
+
 ## [1.159.0] — 2026-09-09
 
 ### Ajouté

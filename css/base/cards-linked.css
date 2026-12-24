@@ -73,7 +73,7 @@
 }
 .vehicle-chip.destroyed {
   border-color: var(--danger);
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .vehicle-chip-state.destroyed {
   background: var(--danger);
@@ -110,7 +110,7 @@
 }
 .pnj-rank-badge.vehicle-badge.destroyed {
   border-color: var(--danger);
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .vehicle-header.destroyed {
   opacity: 0.75;
@@ -471,7 +471,7 @@
 .summon-type-btn:hover {
   border-color: var(--accent2);
   background: var(--glow);
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 
 /* Flash de localisation (badge « lié à », re-clic sur une chip) */
@@ -582,7 +582,7 @@
 .weapon-line.is-bricked .weapon-pool.weapon-bricked {
   background: transparent;
   border-color: var(--danger);
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 /* Sorts en zone Combat (CH-M7e) — lignes calquées sur les armes. */

@@ -111,7 +111,7 @@ function makeDiscs(n, accent) {
       main.setAttribute("rx", shape === "circle" || shape === "circle-double" ? HH : 12);
     }
     main.setAttribute("class", "graph-node-disc");
-    main.setAttribute("fill", "var(--surface-2, #16202b)");
+    main.setAttribute("fill", "var(--bg-raised, #16202b)");
     main.setAttribute("stroke", accent);
     els.push(main);
     if (shape === "circle-double") {
@@ -126,7 +126,7 @@ function makeDiscs(n, accent) {
     }
     return els;
   }
-  const fill = n.pcColor || "var(--surface-2, #16202b)";
+  const fill = n.pcColor || "var(--bg-raised, #16202b)";
   let main;
   if (shape === "rect") {
     main = document.createElementNS(NS, "rect");
@@ -567,7 +567,7 @@ export const GraphEngine = {
     const n = s.N.find((x) => x.id === id);
     if (!n || !n._disc) return;
     n.pcColor = color || null;
-    n._disc.setAttribute("fill", n.pcColor || "var(--surface-2, #16202b)");
+    n._disc.setAttribute("fill", n.pcColor || "var(--bg-raised, #16202b)");
   },
 
   /** A3 — pose les POCHES de faction : `list = [{id, color, memberIds}]`. Chaque

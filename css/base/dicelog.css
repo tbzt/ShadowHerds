@@ -190,7 +190,7 @@
   font-size: var(--fs-md);
 }
 .dice-log-item.crit .dice-log-icon {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .dice-log-item.glitch .dice-log-icon {
   color: var(--warning);
@@ -273,7 +273,7 @@
   color: var(--warning);
 }
 .dice-log-tag.crit {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 /* Exploit (dé d'imprévu Anarchy 1re) : verdict POSITIF → teinte d'édition
    (--accent), comme la pastille `.safe` de l'overlay. Ne concerne que les
@@ -331,7 +331,7 @@
   flex-shrink: 0;
 }
 .dice-log-item.crit .dice-log-main {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .dice-log-item.zero .dice-log-main {
   color: var(--text-dim);

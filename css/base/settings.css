@@ -136,7 +136,7 @@
   border-color: var(--danger);
 }
 .settings-section.is-danger h3 {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .settings-prose h2 {
   font-family: var(--font-display);

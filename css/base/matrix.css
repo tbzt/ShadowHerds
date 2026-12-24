@@ -93,7 +93,7 @@
 .server-badge {
   font-family: var(--font-mono);
   font-size: var(--fs-2xs);
-  color: var(--accent);
+  color: var(--accent-ink);
   border: 1px solid var(--accent);
   border-radius: var(--radius-sm);
   padding: 1px 6px;
@@ -106,7 +106,7 @@
 .server-profile {
   font-family: var(--font-mono);
   font-size: var(--fs-2xs);
-  color: var(--accent2);
+  color: var(--accent2-ink);
   letter-spacing: 0.05em;
   margin-bottom: 6px;
 }
@@ -201,7 +201,7 @@
   cursor: help;
 }
 .ic-chip.watch {
-  color: var(--accent2);
+  color: var(--accent2-ink);
   border-color: var(--accent2);
 }
 .server-notes {
@@ -225,7 +225,7 @@
   border-top: 1px solid var(--border);
 }
 .btn-icon.danger {
-  color: var(--danger);
+  color: var(--danger-ink);
   border-color: var(--danger);
   margin-left: auto;
 }
@@ -270,7 +270,7 @@
 }
 .btn-secondary.alert-on {
   border-color: var(--danger);
-  color: var(--danger);
+  color: var(--danger-ink);
   animation: pulseAlert 1.6s ease-in-out infinite;
 }
 @keyframes pulseAlert {
@@ -319,11 +319,11 @@
   border-color: var(--accent);
 }
 .ic-status.watch {
-  color: var(--accent2);
+  color: var(--accent2-ink);
   border-color: var(--accent2);
 }
 .ic-status.down {
-  color: var(--danger);
+  color: var(--danger-ink);
   border-color: var(--danger);
   text-decoration: line-through;
 }
@@ -355,13 +355,13 @@
   color: var(--text);
 }
 .ss-value.warm {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .ss-value.hot {
   color: var(--accent);
 }
 .ss-value.conv {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .ss-gauge {
   height: 9px;
@@ -623,5 +623,5 @@
   padding: 0 var(--sp-1);
   border: 1px solid color-mix(in srgb, var(--accent2) 45%, var(--border));
   border-radius: var(--radius-pill);
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }

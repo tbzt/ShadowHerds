@@ -72,6 +72,10 @@ export const SpectatorView = {
       return;
     }
     const rows = Encounter._rows();
+    this._names = Utils.distinctNames(
+      rows.map((r) => ({ id: r.pnjId, name: (r.pnj && r.pnj.name) || r.name || "?" })),
+      { compact: false },
+    );
     const passLabel = state.pass > 1 ? ` · Passe ${state.pass}` : "";
     const header = `<div class="spectator-header">Round ${state.round}${passLabel}</div>`;
     const activeId = this._activeId(rows, state);
@@ -97,7 +101,7 @@ export const SpectatorView = {
     const mode = Chase.mode(ed, ch.mode) || { label: "Poursuite", counter: "Round" };
     const nom = (id) => {
       const r = rows.find((x) => x.pnjId === id);
-      return Utils.escHtml((r && r.pnj && r.pnj.name) || "?");
+      return Utils.escHtml((this._names && this._names.get(id)) || (r && r.pnj && r.pnj.name) || "?");
     };
     const cible = ch.targetId
       ? `<div class="spectator-chase-anchor"><span>${Utils.escHtml(mode.anchorLabel || "Cible")}</span> ${nom(ch.targetId)}</div>`
@@ -165,7 +169,7 @@ export const SpectatorView = {
   },
 
   _row(r, isActive) {
-    const name = Utils.escHtml(r.pnj?.name || r.name || "?");
+    const name = Utils.escHtml((this._names && this._names.get(r.pnjId)) || r.pnj?.name || r.name || "?");
     // Cases dessinées selon la FORME du descripteur (échelle vs seuils) :
     // en Anarchy 2 les paliers de gravité restent lisibles au lieu d'un total
     // aplati. Lecture seule (projection) — CardRenderer.gaugeBoxes n'émet

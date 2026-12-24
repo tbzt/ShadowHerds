@@ -35,6 +35,10 @@
   --aro: #38c0c0; /* chrome AR décalé vers le teal : l'accent A1 est déjà bleu (#3a8fd0) */
   --accent: #3a8fd0;
   --accent2: #c89a2e;
+  /* Encres : la même teinte, lisible en TEXTE sur --bg-raised (≥ 4,5:1,
+     contrôlé par outils/da.py). --accent2 reste un fond ou un filet. */
+  --accent-ink: #529cd6;
+  --accent2-ink: #c89a2e;
   /* DA lot 5 — l'accent lisible EN TEXTE, aux quatre éditions.
      Ce token existait en SR5 et SR6 seulement, calibré sur l'ancienne surface
      élevée. Le lot 4 l'ayant élargie, ses valeurs sont tombées sous AA (3,68 et
@@ -95,7 +99,7 @@
   border-right: 1px solid var(--border);
 }
 [data-edition="anarchy1"] .nav-section-label {
-  color: var(--accent2);
+  color: var(--accent2-ink);
   font-family: var(--font-display);
 }
 [data-edition="anarchy1"] .nav-btn.active {
@@ -160,7 +164,7 @@
 
 /* ---- Labels de section : or ---- */
 [data-edition="anarchy1"] .card-section-label {
-  color: var(--accent2);
+  color: var(--accent2-ink);
   font-family: var(--font-display);
   font-weight: 400;
 }
@@ -242,5 +246,5 @@
 
 /* ---- Métavariante (non utilisée en V1, cohérence de secours) ---- */
 [data-edition="anarchy1"] .pnj-metavariant {
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }

@@ -685,7 +685,7 @@
   background: color-mix(in srgb, var(--accent) 6%, transparent);
 }
 .attr-cell.attr-special .attr-label {
-  color: var(--accent);
+  color: color-mix(in srgb, var(--accent-ink) 75%, var(--text)); /* cellule teintée */
 }
 .attr-label {
   font-family: var(--font-mono);
@@ -704,13 +704,16 @@
   display: block;
   line-height: 1.2;
 }
+.attr-cell.attr-special .attr-value {
+  color: color-mix(in srgb, var(--label-tint) 75%, var(--text)); /* cellule teintée */
+}
 /* La valeur du cybermembre qui agit, à côté de celle du corps : c'est elle
    qu'on lance (le title de la cellule le dit). */
 .attr-value .limb-value {
   display: block;
   font-size: var(--fs-2xs);
   line-height: 1.1;
-  color: var(--accent2);
+  color: var(--accent2-ink);
   white-space: nowrap;
 }
 .attr-cell.has-limb {
@@ -961,7 +964,7 @@
    généralisée ici en primitive composable : `class="tag status is-danger"`. */
 .status.is-danger {
   border-color: var(--danger);
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .status.is-warning {
   border-color: var(--warning);
@@ -973,7 +976,7 @@
 }
 .status.is-accent {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 /* état neutre « posé » (cf. .status-tag.is-on) : liseré discret, pas de
    couleur sémantique — juste détaché des tags inertes voisins. */
@@ -1263,7 +1266,7 @@
     opacity var(--dur-base);
 }
 .journal-del:hover {
-  color: var(--danger);
+  color: var(--danger-ink);
   opacity: 1;
 }
 .journal-input-row {
@@ -1319,7 +1322,7 @@
   color: var(--success);
 }
 .progression-delta.neg {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .progression-reason-txt {
   flex: 1 1 auto;
@@ -1456,7 +1459,7 @@
 }
 .card-action-btn.danger:hover {
   border-color: var(--danger);
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 .card-saved-label {
   font-family: var(--font-mono);
@@ -1734,10 +1737,20 @@
 }
 .roster-row-life {
   flex: 0 0 60px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  text-align: right;
+}
+.roster-row-life .encounter-life {
+  flex: none;
+}
+.roster-row-life.is-intact .encounter-life {
+  display: none;
 }
 @media (max-width: 640px) {
   .roster-row-arch,
-  .roster-row-life {
+  .roster-row-life.is-intact {
     display: none;
   }
 }

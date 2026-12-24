@@ -421,7 +421,16 @@
      juste les cibles tactiles des chips. */
   .tb-crumb {
     max-width: 22ch;
-    padding: 5px var(--sp-2);
+    padding: 5px var(--sp-1);
+    gap: var(--sp-1);
+  }
+  /* Le nom du run prime sur ceux de ses parents : réduits à leur icône et à
+     quelques lettres, ils restent touchables et nommés par leur `title`. */
+  .tb-crumb:not(.is-here):not(.is-live) {
+    min-width: 5ch;
+  }
+  .topbar-locator .ctx-trigger-label {
+    display: none;
   }
   /* Sélecteur de contexte (R3-C) : feuille basse pleine largeur sur mobile. */
   .ctx-selector {

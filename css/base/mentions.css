@@ -33,7 +33,7 @@
 }
 .tag-chip {
   background: color-mix(in srgb, var(--accent2) 15%, transparent);
-  color: var(--accent2);
+  color: var(--accent2-ink);
 }
 .tag-chip:hover {
   background: color-mix(in srgb, var(--accent2) 28%, transparent);
