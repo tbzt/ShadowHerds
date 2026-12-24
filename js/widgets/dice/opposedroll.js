@@ -55,10 +55,9 @@ export const OpposedRoll = {
     });
   },
 
-  init() {
-    const btn = document.getElementById("opposed-roll-open-btn");
-    if (btn) btn.addEventListener("click", () => this.open());
-  },
+  /** Ouverture : délégation `data-action="open-opposed"` (app.js) — deux
+      boutons, barre du haut et feuille des dés au téléphone. */
+  init() {},
 
   open() {
     this._ensure();

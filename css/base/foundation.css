@@ -1052,7 +1052,7 @@ select optgroup {
   flex-shrink: 0;
 }
 
-/* Zone actions MJ (droite) : combat, journal, menace, raccourcis. */
+/* Zone outils MJ (droite) : Notes, Rechercher, menace (Anarchy 1), aide. */
 .topbar-actions {
   flex-wrap: nowrap;
   flex-shrink: 0;
@@ -1120,6 +1120,15 @@ select optgroup {
   font-size: var(--fs-sm);
   padding: 3px var(--sp-1);
   border-radius: var(--radius-sm);
+  /* Les flèches natives du champ mangeaient le chiffre (38px de large : on
+     lisait « ( » au lieu de « 6 »). Le − / ＋ voisin fait déjà ce geste. */
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.dice-count-input::-webkit-outer-spin-button,
+.dice-count-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 .dice-roll-btn {
   flex-wrap: nowrap;

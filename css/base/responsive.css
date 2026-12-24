@@ -48,26 +48,41 @@
   #content {
     padding: 1.25rem var(--sp-4);
   }
+  /* Résumé de scène : dans un rail de 68px il tronquait le nom en « PNJ N »
+     et poussait Paramètres hors de l'écran (audit 2026-11). Le bouton
+     « Scène » du rail porte déjà la pastille « en cours » : il suffit. */
+  #sidebar-encounter {
+    display: none;
+  }
 
-  /* ---- Topbar : même repli qu'en mobile (@media 640px ci-dessous), sans le
-     volet masquage. En dessous de 640px, dice-roller et le bouton journal
-     sont masqués car remplacés par le FAB dés (#dice-fab) — mais le FAB ne
-     s'active que dans ce bloc-là. En tablette il n'existe pas de remplaçant,
-     donc on garde tous les contrôles visibles et on se contente de les
-     laisser passer à la ligne : mesuré, ça suffit à supprimer le débordement
-     horizontal de #topbar sans rien retirer. */
+  /* ---- Topbar : une rangée (1.232.0). Jusque-là `.topbar-actions` était
+     forcée à la ligne (`flex-basis: 100%`) : 94px de haut à 1024px pour huit
+     icônes, alors que la place ne manquait pas. Les outils regroupés tiennent
+     sur une rangée ; `flex-wrap` reste un filet si une largeur venait à
+     manquer, `overflow-x: hidden` empêche le document de s'élargir. */
   #topbar {
     height: auto;
     flex-wrap: wrap;
-    row-gap: var(--sp-2);
-    padding-top: var(--sp-2);
-    padding-bottom: var(--sp-2);
+    gap: var(--sp-2);
     overflow-x: hidden;
   }
-  .topbar-actions {
-    flex-basis: 100%;
-    flex-wrap: wrap;
-    justify-content: flex-start;
+  /* Mesuré à 1024px : il manquait ~30px pour une rangée. L'interlettrage du
+     logo (0.2em, décor) cède le premier, comme au téléphone. */
+  .topbar-logo {
+    letter-spacing: 0.1em;
+  }
+}
+
+/* Tablette étroite : la rangée unique ne tient plus (marque + lanceur
+   dépassent 736px utiles à 768px). Deux rangées, mais dans le bon ordre —
+   marque et outils en haut, le lanceur entier dessous — au lieu de trois
+   (marque / lanceur / outils) en laissant le retour à la ligne décider. */
+@media (min-width: 641px) and (max-width: 899px) {
+  #dice-roller {
+    order: 1;
+  }
+  .topbar-divider {
+    display: none;
   }
 }
 
@@ -344,46 +359,63 @@
     transform: scale(0.92);
   }
 
-  /* ---- Topbar allégée, repliée sur 2 lignes ----
-     Les dés passent par le FAB, le journal par le bouton de la feuille des
-     dés ; on retire le groupe dés, le séparateur et les actions secondaires.
-     La marque tient la 1re ligne, les actions (dont la réserve de menace en
-     Anarchy) passent sur une 2e ligne pleine largeur. Sans ce repli, la
-     réserve de menace fait déborder la topbar horizontalement ; sur Android
-     Chrome le viewport s'élargit alors au-delà de 640 px, ce qui désactive
-     ce bloc @media et masque la barre du bas. `overflow-x: hidden` est un
-     filet : même en cas de débordement résiduel, le document ne s'élargit
-     plus et la barre du bas reste garantie. */
+  /* ---- Topbar : une rangée (1.232.0) ----
+     Les dés, le jet opposé et le journal passent par le FAB et sa feuille ;
+     l'aide par la feuille « Plus » ; la scène par la barre du bas. Restent la
+     marque, l'édition, Notes et Rechercher. Avant : deux rangées, 114px.
+     `overflow-x: hidden` reste un filet : un débordement sur Android Chrome
+     élargit le viewport au-delà de 640px, ce qui désactive ce bloc @media et
+     masque la barre du bas. */
   #topbar {
     height: auto;
-    flex-wrap: wrap;
-    row-gap: var(--sp-2);
-    padding-top: var(--sp-2);
-    padding-bottom: var(--sp-2);
+    flex-wrap: wrap; /* une rangée partout où elle tient : seule la réserve
+                        de Menace d'Anarchy 1 (134px) renvoie les outils à
+                        une 2ᵉ rangée, comme avant — sans branche d'édition */
+    row-gap: var(--sp-1);
+    padding-top: var(--sp-1);
+    padding-bottom: var(--sp-1);
     overflow-x: hidden;
   }
   #dice-roller,
   .topbar-divider,
-  #dice-log-btn,
-  .topbar-spacer,
-  .topbar-action-quiet {
+  .topbar-action[data-action="toggle-shortcuts"] {
     display: none;
   }
-  /* VIS-5 — découplage légende / raccourcis : le `?` porte `topbar-action-quiet`
-     comme Sauvegarder/Charger, mais eux se replient sur Paramètres et lui non.
-     On le ré-affiche seul (l'entrée vers la légende des symboles VD/SD/PA, utile
-     au doigt), puis on masque la seule section sans objet en tactile : les
-     raccourcis clavier. */
-  .topbar-action-quiet[data-action="toggle-shortcuts"] {
-    display: flex;
-  }
+  /* VIS-5 : l'aide reste ouverte au doigt (feuille « Plus ») pour la légende
+     des symboles VD/SD/PA ; seule la section sans objet en tactile disparaît. */
   .help-kbd-section {
     display: none;
   }
   .topbar-actions {
-    flex-basis: 100%;
-    flex-wrap: wrap;
-    justify-content: flex-start;
+    gap: var(--sp-1);
+    margin-left: auto;
+  }
+  /* Mesuré à 375px : avec leurs mots, Notes et Rechercher portaient la rangée
+     à 494px. Au téléphone ils redeviennent des icônes — deux, pas huit, et le
+     mot reste leur nom accessible (masqué à l'œil, pas au lecteur d'écran).
+     Le logo resserre son interlettrage pour la même raison. */
+  #topbar,
+  .topbar-brand {
+    gap: var(--sp-2);
+  }
+  .topbar-spacer {
+    display: none;
+  }
+  .topbar-logo {
+    letter-spacing: 0.1em;
+  }
+  .topbar-tool {
+    min-width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .topbar-tool-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
   /* Fil d'Ariane (R3-B) : rangée fine autonome, déjà pleine largeur ; on élargit
      juste les cibles tactiles des chips. */
@@ -412,10 +444,6 @@
   }
   .topbar-edition-badge {
     min-height: 34px;
-  }
-  .topbar-action-combat {
-    width: 38px;
-    height: 38px;
   }
 
   /* ---- Journal des jets en feuille basse ---- */
@@ -710,6 +738,10 @@
   .topbar-action {
     width: 44px;
     height: 44px;
+  }
+  .topbar-tool {
+    min-height: 44px;
+    font-size: var(--fs-sm);
   }
   /* Badge d'édition : 19px de haut au repos → cible tactile pleine (WCAG
      2.5.8 / 2.5.5, cf. audit I1). */

@@ -1,7 +1,6 @@
 /* ============================================================
-   TOPBAR — boutons-icônes d'action + réserve de menace
-   Base = secondaire neutre ; le combat est mis en avant, les raccourcis
-   restent discrets (-quiet). #threat-reserve est propre à Anarchy 1re
+   TOPBAR — outils nommés, aide « ? » + réserve de menace
+   Base = secondaire neutre. #threat-reserve est propre à Anarchy 1re
    (AUD-8 : Anarchy 2.0 n'a pas de réserve de menace par défaut).
    ============================================================ */
 .topbar-action {
@@ -9,7 +8,7 @@
   width: 28px;
   height: 28px;
   background: transparent;
-  border: 1px solid var(--border);
+  border: 1px solid transparent; /* seul « ? » la porte encore : discret au repos */
   color: var(--text-dim);
   border-radius: var(--radius-sm);
   display: flex;
@@ -25,27 +24,31 @@
   border-color: var(--accent);
   color: var(--accent);
 }
-/* Combat : outil MJ majeur → liseré accent au repos pour ressortir de la
-   grappe d'icônes ; état actif plein quand une scène est en cours. */
-.topbar-action-combat {
-  border-color: var(--accent);
+/* Outil nommé (1.232.0) : icône + mot. La barre portait huit icônes sans
+   nom ; un outil de table se lit, il ne se devine pas au survol. Même
+   retenue que les verbes du suivi (`.encounter-verb`) : voix du corps, pas
+   de cadre au repos, l'accent au survol. */
+.topbar-tool {
+  position: relative; /* ancre de la pastille du journal (.dice-log-badge) */
+  flex-wrap: nowrap;
+  gap: var(--sp-1);
+  min-height: 28px;
+  padding: 0 var(--sp-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    border-color var(--dur-base),
+    color var(--dur-base);
+}
+.topbar-tool:hover {
+  border-color: var(--border);
   color: var(--accent);
-}
-.topbar-action-combat:hover {
-  background: var(--glow);
-}
-.topbar-action-combat.is-active {
-  background: var(--accent);
-  color: var(--bg);
-  border-color: var(--accent);
-}
-/* Raccourcis : aide secondaire, volontairement discrète. */
-.topbar-action-quiet {
-  border-color: transparent;
-  opacity: 0.75;
-}
-.topbar-action-quiet:hover {
-  opacity: 1;
 }
 
 /* Réserve de menace (Anarchy 1re, sran_01 p.154) : badge topbar masqué par

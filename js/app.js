@@ -20,7 +20,7 @@ export const App = {
       Storage (qui versionne les données) : celui-ci versionne la RELEASE.
       Lisible en console pour le support ; future base de la révision « Quoi
       de neuf » (chantier V9). Voir CONTRIBUTING.md § Versionner les schémas. */
-  VERSION: "1.231.2",
+  VERSION: "1.232.0",
 
   edition: "none",
   editionModule: null,
@@ -898,7 +898,14 @@ document.addEventListener("DOMContentLoaded", () => {
         Encounter.nextTurn();
         break;
       case "toggle-shortcuts":
+        App.closeMore(); // ouvert aussi depuis la feuille « Plus » au téléphone
         App.toggleCheatsheet();
+        break;
+      case "open-opposed":
+        // Barre du haut (≥641) et feuille des dés (téléphone) : une action,
+        // deux portes. La feuille se referme comme pour le journal.
+        DicePanel.close();
+        OpposedRoll.open();
         break;
       case "open-palette":
         Palette.open();

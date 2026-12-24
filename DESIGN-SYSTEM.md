@@ -1431,6 +1431,29 @@ Rien à refondre. Ce qui est en place est juste et mérite d'être protégé :
 entrées ne change pas d'une session à l'autre, ni d'une édition à l'autre.
 Ajouter une entrée en fin de section, jamais au milieu.
 
+**Règle — la barre du haut range un outil avec le geste qu'il sert, et le
+nomme** *(2026-11-25, 1.232.0)*. Elle portait huit icônes muettes : Scène,
+Journal, Bloc-notes, Jet opposé, Recherche, Exporter, Importer, Aide. Deux
+doublaient une entrée existante (Scène dans la navigation, sauvegardes dans
+Paramètres). Deux étaient des jets, rangés loin des dés. Aujourd'hui, le
+lanceur porte ses deux outils (`Opposé`, `Journal`) ; à droite, `Notes` et
+`Rechercher` portent leur mot (`.topbar-tool`) ; seul « ? » garde l'icône
+seule. Avant d'ajouter une icône à cette barre : existe-t-elle déjà
+ailleurs ? À quel groupe appartient-elle ? Quel est son mot ?
+
+**Mesures qui fixent la forme** (rangées de la barre) :
+
+| Largeur | Avant | Après |
+|---|---|---|
+| 375px | 2 rangées, 114px | 1 rangée, 54px (2 en Anarchy 1 : réserve de Menace) |
+| 768px | 2 rangées | 2 rangées : marque et outils en haut, lanceur dessous |
+| 1024px | 2 rangées, 94px | 1 rangée, 42px (2 en Anarchy 1) |
+| 1440px | 1 rangée | 1 rangée |
+
+Au téléphone, `Notes` et `Rechercher` redeviennent des icônes : avec leurs
+mots, la rangée faisait 494px pour 375. Leur mot reste leur nom accessible.
+Le jet opposé passe par la feuille des dés, l'aide par « Plus ».
+
 ---
 
 ### 6.10 La piste (rail gradué)

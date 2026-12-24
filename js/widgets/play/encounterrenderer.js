@@ -3546,14 +3546,17 @@ export const EncounterRenderer = {
     const visible = rows.some((r) => r.pnj) || hasMatrix || hasChase;
     box.hidden = !visible;
     // Perche « Reprendre » : allumée partout où la scène peut se
-    // rouvrir en un geste — topbar (desktop+mobile), sidebar, bottom-nav
-    // mobile. Un même badge pulsé (`.tb-crumb-live`, déjà établi) posé
-    // dans les 3 boutons `data-action="encounter-open"` correspondants.
-    const combatBtn = document.getElementById("topbar-combat-btn");
-    if (combatBtn) combatBtn.classList.toggle("is-active", visible);
+    // rouvrir en un geste — navigation latérale et barre du bas. Un même
+    // badge pulsé (`.tb-crumb-live`, déjà établi) posé dans les boutons
+    // `data-action="encounter-open"` correspondants. (Le bouton Scène de la
+    // barre du haut, qui doublait la navigation, est retiré en 1.232.0.)
     this._toggleLiveBadge("nav-combat-btn", visible);
     this._toggleLiveBadge("bnav-combat-btn", visible);
     if (!visible) return;
+
+    // Registre social : pas de tour à passer (1.231.0 l'avait oublié ici).
+    const nextBtn = document.getElementById("sidebar-next-turn");
+    if (nextBtn) nextBtn.hidden = this._isSocial();
 
     const roundEl = document.getElementById("sidebar-encounter-round");
     // En poursuite, c'est le compteur de la PISTE qui fait autorité (Round,
