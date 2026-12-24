@@ -1381,13 +1381,18 @@
   .encounter-head-sheet {
     display: block;
   }
+  /* La CI n'a pas de bandeau : ses gestes s'alignent au-dessus de sa carte. */
+  .encounter-active-card > .encounter-head-acts {
+    justify-content: flex-end;
+    padding: var(--sp-2) var(--sp-2) 0;
+  }
 }
 .encounter-token {
   align-items: center;
   justify-content: center;
   gap: var(--sp-1);
   min-width: 0;
-  padding: 0.3rem 0.4rem;
+  padding: 0.3rem 0.1rem;
   /* DA lot 5 — le jeton prend la masse comme la ligne, mais GARDE son filet :
      c'est une puce cliquable, et le paragraphe 6.5 fait de la bordure son
      affordance — « si c'est cliquable, ça se voit sans survol », et le survol
