@@ -293,7 +293,8 @@ def mesure_couche2():
         for dp, _, fs in os.walk(os.path.join(RACINE, "js"))
         for f in fs if f.endswith(".js"))
     for nom, motif_css, motif_bal in [
-        (".surface (§ 5.1)", r"\.surface\b", r'class="[^"]*\bsurface\b'),
+        (".marge (§ 5.1)", r"\.marge\b", r'class="marge\b'),
+        (".cote (§ 5.1)", r"\.cote\b", r'class="cote\b'),
         (".panel-toolbar (§ 6.2)", r"\.panel-toolbar\b", r"panel-toolbar"),
         (".btn-quiet (§ 6.4)", r"\.btn-quiet\b", r"btn-quiet"),
         ("état d'erreur (§ 6.7)", r"error-state", r"error-state"),
@@ -301,6 +302,8 @@ def mesure_couche2():
     ]:
         c = len(re.findall(motif_css, css_tout))
         b = len(re.findall(motif_bal, balisage))
+        if nom.startswith("--"):  # un token se consomme en CSS, jamais en balisage
+            b = c
         etat = "absent" if c == 0 else ("défini, jamais posé" if b == 0 else "en service")
         print(f"   {nom:26} css:{c:3}  balisage:{b:3}   {etat}")
     print()

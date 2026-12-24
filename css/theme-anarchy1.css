@@ -240,3 +240,10 @@
 [data-edition="anarchy1"] .pnj-metavariant {
   color: var(--accent2-ink);
 }
+
+/* ---- Cote : entre deux tirets (peints dans le padding, la géométrie ne bouge pas) ---- */
+[data-edition="anarchy1"] .cote {
+  background:
+    linear-gradient(var(--accent2-ink) 0 0) left center / 5px 1px no-repeat,
+    linear-gradient(var(--accent2-ink) 0 0) right center / 5px 1px no-repeat;
+}

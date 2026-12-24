@@ -828,6 +828,11 @@ export const TourSteps = {
       title: "Les dégâts se posent depuis n'importe quelle ligne",
       body: "Le ✸ Dégâts ne vivait que dans la console Réagir, donc seulement quand un PJ agissait : une grenade au tour d'un PNJ, un incendie, un tir ami n'avaient aucun geste. Chaque ligne de l'effectif porte maintenant ✸ Dégâts — au menu ⋯ d'une ligne en attente, dans la barre d'actions du combattant actif, sur la ligne narrative d'Anarchy — avec les mêmes puces que Réagir. La jauge de vie passe à 6 px et montre ses crans : elle dit combien il reste, pas seulement « à peu près ». Et lancer l'initiative nomme les PJ dont il attend le score, le premier champ reçoit le focus.",
     },
+    {
+      id: "wn-cote-marge", anchor: "nav-play", tours: ["whatsnew"], since: "1.234.0", fallback: "center",
+      title: "Chaque run et chaque scène a sa cote",
+      body: "« R2 · S1 » : deuxième run de la campagne, première scène. La cote se lit dans la marge, à gauche de Jouer et en tête de la scène, avec l'état, le round et la passe.",
+    },
   ],
 };
 

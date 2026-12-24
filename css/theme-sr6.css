@@ -201,7 +201,7 @@
   border-color: var(--accent);
 }
 
-/* ---- Boutons : nets, légère majuscule ---- */
+/* ---- Boutons : nets ---- */
 [data-edition="sr6"] .btn-primary,
 [data-edition="sr6"] .btn-secondary {
   border-radius: 3px;
@@ -276,4 +276,11 @@
 /* ---- Sidebar : survol magenta ---- */
 [data-edition="sr6"] .nav-btn:hover {
   background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+/* ---- Cote : étiquette à coin coupé, soulignée ---- */
+[data-edition="sr6"] .cote {
+  background: var(--bg-raised);
+  border-bottom: 2px solid var(--accent2-ink);
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
 }

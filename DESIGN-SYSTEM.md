@@ -22,6 +22,12 @@ est que l'ANCÊTRE déborde, pas l'élément fautif — et la mesure à 375px. L
 gagne son corollaire : un contrôle absent du bloc « CIBLES TACTILES » n'a pas
 été jugé trop petit, il n'a jamais été jugé.*
 
+*Version **2.2** — 24 décembre 2026 : lot 4 de l'audit design (1.234.0), maquettes
+validées. Le sujet de la page passe à 32 px, **la casse cesse d'être une signature
+d'édition**, le plancher monte à 12 px, l'accent quitte les titres et les libellés.
+Deux primitives neuves, la **marge** et la **cote** (§ 5). `.surface` et les classes
+`.t-*`, décrites mais jamais posées, sont retirées.*
+
 *Version **2** — 27 juillet 2026. **Re-audit intégral contre le code.** Trois
 lots vérifiés sur trois s'étant révélés bâtis sur une prémisse fausse ou
 périmée, tout le § 1 a été recompté et chaque lot du § 8 confronté au code
@@ -255,7 +261,7 @@ Niveau 3 — HABILLAGE D'ÉDITION      css/theme-*.css
 Niveau 2 — COMPOSANTS               carte, panneau, overlay, action,
            les objets nommés        marqueur, champ, état
                     ▲  composés de primitives
-Niveau 1 — PRIMITIVES               surface, pile, grappe, rail
+Niveau 1 — PRIMITIVES               rang, marge, cote, pile, grappe
            les briques sans nom métier
                     ▲  ne lisent que des tokens
 Niveau 0 — TOKENS                   css/base/foundation.css
@@ -263,7 +269,7 @@ Niveau 0 — TOKENS                   css/base/foundation.css
 ```
 
 **Loi — l'édition habille, elle ne restructure jamais.**
-Un `theme-*.css` peut redéfinir : couleur, famille et casse typographique,
+Un `theme-*.css` peut redéfinir : couleur, famille typographique,
 rayon, `clip-path`, grain, `--drag-tilt`.
 Il ne peut **jamais** toucher : `padding`, `margin`, `gap`, `display`,
 `grid-template`, ordre du DOM, taille de cible.
@@ -292,7 +298,7 @@ et `graph.css` en porte 131 à lui seul.
 | `--bg-mid` | encart discret dans le chrome |
 | `--bg-raised` | **surface d'un objet manipulable** |
 | `--bg-header` | en-tête teinté |
-| `--accent` / `--accent2` | identité d'édition — interactif et actif |
+| `--accent` / `--accent2` | identité d'édition — interactif et actif. Au repos, seulement les cas nommés dans `ACCENT_ADMIS` (`outils/da.py`, bloquant) |
 | `--accent-ink` / `--accent2-ink` | les mêmes teintes, **en texte** (≥ 4,5:1 sur `--bg-raised`, bloquant dans `outils/da.py`). `--accent2` n'est jamais une encre |
 | `--danger-ink` | le rouge d'alerte, en texte |
 | `--text-dim-tinted` | encre secondaire sur fond teinté : le conteneur écrit `--text-dim: var(--text-dim-tinted)` |
@@ -338,31 +344,24 @@ sur une dalle mal calibrée.
 
 ### 4.2 Typographie
 
-L'échelle est bonne. Ce qui manque, ce sont les **rôles** — c'est là que
-naissent les 80 tailles ad hoc, parce qu'aucune n'est nommée.
-
-**On ajoute une couche de rôles.** Six, pas un de plus :
+L'échelle dit la taille, les **rôles** disent l'emploi. Sept, pas un de plus :
 
 | Rôle | Composition | Emploi |
 |---|---|---|
-| **Étiquette** | `--fs-2xs` · mono · MAJ · `ls .15em` · `--text-dim` | label de section, eyebrow, en-tête de zone |
+| **Étiquette** | `--fs-xs` · mono · `--text-dim` | label de section, eyebrow, en-tête de zone |
 | **Méta** | `--fs-xs` · corps · `--text-dim` | pastilles, tags, notes, horodatage |
 | **Corps secondaire** | `--fs-sm` · corps | descriptions, aide, contenu dense |
 | **Corps** | `--fs-base` · corps · `line-height 1.5` | texte par défaut |
 | **Titre d'objet** | `--fs-lg` · display · 600 (ou **700** en variante accent — voir note D11) | nom de carte, valeur chiffrée |
-| **Titre de panneau** | `--fs-xl` · display · 700 · `--title-transform` · `--title-spacing` | titre d'écran, titre de modale |
+| **Titre de contenant** | `--fs-md` · display · 700 | titre de modale : il nomme, il n'est pas le sujet |
+| **Sujet de la page** | `--fs-2xl` (32 px ; 28 px au téléphone) · display · 600 | un par écran, le plus grand texte affiché |
 
-```css
-/* ✅ posées dans foundation.css (lot 1) — identiques propriété pour propriété */
-.t-label   { font: 400 var(--fs-2xs)/1.2 var(--font-mono);
-             letter-spacing: .15em; text-transform: uppercase; color: var(--text-dim); }
-.t-meta    { font: 400 var(--fs-xs)/1.35 var(--font-body); color: var(--text-dim); }
-.t-body-sm { font: 400 var(--fs-sm)/1.5 var(--font-body); }
-.t-body    { font: 400 var(--fs-base)/1.5 var(--font-body); }
-.t-title   { font: 600 var(--fs-lg)/1.25 var(--font-display); }
-.t-panel   { font: 700 var(--fs-xl)/1.2 var(--font-display);
-             letter-spacing: var(--title-spacing); text-transform: var(--title-transform); }
-```
+**Loi — bas de casse partout, sans espacement de lettres.** Deux exceptions, listées
+dans `outils/da.py` : le nom de l'app dans la barre et sur l'écran d'accueil. Un mot
+en capitales perd sa silhouette, et c'est la silhouette qu'on reconnaît de biais.
+
+**Loi — les planchers.** Une étiquette tient à 12 px (`--fs-xs`, le plus petit pas) ;
+un texte qu'on **lit**, une phrase, commence à 13 px (`--fs-sm`).
 
 **Loi.** Aucun `font-size` littéral. Si aucun pas de l'échelle ne convient,
 c'est le **design** qui est à revoir, pas l'échelle. (Les `clamp()` des titres
@@ -409,15 +408,8 @@ Scindé en deux par les propriétés restantes, pas par le chiffre seul :
   « Titre d'objet » ajoutée à la table ci-dessus : le 600 documenté reste le
   défaut (noms de carte, labels statiques), le 700 marque une **valeur mise
   en avant** (résultat de jet, valeur de curseur).
-- **Groupe « titre »** (`.modal-title`, `.empty-state-title` — majuscules +
-  `letter-spacing: 0.1em`) → **`--fs-xl`**. Ces deux sites portaient déjà
-  MOT POUR MOT les autres propriétés de `.t-panel` (700, display, transform,
-  spacing) — seule la taille manquait à l'appel. Delta réel +36 %
-  (17,6→24px), le plus grand delta assumé par D11 à ce jour, sur le
-  composant le plus vu du produit (l'en-tête de TOUTE modale). Accepté :
-  aucune contrainte de hauteur fixe ne le bloque (`.modal-header` est en
-  flex, pas en hauteur figée), et le rôle « Titre de panneau » couvre
-  maintenant explicitement « titre de modale » en plus de « titre d'écran ».
+- **Groupe « titre »** (`.modal-title`, `.empty-state-title`) → **`--fs-md`** : un
+  titre de modale nomme un contenant (table ci-dessus).
 `.play-front-coach-i` (aussi à `1.1rem`) exclu de la grappe : c'est un
 glyphe d'icône (`ⓘ`, `aria-hidden`), sans `font-family`/`font-weight` —
 famille différente, reste hors périmètre pour l'instant.
@@ -509,7 +501,7 @@ et final.
 
 | État | Traitement |
 |---|---|
-| Objet au repos | pas d'ombre. Il se détache par sa **valeur** (`--bg-raised` plus clair que `--bg`) + le liseré `--edge-hi` |
+| Objet au repos | pas d'ombre (exception validée ci-dessous). Il se détache par sa **valeur** (`--bg-raised` plus clair que `--bg`) + le liseré `--edge-hi` |
 | Objet survolé | **`--elev-2`** (voir la note ci-dessous — corrigé sur mesure le 2026-07-30) |
 | Objet saisi (drag) | `--elev-2` + `--drag-tilt` / `--drag-lift` de l'édition |
 | Overlay | `--elev-2`, en permanence |
@@ -522,6 +514,13 @@ et final.
 > regard, et la nuance `--elev-1` ne se voyait pas sur fond sombre à travers un
 > `drop-shadow`. `--elev-1` reste disponible pour un survol discret (ligne dense,
 > item de liste) ; il n'est simplement pas le défaut des cartes.
+
+> **Validé le 24 décembre 2026, à poser aux lots 5 à 7 — pas encore dans le code.**
+> Une ombre franche, sans flou, décalée, **une seule par écran**, sous ce qui est
+> vivant (scène en cours, combattant actif, moniteur de la fiche) ; zéro là où rien ne
+> vit. La ligne de liste quitte le niveau 2 : un filet la sépare, `--bg-raised` revient
+> à l'objet en main. Le caviardage : lisible côté MJ, avec une marque en tête ; côté
+> joueurs, une barre de longueur fixe, et le texte n'est pas transmis.
 
 *Pourquoi le repos est plat* : sur fond sombre, une ombre noire ne détache
 rien — elle salit. Le figure/fond se fait par la **luminance**. Votre
@@ -748,21 +747,30 @@ portable d'un panneau à l'autre.
 
 ## 5. Les primitives
 
-Trois briques, aucun sens métier. Elles absorbent 80 % du CSS répétitif.
+Aucun sens métier.
 
-### 5.1 Surface
+### 5.1 La marge et la cote
 
-```css
-.surface {
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: inset 0 1px 0 var(--edge-hi);
-}
-.surface--chrome  { background: var(--bg-card); border-radius: 0; }
-.surface--overlay { background: var(--bg-overlay); box-shadow: var(--elev-2); }
-.surface--quiet   { background: var(--bg-mid); border-color: transparent; }
+La **marge** est une colonne de 112 px (`--marge`) à gauche du contenu. Elle porte ce
+qui **situe** : cote, état, round. Jamais une action, jamais un contenu. Sous 900 px,
+elle passe sur une ligne au-dessus.
+
+```html
+<div class="rang">
+  <div class="marge"><span class="cote" title="Run 2, scène 1">R2 · S1</span> …</div>
+  <div>le contenu</div>
+</div>
 ```
+
+La **cote** (`.cote`) dit où l'on est, comme sur un dossier : même texte, même taille
+(13 px, mono), même place dans les quatre éditions. Le thème ne pose que sa marque :
+double filet (SR5), coin coupé (SR6), tirets (Anarchy 1), ruban (Anarchy 2).
+
+**Règle — la cote s'affiche, elle ne s'écrit pas.** `Dossiers.coteOf()` la calcule du
+rang dans la campagne : supprimer un run décale les suivants. Une note ou une ligne de
+journal qui la recopierait finirait par mentir.
+
+En service : Jouer, et l'en-tête de la scène.
 
 ### 5.2 Pile et grappe
 
@@ -827,7 +835,7 @@ généralise** ; elle devient le patron de toutes les cartes.
 
 | Propriété | Valeur |
 |---|---|
-| Surface | `.surface` — niveau 2 |
+| Surface | niveau 2 (§ 4.4) |
 | Rayon | `--radius-lg` (l'édition peut passer à 0 / au biseau) |
 | Padding de zone | `--sp-3` |
 | Écart entre cartes | `--sp-4` |
@@ -908,7 +916,7 @@ doigts d'une main.
 ```
 .panel
 ├── .panel-head
-│   ├── .panel-title        rôle « Titre de panneau » + puce d'accent
+│   ├── .panel-title        rôle « Sujet de la page » + marque d'édition
 │   ├── .panel-subtitle     la question à laquelle le panneau répond
 │   └── .panel-tools        .cluster--end
 ├── .panel-toolbar          filtres, recherche, tri — STICKY
@@ -1300,7 +1308,7 @@ un marqueur : c'est du texte, et il va casser toutes vos grappes.
 
 **Loi — tout champ a un label visible.** Le placeholder n'est pas un label :
 il disparaît à la saisie, exactement au moment où l'utilisateur interrompu en
-a besoin. Vos labels mono en majuscules sont excellents pour ça — ils tiennent
+a besoin. Les étiquettes mono sont excellentes pour ça — elles tiennent
 sur une ligne et se distinguent de la valeur d'un coup d'œil.
 
 **Règle — l'erreur vit sous le champ**, en `--danger`, avec l'action de
@@ -1379,6 +1387,8 @@ le squelette prépare l'œil à la mise en page qui arrive.
 > un trou tant qu'on n'a pas vérifié ce qui est réellement asynchrone.*
 
 #### Erreur
+
+*Spécifié, pas encore bâti (`da.py` le compte absent).*
 
 Trois éléments, dans cet ordre, sans exception :
 
@@ -1660,7 +1670,7 @@ Onze lots. Chacun est livrable seul, sans dépendre du suivant.
 | 11 | **Propager les échelles** — **310** `border-radius` littéraux → 4 pas · **260** `gap` littéraux → 7 pas · **102** tailles hors échelle → 8 pas. *Lot neuf : le plus grand écart mesuré du projet, absent de ma v1* | L | Moyen | L'adoption que le § 1 réclamait | ⚠️ **prémisse la plus solide** |
 | 7 | **Overlays** — 5 formes, **focus trap qui n'existe pas du tout**, `aria-labelledby` (1 occurrence dans tout le projet), Échap recodé **34 fois**, + un token d'élévation **directionnel** pour la feuille | L | Moyen | **Le seul vrai défaut d'a11y du chantier** | ⚠️ **pire que décrit** |
 | 8 | **États systématiques** — vide primo ≠ vide filtré (« Effacer les filtres » : **0 occurrence**), chargement (**0 squelette**), erreur (**0 `error-state`**) + l'état « sélectionné » | M | Faible | Le trou le plus large côté MJ | ✅ confirmé |
-| 3 | **Primitives** — `.surface`/`.stack`/`.cluster` (**aucune n'existe**) ; **223** candidats `.cluster`, **97** candidats `.stack` | L | Faible | Le plus gros gisement de lignes | ✅ confirmé, sous-estimé |
+| 3 | **Primitives** — `.stack`/`.cluster` (`.surface` abandonnée en 2.2) ; **223** candidats `.cluster`, **97** candidats `.stack` | L | Faible | Le plus gros gisement de lignes | ✅ confirmé, sous-estimé |
 | 4 | **`.btn`** — **46 classes, 43 autonomes**. Mais `.btn-primary`/`.btn-secondary` **existent déjà et sont corrects** : le problème n'est pas « 46 → 1 », c'est que 43 composants **réinventent au lieu de composer** | M | Moyen | Hiérarchie d'action lisible | ⚠️ recadré |
 | 5 | **Marqueurs** — **71 brutes → ~51 réelles** (8 conteneurs partent au lot 3, 10 sont des sous-parties). Justification = **désordre, pas accessibilité** (cf. § 6.5) | M | Faible | Moins de désordre | ⚠️ recadré |
 | 6 | **Carte canonique** — **48 brutes → 15 racines** ; les 19 sous-parties (`-header`, `-frame`…) sont **légitimes et se gardent** + le ruban d'accent | L | Moyen | Le cœur du produit | ⚠️ sur-compté en v1 |
@@ -1796,7 +1806,8 @@ relirez le plus souvent.
 
 **Tokens**
 - [ ] Aucune couleur en dur (hors `theme-*.css`)
-- [ ] Aucun `font-size` littéral — un des 8 pas de l'échelle
+- [ ] Aucun `font-size` littéral — un des 7 pas de l'échelle
+- [ ] Ni capitales ni `letter-spacing` ; l'accent sur du cliquable ou du vivant (`python3 outils/da.py`)
 - [ ] Aucun `padding` / `margin` / `gap` littéral — un des 7 pas
 - [ ] Aucun `z-index` littéral — une bande nommée
 - [ ] Aucune durée littérale — `--dur-fast` / `--dur-base` / `--dur-slow`

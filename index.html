@@ -697,7 +697,11 @@
   <div class="modal-overlay" id="encounter-overlay" role="dialog" aria-modal="true" aria-labelledby="encounter-title">
     <div class="modal encounter-modal">
       <div class="cluster modal-header">
-        <span class="modal-title" id="encounter-title">Scène <span id="encounter-register-word"></span><span id="encounter-clock">— Round <span id="encounter-round">1</span><span id="encounter-pass"></span></span></span>
+        <div class="marge encounter-marge">
+          <span class="cote" id="encounter-cote" hidden></span>
+          <span id="encounter-clock">Round <span id="encounter-round">1</span><span id="encounter-pass"></span></span>
+        </div>
+        <span class="modal-title" id="encounter-title">Scène <span id="encounter-register-word"></span></span>
         <!-- Registre de scène : ce qu'on REGARDE (face des fiches, titre), pas
              un moteur. Glyphes du vocabulaire établi (❝ scène sociale / vue
              Incarner, ⚔ action / vue Combat). État posé par EncounterRenderer. -->

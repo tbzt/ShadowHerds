@@ -10,6 +10,30 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.234.0] — 2026-12-24
+
+### Ajouté
+
+- **Chaque run et chaque scène a sa cote** : « R2 · S1 », deuxième run de la
+  campagne, première scène. Elle se lit dans la marge de Jouer et en tête de la
+  scène, avec l'état, le round et la passe. Elle suit l'ordre des runs :
+  en supprimer un décale les suivants.
+
+### Modifié
+
+- **Le titre de la page se voit d'abord**, en 32 px. Capitales et lettres espacées
+  disparaissent des titres, étiquettes et boutons.
+- **Rien sous 12 px**, et les phrases commencent à 13 px.
+- **La couleur d'édition signale ce qu'on touche et ce qui est en cours.** Les
+  titres, valeurs et étiquettes au repos reprennent la couleur du texte.
+- Dans Jouer, l'état et les compteurs passent de l'en-tête du run à la marge ;
+  dans la scène, round et passe passent du titre à la marge.
+
+### Corrigé
+
+- Dans Jouer, les badges Astral et RV ne couvrent plus « indemne ».
+- Au téléphone, le titre de la scène ne se casse plus sur quatre lignes.
+
 ## [1.233.0] — 2026-12-24
 
 ### Ajouté

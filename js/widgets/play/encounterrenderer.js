@@ -17,6 +17,7 @@ import { EdgeActions } from "../../rules/edgeactions.js";
 // Lecture SEULE (contextes/rôle de scène) — le rendu ne mute jamais la scène.
 import { Encounter } from "../../controllers/encounter.js";
 import { Cyberdeck } from "../../rules/cyberdeck.js";
+import { Dossiers } from "../journal/dossiers.js";
 import { DiceRoller } from "../dice/diceroller.js";
 import { Intrusion } from "../../controllers/intrusion.js";
 import { ItemResolver } from "../../rules/itemresolver.js";
@@ -73,6 +74,15 @@ export const EncounterRenderer = {
     // Indicateur de passe : seulement pour les éditions à passes (SR5).
     const passEl = document.getElementById("encounter-pass");
     if (passEl) passEl.textContent = this._passSuffix(state, model);
+
+    // La cote de la scène vivante, dans la marge (rien sur une scène libre).
+    const coteEl = document.getElementById("encounter-cote");
+    const cote = Dossiers.coteOf(App.context.scene);
+    if (coteEl) {
+      coteEl.hidden = !cote;
+      coteEl.textContent = cote ? cote.text : "";
+      coteEl.title = cote ? cote.title : "";
+    }
 
     // Registre de scène (`Encounter.register()`, seul lecteur du fait) : en
     // « social » le titre dit « Scène sociale » et tait l'horloge de combat —

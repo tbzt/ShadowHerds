@@ -253,68 +253,49 @@
 }
 
 /* ============================================================
-   RÔLES TYPOGRAPHIQUES — DESIGN-SYSTEM.md § 4.2
-   ============================================================
-   L'échelle (--fs-*) dit la TAILLE ; ces six rôles disent l'EMPLOI. C'est
-   l'absence de rôles nommés qui fabrique les tailles ad hoc : quand rien ne
-   s'appelle « étiquette », chacun réinvente 11px.
-
-   Règle de la mono : --font-mono est la voix du SYSTÈME (étiquettes, chiffres,
-   identifiants) ; --font-body est la voix de la FICTION. Ne jamais mélanger —
-   c'est le repère de lecture périphérique du MJ, aujourd'hui juste.
-
-   ⚠️ Additif : aucun appelant à ce jour, donc aucun changement de rendu. Ces
-   classes se substituent aux déclarations locales au fil des lots (D3→D6),
-   jamais par un remplacement de masse. */
-.t-label {
-  font: 400 var(--fs-xs) / 1.2 var(--font-mono);
-  color: var(--text-dim);
-}
-.t-meta {
-  font: 400 var(--fs-xs) / 1.35 var(--font-body);
-  color: var(--text-dim);
-}
-.t-body-sm {
-  font: 400 var(--fs-sm) / 1.5 var(--font-body);
-}
-.t-body {
-  font: 400 var(--fs-base) / 1.5 var(--font-body);
-}
-.t-title {
-  font: 600 var(--fs-lg) / 1.25 var(--font-display);
-}
-.t-panel {
-  font: 600 var(--fs-2xl) / 1.15 var(--font-display);
-}
-
-/* ============================================================
    PRIMITIVES — DESIGN-SYSTEM.md § 5
-   ============================================================
-   Trois briques sans sens métier, qui absorbent l'essentiel du CSS
-   répétitif : une surface, une pile verticale, une grappe horizontale.
-
-   ⚠️ Additif comme les rôles typo ci-dessus : aucun appelant à ce jour,
-   donc aucun changement de rendu. Migration prévue en 3 écrans témoins
-   (D3), pas un remplacement de masse — le gisement mesuré (223 candidats
-   `.cluster`, 97 `.stack`) est trop large pour un geste unique sans
-   mesurer le delta de lignes d'abord. */
-.surface {
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: inset 0 1px 0 var(--edge-hi);
+   Des mises en page sans sens métier : rang et marge, pile, grappe.
+   ============================================================ */
+/* La MARGE et la COTE — DESIGN-SYSTEM.md § 5. `.rang` pose une colonne étroite à
+   gauche du contenu ; `.marge` y porte ce qui SITUE (cote, état, round). Sous
+   900px la marge passe sur une ligne, au-dessus. La cote garde le même texte, la
+   même taille et la même place partout : seule sa marque appartient au thème. */
+:root {
+  --marge: 112px;
 }
-.surface--chrome {
-  background: var(--bg-card);
-  border-radius: 0;
+.rang {
+  display: grid;
+  grid-template-columns: var(--marge) minmax(0, 1fr);
+  gap: var(--sp-5);
 }
-.surface--overlay {
-  background: var(--bg-overlay);
-  box-shadow: var(--elev-2);
+.marge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--text-dim);
 }
-.surface--quiet {
-  background: var(--bg-mid);
-  border-color: transparent;
+.cote {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 var(--sp-2);
+  font: 400 var(--fs-sm) / 1 var(--font-mono);
+  white-space: nowrap;
+  color: var(--text);
+}
+@media (max-width: 900px) {
+  .rang {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-3);
+  }
+  .marge {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--sp-1) var(--sp-3);
+  }
 }
 
 .stack {

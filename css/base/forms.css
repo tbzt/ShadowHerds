@@ -449,11 +449,11 @@
    et jamais bâti : `btn-quiet` avait 0 occurrence dans tout le projet.
    Il porte les BASCULES DE MODE — Sélectionner, Réorganiser, Annuaire. Elles ne
    FONT rien : elles changent l'état de la surface. Elles portaient pourtant le
-   vêtement d'une action réelle (même contour, même display en majuscules, même
+   vêtement d'une action réelle (même contour, même display, même
    rayon que « ＋ PJ rapide »), ce qui alignait cinq boutons de poids égal dans
    une barre pour une décision que le MJ prend une fois sur vingt.
-   Le vêtement dit maintenant la nature : corps en casse normale contre display
-   en majuscules, aucun contour visible, encre atténuée.
+   Le vêtement dit maintenant la nature : corps contre display,
+   aucun contour visible, encre atténuée.
    La géométrie ne bouge pas — `border: 1px solid transparent` garde exactement
    l'encombrement de `.btn-secondary`, donc aucune barre d'outils ne se
    recompose. Le padding reste celui de `.btn-small` (shadows-contacts.css est

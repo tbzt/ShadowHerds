@@ -85,7 +85,7 @@ export const Play = {
           DossierBar.select(id);
           this.render();
           document
-            .querySelector("#play-content .play-command")
+            .querySelector("#play-content .play-marge")
             ?.scrollIntoView({ behavior: "smooth", block: "start" });
           break;
         case "play-focus":
@@ -99,7 +99,7 @@ export const Play = {
           this._cockpitTab = { run: id, tab: el.dataset.tab };
           this.render();
           document
-            .querySelector("#play-content .play-command")
+            .querySelector("#play-content .play-marge")
             ?.scrollIntoView({ behavior: "smooth", block: "start" });
           break;
         case "play-relations-graph":
@@ -379,7 +379,7 @@ export const Play = {
     const head = box.querySelector(`.play-cockpit-head .pch-name[data-dossier="${esc}"]`);
     const cell =
       head &&
-      [...box.querySelectorAll(".play-cockpit-head .pch-cell")].find(
+      [...box.querySelectorAll(".play-marge .pch-cell")].find(
         (c) => c.querySelector(".l") && c.querySelector(".l").textContent === "Casting",
       );
     if (cell) {
@@ -723,10 +723,13 @@ export const Play = {
         (drawers.length ? `<div class="play-drawers">${drawers.join("")}</div>` : "");
     }
 
-    return `<div class="play-command is-${headState}">
-      ${this._cockpitHeadHtml(run, headState, resumeBtn)}
-      ${this._cockpitJalonsHtml(run, tab)}
-      ${body}
+    return `<div class="rang">
+      ${this._margeHtml(run, headState)}
+      <div class="play-command is-${headState}">
+        ${this._cockpitHeadHtml(run, resumeBtn)}
+        ${this._cockpitJalonsHtml(run, tab)}
+        ${body}
+      </div>
     </div>`;
   },
 
@@ -1194,32 +1197,34 @@ export const Play = {
   /** B1 — la barre d'état de la coquille : une pastille (pulse en live, piloté
       CSS) + un libellé qui dit le moment d'un coup d'œil. Lecture seule, projetée
       d'`Encounter`/`App.context` — Jouer ne possède rien. */
-  /** Peau calibrée — le HEADER du cockpit : nom d'état en gros (display) teinté
-      par l'accent d'édition + pastille (pulse à chaud) · le run + sa campagne +
-      les outils (Notes / Reprendre) · les CELLULES D'HORLOGE (Round·Passe·En
-      scène en combat ; Tour·CI·Serveurs en Matrice). Suivi du bandeau de JALONS.
-      Lecture seule, projeté d'`Encounter`/`Dossiers` — 0 branche d'édition. */
-  _cockpitHeadHtml(run, state, resumeBtn) {
+  /** La MARGE du poste (DESIGN-SYSTEM § 5) : cote, état, compteurs. Tout ce qui
+      SITUE la partie, à la même place sur chaque écran. La cote est celle de la
+      scène vivante si elle appartient à ce run, sinon celle du run. */
+  _margeHtml(run, state) {
     const esc = CardRenderer._esc;
     const glyph = { combat: "⚔", matrix: "⚡︎", close: "✓" }[state] || "◈";
     const name = { combat: "Combat", matrix: "Matrice", close: "Clôture" }[state] || "Préparation";
-    const parent = run.parentId && typeof Dossiers !== "undefined" ? Dossiers.get(run.parentId) : null;
-    const camp = parent && parent.kind === "campaign" ? `❖ ${esc(parent.name)}` : "◆ hors campagne";
-    const cells = this._cockpitCells(run, state);
-    return `<div class="play-cockpit-head">
-      <div class="cluster pch-line">
-        <span class="pch-state"><span class="pch-dot" aria-hidden="true"></span><span class="pch-glyph" aria-hidden="true">${glyph}</span>${name}</span>
-        <span class="pch-run">
-          <span class="pch-idline"><button class="pch-name" data-action="play-focus" data-dossier="${run.id}" title="Ouvrir « ${esc(run.name)} » dans la bibliothèque">${esc(run.name)}</button><span class="pch-camp">${camp}</span></span>
-          <span class="pch-tools"><button class="btn-secondary btn-small" data-action="play-notes" data-dossier="${run.id}" title="Ouvrir le carnet de ce run">✎ Notes</button>${resumeBtn}</span>
-        </span>
-      </div>
-      ${cells ? `<div class="cluster pch-cells">${cells}</div>` : ""}
+    const live = App.context.scene;
+    const cote = Dossiers.coteOf(live && Dossiers.runOf(live) === run.id ? live : run.id);
+    return `<div class="marge play-marge is-${state}">
+      ${cote ? `<span class="cote" title="${esc(cote.title)}">${esc(cote.text)}</span>` : ""}
+      <span class="pch-state"><span class="pch-dot" aria-hidden="true"></span><span aria-hidden="true">${glyph}</span>${name}</span>
+      ${this._cockpitCells(run, state)}
     </div>`;
   },
-  /** Cellules d'horloge de tête (gros chiffres), par partie active. */
+  /** Le HEADER du cockpit : le run, sa campagne, les outils (Notes / scène). */
+  _cockpitHeadHtml(run, resumeBtn) {
+    const esc = CardRenderer._esc;
+    const parent = run.parentId && typeof Dossiers !== "undefined" ? Dossiers.get(run.parentId) : null;
+    const camp = parent && parent.kind === "campaign" ? `❖ ${esc(parent.name)}` : "◆ hors campagne";
+    return `<div class="cluster play-cockpit-head">
+      <span class="pch-run"><button class="pch-name" data-action="play-focus" data-dossier="${run.id}" title="Ouvrir « ${esc(run.name)} » dans la bibliothèque">${esc(run.name)}</button><span class="pch-camp">${camp}</span></span>
+      <span class="cluster pch-tools"><button class="btn-secondary btn-small" data-action="play-notes" data-dossier="${run.id}" title="Ouvrir le carnet de ce run">✎ Notes</button>${resumeBtn}</span>
+    </div>`;
+  },
+  /** Compteurs de la marge, par partie active. */
   _cockpitCells(run, state) {
-    const cell = (n, l) => `<div class="pch-cell"><span class="n">${n}</span><span class="l">${l}</span></div>`;
+    const cell = (n, l) => `<span class="pch-cell"><span class="l">${l}</span> <span class="n">${n}</span></span>`;
     const st = Encounter.state;
     if (state === "prep") {
       const trame = typeof ScenarioStore !== "undefined" ? ScenarioStore.byRun(run.id) : null;

@@ -61,6 +61,27 @@ export const Dossiers = {
   scenesOf(runId) {
     return this.children(runId).filter((d) => d.kind === "scene");
   },
+  /** La COTE d'un run ou d'une scène, comme on la lirait sur un dossier :
+      « R2 » (deuxième run de sa campagne), « R2 · S1 » (sa première scène).
+      Calculée du rang parmi les nœuds de même parent, jamais stockée : supprimer
+      un run décale donc les suivants. Tant que c'est vrai, la cote s'AFFICHE
+      mais ne s'écrit pas (ni notes, ni journal). Rend `{ text, title }`, ou
+      `null` pour un nœud qui n'est ni run ni scène de run. */
+  coteOf(id) {
+    const node = this.get(id);
+    if (!node) return null;
+    const rang = (n) =>
+      this._tree.filter((d) => d.parentId === n.parentId && d.kind === n.kind).indexOf(n) + 1;
+    if (node.kind === "run") {
+      const r = rang(node);
+      return { text: `R${r}`, title: `Run ${r}` };
+    }
+    const run = node.kind === "scene" ? this.get(node.parentId) : null;
+    if (!run || run.kind !== "run") return null;
+    const r = rang(run);
+    const s = rang(node);
+    return { text: `R${r} · S${s}`, title: `Run ${r}, scène ${s}` };
+  },
   /** Le RUN qui porte un nœud : lui-même s'il est un run, sinon le premier
       ancêtre `kind:"run"` — une scène de niveau scène joue DANS son run, un
       sous-dossier de run range POUR son run. `null` hors de tout run. Source

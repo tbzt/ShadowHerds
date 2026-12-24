@@ -115,6 +115,18 @@
 .encounter-modal .modal-header {
   background: var(--bg-raised);
 }
+.encounter-marge {
+  flex: 0 0 var(--marge);
+}
+/* Scène libre et sociale : ni cote ni round, la marge s'efface. */
+.encounter-marge:not(:has(> :not([hidden]))) {
+  display: none;
+}
+@media (max-width: 900px) {
+  .encounter-marge {
+    flex: 0 0 auto;
+  }
+}
 .encounter-modal .modal-header::before {
   content: "";
   position: absolute;
@@ -1627,16 +1639,25 @@ button.encounter-token-init:active {
 /* Téléphone : l'en-tête ne tient pas titre + registre + ressources + fermer
    sur une ligne — mesuré à 375px, il débordait de 72px en SR5 (Bruit) et de
    131px en Anarchy 1 (Menace), puces hors écran. Un choix caché derrière un
-   débordement n'existe pas (Grammaire, loi 5) : le registre prend sa propre
-   rangée, sous le titre. */
+   débordement n'existe pas (Grammaire, loi 5) : ils passent sous le titre. */
 @media (max-width: 640px) {
   .encounter-modal .modal-header {
     flex-wrap: wrap;
   }
+  /* Titre et fermeture d'abord ; registre puis réserves dessous. */
+  .encounter-modal .modal-title {
+    flex: 1 0 calc(100% - 4.5rem);
+  }
   .encounter-register {
     order: 1;
-    flex-basis: 100%;
     margin-left: 0;
+  }
+  .encounter-scene-resources {
+    order: 2;
+  }
+  /* La marge passe en ligne au-dessus du titre : il garde sa largeur. */
+  .encounter-marge {
+    flex-basis: 100%;
   }
 }
 /* La console en registre social : l'incarnation d'abord, séparée de
