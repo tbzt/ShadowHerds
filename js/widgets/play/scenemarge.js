@@ -2,14 +2,16 @@
 
 /* ============================================================
    SCENE MARGE — la marge MJ de la scène : ce que le meneur doit relire
-   sans quitter le suivi (situation, indices, horloges). Une lentille : la
-   trame vit dans `ScenarioStore`, partagée avec Jouer et Trames ; les gestes
-   passent par `TrameBlocs`. Réservée au MJ : l'écran joueurs n'en lit rien.
+   sans quitter le suivi (situation, indices, horloges, notes, dernier jet).
+   Une lentille : la trame vit dans `ScenarioStore`, les notes dans le carnet
+   de la scène (`Notebooks`, le même que ✎), le jet dans `DiceLog`. Réservée au MJ : l'écran joueurs n'en lit rien.
 
    Un bloc sans contenu ne se rend pas. Chaque bloc n'est réécrit que si son
    HTML a changé : un tour qui avance ne touche pas à la marge.
    ============================================================ */
 import { ScenarioStore } from "../../core/scenariostore.js";
+import { Notebooks } from "../../rules/notebooks.js";
+import { DiceLog } from "../dice/dicelog.js";
 import { Dossiers } from "../journal/dossiers.js";
 import { TrameBlocs } from "./trameblocs.js";
 
@@ -27,6 +29,7 @@ export const SceneMarge = {
       // L'horloge s'est peinte en place : le HTML gardé ne décrit plus le DOM.
       delete this._ecrit.horloges;
     });
+    this._note().addEventListener("input", (e) => Notebooks.set(this._dossierId, e.target.value));
     ScenarioStore.subscribe(() => {
       if (!TrameBlocs.enCours) this._blocs();
     });
@@ -35,7 +38,45 @@ export const SceneMarge = {
   /** Appelé à chaque rendu du suivi. */
   render(dossierId) {
     this._dossierId = dossierId || null;
+    this._relireNote();
     this._blocs();
+  },
+
+  /** Échap, une couche à la fois : dans la note, il quitte le champ. Rend `true`
+      s'il a servi (sinon l'appelant ferme la scène). */
+  echap() {
+    const ta = this._note();
+    if (!ta || document.activeElement !== ta) return false;
+    ta.blur();
+    return true;
+  },
+
+  _note() {
+    return document.getElementById("mj-note");
+  },
+  /** Relit le carnet de la scène ouverte (scène libre : le carnet général).
+      Écrit à chaque frappe, il a déjà la valeur du champ qu'on remplit : le
+      curseur ne bouge donc que si la scène a changé. */
+  _relireNote() {
+    const ta = this._note();
+    if (!ta) return;
+    Notebooks.seedFromLegacyIfEmpty(this._dossierId);
+    const texte = Notebooks.get(this._dossierId);
+    if (ta.value !== texte) ta.value = texte;
+    document.getElementById("mj-note-titre").textContent =
+      !this._dossierId ? "Notes générales" : Dossiers.kindOf(this._dossierId) === "scene" ? "Notes de la scène" : "Notes du run";
+  },
+
+  /** Le dernier jet de CETTE scène. Appelé aussi par `DiceLog` à chaque jet. */
+  renderJet() {
+    const e = DiceLog.history.find((h) => (h.dossierId || null) === this._dossierId);
+    const esc = CardRenderer._esc;
+    const quoi = e && [e.who, e.label || "Jet libre"].filter(Boolean).join(", ");
+    this._poser(
+      "jet",
+      "Dernier jet",
+      e ? `<p>${esc(quoi)} : <b>${esc(`${e.main} ${e.unit || ""}`.trim())}</b>${e.tag ? ` · ${esc(e.tag)}` : ""}</p>` : "",
+    );
   },
 
   _blocs() {
@@ -49,8 +90,7 @@ export const SceneMarge = {
       indices.length ? TrameBlocs.indicesHtml(sc, indices) : "",
     );
     this._poser("horloges", "Horloges", sc ? TrameBlocs.horlogesHtml(sc, { bare: true }) : "");
-    const hote = document.getElementById("encounter-mj");
-    if (hote) hote.classList.toggle("is-vide", !hote.querySelector(".mj-bloc:not([hidden])"));
+    this.renderJet();
   },
 
   /** Écrit un bloc si son contenu a changé, et rend le focus au bouton jumeau. */

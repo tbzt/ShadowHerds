@@ -70,11 +70,25 @@
   padding: 0;
   border: 0;
 }
+.mj-note {
+  display: block;
+  width: 100%;
+  min-height: 5rem;
+  max-height: 40vh;
+  field-sizing: content;
+  resize: vertical;
+  padding: var(--sp-2);
+  border: 1px solid var(--border-ui, var(--border));
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  font: 400 var(--fs-base) / 1.45 var(--font-body);
+  color: var(--text);
+}
 .mj-suite {
   align-items: flex-start;
 }
 @media (min-width: 1280px) {
-  .encounter-modal:not(.has-matrix-dock, .has-chase) .encounter-mj:not(.is-vide) {
+  .encounter-modal:not(.has-matrix-dock, .has-chase) .encounter-mj {
     display: block;
     flex: 0 0 248px;
     max-height: 100%;

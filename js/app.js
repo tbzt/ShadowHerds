@@ -999,6 +999,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (document.getElementById("palette-overlay")?.classList.contains("open")) return void Palette.close();
       if (document.getElementById("shortcuts-overlay")?.classList.contains("open")) return void App.toggleCheatsheet(false);
       if (document.getElementById("more-sheet-overlay")?.classList.contains("open")) return void App.closeMore();
+      if (SceneMarge.echap()) return;
       Encounter.close();
       return;
     }

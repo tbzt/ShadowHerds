@@ -739,6 +739,13 @@
             <section class="mj-bloc" id="mj-situation" hidden></section>
             <section class="mj-bloc" id="mj-indices" hidden></section>
             <section class="mj-bloc" id="mj-horloges" hidden></section>
+            <!-- Champ FIXE, jamais re-rendu : un tour qui avance ne touche pas à
+                 une note en cours de frappe. -->
+            <section class="mj-bloc" id="mj-notes">
+              <h2 class="mj-t"><label for="mj-note" id="mj-note-titre">Notes de la scène</label></h2>
+              <textarea id="mj-note" class="mj-note" rows="3" placeholder="Écrire une note…"></textarea>
+            </section>
+            <section class="mj-bloc" id="mj-jet" hidden></section>
           </div>
         </aside>
         <div class="encounter-main-col">

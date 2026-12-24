@@ -376,6 +376,7 @@ export const DiceLog = {
     this._save();
     if ((e.cls === "crit" || e.cls === "glitch") && !this._open) this._flash();
     this.refresh();
+    if (typeof SceneMarge !== "undefined") SceneMarge.renderJet();
   },
 
   /** J3 : signale une alarme ajoutée pendant que le panneau est fermé.
