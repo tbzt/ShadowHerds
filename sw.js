@@ -24,7 +24,7 @@
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
 const APP = "1.245.0";
-const EMPREINTE = "aea673d7fbd9007c";
+const EMPREINTE = "eb653b245cdc226b";
 const FICHIERS = [
   "assets/app/icone-192.png",
   "assets/app/icone-512.png",

@@ -2601,14 +2601,16 @@ body.reordering .reorder-handle {
 }
 .debrief-fait {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-3);
+  gap: var(--sp-1) var(--sp-3);
   min-height: 52px;
-  padding: var(--sp-1) 0;
+  padding: var(--sp-2) 0;
   border-bottom: 1px solid var(--border);
 }
 .debrief-fait-corps {
+  flex: 1 1 9rem;
   display: grid;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -2617,10 +2619,34 @@ body.reordering .reorder-handle {
   font-size: var(--fs-sm);
   color: var(--text-dim);
 }
-.debrief-sort {
-  flex: none;
-  width: 10.5rem;
+/* Les choix se touchent d'un coup ; faute de place, ils passent sous le nom. */
+.debrief-choix {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+.debrief-choix-btn {
+  flex: 1 0 auto;
   min-height: 44px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border-ui);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.debrief-choix-btn[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+@media (max-width: 600px) {
+  .debrief-choix {
+    flex-basis: 100%;
+  }
 }
 .debrief-indices ul {
   margin: 0;

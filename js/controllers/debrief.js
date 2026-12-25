@@ -61,7 +61,7 @@ export const Debrief = {
     // déjà dans la modale.
     this._releaseTrap = FocusTrap.activate(overlay.querySelector(".modal"));
     requestAnimationFrame(() => {
-      const first = overlay.querySelector(".debrief-body select, .debrief-body input");
+      const first = overlay.querySelector(".debrief-choix button, .debrief-body input");
       if (first) first.focus({ preventScroll: true });
       overlay.querySelector(".debrief-body").scrollTop = 0;
     });
@@ -135,33 +135,58 @@ export const Debrief = {
     return n ? n.id : null;
   },
 
+  /** Rangées de boutons : la valeur est le bouton enfoncé, "" si aucun. */
+  _choisi(groupe) {
+    const b = groupe.querySelector('[aria-pressed="true"]');
+    return b ? b.dataset.valeur : "";
+  },
+  _enfoncer(groupe, valeur) {
+    for (const b of groupe.children) b.setAttribute("aria-pressed", String(b.dataset.valeur === valeur));
+  },
+  /** Retoucher un sort déjà choisi le retire : la personne reste sans suite. */
+  _choisir(btn) {
+    const groupe = btn.parentElement;
+    const { valeur } = btn.dataset;
+    const sorts = [...this._el.querySelectorAll("[data-debrief-sort]")];
+    const tous = this._el.querySelector('[data-debrief="tous"]');
+    if (groupe === tous) for (const s of sorts) this._enfoncer(s, valeur);
+    else if (sorts.includes(groupe) && btn.getAttribute("aria-pressed") === "true") this._enfoncer(groupe, null);
+    else this._enfoncer(groupe, valeur);
+    if (!tous) return;
+    const communs = new Set(sorts.map((s) => this._choisi(s)));
+    this._enfoncer(tous, communs.size === 1 ? [...communs][0] : null);
+  },
+
   _joueHtml(runId) {
     const esc = CardRenderer._esc;
     const b = this._bilan(runId);
     const jugeables = b.gens.filter((g) => this._aDecider(g));
     const autres = b.gens.filter((g) => !jugeables.includes(g));
-    const options = (choisi) =>
-      [...Bilan.SORTS, { key: "", label: "Sans suite" }]
-        .map((s) => `<option value="${s.key}"${s.key === choisi ? " selected" : ""}>${s.label}</option>`)
-        .join("");
+    const boutons = (attrs, nom, choix, choisi) =>
+      `<span class="debrief-choix" role="group" aria-label="${esc(nom)}" ${attrs}>${choix
+        .map((c) => `<button type="button" class="debrief-choix-btn" data-valeur="${c.key}" aria-pressed="${c.key === choisi}">${c.label}</button>`)
+        .join("")}</span>`;
     const ligne = (nom, detail, geste) =>
       `<div class="debrief-fait"><span class="debrief-fait-corps"><span class="debrief-row-label">${esc(nom)}</span>${detail ? `<span class="debrief-fait-ou">${esc(detail)}</span>` : ""}</span>${geste}</div>`;
 
+    const sortDe = (g) => {
+      const { destin } = PnjLookup.find(g.id);
+      return destin && destin.runId === runId ? destin.etat : g.kind === "fuite" ? "fuite" : "adecider";
+    };
     const gens = jugeables
       .map((g) => {
-        const pnj = PnjLookup.find(g.id);
-        const dejaLa = pnj.destin && pnj.destin.runId === runId ? pnj.destin.etat : g.kind === "fuite" ? "fuite" : "adecider";
         const verbe = g.kind === "fuite" ? "a fui" : "hors de combat";
         return ligne(
           g.nom,
           `${verbe} ${Bilan.ou(g)}`.trim(),
-          `<select class="debrief-sort" data-debrief-sort="${esc(g.id)}" aria-label="Sort de ${esc(g.nom)}">${options(dejaLa)}</select>`,
+          boutons(`data-debrief-sort="${esc(g.id)}"`, `Sort de ${g.nom}`, Bilan.SORTS, sortDe(g)),
         );
       })
       .join("");
+    const communs = new Set(jugeables.map(sortDe));
     const tous =
       jugeables.length > 1
-        ? ligne("Tous", "", `<select class="debrief-sort" data-debrief="tous" aria-label="Le même sort pour tous"><option value="-">Choisir…</option>${options("-")}</select>`)
+        ? ligne("Tous", "", boutons(`data-debrief="tous"`, "Le même sort pour tous", Bilan.SORTS, communs.size === 1 ? [...communs][0] : null))
         : "";
     const camp = this._campagne(runId);
     const regles = camp ? ChronicleStore.regles(camp) : new Map();
@@ -174,7 +199,15 @@ export const Debrief = {
           h.nom,
           ouverte ? `horloge à ${h.n} sur ${h.max}` : "horloge pleine",
           camp && ouverte
-            ? `<select class="debrief-sort" data-debrief-horloge="${esc(cle)}" data-n="${h.n}" aria-label="${esc(h.nom)}"><option value="">Reste en suspens</option><option value="1"${reglee ? " selected" : ""}>Réglée</option></select>`
+            ? boutons(
+                `data-debrief-horloge="${esc(cle)}" data-n="${h.n}"`,
+                h.nom,
+                [
+                  { key: "", label: "Reste en suspens" },
+                  { key: "1", label: "Réglée" },
+                ],
+                reglee ? "1" : "",
+              )
             : "",
         );
       })
@@ -318,8 +351,9 @@ export const Debrief = {
     for (const el of overlay.querySelectorAll("[data-debrief-sort]")) {
       const id = el.dataset.debriefSort;
       const avant = (PnjLookup.find(id) || {}).destin || null;
-      if ((avant ? avant.etat : "") === el.value) continue;
-      UI.setDestin(id, el.value ? { etat: el.value, runId, quand: new Date().toISOString() } : null);
+      const etat = this._choisi(el);
+      if ((avant ? avant.etat : "") === etat) continue;
+      UI.setDestin(id, etat ? { etat, runId, quand: new Date().toISOString() } : null);
       defaire.push(() => UI.setDestin(id, avant));
       sorts++;
     }
@@ -327,7 +361,7 @@ export const Debrief = {
     for (const el of overlay.querySelectorAll("[data-debrief-horloge]")) {
       const cle = el.dataset.debriefHorloge;
       const avant = ChronicleStore.regles(camp).get(cle) ?? null;
-      const apres = el.value ? el.dataset.n : null;
+      const apres = this._choisi(el) ? el.dataset.n : null;
       if ((avant === el.dataset.n) === !!apres) continue;
       ChronicleStore.regler(camp, cle, apres);
       defaire.push(() => ChronicleStore.regler(camp, cle, avant));
@@ -461,13 +495,14 @@ export const Debrief = {
         </div>
       </div>`;
     document.body.appendChild(overlay);
-    overlay.addEventListener("change", (e) => {
-      if (!e.target.matches('[data-debrief="tous"]') || e.target.value === "-") return;
-      for (const s of overlay.querySelectorAll("[data-debrief-sort]")) s.value = e.target.value;
-    });
     overlay.addEventListener("click", (e) => {
       if (e.target === overlay) {
         this.hide();
+        return;
+      }
+      const choix = e.target.closest(".debrief-choix-btn");
+      if (choix) {
+        this._choisir(choix);
         return;
       }
       // P3c : sélection exclusive de la stance d'un contact (neutre/favor/burned).
