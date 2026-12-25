@@ -29,8 +29,7 @@ export const ToposCatalog = {
       key: "extraction",
       cible: "personne",
       sites: ["residentiel", "corporatiste", "abandonne", "commercial"],
-      phrase: (o) =>
-        `Extraction — ${Utils.rand(["un cadre", "un chercheur", "un témoin", "un transfuge"])} lié ${ToposCatalog._aux(o.nom)}`,
+      phrase: (o) => `Extraction chez ${o.nom}`,
     },
     {
       key: "vol_donnees",
@@ -42,62 +41,61 @@ export const ToposCatalog = {
       key: "sabotage",
       cible: "batiment",
       sites: ["industriel", "corporatiste", "abandonne"],
-      phrase: (o) => `Sabotage d'une infrastructure ${ToposCatalog._de(o.nom)}`,
+      phrase: (o) => `Sabotage chez ${o.nom}`,
     },
     {
       key: "liquidation",
       cible: "personne",
       sites: ["residentiel", "commercial", "abandonne", "naturel", "corporatiste"],
-      phrase: (o) => `Neutralisation d'une cible liée ${ToposCatalog._aux(o.nom)}`,
+      phrase: (o) => `Élimination chez ${o.nom}`,
     },
     {
       key: "protection",
       cible: "personne",
       sites: ["commercial", "corporatiste", "residentiel", "naturel"],
-      phrase: (o) =>
-        `Protection ${Utils.rand(["d'un VIP", "d'une cargaison", "d'un témoin"])} face ${ToposCatalog._aux(o.nom)}`,
+      phrase: (o) => `Protection face ${ToposCatalog._aux(o.nom)}`,
     },
     {
       key: "intimidation",
       cible: "personne",
       sites: ["commercial", "residentiel", "industriel", "naturel"],
-      phrase: (o) => `Intimidation / persuasion face ${ToposCatalog._aux(o.nom)}`,
+      phrase: (o) => `Intimidation chez ${o.nom}`,
     },
     {
       key: "enquete",
       cible: "informations",
       sites: ["residentiel", "commercial", "abandonne", "corporatiste", "industriel", "naturel"],
-      phrase: (o) => `Enquête — remonter une affaire trouble liée ${ToposCatalog._aux(o.nom)}`,
+      phrase: (o) => `Enquête chez ${o.nom}`,
     },
     {
       key: "escorte",
       cible: "personne",
       sites: ["commercial", "naturel", "abandonne", "residentiel"],
-      phrase: (o) => `Escorte / convoi — mener un bien à bon port face ${ToposCatalog._aux(o.nom)}`,
+      phrase: (o) => `Escorte face ${ToposCatalog._aux(o.nom)}`,
     },
     {
       key: "recuperation_objet",
       cible: "objet",
       sites: ["commercial", "abandonne", "residentiel", "corporatiste", "naturel"],
-      phrase: (o) => `Récupération — reprendre un bien tombé entre les mains ${ToposCatalog._de(o.nom)}`,
+      phrase: (o) => `Récupération chez ${o.nom}`,
     },
     {
       key: "filature",
       cible: "personne",
       sites: ["commercial", "residentiel", "corporatiste", "naturel", "industriel"],
-      phrase: (o) => `Filature — pister une cible liée ${ToposCatalog._aux(o.nom)}`,
+      phrase: (o) => `Filature chez ${o.nom}`,
     },
     {
       key: "chasse_a_la_prime",
       cible: "personne",
       sites: ["abandonne", "naturel", "residentiel", "commercial"],
-      phrase: (o) => `Chasse à la prime — traquer une cible cachée sur le territoire ${ToposCatalog._de(o.nom)}`,
+      phrase: (o) => `Chasse à la prime chez ${o.nom}`,
     },
     {
       key: "arnaque",
       cible: "personne",
       sites: ["commercial", "corporatiste", "residentiel"],
-      phrase: (o) => `Arnaque — plumer une cible sous la coupe ${ToposCatalog._de(o.nom)}`,
+      phrase: (o) => `Arnaque chez ${o.nom}`,
     },
   ],
 
@@ -182,19 +180,19 @@ export const ToposCatalog = {
      pour habiller le repérage. Setting-facts des 13 quartiers (registre, factions
      dominantes, menace). Édition-neutre. ---- */
   districtAmbiances: {
-    downtown: ["néons corpo, caméras et paparazzi à chaque carrefour", "la pyramide Aztech domine, la sousveillance est totale"],
-    bellevue: ["opulence feutrée, sécurité privée qui veille sans un bruit", "pelouses parfaites et regards méfiants derrière les haies"],
-    auburn: ["friches industrielles et tensions anti-métas à fleur de peau", "l'ombre de Humanis plane sur des rues ouvrières"],
-    council_island: ["diplomatie, magie et nature sauvage sous l'œil des rangers salish", "l'astral y est dense, la police à mana ne pardonne pas"],
-    everett: ["docks, grues et embourgeoisement qui grince", "l'air salin, les syndicats, et Lone Star qui revient"],
-    fort_lewis: ["béton militaire, tolérance zéro, para-créatures en patrouille", "checkpoints et miradors : ici l'armée règne"],
-    outremer: ["îles de luxe et de secrets, entre corpos et le Dragon marin", "manoirs sur l'eau, brume et gardes changelings"],
-    puyallup: ["barrens de cendres, guerre Mafia-Yakuza, terrain toxique", "smog perpétuel, gangs par zone, loi improvisée"],
-    redmond: ["no man's land sans loi, gangs et goules dans les ruines", "néons crevés, Glow City au loin, chacun pour soi"],
-    renton: ["quartiers mixtes, gangs denses et patrouilles citoyennes", "l'éveil magique monte, les Vigilants surveillent"],
-    snohomish: ["campagne agricole au terroir magique, sécurité locale loyale", "fermes NatVat et para-créatures de Blackstone au loin"],
-    tacoma: ["port de contrebande, la Yakuza tient l'ordre à sa façon", "conteneurs à perte de vue, docks qui grouillent la nuit"],
-    underground: ["labyrinthe souterrain, deux mégas en guerre froide", "tunnels moites, marchés noirs et politiciens nains"],
+    downtown: ["des caméras à chaque carrefour et des patrouilles jour et nuit", "la pyramide d'Aztechnology domine le quartier"],
+    bellevue: ["des villas, des haies et des vigiles privés", "un quartier riche et calme, où les inconnus se remarquent"],
+    auburn: ["des usines, dont la moitié sont fermées", "un quartier ouvrier où Humanis recrute"],
+    council_island: ["un quartier d'ambassades, surveillé par les rangers salish", "beaucoup de magie, et une police magique très présente"],
+    everett: ["des docks et des grues, à côté d'immeubles neufs", "un port où les syndicats comptent, et où Lone Star est revenue"],
+    fort_lewis: ["une zone militaire, avec des points de contrôle et des miradors", "des patrouilles accompagnées de créatures paranormales"],
+    outremer: ["des îles privées, accessibles en bateau ou par les airs", "des villas au bord de l'eau, gardées par des changelings"],
+    puyallup: ["des rues couvertes de cendre, entre la Mafia et la Yakuza", "un quartier pauvre et pollué, où la police vient rarement"],
+    redmond: ["des immeubles en ruine, tenus par les gangs", "un quartier sans police ni éclairage, où rôdent des goules"],
+    renton: ["un quartier résidentiel, avec plusieurs gangs", "des habitants organisés en patrouilles"],
+    snohomish: ["des fermes et de longues routes vides", "une région agricole où tout le monde se connaît"],
+    tacoma: ["un port et des conteneurs à perte de vue", "des docks tenus par la Yakuza, plus animés la nuit que le jour"],
+    underground: ["des tunnels mal éclairés et des marchés clandestins", "une ville souterraine que deux corpos se disputent"],
   },
 
   /* ---- DISTRICTS : menace (1-5, alimente la paie et le casting) et
@@ -278,25 +276,25 @@ export const ToposCatalog = {
      complication (Vise Juste §6), lue par `TrameGen` pour greffer le bon
      front / fait caché / horloge — édition-neutre, additif. ---- */
   difficultes: [
-    { label: "Double trahison du Johnson", role: null, kind: "trahison" },
-    { label: "Un second Johnson concurrent sur la même cible", role: null, kind: "trahison" },
-    { label: "Sécurité renforcée : mages + watchers astraux", role: "mage", kind: "securite" },
-    { label: "Renfort de sécurité à mi-run (quelqu'un a vendu la mise)", role: null, kind: "securite" },
-    { label: "Drones de couverture non répertoriés", role: "rigger", kind: "securite" },
-    { label: "CI défensive non répertoriée", role: "decker", kind: "securite" },
-    { label: "Une équipe de runners rivale sur le même contrat", role: "runner_rival", kind: "rival" },
-    { label: "Plans du lieu périmés (mauvaise information)", role: null, kind: "mauvaise_info" },
-    { label: "La cible n'est pas celle annoncée (un double)", role: null, kind: "mauvaise_info" },
-    { label: "Il faut un contact précis pour entrer", role: null, kind: "prerequis" },
-    { label: "Équipement rare requis pour réussir", role: null, kind: "prerequis" },
-    { label: "Terrain hostile : zone toxique / brouillage matriciel", role: null, kind: "environnement" },
-    { label: "Un civil innocent pris dans la zone d'opération", role: null, kind: "ethique" },
-    { label: "Un journaliste avec drone documente tout en direct", role: null, kind: "ethique" },
-    { label: "Le Johnson n'est pas ce qu'il prétend (IA, esprit, imposteur)", role: null, kind: "mandant_cache" },
-    { label: "Le brief ment sur la vraie nature du job", role: null, kind: "mandant_cache" },
-    { label: "L'employeur prévoit d'effacer l'équipe une fois le job fait", role: null, kind: "runners_jetables" },
-    { label: "La cible est une victime, pas une coupable", role: null, kind: "cible_innocente" },
-    { label: "La personne à livrer est manipulée / sous emprise", role: null, kind: "cible_innocente" },
+    { label: "Le client compte trahir l'équipe", role: null, kind: "trahison" },
+    { label: "Un second client veut la même cible", role: null, kind: "trahison" },
+    { label: "Des mages et des esprits guetteurs surveillent le site", role: "mage", kind: "securite" },
+    { label: "Quelqu'un a prévenu la sécurité", role: null, kind: "securite" },
+    { label: "Des drones non prévus surveillent le site", role: "rigger", kind: "securite" },
+    { label: "Une CI non prévue défend le serveur", role: "decker", kind: "securite" },
+    { label: "Une équipe rivale a le même contrat", role: "runner_rival", kind: "rival" },
+    { label: "Les plans du lieu sont périmés", role: null, kind: "mauvaise_info" },
+    { label: "La personne sur place est un double de la cible", role: null, kind: "mauvaise_info" },
+    { label: "Il faut un complice pour entrer", role: null, kind: "prerequis" },
+    { label: "Il faut un équipement difficile à trouver", role: null, kind: "prerequis" },
+    { label: "La zone est toxique et la Matrice y passe mal", role: null, kind: "environnement" },
+    { label: "Un civil se trouve sur place", role: null, kind: "ethique" },
+    { label: "Un journaliste filme tout avec un drone", role: null, kind: "ethique" },
+    { label: "Le client a menti sur son identité", role: null, kind: "mandant_cache" },
+    { label: "Le client a menti sur le but du job", role: null, kind: "mandant_cache" },
+    { label: "Le client compte éliminer l'équipe une fois le job terminé", role: null, kind: "runners_jetables" },
+    { label: "La cible n'a rien fait de ce qu'on lui reproche", role: null, kind: "cible_innocente" },
+    { label: "La cible est manipulée", role: null, kind: "cible_innocente" },
   ],
 
   /* ---- PROFILS DE SÉCURITÉ → casting (Lot 3b). Chaque rôle porte une
@@ -333,30 +331,30 @@ export const ToposCatalog = {
   bonus: [
     null, null, null,
     "Bonus : aucun mort parmi la sécurité ordinaire",
-    "Bonus : récupérer un second fichier non mentionné au brief",
-    "Bonus : faire croire à un accident — aucune trace de la run",
+    "Bonus : rapporter un second fichier que le client n'a pas mentionné",
+    "Bonus : faire croire à un accident",
     "Bonus : ne déclencher aucune alarme",
-    "Bonus : exfiltrer un informateur présent sur place",
-    "Bonus : photos compromettantes d'un dirigeant (chantage futur)",
-    "Bonus : laisser une fausse piste pointant vers un rival corpo",
-    "Bonus : effacer toutes les traces dans les logs",
+    "Bonus : faire sortir un informateur",
+    "Bonus : rapporter des photos compromettantes d'un dirigeant",
+    "Bonus : laisser une fausse piste qui accuse un rival du client",
+    "Bonus : effacer toutes les traces dans les logs du serveur",
   ],
 
   /* Verbe court d'un objectif SECONDAIRE (run à double objectif, façon Colloton) :
      libellé affiché quand un run porte une seconde famille d'objectif. */
   _objVerbs: {
     extraction: "faire sortir une seconde cible",
-    vol_donnees: "rafler un second lot de données",
-    sabotage: "saboter une installation annexe",
-    liquidation: "neutraliser une cible secondaire",
-    protection: "protéger un second actif",
-    intimidation: "faire passer un second message",
-    enquete: "élucider une question annexe",
-    escorte: "convoyer une seconde charge",
+    vol_donnees: "voler d'autres données",
+    sabotage: "saboter une autre installation",
+    liquidation: "éliminer une seconde cible",
+    protection: "protéger une seconde personne",
+    intimidation: "intimider une seconde personne",
+    enquete: "éclaircir une autre affaire",
+    escorte: "escorter une autre cargaison",
     recuperation_objet: "récupérer un second objet",
-    filature: "filer une seconde cible",
+    filature: "suivre une seconde personne",
     chasse_a_la_prime: "toucher une seconde prime",
-    arnaque: "monter une arnaque en marge",
+    arnaque: "escroquer une seconde personne",
   },
   /** ~40 % : un vrai second objectif d'une AUTRE famille (« run à double objectif »). */
   _secondaryObjective(primaryKey) {
@@ -364,7 +362,7 @@ export const ToposCatalog = {
     const others = this.objectifs.filter((o) => o.key !== primaryKey);
     if (!others.length) return null;
     const o = Utils.rand(others);
-    return { key: o.key, label: `Objectif secondaire : ${this._objVerbs[o.key] || "boucler un but annexe"}` };
+    return { key: o.key, label: `Objectif secondaire : ${this._objVerbs[o.key] || "rendre un second service au client"}` };
   },
 
   /* ---- PALIERS de difficulté/paie. Le palier est tiré autour de la
@@ -413,7 +411,7 @@ export const ToposCatalog = {
       // Libellés plats (rétro-compatibles)
       type: objectif.phrase(opp),
       client: mandant.johnson,
-      lieu: `${district.nom} — ${site.nom}`,
+      lieu: `${district.nom}, ${site.nom}`,
       complication: diff.label,
       objectif2: secondary ? secondary.label : Utils.rand(this.bonus),
       objectif2Key: secondary ? secondary.key : null,
@@ -441,7 +439,7 @@ export const ToposCatalog = {
   _reputationNote(facts) {
     const r = facts && facts.reputation;
     if (!r || r.notable < 5) return {};
-    return { reputationNote: `Votre réputation vous précède — ${r.top.label} ${r.top.value}.` };
+    return { reputationNote: `L'équipe est connue (${r.top.label} ${r.top.value}).` };
   },
 
   /** Écho dramatique (S6 / VIS-12 P6) : si des beats (bangs joués sur des scènes
@@ -453,9 +451,9 @@ export const ToposCatalog = {
     const beats = facts && Array.isArray(facts.beats) ? facts.beats : [];
     if (!beats.length) return {};
     const pick = beats.find((b) => b.arrow === "fear") || beats[beats.length - 1];
-    const what = String(pick.bang || pick.title || "un moment resté en suspens").trim();
+    const what = String(pick.bang || pick.title || "une scène marquante").trim();
     const where = pick.runName ? ` (${pick.runName})` : "";
-    return { beatsEcho: `Le monde se souvient — ${what}${where}.` };
+    return { beatsEcho: `Déjà joué : ${what}${where}.` };
   },
 
   /** « Contacts connus » (VIS-12, P3) : { contactHook } ou {}.
@@ -468,15 +466,15 @@ export const ToposCatalog = {
     if (!facts || !Array.isArray(facts.contacts)) return {};
     const usable = facts.contacts.filter((c) => c.stance !== "burned");
     if (!usable.length) return {};
-    const role = (c) => (c.relation ? ` (votre ${c.relation})` : "");
+    const role = (c) => (c.relation ? ` (${c.relation})` : "");
     const isFixer = (c) => /fixer|johnson|interm|broker|employeur|passeur/i.test(c.relation || "");
     const apporteurs = usable.filter((c) => c.stance === "favor" || isFixer(c));
     if (apporteurs.length && Math.random() < 0.4) {
       const c = Utils.rand(apporteurs);
-      return { contactHook: `${c.name}${role(c)} vous apporte l'affaire.` };
+      return { contactHook: `${c.name}${role(c)} propose le job à l'équipe.` };
     }
     const c = Utils.rand(usable);
-    return { contactHook: `Contact connu : ${c.name}${role(c)} pourrait être impliqué.` };
+    return { contactHook: `${c.name}${role(c)} peut renseigner l'équipe.` };
   },
 
   /** Annotation « mémoire du monde » : { memory } si la faction tirée est
@@ -485,9 +483,9 @@ export const ToposCatalog = {
     if (!facts || !Array.isArray(facts.factions)) return {};
     const find = (k) => facts.factions.find((f) => f.key === k);
     const opp = find(oppKey);
-    if (opp) return { memory: `${opp.name} — ${opp.count + 1}ᵉ run contre eux, ils vous connaissent.` };
+    if (opp) return { memory: `${opp.name} : ${opp.count + 1}ᵉ run contre cette faction, qui connaît l'équipe.` };
     const man = find(mandantKey);
-    if (man) return { memory: `${man.name} — ${man.count + 1}ᵉ fois qu'ils vous emploient.` };
+    if (man) return { memory: `${man.name} : ${man.count + 1}ᵉ job pour cette faction.` };
     return {};
   },
 

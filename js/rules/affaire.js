@@ -67,9 +67,9 @@ const DONNEES = [["une carte mémoire", "la carte mémoire", 1], ["un dossier ch
 const INSTALLATIONS = [["un groupe électrogène", "le groupe électrogène", 0], ["une station de pompage", "la station de pompage", 1], ["un relais de communication", "le relais de communication", 0], ["une chaufferie", "la chaufferie", 1]];
 
 /* Suivre quelqu'un demande de savoir où il sera. */
-const MATINS = ["8 h, un café debout, toujours au même comptoir", "7 h, la première rame, sans jamais s'asseoir", "9 h, un détour par le marché, les mains vides"];
-const JOURNEES = ["10 h à 18 h, au travail, avec une pause seul{e} sur le toit", "11 h, un rendez-vous qui change d'adresse chaque jour", "10 h à 17 h, au travail, rideaux tirés"];
-const SOIRS = ["20 h, le même restaurant, une table pour deux et une seule personne", "21 h, une église vide, vingt minutes", "19 h, une salle de sport où {il} ne s'entraîne pas"];
+const MATINS = ["8 h, prend un café dans le même bar", "7 h, prend le métro", "9 h, passe au marché"];
+const JOURNEES = ["10 h à 18 h, travaille, avec une pause seul{e} sur le toit", "11 h, a rendez-vous, jamais deux fois à la même adresse", "10 h à 17 h, travaille, rideaux tirés"];
+const SOIRS = ["20 h, dîne seul{e} dans le même restaurant", "21 h, passe vingt minutes dans une église", "19 h, va dans une salle de sport, mais ne s'entraîne pas"];
 
 /* Le petit bonus reste, là où il a un sens. */
 const BONUS_LIBRE = /sécurité ordinaire|alarme|fausse piste|traces dans les logs/;
@@ -98,12 +98,12 @@ export const Affaire = {
   MODELE: {
     key: "affaire",
     beats: [
-      { beat: "mystere", type: "accroche", title: "Le mystère", x: 300, y: 40 },
-      { beat: "piste-terrain", type: "repérage", title: "Piste, le terrain", x: 120, y: 190 },
-      { beat: "piste-gens", type: "sociale", title: "Piste, les gens", x: 480, y: 190 },
-      { beat: "recoupement", type: "décision", title: "Recouper les pistes", x: 300, y: 340 },
-      { beat: "climax", type: "action", title: "Confrontation", x: 480, y: 470 },
-      { beat: "retombee", type: "retombée", title: "Retombées", x: 300, y: 600 },
+      { beat: "mystere", type: "accroche", title: "Le job", x: 300, y: 40 },
+      { beat: "piste-terrain", type: "repérage", title: "Repérage", x: 120, y: 190 },
+      { beat: "piste-gens", type: "sociale", title: "Interroger les PNJ", x: 480, y: 190 },
+      { beat: "recoupement", type: "décision", title: "Décision", x: 300, y: 340 },
+      { beat: "climax", type: "action", title: "Opposition", x: 480, y: 470 },
+      { beat: "retombee", type: "retombée", title: "Conséquences", x: 300, y: 600 },
     ],
     links: [{ from: 0, to: 1 }, { from: 0, to: 2 }, { from: 1, to: 3 }, { from: 2, to: 3 }, { from: 3, to: 4 }, { from: 4, to: 5, isEscapeHatch: true }],
   },
@@ -276,8 +276,8 @@ export const Affaire = {
     const textes = [
       topos.contrat,
       [topos.lieu, ambiance && maj(ambiance)].filter(Boolean).join(". ") + "." + (x.agenda ? `\n\nSes journées : ${x.agenda.join(". ")}.` : ""),
-      "Chacun a une raison de se taire, et une raison de céder.",
-      "Les pistes se rejoignent.",
+      `Peuvent parler : ${x.gens.filter((g) => par.has(g.role) && g.role !== "A").map((g) => g.nom).join(", ")}.`,
+      "",
       x.motif,
       `Si l'équipe n'enquête pas : ${x.fonce.replace(/^L'équipe(?= )/, "elle").replace(/^(L|La|Le|Rien|Vingt|Jeudi|Samedi|Au)(?=[ '’,])/, (m) => m.toLowerCase())}`,
     ];

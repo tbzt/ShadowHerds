@@ -10,6 +10,25 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.256.0] — 2026-12-26
+
+### Modifié
+
+- **Les vingt intrigues et leurs suites sont réécrites en français courant**, à lire telles quelles à
+  la table. « La question » devient « Conséquences », « S'ils foncent sans chercher » devient « Si
+  l'équipe n'enquête pas ».
+- **Ce que les PNJ veulent, craignent et cachent**, ce qui les fait céder, et une partie de leurs
+  descriptions : les phrases obscures ou imagées sont remplacées, les doublons retirés.
+- Les étapes d'un run neuf : Le job, Repérage, Interroger les PNJ, Décision, Opposition, Conséquences.
+- Les réactions de l'opposition disent ce qui arrive, en une phrase.
+
+### Retiré
+
+- Environ huit cents lignes de `tramegen.js`, que les runs avec intrigue n'affichaient plus. Un run
+  d'avant, sans intrigue, garde sa trame ; une nouvelle trame y est moins variée.
+
+Les campagnes, runs et fiches déjà enregistrés gardent leurs textes.
+
 ## [1.255.0] — 2026-12-25
 
 ### Ajouté
