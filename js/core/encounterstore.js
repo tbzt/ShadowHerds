@@ -133,6 +133,27 @@ export const EncounterStore = {
     return n;
   },
 
+  /** Qui était dans ces scènes rangées et ce qu'elles ont retenu (« Déjà vu »).
+      `jouee` : quelque chose s'y est passé ; une scène seulement préparée n'est
+      pas un souvenir. Lit la carte une fois pour toutes. */
+  traces(dossierIds) {
+    const map = this._map();
+    return dossierIds
+      .filter((id) => map[id])
+      .map((id) => {
+        const b = map[id];
+        const gens = b.combatants || [];
+        const faits = b.faits || [];
+        return {
+          id,
+          gens: gens.map((c) => c.pnjId),
+          faits,
+          quand: b.rangeeLe || 0,
+          jouee: !!(faits.length || (b.etapes || []).length || b.round > 1 || gens.some((c) => c.hasActed || c.init != null)),
+        };
+      });
+  },
+
   /** Résumé STATIQUE d'une rencontre rangée (cockpit V4) : lit le bundle du
       dossier sans le restaurer — `{ count, round, rangeeLe }` (combattants et
       round au moment du rangement, date ou 0). `null` si aucun bundle. */

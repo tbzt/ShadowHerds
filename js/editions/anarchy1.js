@@ -569,6 +569,11 @@ export const EditionAnarchy1 = {
       ["Mineur", "Normal", "Majeur"].map((label, i) => ({ value: i, label })),
   },
   skillModel: { shape: "simple", valRange: [0, 6], hasGroups: false },
+  /** Même contrat que sr5.js. L'attitude du PNJ compte (p.149), sans valeur au
+      livre : le meneur choisit dans une fourchette. 0 est la valeur neutre. */
+  avisMod() {
+    return 0;
+  },
   /** Ce que ce personnage LANCE dans une scène sociale — même contrat que les
       trois autres éditions (`{ pools, skills, limit }`, cf. sr5.js).
       Anarchy 1re : deux tests d'attributs de la liste p.149 — Estimer les

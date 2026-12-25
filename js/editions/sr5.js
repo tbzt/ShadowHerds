@@ -5207,6 +5207,14 @@ export const EditionSR5 = {
     pnj.membreActif = value == null || value === "" ? null : String(value);
     return pnj;
   },
+  /** Ce que l'avis du PNJ (`Avis.CRANS`) change à la réserve du JOUEUR qui lui
+      parle : `avisMod(cran)` → nombre de dés, 0 quand le livre n'en dit rien.
+      SR5, « Modificateurs sociaux », p.142, attitude du PNJ : Amicale +2,
+      Neutre 0, Suspicieuse −1, Hostile −3, Ennemie −4. (La ligne Négative, −2,
+      n'a pas de cran.) */
+  avisMod(cran) {
+    return { ennemi: -4, hostile: -3, mefiant: -1, neutre: 0, amical: 2 }[cran] || 0;
+  },
   /** Ce que ce personnage LANCE dans une scène sociale — contrat commun aux
       quatre éditions, lu par la console de scène en registre « social » :
       `{ pools, skills, limit }`.

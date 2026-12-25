@@ -903,6 +903,12 @@ export const TourSteps = {
       body: "« Jouer cette étape » ouvre une scène à son nom, avec son casting et les PJ déjà en place. « Et ensuite ? » mène à la suivante : les PJ suivent, l'ancienne scène est rangée.",
       try: "ouvrez un run qui a une trame, puis touchez « Jouer cette étape ».",
     },
+    {
+      id: "wn-parler", anchor: "nav-play", tours: ["whatsnew"], since: "1.247.0", fallback: "center",
+      title: "Sachez à qui vous parlez",
+      body: "En scène sociale, chaque PNJ peut dire ce qu'il veut, craint, cache, et ce qui le ferait céder. Son avis sur l'équipe se change d'un toucher et reste en mémoire dans la campagne.",
+      try: "en scène sociale, touchez « ＋ Craint, Cache, Cède si », puis changez son avis.",
+    },
   ],
 };
 

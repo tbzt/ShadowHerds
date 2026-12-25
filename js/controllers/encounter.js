@@ -32,12 +32,14 @@ import { ItemResolver } from "../rules/itemresolver.js";
 import { Matrix } from "../rules/matrix.js";
 import { Nudge } from "../widgets/tour/nudge.js";
 import { DeckRun } from "./deckrun.js";
+import { Parler } from "./parler.js";
 import { PnjLookup } from "./pnjlookup.js";
 import { Pursuit } from "./pursuit.js";
 import { Servers } from "./servers.js";
 import { Shadows } from "./shadows.js";
 import { Statuses } from "../rules/statuses.js";
 import { UI } from "../widgets/kit/ui.js";
+import { Avis } from "../rules/avis.js";
 import { Bilan } from "../rules/bilan.js";
 import { Utils } from "../core/utils.js";
 import { WeaponRoll } from "../rules/weaponroll.js";
@@ -464,6 +466,8 @@ export const Encounter = {
     if (!dossierId) return;
     const live = this.activeDossierId;
     const target = live && live !== dossierId && Dossiers.runOf(live) === dossierId ? live : dossierId;
+    // Une scène libre rejoint un dossier : les avis qui y ont bougé suivent.
+    if (!live) Avis.adopter(Parler.campagne(target), Parler.quiABouge(this.state.faits));
     EncounterStore.writeBundle(target, this.state);
     this.state = this._empty();
     if (this.activeDossierId === target) this.activeDossierId = null;

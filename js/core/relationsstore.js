@@ -13,6 +13,7 @@
        "contact"  → lien PJ→contact  (weight = loyauté, label = relation)
        "clue"     → indice scène→fait (validateur d'enquête, futur)
        "relation" → rivalité/lien générique ratifié
+       "avis"     → campagne→PNJ, ce qu'il pense de l'équipe (`cran`, cf. `Avis`)
 
    Style d'arête (Lot 3, mind-map éditable — annotations NEUTRES côté
    édition, portées par l'arête, sa seule vérité) : `color` (CSS, nue =

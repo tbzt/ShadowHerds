@@ -39,7 +39,7 @@ export const CardRenderer = {
       `DiceRoller` en bare global (pont window, pas d'import ES) : diceroller.js
       importe déjà CardRenderer, un import direct créerait un cycle. */
   liveDeps() {
-    return { Settings, Drugs, Statuses, Vehicles, Spirits, Sprites, WeaponRoll, UI, Encounter, DiceRoller };
+    return { Settings, Drugs, Statuses, Vehicles, Spirits, Sprites, WeaponRoll, UI, Encounter, DiceRoller, Parler };
   },
 
   /** Rend une card PNJ et retourne l'élément DOM.
@@ -539,7 +539,7 @@ export const CardRenderer = {
       compteur discret apparaît dès qu'il y a des arêtes incidentes. */
   _relationsLinkSection(pnj) {
     const n =
-      typeof RelationsStore !== "undefined" ? RelationsStore.edgesTouching(pnj.id).length : 0;
+      typeof RelationsStore !== "undefined" ? RelationsStore.edgesTouching(pnj.id).filter((e) => e.type !== "avis").length : 0;
     const label = n ? `◈ Liens · ${n}` : "◈ Liens";
     return `<div class="card-section">
       <div class="card-section-label">Liens</div>
@@ -961,6 +961,7 @@ export const CardRenderer = {
     );
     return (
       this._exchangePlay(pnj) +
+      (deps.Parler ? deps.Parler.html(pnj) : "") +
       this._flavorLists(pnj) +
       this._exchangeRolls(pnj, social) +
       this._skillsBlock(pnj, skills)
@@ -981,18 +982,18 @@ export const CardRenderer = {
       voix), âge · signe · style · manie sont des indications de jeu, la
       motivation dit ce qu'il cherche dans l'échange. Mêmes champs que la zone
       Incarnation de la carte (`pnj.flavor`, js/rules/flavor.js), autre
-      hiérarchie. Sans attitude, la première indication en tient lieu. */
+      hiérarchie. Sans attitude, la première indication en tient lieu. Ce qu'il
+      veut, craint et cache suit, dans le bloc `Parler`. */
   _exchangePlay(pnj) {
     const f = pnj.flavor;
     if (!f) return "";
     const cues = [f.age != null ? `${f.age} ans` : null, f.signe, f.style, f.manie].filter(Boolean);
     const lead = f.attitude || cues.shift() || "";
-    if (!lead && !f.motivation) return "";
+    if (!lead) return "";
     const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
     return `<div class="stack stack--tight exchange-play">
-      ${lead ? `<p class="exchange-lead">${this._esc(cap(lead))}</p>` : ""}
+      <p class="exchange-lead">${this._esc(cap(lead))}</p>
       ${cues.length ? `<ul class="exchange-cues">${cues.map((c) => `<li>${this._esc(cap(c))}</li>`).join("")}</ul>` : ""}
-      ${f.motivation ? `<p class="exchange-want"><span class="exchange-want-key">Veut</span> ${this._esc(f.motivation)}</p>` : ""}
     </div>`;
   },
 
@@ -1381,6 +1382,8 @@ export const CardRenderer = {
   _flavorBody(pnj, deps = CardRenderer.liveDeps()) {
     const f = pnj.flavor;
     const editable = !!(deps && deps.editable);
+    // « Veut », c'est la motivation : le bloc `Parler` la porte quand il est là.
+    const parler = deps && deps.Parler ? deps.Parler.html(pnj) : "";
     const defs = f
       ? [
           ["age", "Âge", f.age != null ? `${f.age} ans` : null],
@@ -1388,7 +1391,7 @@ export const CardRenderer = {
           ["style", "Style", f.style],
           ["attitude", "Attitude", f.attitude],
           ["manie", "Manie", f.manie],
-          ["motivation", "Motivation", f.motivation],
+          ["motivation", "Motivation", parler ? "" : f.motivation],
         ].filter(([, , v]) => v)
       : [];
     const rows = defs
@@ -1405,7 +1408,7 @@ export const CardRenderer = {
     let html = rows
       ? `<div class="card-section flavor-section">${reroll ? `<div class="card-section-label">Portrait${reroll}</div>` : ""}${rows}</div>`
       : "";
-    return html + this._flavorLists(pnj);
+    return html + parler + this._flavorLists(pnj);
   },
 
   /** Mots-clés, comportements et répliques (champs neutres d'un PJ, PJ-b) —

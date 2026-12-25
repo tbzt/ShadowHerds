@@ -580,6 +580,11 @@ export const EditionAnarchy2 = {
     steps: () => Spirits.ANARCHY_TIERS.map((label, i) => ({ value: i, label })),
   },
   skillModel: { shape: "extended", valRange: [0, 6], hasGroups: false },
+  /** Même contrat que sr5.js. Aucun modificateur d'attitude chiffré au livre
+      de base. 0 est la valeur neutre. */
+  avisMod() {
+    return 0;
+  },
   /** Ce que ce personnage LANCE dans une scène sociale — même contrat que les
       trois autres éditions (`{ pools, skills, limit }`, cf. sr5.js).
       Anarchy 2.0 n'a pas de test d'attributs seuls : tout passe par une

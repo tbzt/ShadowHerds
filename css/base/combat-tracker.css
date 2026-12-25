@@ -1812,7 +1812,7 @@
    voix de la FICTION (`--font-body`, casse normale, aucun mono — DESIGN-SYSTEM
    § 4.2) et c'est la hiérarchie qui parle : l'attitude est la plus grande
    chose du panneau, parce que c'est elle que le MJ lit avant d'ouvrir la
-   bouche ; les indications et la motivation suivent au corps courant. Aucune
+   bouche ; les indications suivent au corps courant, puis le bloc `.parler`. Aucune
    boîte, aucun libellé en capitales : la phrase se suffit. */
 .exchange-play {
   max-width: var(--measure);
@@ -1836,15 +1836,6 @@
   font-size: var(--fs-base);
   line-height: 1.5;
   color: var(--text);
-}
-.exchange-want {
-  font-family: var(--font-body);
-  font-size: var(--fs-base);
-  line-height: 1.5;
-  color: var(--text);
-}
-.exchange-want-key {
-  color: var(--text-dim);
 }
 .encounter-noise {
   display: inline-flex;

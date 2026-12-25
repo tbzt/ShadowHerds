@@ -11,6 +11,7 @@
    personne tombée deux fois n'y est qu'une fois.
    ============================================================ */
 import { ScenarioStore } from "../core/scenariostore.js";
+import { Avis } from "./avis.js";
 
 export const Bilan = {
   /** Le SORT d'un adversaire (`pnj.destin.etat`). `revient` : peut-il être
@@ -35,9 +36,12 @@ export const Bilan = {
   /** `scenes` = [{ id, nom, faits }] dans l'ordre du run ; `trame` ou null. */
   deRun({ scenes = [], trame = null } = {}) {
     const gens = new Map();
+    const avis = new Map();
     for (const s of scenes)
       for (const f of s.faits || [])
         if (f.kind === "tombe" || f.kind === "fuite") gens.set(f.id, { ...f, scene: s.nom });
+        // D'où il partait au début du run, où il en est à la fin.
+        else if (f.kind === "avis") avis.set(f.id, { ...f, de: avis.has(f.id) ? avis.get(f.id).de : f.de, scene: s.nom });
     const clues = (trame && trame.clues) || [];
     const trouves = clues.filter((c) => ScenarioStore.isClueRevealed(trame, c.id));
     const horloges = ((trame && trame.clocks) || [])
@@ -45,6 +49,7 @@ export const Bilan = {
       .filter((c) => c.n > 0);
     return {
       gens: [...gens.values()],
+      avis: [...avis.values()],
       horloges,
       indices: { trouves: trouves.map((c) => this.texteIndice(trame, c)), total: clues.length },
     };
@@ -53,6 +58,12 @@ export const Bilan = {
   texteIndice(trame, clue) {
     const fait = ((trame && trame.infoNodes) || []).find((n) => n.id === clue.toInfoNode);
     return clue.description || (fait && fait.fact) || "Indice";
+  },
+
+  /** « Neutre → Hostile », ou le seul avis connu. */
+  avis(f) {
+    if (!f.vers) return "n'a plus d'avis";
+    return [Avis.label(f.de), Avis.label(f.vers)].filter(Boolean).join(" → ");
   },
 
   /** Où et quand, en clair : « au round 3, Le dock 44 ». */
@@ -73,6 +84,8 @@ export const Bilan = {
         return `${f.nom} à ${f.n} sur ${f.max}`;
       case "presage":
         return `Présage : ${f.nom}`;
+      case "avis":
+        return `${f.nom} : ${this.avis(f)}`;
       case "etape":
         return `Étape : ${f.nom}`;
     }

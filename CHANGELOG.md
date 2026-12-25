@@ -10,6 +10,19 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.247.0] — 2026-12-25
+
+### Ajouté
+
+- **Quatre lignes à jouer par PNJ** : ce qu'il veut, craint, cache, et ce qui le ferait céder.
+  Elles se tirent à la demande, se modifient d'un toucher et se relancent une par une, dans la
+  scène sociale comme sur la face « Incarner ». 405 phrases neuves, selon le milieu.
+- **L'avis d'un PNJ sur l'équipe**, d'Ennemi à Amical, en un toucher. Il survit à la scène et
+  reste propre à chaque campagne. En SR5, la fiche rappelle les dés que le livre donne ou retire
+  aux joueurs ; les autres éditions n'ont pas de barème, l'avis y reste un mot.
+- **« Déjà vu »** rappelle la dernière scène où l'équipe l'a croisé et ce qui s'y est passé.
+- Le débrief liste les avis qui ont bougé, pour les corriger ou les confirmer. ↶ les défait aussi.
+
 ## [1.246.0] — 2026-12-25
 
 ### Ajouté

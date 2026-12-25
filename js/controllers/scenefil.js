@@ -14,10 +14,12 @@
 
    La photo lit la scène, les fiches de ses combattants et la partie jouée de
    la trame. Elle ignore les dés, les notes qu'on tape et le regard (focus).
-   Clés : s:champ, c:id:champ, e:id:champ, t:champ, ordre, d:id (dérivé).
+   Clés : s:champ, c:id:champ, e:id:champ, a:id (avis),
+   t:champ, ordre, d:id (dérivé).
    ============================================================ */
 import { Gestes } from "../core/gestes.js";
 import { ScenarioStore } from "../core/scenariostore.js";
+import { Avis } from "../rules/avis.js";
 import { Bilan } from "../rules/bilan.js";
 import { CardRenderer } from "../widgets/card/cardrenderer.js";
 import { Dossiers } from "../widgets/journal/dossiers.js";
@@ -26,6 +28,7 @@ import { UI } from "../widgets/kit/ui.js";
 import { EncounterRenderer } from "../widgets/play/encounterrenderer.js";
 import { SceneMarge } from "../widgets/play/scenemarge.js";
 import { Encounter } from "./encounter.js";
+import { Parler } from "./parler.js";
 import { PnjLookup } from "./pnjlookup.js";
 
 const APPUI_LONG = 500;
@@ -67,12 +70,14 @@ export const SceneFil = {
   _photographier() {
     const m = new Map();
     const st = Encounter.state;
+    const ou = Parler.campagne(Encounter.activeDossierId);
     for (const [k, v] of Object.entries(st)) if (k !== "combatants") m.set(`s:${k}`, Gestes.figer(v));
     m.set("ordre", Gestes.figer(st.combatants.map((c) => c.pnjId)));
     for (const c of st.combatants) {
       for (const [k, v] of Object.entries(c)) m.set(`c:${c.pnjId}:${k}`, Gestes.figer(v));
       const pnj = PnjLookup.find(c.pnjId);
       if (pnj) for (const [k, v] of Object.entries(pnj)) m.set(`e:${c.pnjId}:${k}`, Gestes.figer(v));
+      if (Avis.concerne(pnj)) m.set(`a:${c.pnjId}`, Parler.avisDe(pnj, ou));
       m.set(`d:${c.pnjId}`, Encounter._isDown(c));
     }
     const sc = this._trame();
@@ -157,6 +162,8 @@ export const SceneFil = {
       const id = chute[0][0].slice(2);
       return a(`c:${id}:fui`) ? `${this._nom(id)} a fui` : `${this._nom(id)}, hors de combat`;
     }
+    const avis = [...ecart.keys()].find((k) => k.startsWith("a:"));
+    if (avis) return `avis de ${this._nom(avis.slice(2))}`;
     const tient = [...ecart.keys()].find((k) => /^c:.*:delayed$/.test(k));
     if (tient) return `${this._nom(tient.slice(2, tient.lastIndexOf(":")))}, action retardée`;
     const cases = new Map();
@@ -182,6 +189,7 @@ export const SceneFil = {
     const init = [...ecart.keys()].some((k) => /^c:.*:init$/.test(k));
     if (perso.size === 1) {
       const id = [...perso][0];
+      if (a(`e:${id}:leviers`) || a(`e:${id}:flavor`)) return `${this._nom(id)}, personnalité`;
       return `${this._nom(id)}, ${init ? "initiative" : a(`e:${id}:statuses`) ? "état" : "action"}`;
     }
     return init ? "initiative" : "dernier geste";
@@ -215,6 +223,15 @@ export const SceneFil = {
         ...(Encounter.isPlayerCharacter(id) ? { pj: true } : {}),
         ...(c.kind === "matrix" ? { ci: true } : {}),
       });
+    }
+    for (const [k, [x, y]] of ecart) {
+      // Entrer en scène ou en sortir ne change l'avis de personne.
+      const id = k.slice(2);
+      if (!k.startsWith("a:") || ecart.has(`e:${id}:id`)) continue;
+      const deja = par.get(`avis:${id}`);
+      const de = (deja ? deja.de : x) || null;
+      if (de === (y || null)) bouge = par.delete(`avis:${id}`) || bouge;
+      else poser(`avis:${id}`, { kind: "avis", id, nom: this._nom(id), de, vers: y || null });
     }
     const sc = this._trame();
     const lu = (k) => (ecart.get(k) || []).map((v) => Gestes.rendre(v));
@@ -317,6 +334,12 @@ export const SceneFil = {
       const id = k.slice(2, k.lastIndexOf(":"));
       if (k.startsWith("s:")) poser(st, champ, avant);
       else if (k.startsWith("t:")) trame[champ] = Gestes.rendre(avant);
+      else if (k.startsWith("a:")) {
+        const pnj = PnjLookup.find(champ);
+        if (!pnj || ecart.has(`e:${champ}:id`)) continue;
+        Parler.poser(pnj, avant || null);
+        for (const f of Parler._fiches(pnj)) UI.refreshEntityCard(f);
+      }
       else if (k.startsWith("c:")) {
         if (par.has(id) && (champ !== "note" || revenus.has(id))) poser(par.get(id), champ, avant);
       } else if (k.startsWith("e:")) {

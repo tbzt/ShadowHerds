@@ -294,7 +294,10 @@ export const Gen = {
       toast("Aucun tirage ne respecte ces verrous. Libérez-en un.", "warning");
       return;
     }
-    if (this._verrous.has("flavor") && p.flavor) pnj.flavor = structuredClone(p.flavor);
+    if (this._verrous.has("flavor") && p.flavor) {
+      pnj.flavor = structuredClone(p.flavor);
+      if (p.leviers) pnj.leviers = { ...p.leviers };
+    }
     this._adopter([pnj]);
     document.querySelector('#gen-relance [data-action="relancer"]')?.focus();
   },

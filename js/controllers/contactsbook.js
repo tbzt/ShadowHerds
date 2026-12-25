@@ -275,6 +275,7 @@ export const ContactsBook = Object.assign(_contactsCollection, {
         special: "Aucun",
       });
       pnj.sourceContactId = id;
+      if (c.leviers) pnj.leviers = { ...c.leviers }; // mêmes secrets
       Shadows.data.all.push(pnj);
       Shadows.save();
       Shadows.render();

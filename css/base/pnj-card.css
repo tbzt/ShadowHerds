@@ -905,6 +905,138 @@
   color: var(--text-dim);
 }
 
+/* ---- À qui on parle (`Parler`) ----
+   Le même bloc dans la scène sociale et sur la face « Incarner » : quatre
+   lignes à jouer dans la voix de la fiction, puis l'avis, puis « Déjà vu ».
+   L'avis mesure SA place, pas l'écran : cinq boutons s'ils tiennent, sinon une
+   ligne qui s'ouvre en liste verticale. */
+.parler {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--sp-2);
+  max-width: var(--measure);
+  padding: var(--sp-2) 0;
+}
+.parler-ligne {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  line-height: 1.4;
+}
+.parler-cle {
+  color: var(--text-dim);
+}
+.parler-val {
+  min-height: 1.4em;
+  padding: var(--sp-1) 0;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+.parler-val:hover {
+  background: var(--glow);
+}
+.parler-val:empty::before {
+  content: "…";
+  color: var(--text-dim);
+}
+.parler-relancer {
+  width: 44px;
+  height: 44px;
+  margin: calc(-1 * var(--sp-1)) 0;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: var(--fs-base);
+  cursor: pointer;
+}
+.parler-relancer:hover {
+  color: var(--text);
+}
+.parler-tirer {
+  justify-self: start;
+  min-height: 44px;
+}
+.parler-note {
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.avis {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+}
+.avis-titre {
+  flex: 1 0 100%;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.avis-actuel {
+  display: none;
+}
+.avis-crans {
+  display: flex;
+  gap: var(--sp-1);
+}
+.avis-actuel,
+.avis-cran {
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border-ui);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.avis-cran[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+.avis-effet,
+.avis-marque {
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+/* Carte étroite : le mot passe au-dessus de sa phrase. */
+@container (max-width: 20rem) {
+  .parler-ligne {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--sp-2);
+  }
+  .parler-cle {
+    grid-column: 1 / -1;
+  }
+}
+@container (max-width: 25rem) {
+  .avis-titre,
+  .avis-crans {
+    display: none;
+  }
+  .avis-actuel {
+    display: block;
+    flex: 1 0 100%;
+    text-align: left;
+  }
+  .avis.is-ouvert .avis-crans {
+    display: grid;
+    flex: 1 0 100%;
+  }
+  .avis.is-ouvert .avis-cran {
+    text-align: left;
+  }
+}
+
 /* ---- Portrait éditable des contacts (CO-e) ----
    Généralisé depuis `.contact-portrait .xxx` (ancêtre disparu quand
    `_flavorSection` a convergé sur le `.card-section.flavor-section`

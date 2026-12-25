@@ -34,6 +34,7 @@ import { DossierBar } from "../widgets/journal/dossierbar.js";
 import { Dossiers } from "../widgets/journal/dossiers.js";
 import { FocusTrap } from "../widgets/kit/focustrap.js";
 import { Notebooks } from "../rules/notebooks.js";
+import { Avis } from "../rules/avis.js";
 import { Bilan } from "../rules/bilan.js";
 import { ChronicleStore } from "../core/chroniclestore.js";
 import { EncounterStore } from "../core/encounterstore.js";
@@ -41,6 +42,7 @@ import { RelationsStore } from "../core/relationsstore.js";
 import { ScenarioStore } from "../core/scenariostore.js";
 import { UI } from "../widgets/kit/ui.js";
 import { Encounter } from "./encounter.js";
+import { Parler } from "./parler.js";
 import { PnjLookup } from "./pnjlookup.js";
 import { RunGen } from "./rungen.js";
 
@@ -212,6 +214,17 @@ export const Debrief = {
         );
       })
       .join("");
+    const ou = Parler.campagne(runId);
+    const avis = b.avis
+      .filter((f) => Avis.concerne(PnjLookup.find(f.id)))
+      .map((f) =>
+        ligne(
+          f.nom,
+          `avis sur l'équipe : ${Bilan.avis(f)}${f.scene ? `, ${f.scene}` : ""}`,
+          boutons(`data-debrief-avis="${esc(f.id)}"`, `Avis de ${f.nom} sur l'équipe`, Avis.CRANS, Parler.avisDe(PnjLookup.find(f.id), ou)),
+        ),
+      )
+      .join("");
     const { trouves, total } = b.indices;
     const indices = total
       ? `<details class="play-pli debrief-indices"><summary>${trouves.length} indice${trouves.length > 1 ? "s" : ""} trouvé${trouves.length > 1 ? "s" : ""} sur ${total}</summary>${trouves.length ? `<ul>${trouves.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</details>`
@@ -219,7 +232,7 @@ export const Debrief = {
     const nommes = autres.length
       ? `<p class="debrief-hint">Aussi : ${autres.map((g) => esc(`${Bilan.phrase(g)}${g.round ? ` (round ${g.round})` : ""}`)).join(", ")}.</p>`
       : "";
-    const corps = tous + gens + horloges;
+    const corps = tous + gens + avis + horloges;
     if (!corps && !indices && !nommes) return "";
     return `<div class="debrief-section-title">Ce qui s'est joué</div>
       ${corps ? `<div class="debrief-faits">${corps}</div>` : ""}${nommes}${indices}`;
@@ -355,6 +368,20 @@ export const Debrief = {
       if ((avant ? avant.etat : "") === etat) continue;
       UI.setDestin(id, etat ? { etat, runId, quand: new Date().toISOString() } : null);
       defaire.push(() => UI.setDestin(id, avant));
+      sorts++;
+    }
+    const ou = Parler.campagne(runId);
+    for (const el of overlay.querySelectorAll("[data-debrief-avis]")) {
+      const pnj = PnjLookup.find(el.dataset.debriefAvis);
+      const avant = pnj && Parler.avisDe(pnj, ou);
+      const apres = this._choisi(el) || null;
+      if (!pnj || avant === apres) continue;
+      Parler.poser(pnj, apres, ou);
+      Parler._rafraichir(pnj);
+      defaire.push(() => {
+        Parler.poser(pnj, avant, ou);
+        Parler._rafraichir(pnj);
+      });
       sorts++;
     }
     const camp = this._campagne(runId);

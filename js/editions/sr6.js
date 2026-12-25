@@ -5915,6 +5915,12 @@ export const EditionSR6 = {
     pnj.membreActif = value == null || value === "" ? null : String(value);
     return pnj;
   },
+  /** Même contrat que sr5.js. SR6 n'a pas de barème par attitude : « Atout et
+      tests sociaux », p.102, laisse au meneur le soin d'accorder de l'Atout.
+      0 est la valeur neutre documentée. */
+  avisMod() {
+    return 0;
+  },
   /** Ce que ce personnage LANCE dans une scène sociale — même contrat que les
       trois autres éditions (`{ pools, skills, limit }`, cf. sr5.js).
       SR6 : Sang-froid (Volonté + Charisme) et Jauger les intentions (Volonté +

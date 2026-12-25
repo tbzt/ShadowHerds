@@ -792,6 +792,16 @@ dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
   `TrameBlocs`, partagé avec Jouer.
 - **Elle est au MJ.** L'écran joueurs n'en lit rien.
 
+### 5.1 sexies À qui on parle (1.247.0)
+
+- **Un seul bloc (`.parler`)** pour la scène sociale et la face « Incarner » : les quatre
+  lignes, l'avis, « Déjà vu ». Il se lit dans la voix de la fiction.
+- **L'avis mesure sa place, pas l'écran** : cinq boutons s'ils tiennent, sinon une ligne
+  qui s'ouvre en liste verticale (requête de conteneur).
+- **Un nombre n'apparaît que si le livre le donne** (`avisMod`). Zéro ne s'affiche pas.
+- **Rien n'est tiré d'office**, et l'app ne change jamais un avis d'elle-même.
+- **Le bloc est au MJ** : écran joueurs, briefing, impression et Foundry n'en lisent rien.
+
 ### 5.1 quinquies Une étape est prévue, une scène est jouée (1.246.0)
 
 - **Une seule liste** : ce qui s'est joué, puis ce qui peut l'être, puis le reste replié.
