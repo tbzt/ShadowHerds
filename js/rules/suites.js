@@ -13,153 +13,155 @@
      - `f` tire des variantes au hasard, que rien ne retient : ne jamais citer
        ici un détail qui n'en est qu'une ;
      - jamais « de les » ni « à les » devant un verbe : `Affaire` contracte ;
-     - une faction se dit derrière « chez » : son nom est parfois au pluriel.
+     - une faction se dit derrière « chez » : son nom est parfois au pluriel ;
+     - même français que les intrigues : ce qui se passe, sans image ni chute.
    ============================================================ */
-const lui = (X) => (X.f ? "elle" : "lui");
 const le = (X) => (X.f ? "la" : "le");
+const maj = (s) => s[0].toUpperCase() + s.slice(1);
 
 export const SUITES = {
   "cible-refuse": ({ C, V, A, P }) => ({
-    refuse: [`${C.c} envoie samedi des gens moins patients. ${P.c} les voit arriver.`, `Un contact rappelle l'équipe : on cherche des gardes, pour ${V.c} justement, et du bon côté de la porte.`],
-    double: [`${C.c} ne peut se plaindre à personne : il faudrait montrer l'appel au secours, et dire qui l'a écrit. Une autre équipe est déjà payée.`, `${V.c} sait quand elle viendra, et propose de l'attendre à plusieurs.`],
-    pris: [`${A.c} ne les frappe pas : ${A.il} veut comprendre. ${A.Il} pose le message devant ${V.c} : « C'est toi qui as écrit ça ? »`, `Ils sortent libres s'ils jurent à ${C.c} que ${V.c} est mort${V.e}.`],
+    refuse: [`Samedi, ${C.c} envoie des gens moins scrupuleux. ${P.c} les voit arriver.`, `Un contact rappelle l'équipe : ${V.c} cherche des gardes du corps.`],
+    double: [`${C.c} ne peut pas se plaindre sans avouer qui a écrit l'appel au secours. ${C.Il} engage donc une autre équipe.`, `${V.c} apprend quand elle doit venir et propose aux runners de lui tendre un piège.`],
+    pris: [`${A.c} ne comprend pas ce que l'équipe vient faire là. ${A.Il} montre l'appel au secours à ${V.c} et lui demande qui l'a écrit.`, `${A.Il} libère l'équipe si elle accepte de dire à ${C.c} que ${V.c} est mort${V.e}.`],
   }),
   "deux-clients": ({ C, A, P, O }) => ({
-    refuse: [`L'équipe de ${P.c} vole ${O.le} la même nuit. Trois jours plus tard, tout est dans la presse.`, `${C.c} revient, avec beaucoup plus d'argent : ${C.il} veut savoir qui a payé l'autre équipe.`],
-    double: [`${O.Le} a plusieurs acheteurs, et ${C.c} le sait. ${C.Il} n'appelle pas la police : ${C.il} envoie des tueurs.`, `${P.c} offre une cachette, contre une copie ${O.la}.`],
-    pris: [`${A.c} pose une seule question : « Vous êtes l'équipe de qui ? » ${A.Il} attendait deux visites.`, `${A.Il} les libère avec un prix à porter à ${C.c}, et garde leur matériel jusqu'à la réponse.`],
+    refuse: [`L'équipe engagée par ${P.c} vole ${O.le} la même nuit. Trois jours plus tard, l'affaire est dans la presse.`, `${C.c} revient avec une bien meilleure offre : ${C.il} veut savoir qui a payé l'autre équipe.`],
+    double: [`${C.c} apprend que ${O.le} est à vendre et envoie des tueurs récupérer la preuve.`, `${P.c} propose une planque à l'équipe, en échange d'une copie ${O.la}.`],
+    pris: [`${A.c} attendait deux équipes et veut savoir pour qui travaille celle-ci.`, `${A.Il} libère l'équipe si elle transmet son prix à ${C.c}, et garde son matériel jusqu'à la réponse.`],
   }),
   innocents: ({ C, V, A, T, P, O, k }) =>
     k === "P"
       ? {
-          refuse: [`${P.c} fait le travail de l'intérieur et prend la place. La grande table disparaît, et les loyers doublent.`, `${T.c} vient les trouver : quarante personnes se sont cotisées pour engager quelqu'un.`],
-          double: [`${V.c} est toujours là, et ${C.c} a payé pour rien. ${C.Il} raconte partout que l'équipe s'est laissé acheter.`, `${V.c} leur offre un toit, et leur demande de garder un œil sur ${P.c}.`],
-          pris: [`${A.c} veut savoir qui menace sa part du mois. ${V.c} les regarde sans un mot, et fait apporter à manger.`, `Ils sortent libres s'ils promettent à ${A.c} sa part, même sans ${V.c}. ${P.c} trouve l'idée excellente.`],
+          refuse: [`${P.c} se débarrasse de ${V.c} et prend sa place. Il n'y a plus de repas, et les loyers doublent.`, `${T.c} vient trouver l'équipe : les quarante personnes se sont cotisées pour l'engager.`],
+          double: [`${C.c} a payé pour rien et raconte partout que l'équipe s'est laissé acheter.`, `${V.c} offre un logement à l'équipe et lui demande de garder ${P.c} à l'œil.`],
+          pris: [`${A.c} veut savoir qui menace ses revenus. ${V.c} s'interpose et demande qu'on ne fasse pas de mal à l'équipe.`, `${A.c} libère l'équipe si elle lui garantit sa part, avec ou sans ${V.c}. ${P.c} saute sur l'occasion.`],
         }
       : {
-          refuse: [`${C.c} trouve quelqu'un d'autre. Dimanche soir, tout s'éteint, la clinique aussi.`, `${T.c} les appelle dans la nuit : douze malades, plus de courant, et personne pour les porter.`],
-          double: [`${O.Le} tourne toujours, et ${C.c} perd le marché. Mais on l'avait prévenu${C.e} du branchement, et ${C.il} ne tient pas à ce que ça se sache.`, `${A.c} a remarqué leur visite. ${A.Il} paie le double pour qu'ils coupent la clinique, et elle seule.`],
-          pris: [`${A.c} leur montre le câble en trop. ${A.Il} a l'air presque ravi${A.e}.`, `Ils sortent libres s'ils le coupent eux-mêmes. ${P.c} et ses malades sont au bout.`],
+          refuse: [`${C.c} engage quelqu'un d'autre. Dimanche soir, l'installation s'arrête, et la clinique n'a plus de courant.`, `${T.c} appelle l'équipe en pleine nuit : il faut évacuer les patients.`],
+          double: [`${O.Le} fonctionne toujours, et ${C.c} perd le marché. Mais on l'avait prévenu${C.e} du raccordement, et ${C.il} ne veut surtout pas que ça se sache.`, `${A.c} a remarqué l'équipe. ${A.Il} lui propose le double pour ne couper que la clinique.`],
+          pris: [`${A.c} montre à l'équipe le raccordement de la clinique. ${A.Il} cherchait justement un moyen de s'en débarrasser.`, `${A.Il} libère l'équipe si elle coupe elle-même le courant. ${P.c} et ses patients sont encore à l'intérieur.`],
         },
   "faire-taire": ({ C, V, A, P, obj }) => ({
-    refuse: [`${C.c} engage des gens qui ne posent pas de questions. ${V.c} a deux jours à vivre.`, `${P.c} apprend que l'équipe a dit non, et veut savoir pourquoi. ${P.Il} leur demande de garder ${V.c} en vie jusqu'à la publication.`],
+    refuse: [`${C.c} engage une équipe moins regardante. ${V.c} n'a plus que deux jours devant ${V.f ? "elle" : "lui"}.`, `${P.c} apprend que l'équipe a refusé et veut savoir pourquoi. ${P.Il} lui demande de protéger ${V.c} jusqu'à la publication.`],
     double: [
       obj === "liquidation"
-        ? `${V.c} est en vie, et ${C.c} croit le travail fait. ${C.Il} demande une preuve, puis reconnaît ${V.c} dans un article.`
-        : `${V.c} reste introuvable, et ${C.c} n'en croit rien. Le lendemain, la prime vaut aussi pour l'équipe.`,
-      `${V.c} leur confie où est la preuve. Ils peuvent vendre leur silence à ${C.c}, ou ${le(C)} faire tomber.`,
+        ? `${C.c} croit ${V.c} mort${V.e}, mais réclame une preuve. Peu après, ${C.il} tombe sur son témoignage dans la presse.`
+        : `${C.c} ne croit pas que ${V.c} soit introuvable. Le lendemain, ${C.il} met aussi à prix la tête des runners.`,
+      `${V.c} révèle à l'équipe où se trouve la preuve. Elle peut faire chanter ${C.c}, ou ${le(C)} dénoncer.`,
     ],
-    pris: [`${A.c} demande qui paie. Pour ${lui(A)}, un nom riche vaut mieux que des morts.`, `S'ils donnent ${C.c}, ${A.il} les envoie lui vendre la preuve, et prend la moitié.`],
+    pris: [`${A.c} veut savoir qui paie l'équipe. Le nom d'un client fortuné l'intéresse plus que des cadavres.`, `Si l'équipe lui donne ${C.c}, ${A.il} l'envoie lui vendre la preuve et prend la moitié de l'argent.`],
   }),
   "client-coupable": ({ C, A, T, P, O, mand }) => ({
-    refuse: [`Vendredi arrive, et ${C.c} montre ${T.f ? "une voleuse" : "un voleur"} : ${T.c}, qui a porté la caisse.`, `${T.c} fuit avec sa famille et cherche une équipe pour passer la frontière. En échange, ${T.il} dit qui a vendu ${O.le}.`],
-    double: [`${C.c} n'attendait que ça : ${C.il} tient ses voleurs. Vendredi, leurs noms arrivent chez ${mand.n}.`, `${P.c} a gardé le message de vente. ${P.Il} le leur donne, s'ils font tomber ${C.c}.`],
-    pris: [`${A.c} ne comprend pas qu'on vienne prendre ce qu'${A.il} a payé. ${A.Il} sort la facture.`, `${A.Il} leur rend ${O.le} s'ils rapportent l'argent, ou ${C.c} en personne.`],
+    refuse: [`Vendredi, ${C.c} fait accuser ${T.c}, qui a participé à la livraison.`, `${T.c} s'enfuit avec sa famille et cherche une équipe pour passer la frontière. En échange, ${T.il} dira qui a vendu ${O.le}.`],
+    double: [`${C.c} tient enfin ses voleurs. Vendredi, ${C.il} donne le nom des runners à ${mand.n}.`, `${P.c} a gardé le message de vente. ${P.Il} le confie à l'équipe si elle fait tomber ${C.c}.`],
+    pris: [`${A.c} ne comprend pas qu'on vienne lui prendre ce qu'${A.il} a payé, et montre la facture.`, `${A.Il} remet ${O.le} à l'équipe si elle lui rapporte son argent, ou si elle lui livre ${C.c}.`],
   }),
   "colis-vivant": ({ C, A, P, tiers }) => ({
-    refuse: [`${C.c} prend un chauffeur qui n'a pas posé de questions. Le camion est abandonné avant l'aube : quelque chose bougeait, à l'arrière.`, `${P.c} est seul${P.e} sur la route avec le caisson, et le froid baisse. ${P.Il} cherche de l'aide, vite.`],
-    double: [`Rien n'est arrivé chez ${tiers.n}. ${C.c} y donne le nom de l'équipe.`, `Demain soir, le froid s'arrête. Ce qui sort du caisson se souvient de la voix de ${C.c}.`],
-    pris: [`${A.c} regarde d'abord les voyants du caisson, ensuite l'équipe.`, `${A.Il} oublie tout contre une adresse : celle où ils devaient livrer.`],
+    refuse: [`${C.c} engage un chauffeur qui ne pose pas de questions. Il entend du bruit à l'arrière, prend peur et abandonne le camion.`, `${P.c} se retrouve seul${P.e} sur la route avec le caisson, dont la réfrigération faiblit. ${P.Il} appelle à l'aide.`],
+    double: [`La livraison n'arrive jamais chez ${tiers.n}. ${C.c} rejette la faute sur l'équipe et donne son nom.`, `La personne enfermée dans le caisson se réveille. Elle a entendu ${C.c} parler et peut ${le(C)} reconnaître.`],
+    pris: [`${A.c} vérifie d'abord l'état du caisson, et ne s'occupe de l'équipe qu'ensuite.`, `${A.Il} libère l'équipe si elle lui donne l'adresse de livraison.`],
   }),
   "objet-faux": ({ C, A, P, O }) => ({
-    refuse: [`${C.c} envoie des amateurs. Ils rapportent la copie, et samedi la paix échoue devant tout le monde.`, `${C.c} revient dimanche. ${C.Il} veut l'original, et la personne qui l'a remplacé.`],
-    double: [`Ils ont gardé ${O.le} pour ${O.lui} vendre. Le premier acheteur sérieux ${O.lui} fait expertiser, et rit.`, `${P.c} apprend que sa copie circule. ${P.Il} échange l'adresse de l'original contre leur silence.`],
-    pris: [`${A.c} leur vante sa pièce : la vitre blindée, le prix, l'acheteur qui vient cette semaine. ${A.Il} ne l'a jamais fait vérifier.`, `Au premier doute, ${A.il} les libère, à une condition : ramener qui l'a rassuré${A.e}. C'est ${P.c}.`],
+    refuse: [`${C.c} engage des amateurs, qui rapportent la copie. Samedi, l'accord de paix échoue devant tout le monde.`, `Dimanche, ${C.c} revient voir l'équipe. ${C.Il} veut l'original et le nom du faussaire.`],
+    double: [`L'équipe garde ${O.le} pour ${O.lui} vendre. Le premier acheteur sérieux découvre que c'est une copie.`, `${P.c} apprend que sa copie circule. ${P.Il} propose l'adresse de l'original en échange du silence de l'équipe.`],
+    pris: [`${A.c} est très ${A.f ? "fière" : "fier"} de sa pièce et en vante la valeur. ${A.Il} ne l'a jamais fait expertiser par quelqu'un d'autre que ${P.c}.`, `Si l'équipe lui met la puce à l'oreille, ${A.il} la libère à condition qu'elle lui ramène ${P.c}.`],
   }),
   "autre-equipe": ({ C, V, A, P, tiers }) => ({
-    refuse: [`Personne ne fait le plus dur à la place de ${P.c}. ${P.Il} finit par entrer, mal, et ${V.c} s'enfuit seul${V.e} dans la nuit.`, `${V.c} cherche une équipe que personne n'a payée contre ${lui(V)}. Ils sont les seuls à avoir dit non.`],
-    double: [`${P.c} paie, prend ${V.c}, et rentre sans une égratignure. ${C.c} attend toujours.`, `Mais ${V.c} leur a récité trois chiffres en chemin. Chez ${tiers.n}, on veut savoir qui les a entendus.`],
-    pris: [`${A.c} calcule ce qu'ils valent, puis ce qu'on lui doit pour ${V.c} : dix jours de loyer.`, `${A.Il} rend tout le monde contre le retard. Dehors, ${P.c} a entendu le prix, et peut payer ${P.f ? "la première" : "le premier"}.`],
+    refuse: [`${P.c} finit par donner l'assaut, et l'opération tourne mal. ${V.c} s'enfuit seul${V.e} dans la nuit.`, `${V.c} cherche une équipe à qui se fier. Les runners sont les seuls à avoir refusé ce contrat.`],
+    double: [`${P.c} paie l'équipe et repart avec ${V.c} sans avoir combattu. ${C.c} attend toujours.`, `En chemin, ${V.c} a eu le temps de révéler quelques chiffres à l'équipe. ${maj(tiers.n)} ${tiers.a === "ont" ? "l'apprennent et veulent" : "l'apprend et veut"} la faire taire.`],
+    pris: [`${A.c} se demande s'${A.il} peut tirer de l'argent de l'équipe, puisque personne ne paie plus pour ${V.c}.`, `${A.Il} libère tout le monde si on règle ce qui lui est dû. Mais ${P.c} l'apprend et peut payer avant l'équipe.`],
   }),
   "cible-ruinee": ({ C, V, A }) => ({
-    refuse: [`${V.c} a entendu parler d'eux et les invite quand même, samedi. Le champagne est servi dans de vieilles bouteilles.`, `${V.Il} leur propose une affaire en or. Cette fois, c'est ${lui(V)} qui veut les plumer.`],
-    double: [`${C.c} s'est déjà fait voler une fois. ${C.Il} ne réclame rien : ${C.il} paie quelqu'un pour les retrouver.`, `${V.c} reconnaît des collègues. ${V.Il} sait qui est vraiment riche dans cette histoire : ${A.c}.`],
-    pris: [`${A.c} les prend pour des amis de ${V.c}. À ses yeux, des amis paient les dettes.`, `${A.Il} efface leur part s'ils reprennent la voiture et les bijoux avant samedi, sans bruit.`],
+    refuse: [`${V.c} a entendu parler de l'équipe et l'invite quand même à sa réception de samedi.`, `${V.Il} lui propose une affaire en or. Cette fois, c'est ${V.f ? "elle" : "lui"} qui essaie de plumer les runners.`],
+    double: [`${C.c} s'est déjà fait voler une fois, et ne le supporte pas une deuxième. ${C.Il} paie quelqu'un pour retrouver l'équipe.`, `${V.c} propose aux runners de s'associer. ${V.Il} sait qui a vraiment de l'argent dans cette histoire : ${A.c}.`],
+    pris: [`${A.c} prend les runners pour des amis de ${V.c} et leur réclame la dette.`, `${A.Il} les laisse partir s'ils récupèrent discrètement la voiture et les bijoux avant samedi.`],
   }),
   "deja-plumee": ({ C, V, A, P }) => ({
-    refuse: [`Dimanche, ${P.c} part avec l'argent. Lundi, ${A.c} ouvre les comptes, et ${V.c} se cache.`, `${A.c} promet dix pour cent à qui retrouvera ${P.c}. ${C.c} sait où ${P.il} va toujours.`],
-    double: [`${C.c} voulait surtout voir ${P.c} tout perdre, et leur pardonne presque. ${A.c}, de son côté, compte ce qui manque.`, `${P.c} n'a plus rien à ${lui(P)}. ${P.Il} propose de partir ensemble dimanche, et de partager.`],
-    pris: [`${A.c} demande ce qu'on veut à ${V.c}. Dans la pièce d'à côté, ${V.c} jure que les comptes sont justes.`, `S'ils parlent du trou, ${A.c} leur laisse jusqu'à lundi pour le combler. ${A.Il} sait maintenant qui chercher.`],
+    refuse: [`Dimanche, ${P.c} disparaît avec l'argent. Lundi, ${A.c} vérifie les comptes, et ${V.c} doit se cacher.`, `${A.c} promet dix pour cent de la somme à qui retrouvera ${P.c}. ${C.c} sait où ${P.il} se réfugie d'habitude.`],
+    double: [`${C.c} voulait surtout que ${P.c} perde tout, et ne poursuit pas l'équipe. En revanche, ${A.c} découvre ce qui manque.`, `${P.c} se retrouve sans rien. ${P.Il} propose à l'équipe de s'enfuir ensemble dimanche et de partager ce qu'il reste à prendre.`],
+    pris: [`${A.c} demande ce que l'équipe veut à ${V.c}, qui jure que les comptes sont justes.`, `Si l'équipe lui dit qu'il manque de l'argent, ${A.c} lui laisse jusqu'à lundi pour le retrouver.`],
   }),
   "client-attaque": ({ C, V, A, P }) => ({
-    refuse: [`${C.c} trouve des gardes moins curieux. Les tueurs viennent toujours jeudi soir, par la cour.`, `Mercredi, ${P.c} leur envoie le discours de vendredi, déjà écrit. Il commence par des condoléances.`],
-    double: [`${C.c} ne peut rien dire : ${C.il} a payé les gardes et les tueurs. ${C.Il} ajoute l'équipe à la commande de jeudi.`, `${A.c} ouvre sa porte à ${V.c} jusqu'à la signature, et aux gens qui l'accompagnent.`],
-    pris: [`${A.c} ne veut aucun mal à ${V.c}. ${A.Il} demande pourquoi une porte reste sans garde jeudi soir.`, `S'ils répondent, ${A.il} les renvoie auprès de ${V.c}, avec quatre de ses gens en renfort.`],
+    refuse: [`${C.c} engage des gardes moins curieux. L'attaque est toujours prévue jeudi soir.`, `Mercredi, ${P.c} envoie à l'équipe le discours prévu pour vendredi. C'est l'éloge funèbre de ${V.c}.`],
+    double: [`${C.c} ne peut pas se plaindre sans se trahir. ${C.Il} demande aux tueurs d'éliminer aussi l'équipe.`, `${A.c} propose d'héberger ${V.c} jusqu'à la signature, avec ses gardes du corps.`],
+    pris: [`${A.c} ne veut aucun mal à ${V.c}. ${A.Il} demande à l'équipe pourquoi la porte de la cour ne sera pas gardée jeudi soir.`, `Si elle joue franc jeu, ${A.il} la renvoie auprès de ${V.c} avec quatre hommes en renfort.`],
   }),
   "victime-lettres": ({ C, V, A, P }) => ({
-    refuse: [`${V.c} écrit une quatrième lettre, bien pire. ${C.c} paie d'autres gardes.`, `${P.c} demande partout qui pourrait chercher avec ${lui(P)}. On lui donne le nom de l'équipe.`],
-    double: [`${A.c} achète volontiers ce qu'ils savent. ${A.Il} apprend qui l'a vu${A.e} ce soir-là, et ${V.c} ne passera pas la semaine.`, `${P.c} comprend que quelqu'un a parlé. ${P.Il} ne veut pas se venger, ${P.il} veut une adresse.`],
-    pris: [`${A.c} demande une seule chose : ce que ${V.c} leur a raconté.`, `${A.Il} les libère s'ils jurent que ${V.c} a tout inventé. Avec les fausses lettres, on les croira.`],
+    refuse: [`${V.c} écrit une quatrième lettre, encore plus menaçante. ${C.c} engage d'autres gardes.`, `${P.c} cherche quelqu'un pour l'aider dans ses recherches. On lui donne le nom de l'équipe.`],
+    double: [`L'équipe vend ce qu'elle sait à ${A.c}, qui apprend l'existence d'un témoin. ${V.c} est en danger de mort.`, `${P.c} comprend que l'équipe a parlé. ${P.Il} ne cherche pas à se venger, mais veut savoir où chercher.`],
+    pris: [`${A.c} veut savoir exactement ce que ${V.c} a raconté.`, `${A.Il} libère l'équipe si elle jure que ${V.c} a tout inventé. À cause des fausses lettres, tout le monde la croira.`],
   }),
   "gardien-complice": ({ C, V, A, T, P, O, k }) => {
+    const pris = (preuve) => [`${A.c} croit tenir ses voleurs, et ${T.c} s'empresse de confirmer.`, `${A.c} laisse une nuit à l'équipe pour prouver son innocence. ${preuve}`];
     if (k === "P") return {
-      refuse: [`${T.c} écrit un second appel au secours, plus pressant. ${V.c} tombe dessus avant qu'il parte.`, `${V.c} écrit à son tour, pour de vrai cette fois : ${T.c} ne ${le(V)} laissera pas parler.`],
-      double: [`${C.c} apprend les vols en même temps que le reste, et croit l'équipe complice de ${T.c}.`, `${V.c} sait à qui ${T.c} revend. La prochaine livraison est mardi.`],
-      pris: [`${A.c} croit tenir ses voleurs. ${T.c} confirme tout, la main sur le cœur.`, `${A.c} leur laisse une nuit pour prouver le contraire. Les étagères étaient vides avant leur arrivée.`],
+      refuse: [`${T.c} écrit un second appel au secours, plus pressant. ${V.c} le découvre avant qu'il soit envoyé.`, `${V.c} contacte l'équipe à son tour : ${T.c} compte l'empêcher de parler.`],
+      double: [`${C.c} apprend les vols et croit l'équipe complice de ${T.c}.`, `${V.c} sait à qui ${T.c} revend la marchandise. La prochaine livraison a lieu mardi.`],
+      pris: pris("Les étagères étaient vides bien avant son arrivée."),
     };
     if (k === "L") return {
-      refuse: [`Personne ne vient, et le contrôle a lieu. ${T.c} accuse ${P.c}, faux registre à l'appui.`, `${P.c} cherche quelqu'un qui retrouve les pièces neuves. ${P.Il} paie avec ses économies.`],
-      double: [`${O.Le} tourne encore, et ${C.c} réclame son argent. ${T.c}, à court de temps, met le feu et donne leur nom.`, `${P.c} sait à qui ${T.c} revend les pièces neuves. La prochaine livraison est mardi.`],
-      pris: [`${A.c} croit tenir ses voleurs. ${T.c} confirme tout, la main sur le cœur.`, `${A.c} leur laisse une nuit pour prouver le contraire. La rouille était là avant eux.`],
+      refuse: [`Le contrôle a lieu. ${T.c} accuse ${P.c}, avec un registre truqué à l'appui.`, `${P.c} engage l'équipe pour retrouver les pièces neuves. Toutes ses économies y passent.`],
+      double: [`${O.Le} fonctionne toujours, et ${C.c} réclame son argent. ${T.c} met le feu et donne le nom de l'équipe.`, `${P.c} sait à qui ${T.c} revend les pièces neuves. La prochaine livraison a lieu mardi.`],
+      pris: pris("L'installation était en ruine bien avant son arrivée."),
     };
     return {
-      refuse: [`${T.c} donne la cachette à une autre équipe, moins chère. L'inventaire a lieu, et ${T.il} accuse ${P.c}.`, `${P.c} cherche quelqu'un pour suivre la caisse du mardi. ${P.Il} paie avec ses économies.`],
-      double: [`${C.c} n'a rien reçu, et ${T.c} jure que l'équipe a tout emporté, même ce qui n'y était plus.`, `${P.c} sait à qui ${T.c} revend. La prochaine livraison est mardi.`],
-      pris: [`${A.c} croit tenir ses voleurs. ${T.c} confirme tout, la main sur le cœur.`, `${A.c} leur laisse une nuit pour prouver le contraire. Les étagères étaient vides avant leur arrivée.`],
+      refuse: [`${T.c} indique la cachette à une autre équipe. Après l'inventaire, ${T.il} fait accuser ${P.c}.`, `${P.c} engage l'équipe pour prendre ${T.c} sur le fait. Toutes ses économies y passent.`],
+      double: [`${C.c} n'a rien reçu. ${T.c} jure que l'équipe a tout emporté, y compris ce qui avait déjà disparu.`, `${P.c} sait à qui ${T.c} revend la marchandise. La prochaine livraison a lieu mardi.`],
+      pris: pris("Les étagères étaient vides bien avant son arrivée."),
     };
   },
   "adversaire-attend": ({ C, V, A, P, O, k, obj }) => {
     if (obj === "protection") return {
-      refuse: [`Personne ne garde la porte. ${A.c} n'a plus d'idée, et ses chefs envoient quelqu'un d'autre.`, `${V.c} a reconnu l'écriture de la lettre. ${V.Il} demande à l'équipe de porter une réponse à ${A.c}.`],
-      double: [`Les chefs de ${A.c} paient bien pour une porte ouverte. ${C.c} l'apprend, et ne paie plus rien.`, `${A.c} vient les voir en secret : il lui faut un faux cadavre avant demain, et des gens qui savent mentir.`],
-      pris: [`Les chefs de ${A.c} comptent sur ${lui(A)} pour faire parler l'équipe. ${A.Il} ferme la porte, et baisse la voix.`, `${A.Il} les laisse filer s'ils reviennent avec ${V.c}, pour une fausse mort.`],
+      refuse: [`Il n'y a personne pour protéger ${V.c}. Les supérieurs de ${A.c} envoient quelqu'un d'autre.`, `${V.c} a reconnu l'écriture de la lettre et demande à l'équipe de porter une réponse à ${A.c}.`],
+      double: [`Les supérieurs de ${A.c} paient l'équipe pour qu'elle les laisse entrer. ${C.c} l'apprend et refuse de la payer.`, `${A.c} vient voir l'équipe en secret : il lui faut un cadavre crédible avant demain.`],
+      pris: [`On charge ${A.c} d'interroger l'équipe. ${A.Il} ferme la porte et lui explique la situation à voix basse.`, `${A.Il} laisse l'équipe s'enfuir si elle accepte de simuler la mort de ${V.c}.`],
     };
     if (k === "P") return {
-      refuse: [`Jeudi soir, ${A.c} s'enfuit seul${A.e} avec ${V.c}, sans voiture et sans papiers.`, `${C.c} reçoit une adresse et une heure, et supplie l'équipe d'y aller.`],
-      double: [`${C.c} ne voit venir personne. ${C.Il} vend tout ce qui lui reste pour payer une autre équipe.`, `${A.c} connaît les secrets de ses chefs, et cherche un acheteur. ${A.Il} partage avec qui lui trouve un abri.`],
-      pris: [`On les enferme à côté de ${V.c}. ${A.c} est de garde, et ne donne pas l'alerte.`, `${A.Il} ouvre les deux portes à la relève, si on lui garde une place dans la voiture.`],
+      refuse: [`Jeudi soir, ${A.c} s'enfuit avec ${V.c}, sans voiture ni papiers.`, `${C.c} apprend où se cachent les fugitifs et supplie l'équipe d'aller les chercher.`],
+      double: [`${C.c} attend en vain le retour de ${V.c}. ${C.Il} vend tous ses biens pour engager une autre équipe.`, `${A.c} connaît les secrets de ses supérieurs et cherche un acheteur. ${A.Il} partagera l'argent avec ceux qui lui trouveront une planque.`],
+      pris: [`L'équipe est enfermée à côté de ${V.c}. C'est ${A.c} qui monte la garde.`, `${A.Il} fait sortir tout le monde pendant la relève, si l'équipe accepte de l'emmener.`],
     };
     return {
-      refuse: [`${A.c} attend chaque soir, pour rien. ${A.Il} finit par mettre le feu, et ${P.c} voit qui tenait l'allumette.`, `${P.c} raconte tout à l'équipe, contre une revanche. ${O.Le} n'a pas brûlé jusqu'au bout.`],
-      double: [`${A.c} paie le double et regarde brûler ${O.le}. ${C.c} reçoit des cendres.`, `${P.c} a pris des photos, la première nuit. ${C.c} les veut, ${A.c} aussi.`],
-      pris: [`On leur offre une chaise et un verre. ${A.c} s'excuse pour la première équipe.`, `${A.Il} les laisse partir avec ${O.le}, s'ils promettent d'en faire des cendres.`],
+      refuse: [`${A.c} perd patience et fait tout brûler. ${P.c} assiste à la scène.`, `${P.c} raconte tout à l'équipe et lui propose une revanche. Une partie de la preuve a échappé aux flammes.`],
+      double: [`${A.c} paie le double, et ${O.le} part en fumée. ${C.c} n'a plus rien à récupérer.`, `${P.c} avait pris des photos la première nuit. ${C.c} et ${A.c} veulent tous les deux les acheter.`],
+      pris: [`${A.c} reçoit l'équipe poliment et présente ses excuses pour la fusillade précédente.`, `${A.Il} laisse partir l'équipe avec ${O.le}, si elle promet de tout détruire.`],
     };
   },
   "client-peur": ({ C, A, P }) => ({
-    refuse: [`${C.c} se barricade, et ne répond plus à personne. ${P.c} dort devant la porte.`, `${P.c} vient les voir sans le dire à ${C.c}. ${P.Il} raconte tout, et propose le vrai prix.`],
-    double: [`${A.c} paie pour savoir où dort ${C.c}. Le lendemain, il n'y a plus personne pour les payer.`, `${P.c} s'en est sorti${P.e}, et connaît leurs noms. ${P.Il} leur laisse une seule façon de se racheter : ${A.c}.`],
-    pris: [`${A.c} les salue poliment, et demande pourquoi ils se mettent entre ${lui(A)} et ${C.c}.`, `${A.Il} les libère avec un message : des excuses, ou de l'argent, avant la fin de la semaine.`],
+    refuse: [`${C.c} se barricade chez ${C.f ? "elle" : "lui"} et ne répond plus à personne.`, `${P.c} vient trouver l'équipe en cachette. ${P.Il} lui raconte tout et propose une meilleure paie.`],
+    double: [`L'équipe révèle à ${A.c} où trouver ${C.c}. Le lendemain, ${C.c} est mort${C.e}.`, `${P.c} a survécu et connaît le nom des runners. Pour se racheter, ils doivent lui livrer ${A.c}.`],
+    pris: [`${A.c} reste ${A.f ? "courtoise" : "courtois"} et demande à l'équipe pourquoi elle se met en travers de son chemin.`, `${A.Il} la charge d'un message pour ${C.c} : des excuses ou de l'argent, avant la fin de la semaine.`],
   }),
   diversion: ({ C, A, P }) => ({
-    refuse: [`Une autre équipe fait le bruit, jeudi à minuit. Vingt gardes lui tombent dessus, et le vrai vol réussit.`, `${P.c} n'a pas été payé${P.e}, et a retrouvé la seconde camionnette. ${P.Il} cherche des gens pour l'ouvrir.`],
-    double: [`Minuit passe sans un bruit. La seconde équipe trouve les vingt gardes à leur poste, et ${C.c} perd tout.`, `${A.c} veut savoir qui était dehors, et paie bien. ${C.c} paie mieux, pour qu'on se taise.`],
-    pris: [`${A.c} les interroge encore quand l'alarme sonne, dans l'autre bâtiment.`, `${A.Il} comprend en même temps qu'eux. ${A.Il} les lâche s'ils rattrapent la seconde équipe.`],
+    refuse: [`Jeudi à minuit, une autre équipe sert de diversion. Vingt gardes lui tombent dessus, et le vrai vol réussit.`, `${P.c} n'a pas été payé${P.e}. ${P.Il} a retrouvé la seconde camionnette et cherche de l'aide pour l'ouvrir.`],
+    double: [`L'alarme ne sonne pas. La seconde équipe tombe sur les vingt gardes, et ${C.c} perd tout.`, `${A.c} offre une récompense à qui lui dira qui était derrière ce vol. ${C.c} propose plus à l'équipe pour qu'elle se taise.`],
+    pris: [`${A.c} interroge encore l'équipe quand l'alarme sonne dans le bâtiment d'en face.`, `${A.Il} comprend qu'on s'est joué de tout le monde, et libère l'équipe si elle rattrape les voleurs.`],
   }),
   "autre-camp": ({ C, A, T, P, de, mand }) => ({
-    refuse: [`${C.c} donne le matériel à d'autres, moins curieux. Dans la nuit, la trêve ne tient plus qu'à un fil.`, `${P.c} cherche qui a refusé ce contrat : cette équipe-là, au moins, peut lui décrire ${C.c}.`],
-    double: [`${C.c} n'a rien obtenu, et ne peut se plaindre à personne : chez ${mand.n}, on ne ${le(C)} connaît pas.`, `${T.c} l'a vu${C.e} dîner avec ses vrais chefs, et vend l'adresse à l'équipe.`],
-    pris: [`${A.c} trouve sur eux la marque ${de(mand)}, et fait réveiller tout le monde.`, `Ils ont jusqu'à l'aube pour lui amener ${C.c}. Après, la trêve est finie.`],
+    refuse: [`${C.c} confie le matériel à une équipe moins méfiante. Dans la nuit, la trêve ne tient plus qu'à un fil.`, `${P.c} cherche l'équipe qui a refusé le contrat : elle peut lui décrire ${C.c}.`],
+    double: [`${C.c} n'a rien obtenu et ne peut se plaindre à personne : ${C.il} n'a jamais travaillé pour ${mand.n}.`, `${T.c} sait où ${C.c} retrouve ses véritables employeurs, et vend l'adresse à l'équipe.`],
+    pris: [`${A.c} trouve sur l'équipe du matériel ${de(mand)} et ordonne à ses hommes de se tenir prêts.`, `L'équipe a jusqu'à l'aube pour lui amener ${C.c}. Passé ce délai, la trêve est rompue.`],
   }),
   "plan-vendu": ({ C, V, A, T, P, O, k }) => ({
-    refuse: [`Personne ne monte au deuxième étage. ${A.c} n'a plus besoin de ${P.c}, ni de l'otage.`, `${P.c} vient tout avouer à l'équipe. Il reste une nuit pour sortir l'otage.`],
-    double: [`${C.c} ne voit venir personne, et accuse ${P.c}, qui devait ouvrir la porte.`, `${P.c} n'a toujours pas revu l'otage, et plus rien à perdre. ${P.Il} connaît un autre chemin vers la cave.`],
-    pris: [`${A.c} les enferme à la cave, faute de place ailleurs. L'otage y est déjà, et ${k === "P" ? V.c : O.le} aussi.`, `${T.c} descend les repas, et oublie de refermer la porte.`],
+    refuse: [`Personne ne vient. ${A.c} n'a plus besoin de ${P.c}, ni de l'otage.`, `${P.c} vient tout avouer à l'équipe. Il ne reste qu'une nuit pour sauver l'otage.`],
+    double: [`${C.c} attend en vain, et accuse ${P.c}, qui devait ouvrir la porte.`, `${P.c} n'a toujours pas revu l'otage et n'a plus rien à perdre. ${P.Il} connaît un autre accès à la cave.`],
+    pris: [`${A.c} enferme l'équipe à la cave avec l'otage. ${maj(k === "P" ? V.c : O.le)} s'y trouve aussi.`, `${T.c} apporte les repas et repart en laissant la porte ouverte.`],
   }),
   "cible-innocente": ({ C, V, A, T, P }) => ({
-    refuse: [`${P.c} offre son aide à ${C.c}, et se charge de ${V.c}.`, `${T.c} n'en dort plus : ${T.il} jouait aux cartes avec ${V.c} ce soir-là. ${T.Il} cherche quelqu'un à qui le dire.`],
-    double: [`${C.c} veut toujours un coupable, et l'équipe ferait l'affaire.`, `Dans la nuit, le badge perdu de ${V.c} sert encore. Cette fois, tout le monde sait où était ${V.c}, et ${P.c} s'inquiète.`],
-    pris: [`${A.c} ne livre pas quelqu'un sur une rumeur. ${A.Il} demande une preuve, une seule.`, `Ils ont une nuit pour rapporter le registre des portes. ${P.c} sait déjà qu'ils viennent.`],
+    refuse: [`${P.c} propose à ${C.c} de s'occuper de ${V.c} à la place de l'équipe.`, `${T.c} a mauvaise conscience : ${T.il} sait que ${V.c} n'a pas pu faire le coup. ${T.Il} finit par en parler à l'équipe.`],
+    double: [`${C.c} veut toujours un coupable, et soupçonne maintenant l'équipe.`, `L'ancien badge de ${V.c} sert encore une fois, alors que tout le monde sait où était ${V.c}. ${P.c} commence à s'inquiéter.`],
+    pris: [`${A.c} refuse de livrer ${V.c} sur une simple rumeur et demande une preuve.`, `L'équipe a une nuit pour rapporter le registre des portes. Mais ${P.c} l'apprend.`],
   }),
   "trop-tard": ({ C, V, A, T, P, O, k }) =>
     k === "P"
       ? {
-          refuse: [`${A.c} annonce que ${V.c} est ${V.f ? "partie" : "parti"} avec une équipe. On pense aussitôt à la leur.`, `${V.c} cherche une voiture pour la frontière. ${T.c} lui donne le nom de l'équipe.`],
-          double: [`${C.c} a payé pour une chambre vide, et l'apprend par quelqu'un d'autre.`, `${V.c} leur propose un marché : une route sûre, contre la vérité sur ${A.c}.`],
-          pris: [`${A.c} leur demande où est ${V.c}. ${A.Il} a vraiment l'air de vouloir le savoir.`, `${A.Il} les libère s'ils cherchent ensemble, et si ses chefs n'en savent rien.`],
+          refuse: [`${A.c} raconte que ${V.c} s'est enfui${V.e} avec l'aide d'une équipe. Tout le monde pense à celle des joueurs.`, `${V.c} cherche une voiture pour passer la frontière. ${T.c} lui donne le nom de l'équipe.`],
+          double: [`${C.c} apprend par quelqu'un d'autre qu'il n'y avait plus personne dans la chambre.`, `${V.c} propose un marché à l'équipe : un passage sûr, en échange de ce qu'${V.il} sait sur ${A.c}.`],
+          pris: [`${A.c} demande à l'équipe où est ${V.c}. ${A.Il} n'en a vraiment aucune idée.`, `${A.Il} la libère si elle participe aux recherches et n'en dit rien à ses supérieurs.`],
         }
       : {
-          refuse: [`Un matin, on ouvre la vitrine vide devant tout le monde. ${A.c} accuse l'équipe, qui n'est jamais venue.`, `${T.c} attend toujours le prix de la course. ${T.Il} donne l'adresse à qui la paiera.`],
-          double: [`${C.c} attend toujours ${O.le}, et finit par ${O.lui} voir en photo, chez ${P.c}.`, `${P.c} veut d'autres pièces. ${P.Il} paie d'avance, et ne demande jamais d'où elles viennent.`],
-          pris: [`${A.c} les conduit devant la vitrine vide, et soupire.`, `${A.Il} les libère contre un service : rapporter ${O.le} avant que ses chefs soulèvent la housse.`],
+          refuse: [`On finit par découvrir que la vitrine est vide. ${A.c} accuse l'équipe, qui n'y a jamais mis les pieds.`, `${T.c} n'a toujours pas été payé${T.e} pour la livraison. ${T.Il} donnera l'adresse à qui réglera la course.`],
+          double: [`${C.c} attend toujours ${O.le}, puis apprend que ${P.c} ${O.lui} possède.`, `${P.c} veut d'autres pièces pour sa collection. ${P.Il} paie d'avance et ne demande jamais d'où elles viennent.`],
+          pris: [`${A.c} finit par montrer à l'équipe que la vitrine est vide.`, `${A.Il} la libère si elle rapporte ${O.le} avant que ses supérieurs découvrent la vente.`],
         },
 };

@@ -122,8 +122,8 @@ export const ToposEdit = {
           ? `<p class="brief-note">La vérité, la question et les gens se modifient dans la trame.</p>`
           : this._field("te-vrai", "La vérité", x.vrai, false, true) +
             this._field("te-dit", "On raconte", x.dit, false) +
-            this._field("te-question", "La question", x.question, false, true) +
-            this._field("te-fonce", "S'ils foncent sans chercher", x.fonce, false, true));
+            this._field("te-question", "Conséquences", x.question, false, true) +
+            this._field("te-fonce", "Si l'équipe n'enquête pas", x.fonce, false, true));
     return `<div class="topos-form">
       ${this._field("te-type", "Objectif", t.type, lu("type"))}
       ${this._field("te-client", "Mandant", t.client, lu("client"))}

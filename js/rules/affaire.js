@@ -150,7 +150,7 @@ export const Affaire = {
       do {
         prenom = r(PRENOMS[genre]);
         nom = r(this._familles());
-      } while (pris.has(nom) || pris.has(prenom));
+      } while (nom === prenom || pris.has(nom) || pris.has(prenom));
       pris.add(nom).add(prenom);
       return { prenom, nom, genre, metier: metiers ? metiers[genre === "F" ? 1 : 0] : "" };
     };
@@ -279,7 +279,7 @@ export const Affaire = {
       "Chacun a une raison de se taire, et une raison de céder.",
       "Les pistes se rejoignent.",
       x.motif,
-      `S'ils ont foncé sans chercher : ${x.fonce.replace(/^(Ils|La|Le|Les|Vingt|Trois|C'est|On)(?=[ '’])/, (m) => m.toLowerCase())}`,
+      `Si l'équipe n'enquête pas : ${x.fonce.replace(/^L'équipe(?= )/, "elle").replace(/^(L|La|Le|Rien|Vingt|Jeudi|Samedi|Au)(?=[ '’,])/, (m) => m.toLowerCase())}`,
     ];
     spec.scenes.forEach((s, n) => {
       s.body = textes[n];

@@ -40,7 +40,7 @@ export const AffaireRenderer = {
         ${
           montre
             ? `${x.vrai ? `<div class="aff-vrai"><h3>La vérité</h3><p>${esc(x.vrai)}</p>${x.dit ? `<p class="aff-dit">On raconte : ${esc(x.dit)}</p>` : ""}</div>` : ""}
-               ${bloc("La question", x.question)}${bloc("S'ils foncent sans chercher", x.fonce)}`
+               ${bloc("Conséquences", x.question)}${bloc("Si l'équipe n'enquête pas", x.fonce)}`
             : trame
               ? `<p class="aff-note">La vérité, les gens et les indices sont dans la trame.</p>`
               : ""
