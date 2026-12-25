@@ -38,6 +38,7 @@ import { Servers } from "./servers.js";
 import { Shadows } from "./shadows.js";
 import { Statuses } from "../rules/statuses.js";
 import { UI } from "../widgets/kit/ui.js";
+import { Bilan } from "../rules/bilan.js";
 import { Utils } from "../core/utils.js";
 import { WeaponRoll } from "../rules/weaponroll.js";
 
@@ -75,6 +76,7 @@ export const Encounter = {
     this._pickerHadCandidates = false;
     EncounterRenderer.clearPicker();
     this._render();
+    if (typeof SceneFil !== "undefined") SceneFil.repartir();
   },
 
   /** Règles de round de l'édition active (relance, passes) lues via
@@ -117,23 +119,33 @@ export const Encounter = {
     this._commit();
     // PASSAGE — le geste mène là où l'on arrive : la perche « Ouvrir » évite
     // le second clic sur Combat (ou la touche c) après chaque ⚔ de carte.
-    if (!silent) toastAction("Ajouté à la scène.", "Ouvrir", () => this.open());
+    if (!silent) toastAction(`${this._motSort([pnjId])}Ajouté à la scène.`, "Ouvrir", () => this.open());
     return true;
+  },
+
+  /** « Boar est noté mort. » quand on ramène quelqu'un qui ne devrait pas
+      l'être. L'app le signale et obéit. */
+  _motSort(ids) {
+    const l = ids.map((id) => PnjLookup.find(id)).filter((p) => p && ["mort", "arrete"].includes(p.destin?.etat));
+    if (!l.length) return "";
+    return `${l.map((p) => `${p.name} (${Bilan.sort(p).label.toLowerCase()})`).join(", ")} : sort déjà noté au débrief. `;
   },
 
   /** Ajout groupé : dédup, UN seul commit + UN seul toast. */
   addMany(ids) {
     let n = 0;
+    const entres = [];
     for (const id of ids) {
       if (id && !this._find(id)) {
         this.state.combatants.push({ pnjId: id, init: this._initFor(id), hasActed: false, note: "" });
+        entres.push(id);
         n++;
       }
     }
     if (n) this._commit();
     if (n)
       toastAction(
-        `${n} combattant${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""} à la scène.`,
+        `${this._motSort(entres)}${n} combattant${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""} à la scène.`,
         "Ouvrir",
         () => this.open(),
       );
@@ -388,7 +400,10 @@ export const Encounter = {
       danger: true,
     });
     if (!ok) return;
+    // Les combattants s'en vont, pas ce qu'ils ont vécu : le débrief le relira.
+    const { faits } = this.state;
     this.state = this._empty();
+    if (faits) this.state.faits = faits;
     this._commit();
   },
 
@@ -2499,6 +2514,7 @@ export const Encounter = {
       delete c.ammo;
       delete c.recoil;
       delete c.weaponMode; // F6 — mode de tir remis à « pas encore choisi »
+      delete c.fui;
     }
     if (!moniteurs && !etats && !munitions) return;
     EncounterRenderer._activeCardId = null;
@@ -2519,16 +2535,23 @@ export const Encounter = {
   /** Mise hors de combat immédiate (Vague C) : remplit le moniteur via
       l'accesseur neutre conditionMonitor.knockOut (jamais de branche d'édition
       ici) → le combattant bascule « hors de combat » (fond de pile, init
-      retirée, cf. Vague D). Réversible d'un tap par le bouton ✚ (soigner). */
-  knockOut(pnjId) {
+      retirée, cf. Vague D). Réversible par ↶, ou par ✚ (soigner).
+      `fuite` : il quitte la mêlée debout. Même effet sur le tour ; le fait
+      retenu n'est pas le même (`SceneFil`). */
+  knockOut(pnjId, { fuite = false } = {}) {
     const pnj = PnjLookup.find(pnjId);
     const cm = App.editionModule && App.editionModule.conditionMonitor;
     if (!pnj || !cm || !cm.knockOut || cm.isDestroyed(pnj)) return;
     cm.knockOut(pnj);
+    const c = this._find(pnjId);
+    if (c && fuite) {
+      c.fui = true;
+      this.save();
+    }
     UI.persistEntity(pnj.id);
     CardRenderer.refresh(pnj);
     this._render();
-    toast("Mis hors de combat.");
+    toast(fuite ? `${pnj.name} a fui.` : "Mis hors de combat.");
   },
 
   /** Ferme la boucle de réaction — ✸ « Dégâts » applique un résultat
@@ -2711,6 +2734,7 @@ export const Encounter = {
       delete c.ammo;
       delete c.recoil;
       delete c.weaponMode; // F6 — le mode de tir aussi
+      delete c.fui;
       if (this._resetMonitors(pnj)) {
         UI.persistEntity(pnj.id); // écrivain unique : pool, Ombres, PJ, spiders
         CardRenderer.refresh(pnj);
@@ -3337,7 +3361,9 @@ export const Encounter = {
     // ⇉ La piste. `viewModel()` renvoie null quand aucune poursuite n'est
     // ouverte : le rendu se masque alors tout seul, sans garde ici.
     ChaseRenderer.render(Pursuit.viewModel());
-    SceneMarge.render(this.activeDossierId);
+    SceneMarge.render(this.activeDossierId, this.state.faits);
+    // Tout ce qui change la scène passe ici : c'est là que ↶ et les faits lisent.
+    if (typeof SceneFil !== "undefined") SceneFil.observer();
   },
   /** RÉVISION D'ÉTAT — incrémentée dès que quelque chose change dans la scène
       ou chez un de ses combattants. Sert de clé de cache à la fiche active du

@@ -48,12 +48,33 @@ export const CampaignView = {
     const regles = ChronicleStore.regles(campagne.id);
     const regle = (f) => !!f.cle && regles.get(f.cle) === String(f.trace);
     return {
-      hostiles: hostiles.filter((f) => !regle(f)),
+      hostiles: this._reunir(hostiles.filter((f) => !regle(f))),
       suspens: suspens.filter((f) => !regle(f)),
       regles: [...hostiles, ...suspens].filter(regle),
       chronologie: this._chronologie(campagne.id, joues),
       dernier: joues.slice().sort((a, b) => b.quand - a.quand)[0] || null,
     };
+  },
+
+  /** Une faction affrontée ET qui poursuit un plan : une ligne, pas deux. La
+      liste est triée, donc le plus récent des deux garde sa place. `aussi` =
+      les autres faits de la ligne, à régler avec elle. */
+  _reunir(liste) {
+    const par = new Map();
+    const out = [];
+    for (const f of liste) {
+      const tete = f.ancre && par.get(f.ancre);
+      if (!tete) {
+        const l = { ...f, aussi: [] };
+        if (f.ancre) par.set(f.ancre, l);
+        out.push(l);
+        continue;
+      }
+      tete.aussi.push({ cle: f.cle, trace: f.trace });
+      tete.pourquoi += `. ${f.pourquoi}`;
+      tete.runId ||= f.runId;
+    }
+    return out;
   },
 
   /** Les factions affrontées, un seul fait par faction. */
@@ -71,6 +92,7 @@ export const CampaignView = {
       const l = joues.filter((r) => runs.has(r));
       return {
         cle: `faction:${cle}`,
+        ancre: cle,
         trace: l.map((r) => r.id).sort().join(),
         nom,
         pourquoi: `Affrontée dans ${this._liste(l.map((r) => r.ref))}`,
@@ -104,8 +126,10 @@ export const CampaignView = {
           const n = ScenarioStore.frontPortent(r.trame, d.id);
           const total = (d.grimPortents || []).length;
           if (!n || !total) return [];
-          const qui = (FactionStore.get(f.factionId) || {}).name || f.title || "Menace";
+          const faction = FactionStore.get(f.factionId) || {};
+          const qui = faction.name || f.title || "Menace";
           return {
+            ancre: faction.anchor || "",
             cle: `danger:${d.id}`,
             trace: n,
             nom: qui,

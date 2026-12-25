@@ -389,11 +389,13 @@ export const UI = {
       sauvegardé garde une entrée dans Gen.pool ET dans une bibliothèque ; après
       un reload ces copies sont désérialisées SÉPARÉMENT (mêmes valeurs,
       références distinctes). Muter/persister toutes les copies garde le journal
-      cohérent quelle que soit la carte affichée (générateur ou Hub). */
+      cohérent quelle que soit la carte affichée (générateur ou Hub).
+      Une même référence dans deux magasins (fiche rangée à l'instant) ne compte
+      qu'une fois : sinon chaque geste s'appliquerait deux fois. */
   _entityCopies(id) {
     const out = [];
     const scan = (arr) => {
-      if (arr) for (const e of arr) if (e && e.id === id) out.push(e);
+      if (arr) for (const e of arr) if (e && e.id === id && !out.includes(e)) out.push(e);
     };
     if (typeof Gen !== "undefined") scan(Gen.pool);
     scan(Shadows.data.all);
@@ -539,13 +541,27 @@ export const UI = {
 
   addLedgerEntry(pnjId, res, delta, reason) {
     const d = Number(delta);
-    if (!res || !Number.isFinite(d) || d === 0) return;
+    if (!res || !Number.isFinite(d) || d === 0) return null;
     const copies = this._entityCopies(pnjId);
-    if (!copies.length) return;
+    if (!copies.length) return null;
     const entry = Campaign.entry(res, d, reason); // partagé entre copies (identique)
     for (const c of copies) Campaign.ensure(c).ledger.unshift(entry); // plus récent en tête
     this.persistEntity(pnjId);
     this.refreshEntityCard(pnjId);
+    return entry;
+  },
+
+  /** Le SORT d'un adversaire, posé au débrief : `{ etat, runId, quand }`, ou
+      `null` pour l'effacer. Champ additif, lu par `Bilan.sort`. */
+  setDestin(id, destin) {
+    const copies = this._entityCopies(id);
+    if (!copies.length) return;
+    for (const c of copies) {
+      if (destin) c.destin = { ...destin };
+      else delete c.destin;
+    }
+    this.persistEntity(id);
+    this.refreshEntityCard(id);
   },
 
   removeLedgerEntry(pnjId, ts) {

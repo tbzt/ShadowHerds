@@ -272,3 +272,28 @@
   --vif-decalage: translate(0, 8px);
   --vif-forme: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 10px));
 }
+
+/* ---- Documents : page claire, encre du livre (débrief) ---- */
+[data-edition="sr5"] .debrief-modal {
+  --bg: #d9d5cb;
+  --bg-card: #d9d5cb;
+  --bg-raised: #d9d5cb;
+  --bg-header: #cbc6ba;
+  --bg-mid: #e6e2d9;
+  --text: #1b1614;
+  --text-dim: #544a40;
+  --border: #b3ac9d;
+  --border-ui: #7a7062;
+  --accent: #8b1a1a;
+  --accent-ink: #8b1a1a;
+  --accent2: #8b1a1a;
+  --accent2-ink: #8b1a1a;
+  --label-tint: #8b1a1a;
+  --title-tint: #1b1614;
+  --success: #1d6b3a;
+  --warning: #8a4b00;
+}
+[data-edition="sr5"] .tampon {
+  border: 3px double currentcolor;
+  transform: rotate(-3deg);
+}

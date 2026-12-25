@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.244.0";
-const EMPREINTE = "4480959eb97d8c3e";
+const APP = "1.245.0";
+const EMPREINTE = "aea673d7fbd9007c";
 const FICHIERS = [
   "assets/app/icone-192.png",
   "assets/app/icone-512.png",
@@ -122,6 +122,7 @@ const FICHIERS = [
   "js/controllers/printsheet.js",
   "js/controllers/pursuit.js",
   "js/controllers/rungen.js",
+  "js/controllers/scenefil.js",
   "js/controllers/servergen.js",
   "js/controllers/servers.js",
   "js/controllers/settings.js",
@@ -131,6 +132,7 @@ const FICHIERS = [
   "js/core/debug.js",
   "js/core/encounterstore.js",
   "js/core/factionstore.js",
+  "js/core/gestes.js",
   "js/core/placestore.js",
   "js/core/relationsstore.js",
   "js/core/scenariostore.js",
@@ -177,6 +179,7 @@ const FICHIERS = [
   "js/rules/advancement.js",
   "js/rules/ammo.js",
   "js/rules/anarchyatouts.js",
+  "js/rules/bilan.js",
   "js/rules/bonusengine.js",
   "js/rules/briefing.js",
   "js/rules/campaign.js",

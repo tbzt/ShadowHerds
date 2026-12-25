@@ -411,6 +411,11 @@ export const Dossiers = {
     return node ? node.id : id;
   },
 
+  /** Tous les nœuds, à plat (lecture). */
+  all() {
+    return this._tree;
+  },
+
   /** id + tous ses descendants (parcours en profondeur). */
   descendantIds(id) {
     const out = new Set([id]);

@@ -64,3 +64,17 @@
   flex: 1 1 0;
   min-height: 44px;
 }
+/* Une ligne d'un mot : la liste des derniers gestes (↶, appui long). */
+.list-sheet-ligne {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--sp-2) 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}

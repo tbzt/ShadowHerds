@@ -202,6 +202,7 @@ ECHELLE = {"--fs-xs", "--fs-sm", "--fs-base", "--fs-md",
 # L'accent signale ce qu'on peut TOUCHER et ce qui est VIVANT (§ 2). Les rares
 # emplois au repos sont ici, chacun avec sa raison ; tout autre sort en erreur.
 ACCENT_ADMIS = {
+    ".tampon": "état définitif (clos, mort)",
     ".vehicle-owner-link": "clic",
     ".cyberdeck-more[open] > .cyberdeck-more-summary": "ouvert",
     ".vehicle-chip.deployed": "état actif",

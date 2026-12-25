@@ -10,6 +10,32 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.245.0] — 2026-12-25
+
+### Ajouté
+
+- **↶ annule le dernier geste d'une scène**, à gauche de « Tour suivant » : dégâts, soin, hors
+  de combat, round passé, horloge, indice… jusqu'à vingt de suite. Ctrl+Z fait pareil ; un
+  appui long montre les derniers gestes. Les dés lancés restent lancés.
+- **La scène retient ce qui s'y passe** : qui est tombé, qui a fui, les indices trouvés, les
+  horloges. La marge du MJ le montre sous « Depuis le début ».
+- **Le débrief arrive rempli.** Il cite les adversaires tombés et vous décidez de leur sort :
+  mort, arrestation, fuite, ou à décider plus tard. Un mort n'est plus proposé comme visage
+  récurrent, et sa fiche porte un tampon.
+- « Annuler » après un débrief retire tout ce qu'il a écrit, d'un bloc.
+- **Liens propose de réunir les factions en double** laissées par les versions précédentes.
+
+### Modifié
+
+- Le débrief se lit sur une page claire, dans le style de l'édition.
+- Une campagne n'a plus qu'une faction par nom : trois runs contre la Yakuza, une Yakuza.
+
+### Corrigé
+
+- Débriefer un run range sa scène : la campagne ne l'affiche plus « En cours » une fois clos.
+- « Qui nous en veut » ne montre plus deux fois la même faction.
+- Cocher une blessure sur un PNJ rangé à l'instant ne s'applique plus deux fois.
+
 ## [1.244.0] — 2026-12-24
 
 ### Modifié

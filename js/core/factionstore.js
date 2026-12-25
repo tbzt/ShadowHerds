@@ -56,12 +56,14 @@ export const FactionStore = {
   },
 
   /* ---- CRUD faction ---- */
-  /** Crée une faction (nom requis ; color/anchor optionnels). Renvoie la faction. */
-  create({ name, color = null, anchor = null } = {}) {
+  /** Crée une faction (nom requis ; color/anchor optionnels). `campagne` = racine
+      de l'arbre pour lequel elle est née (champ additif). Renvoie la faction. */
+  create({ name, color = null, anchor = null, campagne = null } = {}) {
     const clean = String(name || "").trim();
     if (!clean) return null;
     const f = { id: this._uid(), name: clean, color: color || null, members: [] };
     if (anchor) f.anchor = anchor;
+    if (campagne) f.campagne = campagne;
     this._factions.push(f);
     this.save();
     return f;
@@ -138,6 +140,28 @@ export const FactionStore = {
     return on
       ? this.addMember(factionId, entityId)
       : this.removeMember(factionId, entityId);
+  },
+
+  /* ---- Doublons ---- */
+  /** Verse les membres de `autres` dans `garde`, puis retire `autres`. Rend de
+      quoi revenir en arrière (`remettre`). Les renvois (fronts, convocations)
+      appartiennent à d'autres magasins : à l'appelant de les faire suivre. */
+  reunir(garde, autres) {
+    const f = this.get(garde);
+    if (!f) return null;
+    const avant = structuredClone([f, ...autres.map((id) => this.get(id)).filter(Boolean)]);
+    f.members = [...new Set(avant.flatMap((x) => x.members || []))];
+    this._factions = this._factions.filter((x) => x && !autres.includes(x.id));
+    this.save();
+    return avant;
+  },
+  remettre(avant) {
+    for (const f of avant) {
+      const i = this._factions.findIndex((x) => x && x.id === f.id);
+      if (i < 0) this._factions.push(f);
+      else this._factions[i] = f;
+    }
+    this.save();
   },
 
   /* ---- Intégrité (Failsafe) ---- */

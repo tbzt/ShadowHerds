@@ -17,6 +17,7 @@ import { ScenarioStore } from "../../core/scenariostore.js";
 import { Storage } from "../../core/storage.js";
 import { Notebooks } from "../../rules/notebooks.js";
 import { DiceLog } from "../dice/dicelog.js";
+import { Bilan } from "../../rules/bilan.js";
 import { Dossiers } from "../journal/dossiers.js";
 import { FocusTrap } from "../kit/focustrap.js";
 import { TrameBlocs } from "./trameblocs.js";
@@ -50,8 +51,9 @@ export const SceneMarge = {
   },
 
   /** Appelé à chaque rendu du suivi. */
-  render(dossierId) {
+  render(dossierId, faits) {
     this._dossierId = dossierId || null;
+    this.faits(faits);
     this._relireNote();
     this._blocs();
     this._forme();
@@ -138,6 +140,21 @@ export const SceneMarge = {
     if (ta.value !== texte) ta.value = texte;
     document.getElementById("mj-note-titre").textContent =
       !this._dossierId ? "Notes générales" : Dossiers.kindOf(this._dossierId) === "scene" ? "Notes de la scène" : "Notes du run";
+  },
+
+  /** Ce que la scène a retenu, du plus récent au plus ancien. Lecture seule :
+      on corrige avec ↶, ou au débrief. */
+  faits(liste) {
+    const l = (liste || []).slice().reverse();
+    const ouvert = document.querySelector("#mj-faits details")?.open;
+    const esc = CardRenderer._esc;
+    this._poser(
+      "faits",
+      "Depuis le début",
+      l.length
+        ? `<p>${esc(Bilan.phrase(l[0]))}</p>${l.length > 1 ? `<details class="play-pli"${ouvert ? " open" : ""}><summary>${l.length - 1} avant</summary><ul class="mj-faits">${l.slice(1).map((f) => `<li>${esc(Bilan.phrase(f))}${f.round ? ` <span class="mj-compte">round ${f.round}</span>` : ""}</li>`).join("")}</ul></details>` : ""}`
+        : "",
+    );
   },
 
   /** Le dernier jet de CETTE scène. Appelé aussi par `DiceLog` à chaque jet. */

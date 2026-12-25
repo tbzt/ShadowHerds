@@ -320,7 +320,10 @@ export const RunGen = {
     // trame liée au run.
     const factionIdByRole = {};
     for (const [role, f] of Object.entries(spec.factions)) {
-      const created = FactionStore.create({ name: f.name, anchor: f.anchor });
+      // La faction de la CAMPAGNE si elle existe déjà : ses visages s'y retrouvent.
+      const created =
+        WorldState.factionDe(run.dossierId, f.anchor) ||
+        FactionStore.create({ name: f.name, anchor: f.anchor, campagne: Dossiers.rootOf(run.dossierId) });
       if (created) factionIdByRole[role] = created.id;
     }
     const oppFactionId = factionIdByRole.opposition || null;

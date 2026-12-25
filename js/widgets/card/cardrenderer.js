@@ -8,6 +8,7 @@
    (cardrenderer.sr5.js, .sr6.js, .anarchy.js, .linked.js) qui
    étendent cet objet — même patron que les modules d'édition.
    ============================================================ */
+import { Bilan } from "../../rules/bilan.js";
 import { Actor } from "../../rules/actor.js";
 import { ActorEffects } from "../../rules/actoreffects.js";
 import { CardFooter } from "./cardfooter.js";
@@ -160,6 +161,7 @@ export const CardRenderer = {
       <button type="button" class="cluster roster-row-name" data-action="roster-row-open" data-id="${pnj.id}">
         <span class="roster-row-nametext">${this._esc(pnj.name)}</span>
         ${archStr ? `<span class="roster-row-arch">${this._esc(archStr)}</span>` : ""}
+        ${this._sortHtml(pnj)}
       </button>
       <div class="cluster roster-row-pools">${defense}${resist}</div>
       ${life}
@@ -221,10 +223,20 @@ export const CardRenderer = {
       <div class="pnj-header-left">
         ${nameHtml}
         <div class="pnj-meta">${gIcon} ${metaStr}${archStr}${specialStr}</div>
+        ${this._sortHtml(pnj)}
       </div>
       ${badge}
       ${this._pcAvatar(pnj)}
     </div>`;
+  },
+
+  /** Le sort noté au débrief, en tampon. « À décider » ne s'affiche pas : ce
+      n'est pas encore un fait. */
+  _sortHtml(pnj) {
+    const s = Bilan.sort(pnj);
+    if (!s || s.key === "adecider") return "";
+    const run = typeof Dossiers !== "undefined" ? Dossiers.nameOf(pnj.destin.runId) : "";
+    return `<span class="tampon pnj-sort"${run ? ` title="${this._esc(run)}"` : ""}>${s.label}</span>`;
   },
 
   /** CO-b (carte Contact, convergence sur CardRenderer) : header d'un
@@ -250,6 +262,7 @@ export const CardRenderer = {
         <div class="pnj-name"${nameAttrs}>${this._esc(pnj.name)}</div>
         <div class="pnj-meta"${roleAttrs}>${this._esc(pnj.role)}</div>
         ${pnj.metatype ? `<div class="contact-meta">${this._esc(pnj.metatype)}</div>` : ""}
+        ${this._sortHtml(pnj)}
       </div>
     </div>`;
   },

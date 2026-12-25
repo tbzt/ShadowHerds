@@ -716,8 +716,25 @@
   border-top: 1px solid var(--border);
   display: flex;
 }
+.encounter-annuler {
+  flex: none;
+  min-width: 48px;
+  min-height: 44px;
+  font-size: var(--fs-lg);
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.mj-faits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .encounter-turn-bar .btn-primary {
   flex: 1;
+  /* ↶ et Matrice à gauche : au téléphone, le libellé cède avant la barre. */
+  min-width: 0;
+  padding-inline: var(--sp-2);
   min-height: 44px;
 }
 

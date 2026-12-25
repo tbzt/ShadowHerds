@@ -2,8 +2,11 @@
 
 /* ============================================================
    DEBRIEF — VIS-7 · rituel de clôture d'un run (« qu'est-ce que ce
-   run a laissé ? »). N'INTRODUIT AUCUN ÉTAT : un écran de saisie
-   assistée qui pousse dans deux socles déjà là.
+   run a laissé ? »). Un écran de saisie assistée : il LIT ce que les scènes
+   ont retenu (`Bilan`), le MJ corrige, puis tout part dans des socles
+   déjà là. Une validation s'annule d'un bloc.
+   - Ce qui s'est joué → sort des adversaires (`UI.setDestin`) et horloges
+     réglées (`ChronicleStore`).
    - Bascules CHIFFRÉES (paie / karma / réputation) → registre daté de
      campagne via `UI.addLedgerEntry` (jumeau du journal) : le solde reste
      DÉRIVÉ (`Campaign.balance`), jamais stocké ; chaque écriture est datée
@@ -31,6 +34,14 @@ import { DossierBar } from "../widgets/journal/dossierbar.js";
 import { Dossiers } from "../widgets/journal/dossiers.js";
 import { FocusTrap } from "../widgets/kit/focustrap.js";
 import { Notebooks } from "../rules/notebooks.js";
+import { Bilan } from "../rules/bilan.js";
+import { ChronicleStore } from "../core/chroniclestore.js";
+import { EncounterStore } from "../core/encounterstore.js";
+import { RelationsStore } from "../core/relationsstore.js";
+import { ScenarioStore } from "../core/scenariostore.js";
+import { UI } from "../widgets/kit/ui.js";
+import { Encounter } from "./encounter.js";
+import { PnjLookup } from "./pnjlookup.js";
 import { RunGen } from "./rungen.js";
 
 export const Debrief = {
@@ -50,8 +61,9 @@ export const Debrief = {
     // déjà dans la modale.
     this._releaseTrap = FocusTrap.activate(overlay.querySelector(".modal"));
     requestAnimationFrame(() => {
-      const first = overlay.querySelector("input[type=number]");
-      if (first) first.focus();
+      const first = overlay.querySelector(".debrief-body select, .debrief-body input");
+      if (first) first.focus({ preventScroll: true });
+      overlay.querySelector(".debrief-body").scrollTop = 0;
     });
   },
 
@@ -97,12 +109,97 @@ export const Debrief = {
     return Number.isFinite(n) ? n : 0;
   },
 
+  /* ---- Ce qui s'est joué ---- */
+  /** Les scènes du run et ce qu'elles ont retenu. La scène VIVANTE se lit dans
+      le suivi : son vieux rangement peut traîner derrière elle. */
+  _bilan(runId) {
+    const faits = (id) =>
+      (Encounter.activeDossierId === id ? Encounter.state : EncounterStore.readBundle(id) || {}).faits || [];
+    const scenes = [
+      { id: runId, nom: "", faits: faits(runId) },
+      ...Dossiers.scenesOf(runId).map((s) => ({ id: s.id, nom: s.name, faits: faits(s.id) })),
+    ];
+    return Bilan.deRun({ scenes, trame: ScenarioStore.byRun(runId) });
+  },
+  /** Un sort se décide pour un PNJ dont la fiche existe encore. Les PJ sont
+      nommés, jamais jugés ; un esprit ou un drone n'a pas de sort. */
+  _aDecider(g) {
+    if (g.pj || g.ci) return false;
+    const pnj = PnjLookup.find(g.id);
+    return !!pnj && !pnj.isPC && !pnj.pcLight && !["spirit", "sprite", "vehicle"].includes(pnj.type);
+  },
+  /** La campagne du run : c'est là que se règle une horloge. */
+  _campagne(runId) {
+    let n = Dossiers.get(runId);
+    while (n && n.kind !== "campaign") n = n.parentId ? Dossiers.get(n.parentId) : null;
+    return n ? n.id : null;
+  },
+
+  _joueHtml(runId) {
+    const esc = CardRenderer._esc;
+    const b = this._bilan(runId);
+    const jugeables = b.gens.filter((g) => this._aDecider(g));
+    const autres = b.gens.filter((g) => !jugeables.includes(g));
+    const options = (choisi) =>
+      [...Bilan.SORTS, { key: "", label: "Sans suite" }]
+        .map((s) => `<option value="${s.key}"${s.key === choisi ? " selected" : ""}>${s.label}</option>`)
+        .join("");
+    const ligne = (nom, detail, geste) =>
+      `<div class="debrief-fait"><span class="debrief-fait-corps"><span class="debrief-row-label">${esc(nom)}</span>${detail ? `<span class="debrief-fait-ou">${esc(detail)}</span>` : ""}</span>${geste}</div>`;
+
+    const gens = jugeables
+      .map((g) => {
+        const pnj = PnjLookup.find(g.id);
+        const dejaLa = pnj.destin && pnj.destin.runId === runId ? pnj.destin.etat : g.kind === "fuite" ? "fuite" : "adecider";
+        const verbe = g.kind === "fuite" ? "a fui" : "hors de combat";
+        return ligne(
+          g.nom,
+          `${verbe} ${Bilan.ou(g)}`.trim(),
+          `<select class="debrief-sort" data-debrief-sort="${esc(g.id)}" aria-label="Sort de ${esc(g.nom)}">${options(dejaLa)}</select>`,
+        );
+      })
+      .join("");
+    const tous =
+      jugeables.length > 1
+        ? ligne("Tous", "", `<select class="debrief-sort" data-debrief="tous" aria-label="Le même sort pour tous"><option value="-">Choisir…</option>${options("-")}</select>`)
+        : "";
+    const camp = this._campagne(runId);
+    const regles = camp ? ChronicleStore.regles(camp) : new Map();
+    const horloges = b.horloges
+      .map((h) => {
+        const cle = `horloge:${h.id}`;
+        const ouverte = h.n < h.max;
+        const reglee = regles.get(cle) === String(h.n);
+        return ligne(
+          h.nom,
+          ouverte ? `horloge à ${h.n} sur ${h.max}` : "horloge pleine",
+          camp && ouverte
+            ? `<select class="debrief-sort" data-debrief-horloge="${esc(cle)}" data-n="${h.n}" aria-label="${esc(h.nom)}"><option value="">Reste en suspens</option><option value="1"${reglee ? " selected" : ""}>Réglée</option></select>`
+            : "",
+        );
+      })
+      .join("");
+    const { trouves, total } = b.indices;
+    const indices = total
+      ? `<details class="play-pli debrief-indices"><summary>${trouves.length} indice${trouves.length > 1 ? "s" : ""} trouvé${trouves.length > 1 ? "s" : ""} sur ${total}</summary>${trouves.length ? `<ul>${trouves.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</details>`
+      : "";
+    const nommes = autres.length
+      ? `<p class="debrief-hint">Aussi : ${autres.map((g) => esc(`${Bilan.phrase(g)}${g.round ? ` (round ${g.round})` : ""}`)).join(", ")}.</p>`
+      : "";
+    const corps = tous + gens + horloges;
+    if (!corps && !indices && !nommes) return "";
+    return `<div class="debrief-section-title">Ce qui s'est joué</div>
+      ${corps ? `<div class="debrief-faits">${corps}</div>` : ""}${nommes}${indices}`;
+  },
+
   /* ---- Rendu ---- */
   _bodyHtml(runId) {
     const esc = CardRenderer._esc;
     const team = this._team(runId);
     const runName = Dossiers.nameOf(runId) || "run";
-    const paie = this._defaultPaie(runId);
+    // Un run déjà clos a déjà payé : on ne propose pas la paie deux fois.
+    const paie = Dossiers.isClosed(runId) ? 0 : this._defaultPaie(runId);
+    const cote = Dossiers.coteOf(runId);
 
     const teamHtml = team.length
       ? `<div class="cluster debrief-team">${team
@@ -130,9 +227,10 @@ export const Debrief = {
       : "";
 
     return `<div class="stack debrief-lead">
-        <span class="debrief-run">◆ ${esc(runName)}</span>
-        <span class="debrief-sub">Les valeurs proposées ne s'appliquent qu'à votre validation.</span>
+        <span class="cluster cluster--between"><span class="debrief-run">${cote ? `<span class="debrief-cote">${esc(cote.text)}</span> ` : ""}${esc(runName)}</span>${Dossiers.isClosed(runId) ? `<span class="tampon">Clos</span>` : ""}</span>
+        <span class="debrief-sub">Rien ne s'applique avant votre validation.</span>
       </div>
+      ${this._joueHtml(runId)}
       ${teamHtml}
       <div class="debrief-section-title">Paie &amp; progression${team.length ? ` <span class="debrief-team-count">× ${team.length} PJ</span>` : ""}</div>
       <div class="stack stack--tight debrief-tracks">${rows}</div>
@@ -213,6 +311,28 @@ export const Debrief = {
     const team = this._teamIds(runId);
     const runName = Dossiers.nameOf(runId) || "run";
     const reason = `Débrief · ${runName}`;
+    const defaire = []; // de quoi retirer CE débrief, d'un bloc
+
+    // 0. Ce qui s'est joué → sort des adversaires, horloges réglées.
+    let sorts = 0;
+    for (const el of overlay.querySelectorAll("[data-debrief-sort]")) {
+      const id = el.dataset.debriefSort;
+      const avant = (PnjLookup.find(id) || {}).destin || null;
+      if ((avant ? avant.etat : "") === el.value) continue;
+      UI.setDestin(id, el.value ? { etat: el.value, runId, quand: new Date().toISOString() } : null);
+      defaire.push(() => UI.setDestin(id, avant));
+      sorts++;
+    }
+    const camp = this._campagne(runId);
+    for (const el of overlay.querySelectorAll("[data-debrief-horloge]")) {
+      const cle = el.dataset.debriefHorloge;
+      const avant = ChronicleStore.regles(camp).get(cle) ?? null;
+      const apres = el.value ? el.dataset.n : null;
+      if ((avant === el.dataset.n) === !!apres) continue;
+      ChronicleStore.regler(camp, cle, apres);
+      defaire.push(() => ChronicleStore.regler(camp, cle, avant));
+      sorts++;
+    }
 
     // 1. Bascules chiffrées → une écriture datée par PJ (team-wide). Solde
     //    dérivé, réversible depuis la carte. `UI` persiste et rafraîchit.
@@ -223,7 +343,9 @@ export const Debrief = {
         if (!Number.isFinite(delta) || delta === 0) continue;
         const res = input.dataset.debriefTrack;
         for (const pjId of team) {
-          UI.addLedgerEntry(pjId, res, delta, reason);
+          const e = UI.addLedgerEntry(pjId, res, delta, reason);
+          if (!e) continue;
+          defaire.push(() => UI.removeLedgerEntry(pjId, e.ts));
           written++;
         }
       }
@@ -233,7 +355,13 @@ export const Debrief = {
     //    route via Storage). Titre « ## » dans le doc, jamais un sous-blob.
     const notesEl = overlay.querySelector('[data-debrief="notes"]');
     const notes = (notesEl && notesEl.value.trim()) || "";
-    if (notes) Notebooks.ajouterDebrief(runId, notes);
+    if (notes) {
+      const avant = Notebooks.get(runId);
+      Notebooks.ajouterDebrief(runId, notes);
+      const ajout = Notebooks.get(runId).slice(avant.length);
+      // Le carnet a pu être complété depuis : on ne retire que notre section.
+      defaire.push(() => Notebooks.set(runId, Notebooks.get(runId).replace(ajout, () => "")));
+    }
 
     // 3. Relations de campagne (P3c) → arêtes favor/burned scopées à la campagne
     //    (`from` = racine). On retire les deux types puis on repose le choisi ;
@@ -257,6 +385,11 @@ export const Debrief = {
         RelationsStore.removeWhere({ from: root, to: cid, type: "burned" });
         if (stance) RelationsStore.upsert({ from: root, to: cid, type: stance, ...(since ? { since } : {}) });
         if (stance || had) relChanged++;
+        defaire.push(() => {
+          RelationsStore.removeWhere({ from: root, to: cid, type: "favor" });
+          RelationsStore.removeWhere({ from: root, to: cid, type: "burned" });
+          for (const e of avant) RelationsStore.upsert(e);
+        });
       }
     }
 
@@ -267,7 +400,16 @@ export const Debrief = {
     //    la clôture SUIT le débrief au lieu de s'ajouter à côté.
     //    Volontairement APRÈS les trois écritures : un débrief vide ne clôt
     //    rien (le MJ a ouvert la modale par curiosité, pas pour finir le run).
-    const wroteSomething = !!(written || notes || relChanged);
+    const wroteSomething = !!(sorts || written || notes || relChanged);
+    // Un run clos n'a plus de scène en cours : on la range avant de clore.
+    const vivante = wroteSomething && Encounter.sceneStatus(runId) === "live" ? Encounter.activeDossierId : null;
+    if (vivante) {
+      Encounter.stash(runId);
+      defaire.push(() => {
+        // Rendue à l'écran seulement si la place est libre ; sinon elle reste rangée.
+        if (!Encounter.activeDossierId && !Encounter.state.combatants.length) return Encounter.restore(vivante);
+      });
+    }
     const closed = wroteSomething && !Dossiers.isClosed(runId) && Dossiers.closeRun(runId);
 
     this.hide();
@@ -277,12 +419,13 @@ export const Debrief = {
       // l'annulation tant qu'elle est à l'écran, sinon elle mène au carnet.
       // Une seule action par toast — on ne pose pas deux verbes concurrents.
       if (closed) {
-        toastAction(`« ${runName} » est débriefé et clos.`, "Rouvrir", () => {
+        toastUndo(`« ${runName} » est débriefé et clos.`, async () => {
           Dossiers.closeRun(runId, false);
+          for (const f of defaire.reverse()) await f();
           if (typeof Play !== "undefined") Play.render();
           DossierBar.render();
-          toast(`« ${runName} » est rouvert.`);
-        });
+          toast(`Débrief retiré, « ${runName} » est rouvert.`);
+        }, 10000);
       } else {
         toastAction(`Débrief de « ${runName} » enregistré.`, "Voir le carnet", () => {
           DossierBar.select(runId);
@@ -318,6 +461,10 @@ export const Debrief = {
         </div>
       </div>`;
     document.body.appendChild(overlay);
+    overlay.addEventListener("change", (e) => {
+      if (!e.target.matches('[data-debrief="tous"]') || e.target.value === "-") return;
+      for (const s of overlay.querySelectorAll("[data-debrief-sort]")) s.value = e.target.value;
+    });
     overlay.addEventListener("click", (e) => {
       if (e.target === overlay) {
         this.hide();

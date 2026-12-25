@@ -253,6 +253,7 @@ rendu**. Il ne génère rien lui-même et ne dessine pas de HTML directement.
 | `hub.js` | `Hub` | « Ombres portées » : vue transverse par dossier des trois collections. Consultation seule. |
 | `play.js` | `Play` | Panneau « Jouer » : projette la colonne Campagne › Run › Scène. Ne crée aucune donnée. |
 | `encounter.js` | `Encounter` | Tracker de combat (initiative, tours, rounds). Ne stocke que des `pnjId`, résolus via `PnjLookup`. |
+| `scenefil.js` | `SceneFil` | Observe la scène après chaque rendu : l'écart avant/après est un geste (↶, pile `Gestes` en mémoire), certains écarts sont des faits (`state.faits`). Un geste nouveau est couvert sans rien écrire ici. |
 | `intrusion.js` | `Intrusion` | État vivant d'une intrusion matricielle (scène-scopée dans `Encounter.state.matrix`). |
 | `deckrun.js` | `DeckRun` | Ciblage vivant du decker (miroir d'Intrusion, état sur `pnj.cyberdeck.run`). |
 | `pnjlookup.js` | `PnjLookup` | **Résolution publique unique** d'une entité à travers tous les pools. Sans dépendance remontante. |
@@ -261,6 +262,7 @@ rendu**. Il ne génère rien lui-même et ne dessine pas de HTML directement.
 | `settings.js` | `Settings` | Paramètres par édition, via `Storage`. |
 | `backup.js` | `Backup` | Export / import global (toutes éditions) dans un JSON. |
 | `sync.js` | `Sync` | Sauvegarde synchronisée sur stockage utilisateur (Gist / WebDAV). Réutilise `Backup`. |
+| `gestes.js` (core) · `bilan.js` (rules) | `Gestes` · `Bilan` | Pile d'annulation qui ne connaît rien au jeu ; lecture des faits d'un run pour le débrief, et sorts possibles d'un adversaire. |
 | `chroniclestore.js` (core) · `campaignview.js` (rules) · `campaignpage.js` (widgets/play) | `ChronicleStore` · `CampaignView` · `CampaignPage` | Page de campagne : événements et « réglé » (seule donnée détenue, relue à chaque accès) ; réunion des faits, sans écriture ; affichage et gestes. |
 | `placestore.js` (core) · `placeview.js` (rules) | `PlaceStore` · `PlaceView` | Lieux gardés dans Liens (nom, note, relus à chaque accès) ; quels runs et scènes s'y passent, par nom exact, sans écriture. Lieux et événements passent par `PnjLookup.search`/`locate`, **jamais** `find` : ils ne sont ni combattants, ni membres d'une faction. |
 | `briefing.js` (rules) · `briefingpanel.js` (widgets/play) | `Briefing` · `BriefingPanel` | Briefing joueurs : tri de ce qui est ouvert et page autonome ; panneau du MJ (réglages, aperçu, impression, fichier). |
@@ -419,7 +421,9 @@ ci-dessus, qui versionnent le `localStorage` — ceux-ci versionnent le
   `Backup.KEYS` (14 aujourd'hui) : `shadows_all`/`characters_all`/
   `contacts_all`/`servers_all`/`entity_relations`/`entity_factions`/
   `dossiers`/`encounter_by_dossier`/`notebooks`/`gen_runs`/`scenarios`/
-  `campaign_events`/`places`/`encounter_current`.
+  `campaign_events`/`places`/`encounter_current`. Champs additifs de la 1.245.0, sans
+  migration : `faits[]` (dans la scène), `pnj.destin` (sort posé au débrief),
+  `faction.campagne` (racine pour laquelle elle est née).
 
 **Ce qui n'est jamais dans le paquet, vérifié par inventaire des clés
 `Storage` par édition** :

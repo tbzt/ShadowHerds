@@ -767,6 +767,7 @@
               <h2 class="mj-t"><label for="mj-note" id="mj-note-titre">Notes de la scène</label></h2>
               <textarea id="mj-note" class="mj-note" rows="3" placeholder="Écrire une note…"></textarea>
             </section>
+            <section class="mj-bloc" id="mj-faits" hidden></section>
             <section class="mj-bloc" id="mj-jet" hidden></section>
           </div>
         </aside>
@@ -842,6 +843,8 @@
           <!-- Action primaire de la boucle : collée en pied de colonne (zone
                pouce sur mobile), séparée des actions secondaires ci-dessus. -->
           <div class="encounter-turn-bar">
+            <!-- ↶ : le dernier geste, quel qu'il soit (SceneFil). Appui long : les derniers. -->
+            <button type="button" class="btn-secondary encounter-annuler" id="encounter-annuler" data-action="geste-annuler" disabled aria-label="Rien à annuler">↶</button>
             <!-- K3 : bouton Matrice contextuel (0 absent/masqué → 3 CI en jeu, cf.
                  Encounter.matrixState/EncounterRenderer.renderMatrix). -->
             <button class="btn-secondary encounter-matrix-btn" id="encounter-matrix-btn" data-action="toggle-matrix-drawer" hidden></button>
@@ -992,6 +995,7 @@
   <script type="module" src="js/core/placestore.js"></script>
   <script type="module" src="js/core/scenariostore.js"></script>
   <script type="module" src="js/core/encounterstore.js"></script>
+  <script type="module" src="js/core/gestes.js"></script>
   <script type="module" src="js/core/tags.js"></script>
   <script type="module" src="js/rules/actor.js"></script>
   <script type="module" src="js/rules/cardzones.js"></script>
@@ -1022,6 +1026,7 @@
   <script type="module" src="js/rules/pollinations.js"></script>
   <script type="module" src="js/rules/mapgen.js"></script>
   <script type="module" src="js/rules/briefing.js"></script>
+  <script type="module" src="js/rules/bilan.js"></script>
   <script type="module" src="js/rules/campaignview.js"></script>
   <script type="module" src="js/rules/placeview.js"></script>
   <script type="module" src="js/rules/campaign.js"></script>
@@ -1118,6 +1123,7 @@
   <script type="module" src="js/widgets/tour/nudge.js"></script>
   <script type="module" src="js/controllers/portrait.js"></script>
   <script type="module" src="js/controllers/encounter.js"></script>
+  <script type="module" src="js/controllers/scenefil.js"></script>
   <script type="module" src="js/controllers/encounterdrag.js"></script>
   <script type="module" src="js/controllers/encounterbinding.js"></script>
   <script type="module" src="js/controllers/editmodal.js"></script>

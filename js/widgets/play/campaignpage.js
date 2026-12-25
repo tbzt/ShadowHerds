@@ -140,15 +140,18 @@ export const CampaignPage = {
     if (!action || !action.startsWith("camp-")) return false;
     switch (action) {
       case "camp-regler": {
-        const avant = ChronicleStore.regles(camp).get(cle);
+        const vus = [...this._faits.hostiles, ...this._faits.suspens, ...this._faits.regles];
+        const cles = [{ cle, trace }, ...((trace && vus.find((f) => f.cle === cle)?.aussi) || [])];
+        const regles = ChronicleStore.regles(camp);
+        const avant = cles.map((f) => [f.cle, regles.get(f.cle) ?? null]);
         const bloc = el.closest("[data-bloc]")?.dataset.bloc;
-        ChronicleStore.regler(camp, cle, trace || null);
+        for (const f of cles) ChronicleStore.regler(camp, f.cle, trace ? f.trace : null);
         refaire();
         // La ligne touchée a disparu : le clavier reprend au titre de son bloc.
         this._viser(bloc ? `[data-bloc="${bloc}"] .play-bloc-t` : ".camp-regles summary", ".camp .play-bloc-t");
         if (trace)
           toastUndo("Réglé. La ligne revient si la situation bouge.", () => {
-            ChronicleStore.regler(camp, cle, avant ?? null);
+            for (const [c, t] of avant) ChronicleStore.regler(camp, c, t);
             refaire();
           });
         break;

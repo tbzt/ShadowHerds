@@ -17,6 +17,9 @@
    PLANS/PLAN_WORLDSTATE_MEMOIRE_MONDE.md.
    ============================================================ */
 import { Storage } from "../core/storage.js";
+import { FactionStore } from "../core/factionstore.js";
+import { ScenarioStore } from "../core/scenariostore.js";
+import { Bilan } from "./bilan.js";
 import { ToposCatalog } from "./toposcatalog.js";
 import { Campaign } from "./campaign.js";
 
@@ -169,7 +172,8 @@ export const WorldState = {
       (`pnj.faction`, posé par le casting) correspondant à `factionKey`, hors du
       nœud `excludeGroupId` (le run courant, pour ne pas re-proposer les frais).
       A4-bis.3b : « dans la campagne » = CONVOQUÉ sur la portée (plus l'appartenance
-      de groupe). Reste couche basse (Storage + Dossiers + FactionStore). */
+      de groupe). Reste couche basse (Storage + Dossiers + FactionStore).
+      Un mort, un arrêté ou un sort encore à décider ne se propose pas. */
   recurringFacesFor(dossierId, factionKey, excludeGroupId = null) {
     if (!dossierId || !factionKey) return [];
     const scopeSet = new Set(this._campaignScope(dossierId));
@@ -181,9 +185,53 @@ export const WorldState = {
       for (const id of this._convokedIn(new Set([excludeGroupId]))) excluded.add(id);
     return (Storage.get("shadows_all", []) || [])
       .filter(
-        (p) => p && p.faction === factionKey && inCampaign.has(p.id) && !excluded.has(p.id),
+        (p) => p && p.faction === factionKey && inCampaign.has(p.id) && !excluded.has(p.id) && Bilan.revient(p),
       )
       .map((p) => ({ id: p.id, name: p.name || "un adversaire" }));
+  },
+
+  /** Les factions qui jouent dans une portée : créées pour elle (`campagne`),
+      menant un front d'une de ses trames, ou convoquées sur un de ses nœuds. */
+  _factionsIn(scope, racine) {
+    const ids = new Set(FactionStore.all().filter((f) => f && f.campagne === racine).map((f) => f.id));
+    for (const id of scope) {
+      for (const fr of ScenarioStore.byRun(id)?.fronts || []) ids.add(fr.factionId);
+      for (const c of Dossiers.convokesOf(id)) if (c && c.ref === "faction") ids.add(c.id);
+    }
+    return FactionStore.all().filter((f) => f && ids.has(f.id));
+  },
+  /** La faction de CETTE campagne ancrée à `anchor`, ou null : on affronte la
+      même Yakuza d'un run à l'autre, pas celle de la table d'à côté. */
+  factionDe(dossierId, anchor) {
+    if (!dossierId || !anchor) return null;
+    const scope = this._campaignScope(dossierId);
+    return this._factionsIn(scope, Dossiers.rootOf(dossierId)).find((f) => f.anchor === anchor) || null;
+  },
+  /** Les doublons laissés par les versions d'avant : `[[faction, …], …]`, la
+      plus fournie en tête. Les copies vides que plus rien ne cite suivent le
+      premier groupe de leur ancre. */
+  factionsEnDouble() {
+    const groupes = [];
+    const pris = new Set();
+    const cites = new Set(ScenarioStore.all().flatMap((s) => (s.fronts || []).map((f) => f.factionId)));
+    for (const n of Dossiers.all()) for (const c of Dossiers.convokesOf(n.id)) if (c && c.ref === "faction") cites.add(c.id);
+    const orphelines = FactionStore.all().filter((f) => f && f.anchor && !f.campagne && !cites.has(f.id) && !(f.members || []).length);
+    for (const r of Dossiers.all().filter((n) => !n.parentId)) {
+      const par = new Map();
+      for (const f of this._factionsIn(Dossiers.descendantIds(r.id), r.id))
+        if (f.anchor) par.set(f.anchor, [...(par.get(f.anchor) || []), f]);
+      for (const l of par.values()) groupes.push(l);
+    }
+    for (const f of orphelines) {
+      if (pris.has(f.id)) continue;
+      pris.add(f.id);
+      const g = groupes.find((l) => l[0].anchor === f.anchor);
+      if (g) g.push(f);
+      else groupes.push([f]);
+    }
+    return groupes
+      .filter((l) => l.length > 1)
+      .map((l) => l.sort((a, b) => (b.members || []).length - (a.members || []).length));
   },
 
   /** Sous-arbre de la RACINE de campagne à laquelle appartient `dossierId`

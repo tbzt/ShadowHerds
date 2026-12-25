@@ -2582,3 +2582,67 @@ body.reordering .reorder-handle {
   color: var(--warning);
 }
 
+
+/* ---- Débrief : le premier DOCUMENT de l'app (1.245.0) ----
+   Ce qui se joue reste sombre ; ce qui garde trace se lit sur une page
+   claire. Seuls les jetons changent, posés par chaque thème sur
+   `.debrief-modal` : la structure reste celle d'une modale. */
+.debrief-modal {
+  color-scheme: light;
+  color: var(--text);
+}
+.debrief-cote {
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+.debrief-faits {
+  border-top: 1px solid var(--border-ui);
+  margin-bottom: var(--sp-2);
+}
+.debrief-fait {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: 52px;
+  padding: var(--sp-1) 0;
+  border-bottom: 1px solid var(--border);
+}
+.debrief-fait-corps {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.debrief-fait-ou {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.debrief-sort {
+  flex: none;
+  width: 10.5rem;
+  min-height: 44px;
+}
+.debrief-indices ul {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: var(--fs-sm);
+}
+
+/* ---- Tampon : un état définitif, et rien d'autre ----
+   Clos, mort, arrêté. Chaque thème a son geste ; jamais pour décorer. */
+.tampon {
+  display: inline-block;
+  justify-self: start;
+  width: fit-content;
+  padding: 1px var(--sp-2);
+  border: 2px solid currentcolor;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--accent2-ink);
+}
+.graph-doublons {
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--border);
+}

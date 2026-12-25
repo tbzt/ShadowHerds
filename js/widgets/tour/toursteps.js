@@ -891,6 +891,12 @@ export const TourSteps = {
       body: "Sur téléphone, le nom en haut du combat ouvre la file complète : santé, blessures et menu de chacun. L'écran ne garde que le personnage en cours.",
       try: "touchez le nom, puis blessez deux gardes à la suite.",
     },
+    {
+      id: "wn-faits", anchor: "nav-play", tours: ["whatsnew"], since: "1.245.0", fallback: "center",
+      title: "Ce qui s'est joué compte",
+      body: "Dans une scène, ↶ annule le dernier geste, vingt fois de suite. La scène retient qui est tombé, qui a fui, les indices et les horloges, et le débrief arrive rempli : il ne reste qu'à décider du sort de chacun.",
+      try: "mettez un garde hors de combat, annulez, recommencez, puis ouvrez le débrief du run.",
+    },
   ],
 };
 

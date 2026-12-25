@@ -792,6 +792,16 @@ dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
   `TrameBlocs`, partagé avec Jouer.
 - **Elle est au MJ.** L'écran joueurs n'en lit rien.
 
+### 5.1 quater L'outil se joue, le document se lit (1.245.0)
+
+- **Ce qui se manipule reste sombre et net** ; ce qui garde trace se lit sur une page
+  claire. Premier document : le débrief. Chaque thème repose les jetons de couleur sur
+  `.debrief-modal`, sans toucher à la structure. Jamais de papier sous le combat.
+- **Un tampon (`.tampon`) dit un état définitif** : clos, mort, arrêté. Il ne décore
+  rien, et « à décider » n'en a pas.
+- **↶ est à gauche de l'action primaire**, toujours au même endroit, inactif quand il
+  n'y a rien à défaire. Il nomme ce qu'il va défaire.
+
 ### 5.1 ter Une ligne, puis une liste (1.243.0)
 
 - **Au téléphone, une rangée de noms ne s'étale pas et ne défile pas de côté.** Elle

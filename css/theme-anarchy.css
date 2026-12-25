@@ -359,3 +359,30 @@
   --vif-decalage: translate(9px, 9px) rotate(0.4deg);
   --vif-forme: polygon(0 3px, 18% 0, 47% 2px, 76% 0, 100% 4px, calc(100% - 3px) 48%, 100% 100%, 71% calc(100% - 3px), 38% 100%, 12% calc(100% - 2px), 3px 100%, 0 55%);
 }
+
+/* ---- Documents : page claire, encre du livre (débrief) ---- */
+[data-edition="anarchy2"] .debrief-modal {
+  --bg: #f0b800;
+  --bg-card: #f0b800;
+  --bg-raised: #f0b800;
+  --bg-header: #e0a900;
+  --bg-mid: #ffd34d;
+  --text: #170d06;
+  --text-dim: #4a3207;
+  --border: #c08f00;
+  --border-ui: #6b4d00;
+  --accent: #170d06;
+  --accent-ink: #170d06;
+  --accent2: #170d06;
+  --accent2-ink: #170d06;
+  --label-tint: #170d06;
+  --title-tint: #170d06;
+  --success: #1d6b3a;
+  --warning: #8a4b00;
+}
+[data-edition="anarchy2"] .tampon {
+  border: 0;
+  font-family: "Permanent Marker", cursive;
+  font-weight: 400;
+  transform: rotate(-2deg);
+}

@@ -24,6 +24,9 @@ import { DossierBar } from "../journal/dossierbar.js";
 import { ChronicleStore } from "../../core/chroniclestore.js";
 import { PlaceStore } from "../../core/placestore.js";
 import { RelationsStore } from "../../core/relationsstore.js";
+import { FactionStore } from "../../core/factionstore.js";
+import { ScenarioStore } from "../../core/scenariostore.js";
+import { WorldState } from "../../rules/worldstate.js";
 import { PlaceView } from "../../rules/placeview.js";
 import { FocusTrap } from "../kit/focustrap.js";
 import { Dossiers } from "../journal/dossiers.js";
@@ -96,6 +99,7 @@ export const GraphView = {
   _project() {
     const overlay = this._el;
     if (!overlay || !overlay.classList.contains("open")) return;
+    this._doublonsHtml();
     const split = overlay.querySelector(".graph-split");
     const host = overlay.querySelector('[data-graph="canvas"]');
     const empty = overlay.querySelector('[data-graph="empty"]');
@@ -610,6 +614,41 @@ export const GraphView = {
     GraphEngine.setPocketsVisible(this._pockets);
   },
 
+  /** Les factions en double d'avant la 1.245.0. On propose, le MJ réunit. */
+  _doublonsHtml() {
+    const box = this._el.querySelector('[data-graph="doublons"]');
+    const l = WorldState.factionsEnDouble();
+    box.hidden = !l.length;
+    box.innerHTML = l
+      .map((g) => `<div class="cluster cluster--between"><span>${CardRenderer._esc(g[0].name)} existe en ${g.length} exemplaires.</span><button type="button" class="btn-secondary btn-small" data-graph-action="reunir" data-faction="${CardRenderer._esc(g[0].id)}">Réunir</button></div>`)
+      .join("");
+  },
+  _reunir(id) {
+    const g = WorldState.factionsEnDouble().find((l) => l[0].id === id);
+    if (!g) return;
+    const autres = g.slice(1).map((f) => f.id);
+    const fronts = ScenarioStore.all().flatMap((s) => (s.fronts || []).filter((f) => autres.includes(f.factionId)).map((f) => [s.id, f.id, f.factionId]));
+    const noeuds = Dossiers.all().map((n) => [n.id, structuredClone(Dossiers.convokesOf(n.id))]).filter(([, c]) => c.some((x) => x && x.ref === "faction" && autres.includes(x.id)));
+    const avant = FactionStore.reunir(id, autres);
+    for (const [sc, fr] of fronts) ScenarioStore.updateFront(sc, fr, { factionId: id });
+    for (const [n, conv] of noeuds)
+      for (const c of conv)
+        if (c.ref === "faction" && autres.includes(c.id)) {
+          Dossiers.unconvoke(n, "faction", c.id);
+          Dossiers.convoke(n, "faction", id);
+        }
+    this._project();
+    toastUndo(`${g[0].name} : ${g.length} factions réunies.`, () => {
+      FactionStore.remettre(avant);
+      for (const [sc, fr, f] of fronts) ScenarioStore.updateFront(sc, fr, { factionId: f });
+      for (const [n, conv] of noeuds) {
+        if (!conv.some((c) => c.ref === "faction" && c.id === id)) Dossiers.unconvoke(n, "faction", id);
+        for (const c of conv) if (c.ref === "faction") Dossiers.convoke(n, "faction", c.id);
+      }
+      if (this._el.classList.contains("open")) this._project();
+    });
+  },
+
   _ensure() {
     if (this._el) return this._el;
     const overlay = document.createElement("div");
@@ -629,6 +668,7 @@ export const GraphView = {
           <button class="modal-close" data-graph-action="close" aria-label="Fermer">✕</button>
         </div>
         <div class="modal-body graph-body">
+          <div class="graph-doublons" data-graph="doublons" hidden></div>
           <div class="graph-split">
             <div class="graph-canvas" data-graph="canvas">
               <div class="stack graph-zoom" role="group" aria-label="Zoom de la carte">
@@ -671,6 +711,8 @@ export const GraphView = {
         this._makeFaction();
       } else if (btn.dataset.graphAction === "group-cancel") {
         this._exitGroup();
+      } else if (btn.dataset.graphAction === "reunir") {
+        this._reunir(btn.dataset.faction);
       } else if (btn.dataset.graphAction === "lieu-ajouter") {
         if (this._groupMode) this._exitGroup();
         this._ouvrirAjout();

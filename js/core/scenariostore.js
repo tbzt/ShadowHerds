@@ -661,6 +661,22 @@ export const ScenarioStore = {
     this._emit({ scenarioId: scId, kind: "runtime", op: "patch", id: scId });
     return true;
   },
+  /** Remet des champs de partie tels qu'ils étaient (annulation). Ni fil de
+      visite ni effet de seuil : ils font partie de ce qu'on remet.
+      `undefined` = le champ n'existait pas. */
+  remettreRuntime(scId, champs) {
+    const sc = this.get(scId);
+    if (!sc) return false;
+    const rt = Object.assign({}, sc.runtime || {});
+    for (const [k, v] of Object.entries(champs)) {
+      if (v === undefined) delete rt[k];
+      else rt[k] = v;
+    }
+    sc.runtime = Object.keys(rt).length ? rt : null;
+    this.save();
+    this._emit({ scenarioId: scId, kind: "runtime", op: "patch", id: scId });
+    return true;
+  },
   /** Ajoute `nodeId` au chemin parcouru sans doublon consécutif (aller-retour
       A→A ignoré), borné à 64 (une trame de séance n'en approche jamais). */
   _pushVisit(list, nodeId) {

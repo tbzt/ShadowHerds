@@ -24,6 +24,7 @@ import { Matrix } from "../rules/matrix.js";
 import { PnjLookup } from "./pnjlookup.js";
 import { Pursuit } from "./pursuit.js";
 import { RovingGroup } from "../widgets/kit/rovinggroup.js";
+import { SceneFil } from "./scenefil.js";
 import { SceneMarge } from "../widgets/play/scenemarge.js";
 import { Servers } from "./servers.js";
 import { Storage } from "../core/storage.js";
@@ -528,6 +529,9 @@ export const EncounterBinding = {
         case "toggle-matrix-drawer":
           Encounter.toggleMatrixDrawer();
           break;
+        case "geste-annuler":
+          SceneFil.annuler(parseInt(el.dataset.n, 10) || 1);
+          break;
         case "next-turn":
           Encounter.nextTurn();
           break;
@@ -596,7 +600,7 @@ export const EncounterBinding = {
           // un tap (comme knockOut), réversible — pas un retrait définitif
           // (le combattant qui fuit sort de la mêlée, il n'est
           // pas rayé de la scène).
-          Encounter.knockOut(id);
+          Encounter.knockOut(id, { fuite: true });
           break;
         case "heal-combatant":
           Encounter.healCombatant(id);
@@ -695,9 +699,17 @@ export const EncounterBinding = {
         if (!overlay.classList.contains("open")) return;
         const tag = (e.target.tagName || "").toLowerCase();
         if (tag === "input" || tag === "textarea" || tag === "select") return;
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
         const dlg = document.getElementById("dialog-overlay");
         if (dlg && dlg.classList.contains("open")) return;
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "z") {
+          // Rien d'ouvert par-dessus la scène : une fiche en édition a son propre ↶.
+          if (document.querySelectorAll(".modal-overlay.open").length > 1) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          SceneFil.annuler();
+          return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
 
         // Les jetons d'action passent AVANT les raccourcis du tracker. Sans
         // cette priorité, Espace déclencherait « tour suivant » et les flèches
