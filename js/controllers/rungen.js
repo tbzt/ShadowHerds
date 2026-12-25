@@ -50,7 +50,15 @@ export const RunGen = {
       topos déjà enregistrés. On repart donc de la clé, on préfixe, on réécrit. */
   generateForRun(runId) {
     if (!runId || Dossiers.kindOf(runId) !== "run") return null;
-    const topos = this.generate();
+    const topos = this._rattacher(this.generate(), runId);
+    toastAction(
+      `Topos généré pour « ${topos.dossierName} ».`,
+      "Éditer",
+      () => ToposEdit.open(topos.id),
+    );
+    return topos;
+  },
+  _rattacher(topos, runId) {
     topos.dossierId = runId;
     topos.dossierName = Dossiers.nameOf(runId);
     const stored = Storage.get(this._RUNS_KEY, []);
@@ -59,12 +67,37 @@ export const RunGen = {
     this._runs = stored; // la mémoire du module rejoint la vérité de la clé
     // Le panneau Topos peut être monté derrière (rare, mais gratuit à tenir).
     if (document.getElementById("run-list")) this._renderCard(topos, true);
-    toastAction(
-      `Topos généré pour « ${topos.dossierName} ».`,
-      "Éditer",
-      () => ToposEdit.open(topos.id),
-    );
     return topos;
+  },
+
+  /** Un projet de faction abouti devient un run de la campagne : la faction en
+      face, l'objectif qui répond au projet, et le projet rappelé au MJ
+      (`topos.projet`, jamais dans le briefing). Une faction inventée n'a ni
+      quartier ni sécurité au catalogue : `factionId` la désigne. Rend le
+      dossier du run ; `retirerRun` défait tout. */
+  lancerProjet(campaignId, { cle, nom, factionId, projet }) {
+    const dossier = Dossiers.add(projet.but, campaignId, "run");
+    if (!dossier) return null;
+    const repTracks = (App.editionModule && App.editionModule.reputationTracks) || [];
+    // Le catalogue contracte « à les », « de le » : il lit l'article en minuscule.
+    const article = nom.replace(/^(Les |Le |La |L')/, (x) => x.toLowerCase());
+    const topos = ToposCatalog.assemble(WorldState.factsFor(campaignId, { repTracks }), {
+      cle, nom: article, objectif: projet.objectif,
+    });
+    this._rattacher(
+      { id: Utils.uid(), ...topos, ...(topos.opposition ? {} : { factionId, factionNom: article }), projet: `${nom} : ${projet.but}` },
+      dossier.id,
+    );
+    DossierBar.render();
+    return dossier;
+  },
+  retirerRun(id) {
+    const reste = Storage.get(this._RUNS_KEY, []).filter((r) => r.dossierId !== id);
+    Storage.set(this._RUNS_KEY, reste);
+    this._runs = reste;
+    if (Dossiers.runOf(DossierBar.current) === id) DossierBar.select((Dossiers.get(id) || {}).parentId || "all");
+    Dossiers.remove(id);
+    DossierBar.render();
   },
 
   initPanel() {
@@ -300,7 +333,9 @@ export const RunGen = {
     // ni des stores côté TrameGen). Modèle de scènes TIRÉ AU SORT parmi les
     // intégrés (les modèles user peuvent avoir des beats hors des 6 types).
     const oppKey = run.opposition || null;
-    const opposition = { key: oppKey, name: (ToposCatalog.factions[oppKey] || {}).nom || "Opposition", type: ToposCatalog.typeOf(oppKey) };
+    // Une faction du MJ, hors catalogue : son nom, et des textes sans nature supposée.
+    const sienne = !oppKey && run.factionNom;
+    const opposition = { key: oppKey, name: (ToposCatalog.factions[oppKey] || {}).nom || sienne || "Opposition", type: sienne ? "autre" : ToposCatalog.typeOf(oppKey) };
     const mandant = { key: run.mandant || null, name: (ToposCatalog.factions[run.mandant] || {}).nom || "le commanditaire", type: ToposCatalog.typeOf(run.mandant) };
     const menace = ToposCatalog.districts.find((d) => d.key === run.district)?.menace || 3;
     const builtins = ScenarioTemplates.all().filter((t) => !ScenarioTemplates.isUser(t));
@@ -323,6 +358,7 @@ export const RunGen = {
     for (const [role, f] of Object.entries(spec.factions)) {
       // La faction de la CAMPAGNE si elle existe déjà : ses visages s'y retrouvent.
       const created =
+        (role === "opposition" && FactionStore.get(run.factionId)) ||
         WorldState.factionDe(run.dossierId, f.anchor) ||
         FactionStore.create({ name: f.name, anchor: f.anchor, campagne: Dossiers.rootOf(run.dossierId) });
       if (created) factionIdByRole[role] = created.id;

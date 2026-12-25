@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.247.0";
-const EMPREINTE = "ec5bcc6157dc94e8";
+const APP = "1.248.0";
+const EMPREINTE = "fd2098001befdb1c";
 const FICHIERS = [
   "assets/app/icone-192.png",
   "assets/app/icone-512.png",
@@ -108,6 +108,7 @@ const FICHIERS = [
   "js/controllers/encounter.js",
   "js/controllers/encounterbinding.js",
   "js/controllers/encounterdrag.js",
+  "js/controllers/entreseances.js",
   "js/controllers/evolution.js",
   "js/controllers/foundryexport.js",
   "js/controllers/foundryimport.js",
@@ -136,6 +137,7 @@ const FICHIERS = [
   "js/core/factionstore.js",
   "js/core/gestes.js",
   "js/core/placestore.js",
+  "js/core/projetstore.js",
   "js/core/relationsstore.js",
   "js/core/scenariostore.js",
   "js/core/storage.js",
@@ -216,6 +218,7 @@ const FICHIERS = [
   "js/rules/placeview.js",
   "js/rules/pollinations.js",
   "js/rules/prixcatalogue.js",
+  "js/rules/projets.js",
   "js/rules/resonance.js",
   "js/rules/skillcatalog.js",
   "js/rules/skilleffects.js",

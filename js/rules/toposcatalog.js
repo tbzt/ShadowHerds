@@ -379,13 +379,17 @@ export const ToposCatalog = {
   /* ======================= MOTEUR ======================= */
 
   /** Assemble un topos cohérent. Retourne les libellés plats (compatibles
-      `RunRenderer`/`Play`) + les clés structurées (Lot 3b/4). */
-  assemble(facts = null) {
-    const mandant = Utils.rand(this._mandants());
-    const opp = this._pickOpposition(mandant, facts);
-    const district = this._pickDistrict(opp);
-    const site = Utils.rand(district.sites);
-    const objectif = this._pickObjectif(site.type);
+      `RunRenderer`/`Play`) + les clés structurées (Lot 3b/4).
+      `voulu` = `{ cle, nom, objectif }` : le MJ a choisi la faction en face (hors
+      catalogue si `cle` y est inconnue) et, au mieux, l'objectif. */
+  assemble(facts = null, voulu = null) {
+    const choisie = voulu && (this.factions[voulu.cle] || { key: null, nom: voulu.nom, secu: "gang", districts: [], rivaux: [] });
+    const mandant = Utils.rand(choisie ? this._mandantsContre(choisie) : this._mandants());
+    const opp = choisie || this._pickOpposition(mandant, facts);
+    const lieu = voulu && this._lieuPour(opp, voulu.objectif);
+    const district = lieu ? lieu.district : this._pickDistrict(opp);
+    const site = lieu ? lieu.site : Utils.rand(district.sites);
+    const objectif = lieu ? lieu.objectif : this._pickObjectif(site.type);
     const diff = Utils.rand(this.difficultes);
     // VIS-12 (P4) : une équipe très connue (réputation notable) tire des jobs un
     // cran plus gros — nudge DOUX du palier (danger+paie), jamais garanti.
@@ -492,6 +496,22 @@ export const ToposCatalog = {
   /** Factions qui peuvent commanditer (tout sauf `hire:false`). */
   _mandants() {
     return (this._mandantPool ||= Object.values(this.factions).filter((f) => f.hire !== false));
+  },
+  /** Qui paierait contre `opp` : ses rivaux, à défaut n'importe qui d'autre. */
+  _mandantsContre(opp) {
+    const autres = this._mandants().filter((f) => f !== opp);
+    const rivaux = autres.filter((f) => opp.key && (f.rivaux || []).includes(opp.key));
+    return rivaux.length ? rivaux : autres;
+  },
+  /** Un site de la faction où cet objectif se joue, ou null. */
+  _lieuPour(opp, cle) {
+    const objectif = this.objectifs.find((o) => o.key === cle);
+    if (!objectif) return null;
+    const siens = this.districts.filter((d) => !opp.districts.length || opp.districts.includes(d.key));
+    const l = siens.flatMap((district) =>
+      district.sites.filter((s) => objectif.sites.includes(s.type)).map((site) => ({ district, site, objectif })),
+    );
+    return l.length ? Utils.rand(l) : null;
   },
   /** Une faction est opposable si elle a un ancrage à Seattle. */
   _hasDistrict(f) {

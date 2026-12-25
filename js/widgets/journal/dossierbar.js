@@ -23,6 +23,7 @@ import { CardRenderer } from "../card/cardrenderer.js";
 import { Dialog } from "../kit/dialog.js";
 import { DiceLog } from "../dice/dicelog.js";
 import { ChronicleStore } from "../../core/chroniclestore.js";
+import { ProjetStore } from "../../core/projetstore.js";
 import { EncounterStore } from "../../core/encounterstore.js";
 import { RelationsStore } from "../../core/relationsstore.js";
 import { Dossiers } from "./dossiers.js";
@@ -498,6 +499,7 @@ export const DossierBar = {
       // La purge du stash, elle, est SILENCIEUSE (le MJ vient de la confirmer).
       EncounterStore.purge(doomed);
       const evenements = ChronicleStore.purger(doomed);
+      ProjetStore.purger(doomed);
       // Contacts grillés et faveurs partent d'une campagne ; un événement a ses liens.
       RelationsStore.purgeEntities(new Set([...doomed, ...evenements]));
       Dossiers.remove(id);

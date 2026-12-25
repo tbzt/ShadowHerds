@@ -10,6 +10,24 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.248.0] — 2026-12-25
+
+### Ajouté
+
+- **Un projet par faction**, propre à la campagne : un but et ses étapes. Il se tire (36 projets
+  selon la nature de la faction), se reprend du plan de la dernière trame ou s'écrit à la main.
+- **« Entre deux séances »**, sur la page de campagne et après la clôture d'un run : chaque
+  faction croisée dit pourquoi elle bougerait (morts, arrestations, fuites, plan avancé).
+  Avancer, reculer, autre chose ou rien. Rien ne bouge avant la validation, et « Annuler »
+  défait tout. Ce qui est validé s'inscrit dans la chronologie.
+- **L'avis d'une faction sur l'équipe**, avec les mêmes mots que celui d'un PNJ.
+- **« En faire un run »** : un projet abouti crée un run de la campagne contre cette faction,
+  avec un objectif qui y répond. Une faction inventée marche aussi.
+
+### Modifié
+
+- La page de campagne réunit sur une ligne ce qu'une faction vous reproche, son projet et son avis.
+
 ## [1.247.0] — 2026-12-25
 
 ### Ajouté

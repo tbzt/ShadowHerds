@@ -39,6 +39,14 @@ export const RunRenderer = {
           </div>
           ${obj2}
           ${
+            r.projet
+              ? `<div class="run-field run-memory">
+                   <span class="run-field-label">⚑ Projet</span>
+                   <span class="run-field-val">${CardRenderer._esc(r.projet)}</span>
+                 </div>`
+              : ""
+          }
+          ${
             r.memory
               ? `<div class="run-field run-memory">
                    <span class="run-field-label">⟲ Mémoire</span>

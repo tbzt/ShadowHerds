@@ -18,22 +18,29 @@
    ============================================================ */
 import { ChronicleStore } from "../core/chroniclestore.js";
 import { FactionStore } from "../core/factionstore.js";
+import { ProjetStore } from "../core/projetstore.js";
 import { RelationsStore } from "../core/relationsstore.js";
 import { ScenarioStore } from "../core/scenariostore.js";
 import { Storage } from "../core/storage.js";
 import { Notebooks } from "./notebooks.js";
-import { ToposCatalog } from "./toposcatalog.js";
+import { Projets } from "./projets.js";
+import { Avis } from "./avis.js";
 import { WorldState } from "./worldstate.js";
 
 const ms = (iso) => (iso && Date.parse(iso)) || 0;
 
 export const CampaignView = {
-  faits(campagne) {
-    const runs = campagne.runs.map((r) => {
+  /** Les runs de la campagne, avec ce qu'il faut pour les lire. */
+  runs(campagne) {
+    return campagne.runs.map((r) => {
       const debriefs = Notebooks.debriefs(r.id);
       const quand = ms(r.closedAt) || debriefs.at(-1)?.quand || 0;
       return { ...r, ref: r.cote || r.name, debriefs, quand, joue: !!(r.closedAt || debriefs.length), trame: ScenarioStore.byRun(r.id) };
     });
+  },
+
+  faits(campagne) {
+    const runs = this.runs(campagne);
     const joues = runs.filter((r) => r.joue);
     const contacts = this._contacts(campagne.racine);
     const tri = (l) => l.sort((a, b) => (a.quand === b.quand ? 0 : b.quand - a.quand));
@@ -47,10 +54,16 @@ export const CampaignView = {
     ];
     const regles = ChronicleStore.regles(campagne.id);
     const regle = (f) => !!f.cle && regles.get(f.cle) === String(f.trace);
+    const projets = this._projets(campagne.id, runs);
+    // Un projet se lit avec les autres griefs de sa faction ; sans grief, il est en suspens.
+    const griefs = hostiles.filter((f) => !regle(f));
+    const contre = (f) => f.hostile || griefs.some((g) => g.ancre === f.ancre);
+    const ouverts = projets.filter((f) => !regle(f));
     return {
-      hostiles: this._reunir(hostiles.filter((f) => !regle(f))),
-      suspens: suspens.filter((f) => !regle(f)),
-      regles: [...hostiles, ...suspens].filter(regle),
+      hostiles: this._reunir([...griefs, ...ouverts.filter(contre)]),
+      suspens: [...ouverts.filter((f) => !contre(f)), ...suspens.filter((f) => !regle(f))],
+      regles: [...hostiles, ...suspens, ...projets].filter(regle),
+      aRepondre: this._aRepondre(campagne.id, joues),
       chronologie: this._chronologie(campagne.id, joues),
       dernier: joues.slice().sort((a, b) => b.quand - a.quand)[0] || null,
     };
@@ -73,8 +86,40 @@ export const CampaignView = {
       tete.aussi.push({ cle: f.cle, trace: f.trace });
       tete.pourquoi += `. ${f.pourquoi}`;
       tete.runId ||= f.runId;
+      tete.lancer ||= f.lancer;
     }
     return out;
+  },
+
+  /** Le projet et l'avis de chaque faction. `lancer` = la clé d'un projet
+      abouti qui attend son run. Un projet joué jusqu'au bout se tait. */
+  _projets(campaignId, runs) {
+    return ProjetStore.deCampagne(campaignId).flatMap((p) => {
+      const nom = Projets.nom(p.cle);
+      const suite = p.runId && runs.find((r) => r.id === p.runId);
+      const hostile = ["ennemi", "hostile"].includes(p.avis);
+      const abouti = ProjetStore.abouti(p);
+      const projet =
+        !p.but || (suite && suite.joue) ? ""
+        : abouti ? `Projet abouti : ${p.but}${suite ? ` (${suite.ref})` : ""}`
+        : `Projet : ${p.but}${p.etapes.length ? `, ${Projets.ou(p)}` : ""}`;
+      if (!nom || (!projet && !hostile)) return [];
+      return {
+        cle: `projet:${p.cle}`,
+        ancre: p.cle,
+        trace: [p.but, p.fait, p.avis || ""].join("|"),
+        nom,
+        pourquoi: [projet, p.avis ? `Avis sur l'équipe : ${Avis.label(p.avis).toLowerCase()}` : ""].filter(Boolean).join(". "),
+        quand: 0,
+        hostile,
+        lancer: projet && abouti && !suite ? p.cle : "",
+      };
+    });
+  },
+  /** Combien de factions peuvent bouger depuis les runs sans réponse. */
+  _aRepondre(campaignId, joues) {
+    if (!Projets.sansReponse(campaignId, joues).length) return 0;
+    return Projets.factions(campaignId, joues).filter((f) => f.raisons.length || Projets.enCours(f.projet)).length;
   },
 
   /** Les factions affrontées, un seul fait par faction. */
@@ -83,10 +128,11 @@ export const CampaignView = {
     const par = new Map();
     for (const t of Storage.get("gen_runs", []) || []) {
       const run = t && parRun.get(t.dossierId);
-      const f = run && ToposCatalog.factions[t.opposition];
-      if (!f) continue;
-      if (!par.has(t.opposition)) par.set(t.opposition, { nom: f.nom, runs: new Set() });
-      par.get(t.opposition).runs.add(run);
+      const cle = run && (t.opposition || t.factionId);
+      const nom = cle && Projets.nom(cle);
+      if (!nom) continue;
+      if (!par.has(cle)) par.set(cle, { nom, runs: new Set() });
+      par.get(cle).runs.add(run);
     }
     return [...par].map(([cle, { nom, runs }]) => {
       const l = joues.filter((r) => runs.has(r));
@@ -127,9 +173,9 @@ export const CampaignView = {
           const total = (d.grimPortents || []).length;
           if (!n || !total) return [];
           const faction = FactionStore.get(f.factionId) || {};
-          const qui = faction.name || f.title || "Menace";
+          const qui = Projets.nom(Projets.cleDe(faction)) || f.title || "Menace";
           return {
-            ancre: faction.anchor || "",
+            ancre: Projets.cleDe(faction),
             cle: `danger:${d.id}`,
             trace: n,
             nom: qui,

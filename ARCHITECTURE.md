@@ -266,6 +266,7 @@ rendu**. Il ne génère rien lui-même et ne dessine pas de HTML directement.
 | `sync.js` | `Sync` | Sauvegarde synchronisée sur stockage utilisateur (Gist / WebDAV). Réutilise `Backup`. |
 | `gestes.js` (core) · `bilan.js` (rules) | `Gestes` · `Bilan` | Pile d'annulation qui ne connaît rien au jeu ; lecture des faits d'un run pour le débrief, et sorts possibles d'un adversaire. |
 | `chroniclestore.js` (core) · `campaignview.js` (rules) · `campaignpage.js` (widgets/play) | `ChronicleStore` · `CampaignView` · `CampaignPage` | Page de campagne : événements et « réglé » (seule donnée détenue, relue à chaque accès) ; réunion des faits, sans écriture ; affichage et gestes. |
+| `projetstore.js` (core) · `projets.js` (rules) · `entreseances.js` | `ProjetStore` · `Projets` · `EntreSeances` | Les factions bougent. Un projet et un avis par faction et par campagne, clé = ancre canon ou id ; projets à tirer et raisons de bouger, sans écriture ; la feuille « Entre deux séances », brouillon jusqu'à la validation, annulée d'un bloc. Un run répondu est noté `seance:<run>` par `ChronicleStore.regler`. Jamais lu par l'écran joueurs, le briefing, l'impression ni Foundry. |
 | `placestore.js` (core) · `placeview.js` (rules) | `PlaceStore` · `PlaceView` | Lieux gardés dans Liens (nom, note, relus à chaque accès) ; quels runs et scènes s'y passent, par nom exact, sans écriture. Lieux et événements passent par `PnjLookup.search`/`locate`, **jamais** `find` : ils ne sont ni combattants, ni membres d'une faction. |
 | `briefing.js` (rules) · `briefingpanel.js` (widgets/play) | `Briefing` · `BriefingPanel` | Briefing joueurs : tri de ce qui est ouvert et page autonome ; panneau du MJ (réglages, aperçu, impression, fichier). |
 | `printsheet.js` | `PrintSheet` | Contrôleur **neutre** d'impression (le savoir « à quoi ressemble une fiche » vit dans l'édition). |
@@ -420,12 +421,13 @@ ci-dessus, qui versionnent le `localStorage` — ceux-ci versionnent le
   **refusé**, jamais ingéré à l'aveugle (`validate()`).
 - `data` — objet clé par **édition** (`sr5`/`sr6`/`anarchy2`/`anarchy1`),
   éditions vides omises. Chaque bucket ne contient que les clés de
-  `Backup.KEYS` (14 aujourd'hui) : `shadows_all`/`characters_all`/
+  `Backup.KEYS` (15 aujourd'hui) : `shadows_all`/`characters_all`/
   `contacts_all`/`servers_all`/`entity_relations`/`entity_factions`/
   `dossiers`/`encounter_by_dossier`/`notebooks`/`gen_runs`/`scenarios`/
-  `campaign_events`/`places`/`encounter_current`. Champs additifs de la 1.245.0, sans
+  `campaign_events`/`campaign_projects`/`places`/`encounter_current`. Champs additifs de la 1.245.0, sans
   migration : `faits[]` (dans la scène), `etapes[]` (idem, 1.246.0 : étapes de trame jouées là), `pnj.destin` (sort posé au débrief), `pnj.leviers` (1.247.0 : `craint`, `cache`, `cede`), arête `avis` dans `entity_relations` (idem),
-  `faction.campagne` (racine pour laquelle elle est née).
+  `faction.campagne` (racine pour laquelle elle est née), `topos.projet` / `factionId` / `factionNom`
+  (1.248.0 : run né du projet d'une faction).
 
 **Ce qui n'est jamais dans le paquet, vérifié par inventaire des clés
 `Storage` par édition** :

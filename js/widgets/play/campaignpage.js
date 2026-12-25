@@ -35,9 +35,9 @@ export const CampaignPage = {
       <div class="cluster play-cockpit-head">
         <span class="pch-run"><span class="panel-title camp-titre">${esc(campagne.name)}</span>
           <span class="pch-camp">❖ Campagne${n ? `, ${clos} run${clos > 1 ? "s" : ""} clos sur ${n}` : ""}</span></span>
-        <span class="cluster pch-tools"><button class="btn-secondary btn-small" data-action="camp-liens" title="Voir qui est lié à qui, et où">◈ Liens</button><button class="btn-secondary btn-small" data-action="play-notes" data-dossier="${esc(campagne.id)}" title="Ouvrir le carnet de la campagne">✎ Notes</button></span>
+        <span class="cluster pch-tools"><button class="btn-secondary btn-small" data-action="play-seance" data-dossier="${esc(campagne.id)}" title="Leurs projets et leur avis sur l'équipe">⚑ Factions</button><button class="btn-secondary btn-small" data-action="camp-liens" title="Voir qui est lié à qui, et où">◈ Liens</button><button class="btn-secondary btn-small" data-action="play-notes" data-dossier="${esc(campagne.id)}" title="Ouvrir le carnet de la campagne">✎ Notes</button></span>
       </div>
-      <section class="camp-ou" aria-label="Où en est-on">${reprise}${this._dernierHtml(f.dernier)}</section>
+      <section class="camp-ou" aria-label="Où en est-on">${reprise}${this._dernierHtml(f.dernier)}${this._seanceHtml(campagne.id, f.aRepondre)}</section>
       <div class="camp-duo">
         ${this._blocHtml("hostiles", "Qui nous en veut", f.hostiles, "Personne pour l'instant.")}
         ${this._blocHtml("suspens", "En suspens", f.suspens, "Rien en suspens.")}
@@ -51,6 +51,11 @@ export const CampaignPage = {
     if (!r) return "";
     const esc = CardRenderer._esc;
     return `<p class="camp-dernier">Dernier run ${r.closedAt ? "clos" : "débriefé"} : ${this._runBtn(r.id, r.name)}${r.quand ? `, ${esc(this._date(r.quand))}` : ""}</p>`;
+  },
+
+  _seanceHtml(id, n) {
+    if (!n) return "";
+    return `<div class="cluster camp-seance"><p>${n > 1 ? `${n} factions ont` : "1 faction a"} une raison de bouger.</p><button class="btn-secondary btn-small" data-action="play-seance" data-dossier="${CardRenderer._esc(id)}">Entre deux séances</button></div>`;
   },
 
   /* ---- Les deux listes ---- */
@@ -68,9 +73,10 @@ export const CampaignPage = {
     const geste = f.cle
       ? `<button class="btn-secondary btn-small camp-regler" data-action="camp-regler" data-cle="${esc(f.cle)}" data-trace="${regle ? "" : esc(String(f.trace))}" aria-label="${regle ? "Remettre" : "Marquer réglé"} : ${esc(f.nom)}">${regle ? "Remettre" : "Réglé"}</button>`
       : "";
+    const run = f.lancer && !regle ? `<button class="btn-secondary btn-small" data-action="play-projet-run" data-dossier="${esc(this._campagne)}" data-cle="${esc(f.lancer)}">En faire un run</button>` : "";
     return `<li class="camp-fait">
       <span class="camp-fait-corps"><span class="camp-fait-nom">${f.runId ? this._runBtn(f.runId, f.nom) : esc(f.nom)}</span>
-      <span class="camp-fait-pq">${esc(f.pourquoi)}</span></span>${geste}
+      <span class="camp-fait-pq">${esc(f.pourquoi)}</span></span>${run || geste ? `<span class="cluster camp-fait-gestes">${run}${geste}</span>` : ""}
     </li>`;
   },
   _reglesHtml(faits) {

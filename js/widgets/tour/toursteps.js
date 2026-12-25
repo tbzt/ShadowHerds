@@ -909,6 +909,12 @@ export const TourSteps = {
       body: "En scène sociale, chaque PNJ peut dire ce qu'il veut, craint, cache, et ce qui le ferait céder. Son avis sur l'équipe se change d'un toucher et reste en mémoire dans la campagne.",
       try: "en scène sociale, touchez « ＋ Craint, Cache, Cède si », puis changez son avis.",
     },
+    {
+      id: "wn-projets", anchor: "nav-play", tours: ["whatsnew"], since: "1.248.0", fallback: "center",
+      title: "Les factions bougent",
+      body: "Entre deux séances, chaque faction croisée peut avancer son projet, reculer ou faire autre chose : c'est vous qui choisissez. Un projet qui aboutit devient un run.",
+      try: "ouvrez la page d'une campagne, touchez « ⚑ Factions » et tirez un projet.",
+    },
   ],
 };
 

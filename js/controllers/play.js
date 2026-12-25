@@ -13,6 +13,8 @@
    Délégation `data-action` (aucun onclick), neutre par édition.
    ============================================================ */
 import { BriefingPanel } from "../widgets/play/briefingpanel.js";
+import { CampaignView } from "../rules/campaignview.js";
+import { EntreSeances } from "./entreseances.js";
 import { CampaignPage } from "../widgets/play/campaignpage.js";
 import { CardPeek } from "../widgets/card/cardpeek.js";
 import { Debrief } from "./debrief.js";
@@ -93,6 +95,17 @@ export const Play = {
             .querySelector("#play-content .play-marge, #play-content .camp")
             ?.scrollIntoView({ behavior: "smooth", block: "start" });
           break;
+        case "play-seance":
+          EntreSeances.open(this._campagneDe(Dossiers.get(id)), () => this.render());
+          break;
+        case "play-projet-run": {
+          const run = EntreSeances.enRun(this._campagneDe(Dossiers.get(id)), el.dataset.cle, () => this.render());
+          if (!run) break;
+          DossierBar.select(run.id);
+          this.render();
+          document.querySelector("#play-content .play-marge")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          break;
+        }
         case "play-focus":
           DossierBar.select(id);
           App.showPanel("shadows");
@@ -344,16 +357,27 @@ export const Play = {
       if (plis.has(d.dataset.pli)) d.open = true;
   },
 
+  /** Une campagne et ses runs, tels que `CampaignView` les lit. */
+  _campagneDe(camp) {
+    return {
+      id: camp.id,
+      name: camp.name,
+      racine: Dossiers.rootOf(camp.id),
+      runs: Dossiers.runsOf(camp.id).map((r) => ({
+        id: r.id,
+        name: r.name,
+        cote: Dossiers.coteOf(r.id)?.text || "",
+        closedAt: r.closedAt || "",
+      })),
+    };
+  },
+
   /** La page de campagne : Jouer fournit les runs et la reprise de scène, le
       reste est à `CampaignPage`. */
   _campagneHtml(camp) {
     const esc = CardRenderer._esc;
-    const runs = Dossiers.runsOf(camp.id).map((r) => ({
-      id: r.id,
-      name: r.name,
-      cote: Dossiers.coteOf(r.id)?.text || "",
-      closedAt: r.closedAt || "",
-    }));
+    const campagne = this._campagneDe(camp);
+    const { runs } = campagne;
 
     // Ce qui tourne, sinon la dernière scène rangée, sinon le premier run ouvert.
     const cibles = runs.map((r) => ({ run: r, cible: Encounter.sceneTarget(r.id) }));
@@ -383,7 +407,7 @@ export const Play = {
       </div>`;
     }
     const page = CampaignPage.html(
-      { id: camp.id, name: camp.name, racine: Dossiers.rootOf(camp.id), runs, courant: ici ? ici.run.id : null },
+      { ...campagne, courant: ici ? ici.run.id : null },
       reprise,
     );
     const tous = runs.length
@@ -1170,7 +1194,15 @@ export const Play = {
         <button class="btn-primary btn-small" data-action="play-debrief" data-dossier="${runId}" title="Débrief : ce que ce run a laissé (paie, karma, réputation, retombées)">✓ Faire le débrief</button>
         <span class="play-cloture-note">Versé au carnet et au registre.</span>
       </div>
+      ${this._seanceHtml(runId)}
     </div>`;
+  },
+
+  /** Le run est clos : les factions de sa campagne ont peut-être bougé. */
+  _seanceHtml(runId) {
+    let n = Dossiers.isClosed(runId) && Dossiers.get(runId);
+    while (n && n.kind !== "campaign") n = n.parentId ? Dossiers.get(n.parentId) : null;
+    return n ? CampaignPage._seanceHtml(n.id, CampaignView.faits(this._campagneDe(n)).aRepondre) : "";
   },
 
   /** Horloge d'intrusion (V4-b · b) : projette le moteur Matrice de la scène —
@@ -1226,11 +1258,11 @@ export const Play = {
     // La commande : l'objectif (`t.type`) mène, le reste se lit en regard de son
     // libellé. Même topos projeté, zéro donnée neuve. Rien à dire → rien.
     const paie = [t.payment, t.difficulte].filter(Boolean).join(" · ");
-    const lignes = [["Client", t.client], ["Lieu", t.lieu], ["Paie", paie], ["Complication", t.complication]]
+    const lignes = [["Client", t.client], ["Lieu", t.lieu], ["Paie", paie], ["Complication", t.complication], ["Projet", t.projet]]
       .filter(([, v]) => v)
       .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
       .join("");
-    if (!t.type && !lignes) return "";
+    if (!t.type && !lignes && !t.projet) return "";
     return `<section class="play-bloc play-topos">
       <h2 class="play-bloc-t">Commande</h2>
       ${t.type ? `<p class="play-brief-obj">${esc(t.type)}</p>` : ""}
