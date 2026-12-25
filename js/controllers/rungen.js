@@ -463,7 +463,7 @@ export const RunGen = {
     // croisé de l'opposition traîne dans la campagne, on PROPOSE de le ramener
     // (une némésis récurrente, ré-attachée par référence + versée en faction) ;
     // sinon, l'accès direct à la trame fraîche.
-    const head = `Trame « ${sc.title} » générée — ${spec.scenes.length} scènes, ${spec.clocks.length} horloges, ${spec.fronts.length} fronts, ${cast.length} PNJ.`;
+    const head = `Trame « ${sc.title} » générée — ${[[spec.scenes.length, "scène"], [spec.clocks.length, "horloge"], [spec.fronts.length, "front"]].map(([n, m]) => `${n} ${m}${n > 1 ? "s" : ""}`).join(", ")}, ${cast.length} PNJ.`;
     const faces =
       typeof WorldState !== "undefined"
         ? WorldState.recurringFacesFor(run.dossierId, run.opposition, run.dossierId)

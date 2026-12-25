@@ -720,7 +720,7 @@
             <span id="encounter-matrix-etat" title="Matrice : alerte et surveillance" hidden></span>
           </span>
         </div>
-        <span class="modal-title" id="encounter-title">Scène <span id="encounter-register-word"></span></span>
+        <span class="modal-title" id="encounter-title">Scène libre</span>
         <!-- Registre de scène : ce qu'on REGARDE (face des fiches, titre), pas
              un moteur. Glyphes du vocabulaire établi (❝ scène sociale / vue
              Incarner, ⚔ action / vue Combat). État posé par EncounterRenderer. -->
@@ -749,6 +749,13 @@
             <button class="btn-icon-tiny" data-action="noise-step" data-delta="1" title="Bruit +1" aria-label="Bruit +1">＋</button>
           </span>
         </span>
+        <!-- Les outils de table : au-dessus de la scène, sans la fermer. Au
+             téléphone la recherche vit dans ⋯. -->
+        <span class="encounter-outils">
+          <button type="button" class="encounter-outil" data-action="des-ouvrir" title="Lancer des dés" aria-label="Lancer des dés"><svg class="icon" aria-hidden="true"><use href="#ic-dice"></use></svg></button>
+          <button type="button" class="encounter-outil" data-action="journal-ouvrir" title="Journal des jets" aria-label="Journal des jets"><svg class="icon" aria-hidden="true"><use href="#ic-log"></use></svg></button>
+          <button type="button" class="encounter-outil encounter-outil-large" data-action="open-palette" title="Retrouver une fiche (Ctrl/Cmd+K)" aria-label="Retrouver une fiche"><svg class="icon" aria-hidden="true"><use href="#ic-search"></use></svg></button>
+        </span>
         <button type="button" class="btn-secondary btn-small encounter-mj-btn" id="encounter-mj-btn" aria-controls="encounter-mj" aria-expanded="false">Marge MJ</button>
         <button class="modal-close" data-action="encounter-close" title="Fermer" aria-label="Fermer">✕</button>
       </div>
@@ -761,6 +768,7 @@
             <section class="mj-bloc" id="mj-situation" hidden></section>
             <section class="mj-bloc" id="mj-indices" hidden></section>
             <section class="mj-bloc" id="mj-horloges" hidden></section>
+            <section class="mj-bloc" id="mj-fronts" hidden></section>
             <!-- Champ FIXE, jamais re-rendu : un tour qui avance ne touche pas à
                  une note en cours de frappe. -->
             <section class="mj-bloc" id="mj-notes">
@@ -795,6 +803,8 @@
                 <button type="button" role="menuitem" class="card-menu-item menu-file" id="encounter-menu-groupe" data-action="group-status">⊘ État de groupe</button>
                 <button type="button" role="menuitem" class="card-menu-item menu-file" id="encounter-menu-matrice" data-action="scene-matrix">⚡︎ Matrice</button>
                 <button type="button" role="menuitem" class="card-menu-item menu-file" data-action="heal-all">⛨ Fin de scène, tout soigner</button>
+                <button type="button" role="menuitem" class="card-menu-item menu-tel" data-action="open-palette">⌕ Retrouver une fiche</button>
+                <button type="button" role="menuitem" class="card-menu-item" data-action="ecran-joueurs">▭ Écran des joueurs</button>
                 <button type="button" role="menuitem" class="card-menu-item danger" data-action="clear-encounter">Vider la scène</button>
               </div>
             </div>
@@ -852,9 +862,11 @@
             <!-- Mode narratif (Anarchy) : pas d'ordre de tour → l'action primaire
                  est « Round suivant » (rallume tous les combattants). -->
             <button class="btn-primary encounter-narrative-only" data-action="next-round">↻ Round suivant</button>
-            <!-- Registre social : ni tour ni round — l'action primaire est le
-                 PASSAGE au combat (initiative là où le livre en a une). -->
-            <button class="btn-primary encounter-social-only" data-action="to-combat">⚔ Passer au combat</button>
+            <!-- Registre social : ni tour ni round. Avec une trame, l'action
+                 primaire est la suite ; sans trame, le PASSAGE au combat
+                 (initiative là où le livre en a une). -->
+            <button type="button" class="btn-primary encounter-social-only" id="encounter-suite" data-action="suite-ouvrir" hidden></button>
+            <button type="button" class="btn-primary encounter-social-only" id="encounter-to-combat" data-action="to-combat">⚔ Passer au combat</button>
           </div>
         </div>
         <!-- Fiche du combattant actif (cf. EncounterRenderer.renderActiveCard) : masquée pour un PJ ad-hoc ou une scène vide. -->
@@ -936,7 +948,7 @@
           <button class="btn-secondary btn-small" id="help-whatsnew" data-action="tour-whatsnew" hidden>✦ Quoi de neuf</button>
         </div>
         <p class="help-intro">Assistant de MJ Shadowrun, 100 % local à votre navigateur. Générez PNJ, contacts et runs, pilotez le combat et la Matrice.</p>
-        <p class="help-intro"><strong>Démarrer :</strong> ouvrez <em>PNJ</em> dans CRÉER, cliquez « Générer », puis « Sauvegarder » : la fiche rejoint « Ombres portées ». Pour la jouer, convoquez-la sur un run depuis « Jouer ».</p>
+        <p class="help-intro"><strong>Démarrer :</strong> ouvrez <em>PNJ</em> dans CRÉER, cliquez « Générer », puis « Sauvegarder » : la fiche rejoint « Ombres portées ». Pour la jouer, ajoutez-la au casting d'un run depuis « Jouer ».</p>
         <p class="help-intro"><strong>Astuce :</strong> sur une fiche, les réserves <span class="help-die">⚄</span> sont cliquables — un clic lance les dés.</p>
         <!-- Raccourcis clavier : sans objet au doigt — masqués sur mobile
              (@media 640px) sans emporter la légende des symboles qui suit,

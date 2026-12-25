@@ -23,12 +23,15 @@ import { Intrusion } from "../../controllers/intrusion.js";
 import { ItemResolver } from "../../rules/itemresolver.js";
 import { Matrix } from "../../rules/matrix.js";
 import { Movement } from "../../rules/movement.js";
+import { Parler } from "../../controllers/parler.js";
 import { Pursuit } from "../../controllers/pursuit.js";
 import { ListSheet } from "../kit/listsheet.js";
+import { ScenarioStore } from "../../core/scenariostore.js";
 import { RovingGroup } from "../kit/rovinggroup.js";
 import { ServerRenderer } from "./serverrenderer.js";
 import { Servers } from "../../controllers/servers.js";
 import { Sheets } from "../kit/sheets.js";
+import { TrameBlocs } from "./trameblocs.js";
 import { TopologyGen } from "../../rules/topologygen.js";
 import { Utils } from "../../core/utils.js";
 import { WeaponRoll } from "../../rules/weaponroll.js";
@@ -44,6 +47,29 @@ export const EncounterRenderer = {
       délègue à `Encounter.register()`, seul lecteur du fait. */
   _isSocial() {
     return typeof Encounter !== "undefined" && Encounter.register() === "social";
+  },
+
+  /** Le nom de la scène ouverte, tel que le meneur l'a écrit. */
+  _nomScene() {
+    return Dossiers.nameOf(App.context.scene) || "Scène libre";
+  },
+
+  /** Le pied d'une scène sociale : une conversation mène le plus souvent à la
+      suite de la trame, « Passer au combat » reste à côté. Sans trame, il est
+      seul et redevient l'action pleine. */
+  _barreSociale() {
+    const suite = document.getElementById("encounter-suite");
+    const combat = document.getElementById("encounter-to-combat");
+    if (!suite || !combat) return;
+    const run = App.context.scene ? Dossiers.runOf(App.context.scene) : null;
+    const trame = run ? ScenarioStore.byRun(run) : null;
+    suite.hidden = !(trame && trame.sceneNodes.length);
+    if (!suite.hidden) {
+      suite.dataset.run = run;
+      suite.textContent = TrameBlocs.ensuiteLabel(trame);
+    }
+    combat.classList.toggle("btn-primary", suite.hidden);
+    combat.classList.toggle("btn-secondary", !suite.hidden);
   },
 
   /** La console suit-elle un FOCUS posé au tap plutôt que le tour
@@ -85,13 +111,16 @@ export const EncounterRenderer = {
       coteEl.title = cote ? cote.title : "";
     }
 
+    // Le titre dit OÙ l'on est ; le registre, le commutateur juste à côté.
+    const titreEl = document.getElementById("encounter-title");
+    if (titreEl) titreEl.textContent = titreEl.title = this._nomScene();
+
     // Registre de scène (`Encounter.register()`, seul lecteur du fait) : en
-    // « social » le titre dit « Scène sociale » et tait l'horloge de combat —
-    // une conversation n'a ni round ni passe. La classe `is-social` est un
-    // FAIT posé sur la modale ; le commutateur reflète l'état (aria-pressed).
+    // « social » on tait l'horloge de combat, une conversation n'a ni round ni
+    // passe. La classe `is-social` est un FAIT posé sur la modale ; le
+    // commutateur reflète l'état (aria-pressed).
     const social = this._isSocial();
-    const wordEl = document.getElementById("encounter-register-word");
-    if (wordEl) wordEl.textContent = social ? "sociale" : "";
+    this._barreSociale();
     const clockEl = document.getElementById("encounter-clock");
     if (clockEl) clockEl.hidden = social;
     document.querySelectorAll('#encounter-overlay [data-action="set-register"]').forEach((b) => {
@@ -711,17 +740,21 @@ export const EncounterRenderer = {
     const name = this._compactName(pnj.name, pnjId);
     const colorDot = r.isPJ ? CardRenderer._pcAvatar(pnj) : "";
     const line = isMatrix ? "" : CardRenderer.attitudeLine(pnj);
+    // Au téléphone, « À qui on parle » referait cette liste : ce qu'il veut se
+    // lit donc ici (le CSS ne le montre que là).
+    const veut = isMatrix || r.isPJ ? null : Parler.enBref(pnj).find((l) => l.key === "veut");
     const menuItems = [
       pnj._adhoc || isMatrix
         ? null
         : { attrs: `data-action="focus-combatant" data-id="${pnjId}"`, label: "Voir la fiche" },
       this._dismissMenuItem(r),
-      { attrs: `data-action="remove-combatant" data-id="${pnjId}"`, label: "Retirer du combat", danger: true },
+      { attrs: `data-action="remove-combatant" data-id="${pnjId}"`, label: "Retirer de la scène", danger: true },
     ].filter(Boolean);
     return `<div class="cluster encounter-nrow is-present${r.down ? " down" : ""}${isFocused ? " is-focused" : ""}" data-action="focus-active" data-id="${pnjId}" role="button" tabindex="0" aria-current="${isFocused ? "true" : "false"}" title="Toucher pour voir comment le jouer">
       <div class="stack encounter-nrow-body">
         <span class="cluster"><span class="encounter-nrow-name" title="${Utils.escHtml(full)}">${colorDot}${name}</span>${this._kindTag(r)}${r.down ? this._downBadge() : ""}${isMatrix ? "" : this._rowStatuses(pnj)}</span>
         ${line ? `<span class="encounter-nrow-line">${Utils.escHtml(line)}</span>` : ""}
+        ${veut ? `<span class="encounter-nrow-line encounter-nrow-veut">Veut ${Utils.escHtml(veut.texte)}</span>` : ""}
       </div>
       <span class="cluster encounter-controls">${this._rowMenu(menuItems)}</span>
     </div>`;
@@ -2133,7 +2166,9 @@ export const EncounterRenderer = {
     const live = rows.filter((r) => r.pnj && !r.down);
     if (!live.length) return null;
     const found = this._narrativeFocusId && live.find((r) => r.pnjId === this._narrativeFocusId);
-    return found || live.find((r) => !r.hasActed) || live[0];
+    // Scène sociale, rien de choisi : la vue d'ensemble, portée par un PJ.
+    const pj = this._isSocial() && live.find((r) => r.isPJ);
+    return found || pj || live.find((r) => !r.hasActed) || live[0];
   },
 
   /** LE BANDEAU DE VEILLE (lot 3) — la console de combat repliée sur une
@@ -2476,7 +2511,8 @@ export const EncounterRenderer = {
     // un réglage manuel) — Agir (fiche chaude) au tour d'un PNJ, Réagir (rack
     // froid) au tour d'un PJ, CI au tour d'une glace. On ne s'en sert que pour
     // n'animer la bascule fiche↔rack qu'au CHANGEMENT de mode (pas aux refresh).
-    const mode = !active ? null : active.kind === "matrix" ? "matrix" : active.isPJ ? "react" : "agir";
+    const presents = this._isSocial() && !!active && active.isPJ;
+    const mode = !active ? null : active.kind === "matrix" ? "matrix" : presents ? "presents" : active.isPJ ? "react" : "agir";
     const modeEnter = mode !== this._activeMode;
     this._activeMode = mode;
     // 4.1 — la classe de température vit DIRECTEMENT sur `.encounter-active-
@@ -2489,6 +2525,7 @@ export const EncounterRenderer = {
     // réelle (~280-380 ms) ; la cause dominante du reste n'est pas identifiée.
     box.classList.toggle("is-agir", mode === "agir");
     box.classList.toggle("is-react", mode === "react");
+    box.classList.toggle("is-presents", mode === "presents");
 
     // Combattant matriciel (CI) — fiche minimale, pas de fiche de pool.
     // Toujours re-rendue (le moniteur matriciel vit sur le serveur et change
@@ -2496,6 +2533,13 @@ export const EncounterRenderer = {
     if (active && active.kind === "matrix") {
       this._activeCardId = null;
       this._renderMatrixActiveCard(box, active);
+      return;
+    }
+
+    // Scène sociale, personne en particulier : ceux à qui l'on peut parler.
+    if (presents) {
+      this._activeCardId = null;
+      this._renderPresents(box, rows, modeEnter);
       return;
     }
 
@@ -2578,7 +2622,12 @@ export const EncounterRenderer = {
       // comportement, jets sociaux du livre, compétences.
       const social = this._isSocial();
       const exchange = social ? CardRenderer.exchangeBlocks(pnj, CardRenderer.liveDeps()) : "";
-      box.innerHTML = `<div class="cluster encounter-mode-head is-agir${modeEnter ? " mode-enter" : ""}">${social ? "Incarner" : "Agir"} · ${this._compactName(pnj.name, active.pnjId)}${this._headActs(active)}</div>
+      // Un PJ présent : reprendre son focus rend la vue d'ensemble.
+      const pj = social && rows.find((r) => r.isPJ && r.pnj && !r.down);
+      const tous = pj
+        ? `<button type="button" class="btn-secondary btn-small presents-retour" data-action="focus-active" data-id="${pj.pnjId}">← Tous</button>`
+        : "";
+      box.innerHTML = `<div class="cluster encounter-mode-head is-agir${modeEnter ? " mode-enter" : ""}">${social ? "Incarner" : "Agir"} · ${this._compactName(pnj.name, active.pnjId)}${tous}${this._headActs(active)}</div>
         ${this._headSheet(active)}
         ${exchange ? `<div class="stack stack--tight encounter-exchange">${exchange}</div>` : ""}
         <div class="encounter-active-top">${this._activeTop(active, state)}</div>
@@ -2724,6 +2773,28 @@ export const EncounterRenderer = {
       expose (⛉ Défense, ⛨ Défense totale si `fullDefenseFor`, ✳ Encaisser si
       `combatModel.hasSoak`, ✸ Dégâts), lus à l'aveugle — jamais branchés ici.
       Les réserves (`data-roll`) passent par le handler global de DiceRoller. */
+  /** Scène sociale : qui est là, ce qu'il veut, ce qu'il craint, ce qui le fait
+      céder. Toucher un nom ouvre son comportement entier (même `focus-active`
+      que la liste). Lecture seule : on écrit dans la fiche ouverte. */
+  _renderPresents(box, rows, modeEnter) {
+    const qui = rows.filter((r) => r.pnj && !r.isPJ && !r.down && r.kind !== "matrix");
+    box.hidden = !qui.length;
+    if (!qui.length) return void (box.innerHTML = "");
+    const esc = Utils.escHtml;
+    box.innerHTML = `<div class="cluster encounter-mode-head is-presents${modeEnter ? " mode-enter" : ""}">À qui on parle</div>
+      <ul class="presents">${qui
+        .map((r) => {
+          const avis = Parler.avisLabel(r.pnj);
+          const lignes = Parler.enBref(r.pnj);
+          return `<li class="present">
+            <button type="button" class="present-nom" data-action="focus-active" data-id="${r.pnjId}" title="Voir comment le jouer">${this._compactName(r.pnj.name, r.pnjId)}</button>
+            ${avis ? `<span class="present-avis">${esc(avis)}</span>` : ""}
+            ${lignes.length ? `<dl class="present-lignes">${lignes.map((l) => `<dt>${l.label}</dt><dd>${esc(l.texte)}</dd>`).join("")}</dl>` : ""}
+          </li>`;
+        })
+        .join("")}</ul>`;
+  },
+
   _renderReactionConsole(box, rows, active, modeEnter, state) {
     // PNJ chair ET CI matricielles actives (une CI attaquée par un
     // PJ doit pouvoir défendre/encaisser). PJ et combattants « down » exclus.
@@ -3580,6 +3651,12 @@ export const EncounterRenderer = {
 
     const nameEl = document.getElementById("sidebar-encounter-name");
     const kindEl = document.getElementById("sidebar-encounter-kind");
+    // Une conversation n'a personne « à qui c'est le tour » : le lieu suffit.
+    if (this._isSocial() && !ch) {
+      if (nameEl) nameEl.textContent = this._nomScene();
+      if (kindEl) kindEl.textContent = "";
+      return;
+    }
     // Narratif : pas de combattant actif → on résume la progression du round.
     if (model && model.narrative) {
       const present = rows.filter((r) => r.pnj);

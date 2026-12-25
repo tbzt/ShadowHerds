@@ -148,10 +148,6 @@ export const DiceLog = {
       this._save();
       this.refresh();
     });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") this.close();
-    });
   },
 
   /** Écoute du bouton d'ouverture dans la barre du haut (index.html) et
@@ -162,6 +158,9 @@ export const DiceLog = {
     if (btn) btn.addEventListener("click", () => this.toggle());
   },
 
+  isOpen() {
+    return !!this._open;
+  },
   toggle() {
     this._open ? this.close() : this.open();
   },

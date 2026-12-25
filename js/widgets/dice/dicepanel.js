@@ -34,9 +34,6 @@ export const DicePanel = {
     overlay.addEventListener("click", (e) => {
       if (e.target === overlay) this.close();
     });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") this.close();
-    });
 
     const fab = document.getElementById("dice-fab");
     if (fab) fab.addEventListener("click", () => this.open());
@@ -88,6 +85,9 @@ export const DicePanel = {
     this._holdInterval = null;
   },
 
+  isOpen() {
+    return !!document.getElementById("dice-sheet-overlay")?.classList.contains("show");
+  },
   open() {
     const overlay = document.getElementById("dice-sheet-overlay");
     if (!overlay) return;

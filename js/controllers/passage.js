@@ -245,10 +245,10 @@ export const Passage = {
     const who = fighters.map((f) => Utils.parseName(f.name).alias || f.name).join(", ");
     const parts = [];
     if (fighters.length)
-      parts.push(`${fighters.length} convoqué${fighters.length > 1 ? "s" : ""} à envoyer en scène : ${who}.`);
+      parts.push(`Au casting : ${who}.`);
     if (server) parts.push(`Le serveur « ${server.name} » sera mis en jeu (Matrice).`);
     const choice = await Dialog.choose({
-      title: "Embarquer le casting ?",
+      title: "Envoyer le casting en scène ?",
       message: parts.join(" "),
       options: [
         { label: fighters.length ? "Tous en scène" : "Mettre en jeu", value: "all", primary: true },
@@ -269,7 +269,7 @@ export const Passage = {
     return `<div class="suite-ligne">
       <div class="suite-corps">
         <span class="suite-nom"><span aria-hidden="true"${tint ? ` style="color:var(${tint})"` : ""}>${TrameBlocs.GLYPH[noeud.type] || "●"}</span> ${esc(noeud.title || "(sans titre)")}</span>
-        <span class="suite-detail">${arete && arete.label ? `${esc(arete.label)}. ` : ""}${esc(this.detail(trame, noeud))}</span>
+        ${scene ? `<span class="tampon tampon-petit">Joué</span>` : ""}<span class="suite-detail">${arete && arete.label ? `${esc(arete.label)}. ` : ""}${esc(this.detail(trame, noeud))}</span>
       </div>
       <div class="cluster suite-gestes">
         <button type="button" class="${premiere ? "btn-primary" : "btn-secondary"} btn-small" data-action="suite-jouer" ${data}>▶ ${scene ? "Rouvrir la scène" : "Jouer cette étape"}</button>

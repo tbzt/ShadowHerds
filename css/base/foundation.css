@@ -50,12 +50,11 @@
   --success: #2ecc71;
   --warning: #e0a516;
   --info: #3aa0e0;
-  /* --cold = froid acier de la console « Réagir » (tracker V7). Sémantique
-     HORS accent d'édition (comme --danger/--success) : « Agir produit » porte
-     l'accent chaud + halo, « Réagir subit » ce gris-bleu plat et tactique.
-     Rouvre assumé le « pas de 3ᵉ couleur » du polish K (jugé trop discret).
-     combat-tracker.css en dérive ses mélanges (color-mix), comme --aro. */
-  --cold: #5c8299;
+  /* --cold = la voix SOURDE de l'édition, pour la console « Réagir » et les
+     présents d'une scène sociale : agir porte l'accent et son halo, subir une
+     teinte plate. C'était un bleu acier commun aux quatre livres ; chaque
+     thème la prend désormais dans ses propres encres. */
+  --cold: var(--text-dim);
 
   /* ---- Échelle typographique ----
      7 pas, plancher à 12px : la plus petite taille lisible en table pour un

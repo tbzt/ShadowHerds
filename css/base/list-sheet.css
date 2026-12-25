@@ -22,6 +22,16 @@
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   box-shadow: var(--elev-up);
 }
+/* Dans la scène, un thème peut couper les coins du cadre : fixée à l'écran, la
+   feuille y perdait son pied. */
+@media (min-width: 641px) {
+  .encounter-modal > .list-sheet {
+    position: absolute;
+  }
+  .encounter-modal > .list-sheet > .list-sheet-corps {
+    max-height: 85%;
+  }
+}
 .list-sheet-tete {
   flex: none;
   flex-wrap: nowrap;

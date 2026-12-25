@@ -313,6 +313,9 @@
   --success: #1d6b3a;
   --warning: #8a4b00;
 }
+[data-edition="sr6"] {
+  --cold: var(--accent2-ink);
+}
 [data-edition="sr6"] .tampon {
   border-width: 0 0 0 6px;
   background: color-mix(in srgb, currentcolor 14%, transparent);

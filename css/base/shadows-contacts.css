@@ -530,6 +530,12 @@
   flex-wrap: wrap;
   min-width: 0;
 }
+.play-fighter-attitude {
+  flex: 1 1 10em;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
 .play-fighter-name {
   flex: 0 1 5.5em;
   min-width: 3em;
@@ -562,6 +568,10 @@
 .play-command.is-combat,
 .play-marge.is-combat {
   --state: var(--accent);
+}
+.play-command.is-social,
+.play-marge.is-social {
+  --state: var(--t-sociale);
 }
 .play-command.is-matrix,
 .play-marge.is-matrix {
@@ -743,8 +753,7 @@
   background: color-mix(in srgb, var(--text-dim) 15%, transparent);
   color: var(--text);
 }
-.play-trame-cast-add,
-.play-trame-toscene {
+.play-trame-cast-add {
   padding: 2px 9px;
   border-radius: var(--radius-pill);
   font-size: var(--fs-xs);
@@ -758,14 +767,6 @@
 .play-trame-cast-add:hover {
   border-color: var(--accent);
   color: var(--text);
-}
-.play-trame-toscene {
-  border: 1px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  color: var(--text);
-}
-.play-trame-toscene:hover {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 /* S5a — la Pression : horloges remplissables en live sous les sorties. */
 .play-trame-pression {
@@ -2602,8 +2603,8 @@ body.reordering .reorder-handle {
   font-size: var(--fs-sm);
 }
 
-/* ---- Tampon : un état définitif, et rien d'autre ----
-   Clos, mort, arrêté. Chaque thème a son geste ; jamais pour décorer. */
+/* ---- Tampon : un fait acquis, et rien d'autre ----
+   Clos, mort, arrêté, révélé, joué. Chaque thème a son geste ; jamais pour décorer. */
 .tampon {
   display: inline-block;
   justify-self: start;
@@ -2615,6 +2616,10 @@ body.reordering .reorder-handle {
   font-size: var(--fs-sm);
   line-height: 1.4;
   color: var(--accent2-ink);
+}
+.tampon-petit {
+  border-width: 1px;
+  font-size: var(--fs-xs);
 }
 .graph-doublons {
   padding: var(--sp-2) 0;

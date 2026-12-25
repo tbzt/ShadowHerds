@@ -263,6 +263,11 @@ export const Nudge = {
     if (run) run();
   },
 
+  /** Une scène s'ouvre : rien ne flotte dessus. */
+  ranger() {
+    this._dismiss();
+  },
+
   _dismiss() {
     if (this._root) this._root.hidden = true;
     this._open = null;

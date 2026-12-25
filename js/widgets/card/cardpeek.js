@@ -145,7 +145,10 @@ export const CardPeek = {
     });
 
     overlay.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") return this.hide();
+      if (e.key === "Escape") {
+        e.preventDefault(); // servi : la scène dessous reste ouverte
+        return this.hide();
+      }
       // Flèches = feuilleter, mais jamais pendant l'édition inline d'un champ
       // (contact contenteditable) — sinon on navigue au lieu de déplacer le curseur.
       if (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))

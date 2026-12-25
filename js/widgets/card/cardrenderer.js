@@ -598,7 +598,7 @@ export const CardRenderer = {
       })
       .join("");
     return `<div class="card-section">
-      <div class="card-section-label">Convoqué dans</div>
+      <div class="card-section-label">Au casting de</div>
       <div class="card-section-content">${items}</div>
     </div>`;
   },

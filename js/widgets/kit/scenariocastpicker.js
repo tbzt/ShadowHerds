@@ -15,6 +15,8 @@
    globale ici. Réutilise le CSS partagé `#…-picker-*` / `.group-picker-*`.
    ============================================================ */
 import { CardRenderer } from "../card/cardrenderer.js";
+import { DossierBar } from "../journal/dossierbar.js";
+import { Dossiers } from "../journal/dossiers.js";
 import { FocusTrap } from "./focustrap.js";
 
 export const ScenarioCastPicker = {
@@ -36,7 +38,7 @@ export const ScenarioCastPicker = {
     panel.id = "scenario-cast-picker-panel";
     panel.className = "picker-panel";
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "Caster cette étape");
+    panel.setAttribute("aria-label", "Qui attend à cette étape");
     document.body.appendChild(panel);
 
     panel.addEventListener("change", (e) => {
@@ -108,6 +110,18 @@ export const ScenarioCastPicker = {
     else if (!on && i >= 0) cur.splice(i, 1);
     else return;
     ScenarioStore.updateSceneNode(this._scId, this._nodeId, { castIds: cur });
+    if (on) this.joindre(this._scId, [cid]);
+  },
+
+  /** Qui est attendu à une étape est au casting du run : un seul casting, dont
+      l'étape dit une part. L'inverse n'est pas vrai, et décocher une étape ne
+      retire personne du run. */
+  joindre(scId, ids = null) {
+    const sc = ScenarioStore.get(scId);
+    if (!sc || !sc.runId) return;
+    const deja = new Set(DossierBar.convenedIds(sc.runId, { includeAncestors: true }));
+    for (const id of ids || sc.sceneNodes.flatMap((n) => n.castIds || []))
+      if (!deja.has(id)) Dossiers.convoke(sc.runId, "entity", id);
   },
 
   _position(triggerEl) {
@@ -132,12 +146,12 @@ export const ScenarioCastPicker = {
     if (!panel) return;
     panel.innerHTML = `
       <div class="cluster group-picker-head">
-        <span class="group-picker-title">Caster cette étape</span>
+        <span class="group-picker-title">Qui attend à cette étape</span>
         <button class="btn-icon-tiny" data-action="close" aria-label="Fermer">✕</button>
       </div>
       <input class="convoke-search" data-role="cast-search" type="search"
              placeholder="Chercher un PNJ, un contact, un serveur…"
-             aria-label="Chercher une entité à caster">
+             aria-label="Chercher qui attend à cette étape">
       <div class="group-picker-list" id="scenario-cast-picker-list"></div>`;
     this._renderList();
   },
@@ -180,7 +194,7 @@ export const ScenarioCastPicker = {
     }
     box.innerHTML =
       rows ||
-      `<div class="group-picker-empty">${q ? "Aucune entité trouvée." : "Tapez pour chercher une entité à caster."}</div>`;
+      `<div class="group-picker-empty">${q ? "Aucune entité trouvée." : "Tapez un nom pour l'ajouter."}</div>`;
   },
 };
 

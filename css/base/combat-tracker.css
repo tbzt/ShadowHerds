@@ -715,6 +715,15 @@
   background: var(--bg-card);
   border-top: 1px solid var(--border);
   display: flex;
+  gap: var(--sp-2);
+}
+/* Le mot de la suite tient sur une ligne ; c'est son voisin qui se replie. */
+.encounter-turn-bar #encounter-suite,
+.encounter-turn-bar #encounter-suite:not([hidden]) + #encounter-to-combat {
+  flex: 1 1 auto;
+}
+.encounter-turn-bar #encounter-suite {
+  min-width: max-content;
 }
 .encounter-annuler {
   flex: none;
@@ -730,8 +739,12 @@
   padding: 0;
   list-style: none;
 }
-.encounter-turn-bar .btn-primary {
+.encounter-turn-bar .btn-primary,
+.encounter-turn-bar .encounter-social-only {
   flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
   /* ↶ et Matrice à gauche : au téléphone, le libellé cède avant la barre. */
   min-width: 0;
   padding-inline: var(--sp-2);
@@ -799,8 +812,12 @@
 .encounter-modal.is-social .encounter-turn-bar .encounter-narrative-only {
   display: none;
 }
-.encounter-modal.is-social .encounter-social-only {
+.encounter-modal.is-social .encounter-social-only:not([hidden]) {
   display: flex;
+}
+/* Le pied dit déjà « Et ensuite ? » : la marge ne le répète pas. */
+.encounter-modal.is-social .mj-suite [data-action="suite-ouvrir"] {
+  display: none;
 }
 /* La ligne d'attitude d'un présent : voix de la fiction (corps, casse
    normale), un cran sous le nom. */
@@ -809,6 +826,86 @@
   font-size: var(--fs-sm);
   line-height: 1.35;
   color: var(--text-dim);
+}
+.encounter-nrow-veut {
+  display: none;
+  color: var(--text);
+}
+/* « À qui on parle » : la colonne d'une scène sociale tant que personne n'est
+   ouvert. Voix de la fiction, comme le bloc `.parler`. */
+.encounter-mode-head.is-presents {
+  color: var(--text);
+  background: color-mix(in srgb, var(--cold) 12%, transparent);
+  border-bottom: 2px solid var(--cold);
+}
+.encounter-mode-head.is-presents::before {
+  content: "❝";
+}
+.presents {
+  margin: 0;
+  padding: 0 var(--sp-3);
+  list-style: none;
+}
+.present {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+  padding: var(--sp-3) 0;
+}
+.present + .present {
+  border-top: 1px solid var(--border);
+}
+.present-nom {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 var(--fs-md) / 1.3 var(--font-display);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.present-nom:hover {
+  color: var(--accent-ink);
+}
+.present-avis {
+  margin-left: auto;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.present-lignes {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px var(--sp-3);
+  margin: 0;
+  max-width: var(--measure);
+  font: 400 var(--fs-base) / 1.45 var(--font-body);
+}
+.present-lignes dt {
+  color: var(--text-dim);
+}
+.present-lignes dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.presents-retour {
+  margin-left: auto;
+}
+@media (pointer: coarse) {
+  .present-nom,
+  .presents-retour {
+    min-height: 44px;
+  }
+}
+/* Au téléphone, la liste des présents porte déjà les noms : une seule liste. */
+@media (max-width: 640px) {
+  .encounter-active-card.is-presents {
+    display: none;
+  }
+  .encounter-nrow-veut {
+    display: block;
+  }
 }
 /* En social, la liste des présents suffit. */
 .encounter-modal.is-social .encounter-rail {
@@ -1541,6 +1638,13 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
 }
+/* La matière de l'édition : la tête de console a la coupe de l'en-tête de fiche. */
+@media (min-width: 641px) {
+  .encounter-active-card > .encounter-mode-head,
+  .encounter-react > .encounter-mode-head {
+    clip-path: var(--hd-clip, none);
+  }
+}
 /* Température par le TOUR (« Agir produit / Réagir subit », D2). Agir = lavis
    chaud --accent + halo ; Réagir = acier froid --cold plat. Rouvre assumé le
    « pas de 3ᵉ couleur » du polish K (--cold est sémantique hors accent
@@ -1747,6 +1851,58 @@
   margin-left: auto;
   margin-right: var(--sp-2);
 }
+/* Le titre est un nom écrit par le meneur : deux lignes au plus. */
+.encounter-modal .modal-header .modal-title {
+  display: -webkit-box;
+  min-width: 5rem;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.encounter-outils {
+  display: inline-flex;
+  flex: none;
+  gap: var(--sp-1);
+}
+.encounter-outil {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.encounter-outil:hover {
+  border-color: var(--border);
+  color: var(--text);
+}
+.menu-tel {
+  display: none;
+}
+@media (max-width: 640px) {
+  .encounter-annuler {
+    padding-inline: var(--sp-1);
+  }
+  .encounter-outil-large {
+    display: none;
+  }
+  .menu-tel {
+    display: block;
+  }
+}
+@media (pointer: coarse) {
+  .encounter-outil,
+  .encounter-modal .modal-header .modal-close {
+    width: 44px;
+    height: 44px;
+  }
+}
 /* Registre de scène (Sociale / Combat) — dans l'en-tête, entre le titre qu'il
    qualifie et les ressources de scène. Deux puces-toggle canoniques (`.chip` +
    `.is-active`, pnj-card.css) ; on ne pose ici que leur mise en forme, la
@@ -1771,6 +1927,11 @@
   background: transparent;
   color: var(--text-dim);
 }
+@media (pointer: coarse) {
+  .encounter-register > .chip {
+    min-height: 44px;
+  }
+}
 /* Téléphone : l'en-tête ne tient pas titre + registre + ressources + fermer
    sur une ligne — mesuré à 375px, il débordait de 72px en SR5 (Bruit) et de
    131px en Anarchy 1 (Menace), puces hors écran. Un choix caché derrière un
@@ -1778,27 +1939,39 @@
 @media (max-width: 640px) {
   .encounter-modal .modal-header {
     flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
   }
-  /* Titre et fermeture d'abord ; registre puis réserves dessous. */
+  /* Deux lignes : où l'on est et la fermeture, puis les gestes. Les réserves
+     (Bruit, Menace) n'ont la leur que là où elles existent. */
+  .encounter-marge {
+    display: contents;
+  }
+  .encounter-marge .cote,
+  .encounter-marge-ligne {
+    flex: none;
+  }
   .encounter-modal .modal-title {
-    flex: 1 0 calc(100% - 4.5rem);
+    flex: 1 1 0;
   }
   .encounter-register {
     order: 1;
     margin-left: 0;
   }
-  .encounter-scene-resources {
+  .encounter-outils {
     order: 2;
-  }
-  /* « Marge MJ » partage la ligne de la cote : l'en-tête ne grandit pas. */
-  .encounter-mj-btn {
-    order: -1;
     margin-left: auto;
+    gap: 0;
   }
-  /* La marge passe en ligne au-dessus du titre : il garde sa largeur. */
-  .encounter-marge {
-    order: -1;
-    flex: 1 1 0;
+  .encounter-mj-btn {
+    order: 3;
+  }
+  .encounter-scene-resources {
+    order: 4;
+    margin-right: 0;
+  }
+  .encounter-scene-resources:has(> :not([hidden])) {
+    flex: 1 1 auto;
   }
 }
 /* La console en registre social : l'incarnation d'abord, séparée de

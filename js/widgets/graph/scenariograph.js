@@ -891,7 +891,7 @@ export const ScenarioGraph = {
       </label>
       <div class="stack stack--tight graph-edge-field">
         <span class="graph-edge-flabel">Casting</span>
-        <div class="cluster scenario-cast-list">${this._castChipsHtml(n)}<button type="button" class="scenario-cast-add" data-scenario-node="cast">＋ Caster</button></div>
+        <div class="cluster scenario-cast-list">${this._castChipsHtml(n)}<button type="button" class="scenario-cast-add" data-scenario-node="cast">＋ Casting</button></div>
         ${(n.castIds || []).length >= 2 ? `<button type="button" class="scenario-cast-link" data-scenario-node="cast-link" title="Créer les liens manquants entre ces personnages sur la carte des Liens">◈ Relier entre eux</button>` : ""}
       </div>
       <div class="stack stack--tight graph-edge-field">

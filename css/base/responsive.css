@@ -106,6 +106,15 @@
   opacity: 0;
   transition: opacity var(--dur-base) ease;
 }
+/* Les dés s'ouvrent aussi depuis une scène, à toute largeur. */
+#dice-sheet-overlay.open {
+  display: flex;
+}
+@media (min-width: 641px) {
+  #dice-sheet {
+    max-width: 420px;
+  }
+}
 #dice-sheet-overlay.show,
 #more-sheet-overlay.show {
   opacity: 1;
@@ -566,7 +575,6 @@
   #dice-fab:active {
     transform: scale(0.93);
   }
-  #dice-sheet-overlay.open,
   #more-sheet-overlay.open {
     display: flex;
   }

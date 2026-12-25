@@ -334,7 +334,7 @@ signification partout, sans exception :
 | `--warning` | dégradation, bévue, attention requise | une erreur bloquante |
 | `--success` | confirmation d'un acte de l'utilisateur | un état permanent positif |
 | `--info` | information neutre, aide | une action |
-| `--cold` | le registre **subi/réactif** (console « Réagir ») | une alerte |
+| `--cold` | le registre **subi/réactif** (console « Réagir », présents d'une scène sociale), dans une encre de l'édition | une alerte |
 
 **Règle — contraste.** Texte ≥ **4.5:1**. Texte ≥ 20px ou gras ≥ 14px et
 bordure de contrôle ≥ **3:1**. Vous avez déjà relevé plusieurs encres pour ça
@@ -781,14 +781,14 @@ journal qui la recopierait finirait par mentir.
 En service : Jouer, et l'en-tête de la scène.
 
 **La marge MJ de la scène (`.encounter-mj`, 1.236.0) est autre chose** malgré le nom :
-une colonne de contenu (248 px) où l'on agit. Situation, indices, horloges, notes,
-dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
+une colonne de contenu (248 px) où l'on agit. Situation, indices, horloges, fronts
+(repliés), notes, dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
 
 - **Un seul hôte, deux formes.** Colonne à partir de 1280 px si aucun autre moteur
   n'occupe la troisième colonne ; feuille basse sinon. `SceneMarge._enColonne()` est
   seul à en décider, le CSS lit la classe posée.
 - **Elle ne possède rien.** La trame vit dans `ScenarioStore`, les notes dans
-  `Notebooks`, le jet dans `DiceLog`. Indices et horloges ont un seul rendu,
+  `Notebooks`, le jet dans `DiceLog`. Indices, horloges et fronts ont un seul rendu,
   `TrameBlocs`, partagé avec Jouer.
 - **Elle est au MJ.** L'écran joueurs n'en lit rien.
 
@@ -815,7 +815,7 @@ dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
 - **Ce qui se manipule reste sombre et net** ; ce qui garde trace se lit sur une page
   claire. Premier document : le débrief. Chaque thème repose les jetons de couleur sur
   `.debrief-modal`, sans toucher à la structure. Jamais de papier sous le combat.
-- **Un tampon (`.tampon`) dit un état définitif** : clos, mort, arrêté. Il ne décore
+- **Un tampon (`.tampon`) dit un fait acquis** : clos, mort, arrêté, révélé, joué. Il ne décore
   rien, et « à décider » n'en a pas.
 - **↶ est à gauche de l'action primaire**, toujours au même endroit, inactif quand il
   n'y a rien à défaire. Il nomme ce qu'il va défaire.
@@ -894,6 +894,13 @@ toucher, un PJ par rangée, la rangée entière est le bouton. « ＋ Préparer 
 principal que s'il n'y a pas de scène à reprendre : un seul par page. Au débrief, les bénéficiaires
 sont des boutons enfoncés (`.debrief-payes`), un nom barré ne reçoit rien ; sans personne, les
 montants se grisent.
+
+**La scène au centre (1.251.0).** Le titre dit le lieu, le commutateur dit le registre. En social, la
+colonne de droite est « À qui on parle » (`_renderPresents`) ; au téléphone elle disparaît, la liste
+des présents porte déjà les noms. Les outils de table (dés, journal, recherche) s'ouvrent au-dessus
+de la scène et ne la ferment jamais, Échap compris. Rien ne flotte sur une scène ouverte : un conseil
+attend qu'on en sorte. À l'écran, un seul mot, « Casting » : le run dit qui peut apparaître, l'étape
+qui est attendu.
 
 ### 5.2 Pile et grappe
 

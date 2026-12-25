@@ -179,6 +179,7 @@ export const EncounterStore = {
     return {
       count: (bundle.combatants || []).length,
       round: bundle.round || 1,
+      social: bundle.register === "social",
       rangeeLe: bundle.rangeeLe || 0,
       etapes: bundle.etapes || [],
     };

@@ -29,6 +29,7 @@ import { Encounter } from "./encounter.js";
 import { Passage } from "./passage.js";
 import { PnjLookup } from "./pnjlookup.js";
 import { RunGen } from "./rungen.js";
+import { ScenarioCastPicker } from "../widgets/kit/scenariocastpicker.js";
 import { TrameBlocs } from "../widgets/play/trameblocs.js";
 import { Utils } from "../core/utils.js";
 
@@ -135,12 +136,6 @@ export const Play = {
             title: `Liens — ${(Dossiers.get(id) || {}).name || "run"}`,
           });
           break;
-        case "play-trame-portent":
-          // S5b — avancer/reculer les présages. Patch-in-place (aucun effet de
-          // seuil possible ici → jamais de re-render complet).
-          if (typeof ScenarioStore !== "undefined" && el.dataset.scenario && el.dataset.danger)
-            this._patchPortent(el, el.dataset.scenario, el.dataset.danger, parseInt(el.dataset.delta, 10) || 0);
-          break;
         case "play-front-coach-ok":
           // Lot C — « Compris » : le MJ a vu l'explication du Front une fois.
           if (typeof Storage !== "undefined") Storage.setGlobal(this._FRONT_COACH_KEY, true);
@@ -159,7 +154,9 @@ export const Play = {
             message: "Choisissez la trame qui structure ce run.",
             options: trames.map((t) => ({ value: t.id, label: t.title })),
           }).then((scId) => {
-            if (scId) ScenarioStore.setRunId(scId, id);
+            if (!scId) return;
+            ScenarioStore.setRunId(scId, id);
+            ScenarioCastPicker.joindre(scId);
           });
           break;
         }
@@ -177,14 +174,9 @@ export const Play = {
             ScenarioCastPicker.open(el.dataset.scenario, el.dataset.node, el);
           break;
         case "play-trame-toscene": {
-          // S2b — envoyer le cast planifié de l'étape dans la scène JOUÉE (Encounter).
-          if (typeof ScenarioStore === "undefined") break;
-          const stc = ScenarioStore.get(el.dataset.scenario);
-          const cnode = stc && stc.sceneNodes.find((n) => n.id === el.dataset.node);
-          if (cnode && Array.isArray(cnode.castIds) && cnode.castIds.length) {
-            for (const cid of cnode.castIds) Encounter.add(cid);
-            this.render();
-          }
+          // Tous ceux qu'attend l'étape jouée, d'un geste.
+          Encounter.addMany(this._attendus(App.context.scene).filter((x) => PnjLookup.locate(x).type !== "server"));
+          this.render();
           break;
         }
         case "play-notes":
@@ -328,7 +320,7 @@ export const Play = {
       scène, qui en hérite) et le compteur « Casting » de la marge, sans
       reconstruire tout Jouer. C'est le chemin des coches du ConvokePicker :
       `render()` entier faisait clignoter le panneau et déplaçait le bouton
-      « ＋ Convoquer » sous le popover ouvert (D4, CODIR 2026-09-03). Repli sur
+      « ＋ Casting » sous le popover ouvert (D4, CODIR 2026-09-03). Repli sur
       `render()` si le bloc n'est pas à l'écran. */
   refreshCast(scopeId) {
     const box = document.getElementById("play-content");
@@ -618,18 +610,23 @@ export const Play = {
     // Grammaire commune avec l'horloge d'intrusion : GAUCHE = moteur (⚔/⚡),
     // DROITE = pendule (round·passe). Mêmes classes `.play-motor-name/-bits`
     // que `_matrixClockHtml` → les deux lignes se lisent pareil.
-    const motorName = combat ? "⚔ Combat" : "⚡︎ Matrice";
+    const social = combat && Encounter.register() === "social";
+    const motorName = social ? "❝ Scène sociale" : combat ? "⚔ Combat" : "⚡︎ Matrice";
     const strip = rows
       .map((r) => {
-        const name = CardRenderer._esc(r.pnj?.name || r.name || "?");
-        const bar = CardRenderer.lifeBar(r.gauge, "play-life");
+        const plein = r.pnj?.name || r.name || "?";
+        const name = CardRenderer._esc((social && Utils.parseName(plein).alias) || plein);
+        // Une conversation montre comment chacun se tient, pas ses moniteurs.
+        const bar = social
+          ? `<span class="play-fighter-attitude">${CardRenderer._esc(CardRenderer.attitudeLine(r.pnj))}</span>`
+          : CardRenderer.lifeBar(r.gauge, "play-life");
         return `<div class="cluster play-fighter"><span class="play-fighter-name">${name}</span>${bar}${this._presenceToggleHtml(r)}</div>`;
       })
       .join("");
     return `<div class="play-scene">
       <div class="cluster play-motor-line play-scene-meta">
         <span class="play-motor-name">${motorName}</span>
-        <span class="play-motor-bits"><span class="play-motor-clock">Round ${st.round}${passLabel}</span></span>
+        ${social ? "" : `<span class="play-motor-bits"><span class="play-motor-clock">Round ${st.round}${passLabel}</span></span>`}
       </div>
       <div class="play-roster">${strip}</div>
     </div>`;
@@ -688,7 +685,8 @@ export const Play = {
     </div>`;
   },
   _stashNote(s) {
-    return `Rangée · ${s.count} combattant${s.count > 1 ? "s" : ""} · round ${s.round}`;
+    const s_ = s.count > 1 ? "s" : "";
+    return s.social ? `Rangée · ${s.count} présent${s_}` : `Rangée · ${s.count} combattant${s_} · round ${s.round}`;
   },
 
   /** « En jeu » — la scène visée en tête d'écran : son nom, ses gestes, puis ce
@@ -707,29 +705,43 @@ export const Play = {
     </section>`;
   },
 
-  /** Attendus à l'étape ou convoqués, PAS ENCORE entrés dans la scène vivante, avec leur geste (⚔ / ⚡︎)
-      à découvert : en pleine partie, faire entrer quelqu'un reste à un tap.
-      Partout ailleurs ces gestes sont repliés. Au-delà de 15, le reste aussi. */
+  /** Ceux que l'étape JOUÉE par cette scène attend et qui n'y sont pas encore.
+      L'étape est celle que la scène a notée : une scène libre n'attend
+      personne, même si la trame en est restée quelque part. */
+  _attendus(sceneId) {
+    const trame = ScenarioStore.byRun(Dossiers.runOf(sceneId));
+    const etape = trame && trame.sceneNodes.find((n) => n.id === Encounter.etapesDe(sceneId).at(-1));
+    return this._dehors((etape && etape.castIds) || []);
+  },
+  /** Parmi ces fiches, celles qui peuvent entrer et ne sont pas en scène. */
+  _dehors(ids) {
+    const la = new Set([...((Encounter.state && Encounter.state.combatants) || []).map((c) => c.pnjId), ...Encounter.activeMatrixServerIds()]);
+    return [...new Set(ids)].filter((x) => {
+      const loc = PnjLookup.locate(x);
+      return loc && loc.type !== "contact" && !la.has(x);
+    });
+  },
+
+  /** Faire entrer quelqu'un, à un tap (⚔ / ⚡︎). D'abord ceux que l'étape
+      attend ; le reste du casting du run est replié, sans passer pour attendu. */
   _entrantsHtml({ id, status }) {
     if (status !== "live") return "";
-    const inScene = new Set(((Encounter.state && Encounter.state.combatants) || []).map((c) => c.pnjId));
-    const inMatrix = new Set(Encounter.activeMatrixServerIds());
-    const trame = ScenarioStore.byRun(Dossiers.runOf(id));
-    const etape = trame && trame.runtime && trame.sceneNodes.find((n) => n.id === trame.runtime.currentSceneId);
-    const attendus = [...new Set([...((etape && etape.castIds) || []), ...DossierBar.convenedIds(id, { includeAncestors: true })])];
-    const puces = attendus
-      .filter((x) => {
-        const loc = PnjLookup.locate(x);
-        if (!loc || loc.type === "contact") return false;
-        return loc.type === "server" ? !inMatrix.has(x) : !inScene.has(x);
-      })
-      .map((x) => this._entityChipHtml(x));
-    if (!puces.length) return "";
-    const reste = puces.slice(15);
+    const ici = this._attendus(id);
+    const ailleurs = this._dehors(DossierBar.convenedIds(id, { includeAncestors: true })).filter((x) => !ici.includes(x));
+    const puces = (ids) => `<div class="cluster play-cast-chips">${ids.map((x) => this._entityChipHtml(x)).join("")}</div>`;
+    if (!ici.length && !ailleurs.length) return "";
+    // Sans trame, personne n'est attendu nulle part : le casting reste à un tap.
+    if (!ScenarioStore.byRun(Dossiers.runOf(id))) {
+      const reste = ailleurs.slice(15);
+      return `<section class="play-cast play-entrants">
+        <div class="play-bloc-t">Pas encore en scène</div>${puces(ailleurs.slice(0, 15))}
+        ${reste.length ? `<details class="play-pli" data-pli="entrants"><summary>${reste.length} de plus</summary>${puces(reste)}</details>` : ""}
+      </section>`;
+    }
+    const entrent = ici.filter((x) => PnjLookup.locate(x).type !== "server");
     return `<section class="play-cast play-entrants">
-      <div class="play-bloc-t">Pas encore en scène</div>
-      <div class="cluster play-cast-chips">${puces.slice(0, 15).join("")}</div>
-      ${reste.length ? `<details class="play-pli" data-pli="entrants"><summary>${reste.length} de plus</summary><div class="cluster play-cast-chips">${reste.join("")}</div></details>` : ""}
+      ${ici.length ? `<div class="cluster play-bloc-t">Attendus ici${entrent.length > 1 ? `<button type="button" class="btn-secondary btn-small" data-action="play-trame-toscene">Envoyer en scène</button>` : ""}</div>${puces(ici)}` : ""}
+      ${ailleurs.length ? `<details class="play-pli" data-pli="entrants"><summary>Ailleurs dans le run (${ailleurs.length})</summary>${puces(ailleurs)}</details>` : ""}
     </section>`;
   },
 
@@ -747,8 +759,9 @@ export const Play = {
     // run (pas de la donnée de jeu, pas de Storage). Le header + sa couleur
     // d'état suivent l'onglet (prépa froid · combat accent · matrice vert ·
     // clôture or) — toujours 0 branche d'édition (tout via `--state`).
-    const liveState = this._cockpitState(run); // cold|combat|matrix (réel)
-    const enjeuMotor = liveState === "matrix" ? "matrix" : "combat";
+    const liveState = this._cockpitState(run); // cold|social|combat|matrix (réel)
+    // Rien ne tourne : l'onglet montre où l'on reprendra, pas un combat.
+    const enjeuMotor = liveState === "cold" ? "attente" : liveState;
     const defaultTab = liveState === "cold" ? "prep" : "enjeu";
     const saved = this._cockpitTab && this._cockpitTab.run === run.id ? this._cockpitTab.tab : null;
     const tab = ["prep", "enjeu", "close"].includes(saved) ? saved : defaultTab;
@@ -780,8 +793,8 @@ export const Play = {
       if (trame && (trame.fronts || []).length) {
         // Lot C — coachmark « C'est quoi un Front ? » PROACTIF une fois.
         const teach = !this._frontCoachSeen();
-        const frontsBody = (teach ? this._frontCoachHtml() : "") + this._frontsHtml(trame, { bare: true });
-        drawers.push(this._drawerHtml("Fronts", this._frontsSummary(trame), frontsBody, teach));
+        const frontsBody = (teach ? this._frontCoachHtml() : "") + TrameBlocs.frontsHtml(trame, { bare: true });
+        drawers.push(this._drawerHtml("Fronts", TrameBlocs.frontsResume(trame), frontsBody, teach));
       }
       body =
         this._enjeuSceneHtml(run, cible) +
@@ -834,7 +847,7 @@ export const Play = {
     const cur = curId && sc.sceneNodes.find((n) => n.id === curId);
     if (!cur) {
       const note = sc.sceneNodes.length ? "" : `<div class="cluster play-trame-body"><span class="play-trame-note">Trame sans étape — ouvrez l'atelier pour en poser.</span></div>`;
-      return `<div class="play-trame">${head}${note}${TrameBlocs.horlogesHtml(sc)}${this._frontsHtml(sc)}</div>`;
+      return `<div class="play-trame">${head}${note}${TrameBlocs.horlogesHtml(sc)}${TrameBlocs.frontsHtml(sc)}</div>`;
     }
     const g = TrameBlocs.GLYPH[cur.type] || "●";
     const castChips = (cur.castIds || [])
@@ -843,11 +856,9 @@ export const Play = {
         return loc ? `<span class="play-trame-cast-chip">${esc(loc.name)}</span>` : "";
       })
       .join("");
-    const hasCast = (cur.castIds || []).length > 0;
     const castRow = `<div class="cluster play-trame-cast">
       ${castChips}
-      <button class="play-trame-cast-add" data-action="play-trame-cast" data-scenario="${sc.id}" data-node="${cur.id}" title="Caster cette étape">＋ Cast</button>
-      ${hasCast && Encounter.sceneStatus(run.id) === "live" ? `<button class="play-trame-toscene" data-action="play-trame-toscene" data-scenario="${sc.id}" data-node="${cur.id}" title="Ajouter ce cast à la scène en cours (combat)">Envoyer en scène</button>` : ""}
+      <button class="play-trame-cast-add" data-action="play-trame-cast" data-scenario="${sc.id}" data-node="${cur.id}" title="Choisir qui attend à cette étape">＋ Casting</button>
     </div>`;
     return `<div class="play-trame">${head}
       <div class="cluster play-trame-current" data-t="${cur.type}">
@@ -859,7 +870,7 @@ export const Play = {
       ${cur.bang ? `<p class="play-trame-bang" data-arrow="${cur.arrow || ""}"><span class="play-trame-bang-arrow" aria-hidden="true">${cur.arrow === "hope" ? "↑" : cur.arrow === "fear" ? "↓" : "◆"}</span> ${esc(cur.bang)}</p>` : ""}
       ${castRow}
       ${TrameBlocs.horlogesHtml(sc)}
-      ${this._frontsHtml(sc)}
+      ${TrameBlocs.frontsHtml(sc)}
     </div>`;
   },
 
@@ -937,19 +948,6 @@ export const Play = {
     return top ? `${clocks.length} · ${CardRenderer._esc(top.title || "horloge")} ${top.fill}/${top.seg}` : `${clocks.length}`;
   },
 
-  /** Résumé glanceable des Fronts (compte + présages révélés) pour le sommaire. */
-  _frontsSummary(sc) {
-    const fronts = sc.fronts || [];
-    let rev = 0;
-    let tot = 0;
-    for (const f of fronts)
-      for (const d of f.dangers || []) {
-        rev += ScenarioStore.frontPortent(sc, d.id);
-        tot += (d.grimPortents || []).length;
-      }
-    return `${fronts.length} · présages ${rev}/${tot}`;
-  },
-
   _FRONT_COACH_KEY: "cockpit_front_coach_seen",
   _frontCoachSeen() {
     return typeof Storage !== "undefined" && Storage.getGlobal(this._FRONT_COACH_KEY, false) === true;
@@ -963,44 +961,6 @@ export const Play = {
       <div class="play-front-coach-txt"><b>Un Front</b>, c'est un danger organisé — souvent une faction — qui avance vers une catastrophe, étape par étape. À vous de le ralentir.
         <button class="btn-secondary btn-small" data-action="play-front-coach-ok">Compris</button></div>
     </div>`;
-  },
-
-  /** S5b — les FRONTS en cockpit : faction + dangers dont on avance les présages
-      ordonnés en live (−/＋ → `setFrontPortent`). Tous présages révélés → échéance. */
-  _frontsHtml(sc, { bare = false } = {}) {
-    const esc = CardRenderer._esc;
-    const fronts = sc.fronts || [];
-    if (!fronts.length) return "";
-    const facName = (id) => (typeof FactionStore !== "undefined" && id && FactionStore.get(id)) ? FactionStore.get(id).name : "";
-    const rows = fronts.map((f) => {
-      const fn = facName(f.factionId);
-      // Chrome (board) : le Front s'identifie par la PASTILLE de sa faction —
-      // plus de ⚑, réservé au type d'étape « retombée » (collision levée).
-      const fcol = (typeof FactionStore !== "undefined" && f.factionId && FactionStore.get(f.factionId) || {}).color || "";
-      const dangers = (f.dangers || []).map((d) => {
-        const total = (d.grimPortents || []).length;
-        const rev = ScenarioStore.frontPortent(sc, d.id);
-        const portents = (d.grimPortents || []).map((p, i) => `<li class="play-portent${i < rev ? " revealed" : ""}">${i < rev ? esc(p) : "étape à venir"}</li>`).join("");
-        const doom = total && rev >= total && d.impendingDoom ? `<div class="play-portent-doom">⚠ ${esc(d.impendingDoom)}</div>` : "";
-        return `<div class="play-danger">
-          <div class="cluster play-danger-head">
-            <span class="play-danger-impulse">${esc(d.impulse || "(danger)")}</span>
-            <span class="play-portent-count">${rev}/${total}</span>
-            <span class="cluster play-clock-btns">
-              <button class="play-clock-btn" data-action="play-trame-portent" data-scenario="${sc.id}" data-danger="${d.id}" data-delta="-1"${rev <= 0 ? " disabled" : ""} aria-label="Reculer d'une étape">−</button>
-              <button class="play-clock-btn" data-action="play-trame-portent" data-scenario="${sc.id}" data-danger="${d.id}" data-delta="1"${rev >= total || !total ? " disabled" : ""} aria-label="Avancer d'une étape">＋</button>
-            </span>
-          </div>
-          <ol class="stack play-portents">${portents}</ol>
-          ${doom}
-        </div>`;
-      }).join("");
-      return `<div class="play-front">
-        <div class="cluster play-front-head"><span class="play-front-dot" aria-hidden="true"${fcol ? ` style="background:${esc(fcol)}"` : ""}></span> <span class="play-front-title">${esc(f.title || "(front)")}</span>${fn ? `<span class="play-front-faction">${esc(fn)}</span>` : ""}</div>
-        ${dangers}
-      </div>`;
-    }).join("");
-    return `<div class="stack stack--tight play-trame-fronts">${bare ? "" : '<span class="play-trame-word">Fronts</span>'}${rows}</div>`;
   },
 
   /* ============================================================
@@ -1025,52 +985,6 @@ export const Play = {
     this._trameRenderT = setTimeout(() => this.render(), 60);
   },
 
-  /** Patch-in-place d'un présage (aucun effet de seuil → jamais de re-render). */
-  _patchPortent(btn, scId, dgId, delta) {
-    const sc = ScenarioStore.get(scId);
-    if (!sc) return;
-    let danger = null;
-    for (const f of sc.fronts || []) {
-      const d = (f.dangers || []).find((x) => x && x.id === dgId);
-      if (d) { danger = d; break; }
-    }
-    if (!danger) return;
-    const before = ScenarioStore.frontPortent(sc, dgId);
-    TrameBlocs.enCours = true;
-    ScenarioStore.setFrontPortent(scId, dgId, before + delta);
-    TrameBlocs.enCours = false;
-    this._paintPortents(btn.closest(".play-danger"), danger, ScenarioStore.frontPortent(sc, dgId));
-  },
-  /** Peint la révélation sur les <li> EXISTANTS (transition + micro-glissé), le
-      compteur, les boutons et l'échéance. */
-  _paintPortents(box, danger, rev) {
-    if (!box) return;
-    const portents = danger.grimPortents || [];
-    box.querySelectorAll(".play-portent").forEach((li, i) => {
-      const on = i < rev;
-      const was = li.classList.contains("revealed");
-      li.classList.toggle("revealed", on);
-      li.textContent = on ? portents[i] : "étape à venir";
-      if (on && !was) { li.classList.remove("just"); void li.offsetWidth; li.classList.add("just"); }
-    });
-    const count = box.querySelector(".play-portent-count");
-    if (count) count.textContent = `${rev}/${portents.length}`;
-    const minus = box.querySelector('[data-delta="-1"]');
-    const plus = box.querySelector('[data-delta="1"]');
-    if (minus) minus.disabled = rev <= 0;
-    if (plus) plus.disabled = rev >= portents.length || !portents.length;
-    let doom = box.querySelector(".play-portent-doom");
-    const show = portents.length && rev >= portents.length && danger.impendingDoom;
-    if (show && !doom) {
-      doom = document.createElement("div");
-      doom.className = "play-portent-doom";
-      doom.textContent = `⚠ ${danger.impendingDoom}`;
-      box.appendChild(doom);
-    } else if (!show && doom) {
-      doom.remove();
-    }
-  },
-
   /** B1 — l'ÉTAT de la coquille Cockpit, dérivé de champs NEUTRES (aucune
       branche d'édition) : `cold` au repos · `combat` quand une scène de ce run
       tourne avec un moteur de combat · `matrix` quand la scène est pilotée par
@@ -1081,7 +995,7 @@ export const Play = {
     const live = Encounter.sceneStatus(run.id) === "live";
     if (!live) return "cold";
     const motors = (Encounter.state && Encounter.state.motors) || ["combat"];
-    if (motors.includes("combat")) return "combat";
+    if (motors.includes("combat")) return Encounter.register() === "social" ? "social" : "combat";
     if (motors.includes("matrix") || Encounter.matrixMotorSummary().length) return "matrix";
     return "combat";
   },
@@ -1094,8 +1008,8 @@ export const Play = {
       scène vivante si elle appartient à ce run, sinon celle du run. */
   _margeHtml(run, state) {
     const esc = CardRenderer._esc;
-    const glyph = { combat: "⚔", matrix: "⚡︎", close: "✓" }[state] || "◈";
-    const name = { combat: "Combat", matrix: "Matrice", close: "Clôture" }[state] || "Préparation";
+    const glyph = { combat: "⚔", social: "❝", matrix: "⚡︎", close: "✓" }[state] || "◈";
+    const name = { combat: "Combat", social: "Scène sociale", attente: "En pause", matrix: "Matrice", close: "Clôture" }[state] || "Préparation";
     const live = App.context.scene;
     const cote = Dossiers.coteOf(live && Dossiers.runOf(live) === run.id ? live : run.id);
     return `<div class="marge play-marge is-${state}">
@@ -1132,6 +1046,7 @@ export const Play = {
     if (state === "combat") {
       return cell(st ? st.round : 1, "Round") + cell(st && st.pass ? st.pass : 1, "Passe") + cell(st ? st.combatants.length : 0, "En scène");
     }
+    if (state === "social") return cell(st ? st.combatants.length : 0, "Présents");
     if (state === "matrix") {
       const s = Encounter.matrixMotorSummary();
       const turn = s.reduce((m, x) => Math.max(m, x.turn || 0), 0);
@@ -1359,10 +1274,10 @@ export const Play = {
         .join("")
     );
   },
-  /** « ＋ Convoquer » (→ ConvokePicker). UN SEUL par nœud à l'écran : le picker
+  /** « ＋ Casting » (→ ConvokePicker). UN SEUL par nœud à l'écran : le picker
       s'ancre sur lui après chaque coche (`ConvokePicker._trigger`). */
   _convoquerBtn(scopeId) {
-    return `<button class="play-cast-convoke" data-action="play-cast-convoke" data-dossier="${scopeId}" title="Convoquer une entité ou une faction sur « ${CardRenderer._esc(Dossiers.nameOf(scopeId) || "?")} »">＋ Convoquer</button>`;
+    return `<button class="play-cast-convoke" data-action="play-cast-convoke" data-dossier="${scopeId}" title="Qui peut apparaître dans « ${CardRenderer._esc(Dossiers.nameOf(scopeId) || "?")} » : une fiche ou une faction">＋ Casting</button>`;
   },
   /** VIS-15 B4 — le graphe des relations scopé au casting. */
   _liensBtn(scopeId) {
@@ -1410,7 +1325,7 @@ export const Play = {
     const noms = CardRenderer._esc(plus.slice(0, 4).join(", ")) + (plus.length > 4 ? "…" : "");
     const dit = herite
       ? plus.length ? `Même casting, + ${plus.length} : ${noms}` : "Même casting"
-      : plus.length ? noms : "Personne de convoqué";
+      : plus.length ? noms : "Personne au casting";
     return `<details class="play-pli" data-cast="${sceneId}" data-pli="cast-${sceneId}">
       <summary>${dit}</summary>
       <div class="cluster play-cast-chips">${this._castPucesHtml(sceneId)}${this._convoquerBtn(sceneId)}${herite || plus.length ? this._liensBtn(sceneId) : ""}</div>
@@ -1470,7 +1385,7 @@ export const Play = {
           : `<button class="play-cast-add" data-action="play-cast-server" data-id="${id}" title="Mettre « ${name} » en jeu (moteur Matrice)" aria-label="Mettre en jeu (Matrice)">⚡︎</button>`;
     }
     const cls = inherited ? "play-cast-chip is-inherited" : "play-cast-chip";
-    const inhTitle = inherited ? ' title="Convoqué au niveau campagne"' : "";
+    const inhTitle = inherited ? ' title="Au casting de la campagne"' : "";
     return `<span class="${cls}"${inhTitle}><button class="play-cast-name" data-action="play-cast-consult" data-id="${id}" title="Consulter « ${name} »">${name}</button>${action}</span>`;
   },
 
@@ -1534,7 +1449,7 @@ export const Play = {
     const cote = auRun ? null : Dossiers.coteOf(id);
     const st = Encounter.state;
     const etat = live
-      ? `En cours · ${st.combatants.length} en scène · round ${st.round}`
+      ? `En cours · ${st.combatants.length} en scène${Encounter.register() === "social" ? "" : ` · round ${st.round}`}`
       : status === "stashed" ? this._stashNote(EncounterStore.summary(id)) : "";
     const nom = esc(node.name);
     return `<div class="play-scene-row${live ? " is-live vif" : ""}">

@@ -6,6 +6,8 @@
    rangement. Source unique : PnjLookup.search (pas de résolveur concurrent).
    ============================================================ */
 import { CardRenderer } from "../card/cardrenderer.js";
+import { CardPeek } from "../card/cardpeek.js";
+import { Encounter } from "../../controllers/encounter.js";
 import { DossierBar } from "./dossierbar.js";
 import { GraphView } from "../graph/graphview.js";
 import { FocusTrap } from "../kit/focustrap.js";
@@ -228,6 +230,12 @@ export const Palette = {
       return;
     }
     PinRow.noteConsulted(r);
+    // En scène, une fiche s'ouvre PAR-DESSUS : le meneur garde sa partie. Un
+    // serveur n'a pas de coup d'œil, la scène lui laisse la place.
+    if (document.getElementById("encounter-overlay")?.classList.contains("open")) {
+      if (r.type !== "server") return void CardPeek.open(r.id, { view: Encounter.register() === "social" ? "incarner" : undefined });
+      Encounter.close();
+    }
     if (r.type === "pj") {
       App.showPanel("characters");
       setTimeout(() => {

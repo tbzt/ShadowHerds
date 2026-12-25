@@ -1832,7 +1832,7 @@ export const CharGen = {
     const node = focus ? Dossiers.get(focus) : null;
     const canExport = !!(App.editionModule && App.editionModule.foundryExport);
     const options = [];
-    if (node) options.push({ value: "convoke", label: `Convoquer dans « ${node.name} »`, primary: true });
+    if (node) options.push({ value: "convoke", label: `Au casting de « ${node.name} »`, primary: true });
     options.push({ value: "open", label: "Ouvrir la fiche", primary: !node });
     if (canExport) options.push({ value: "export", label: "Exporter vers Foundry" });
     options.push({ value: "later", label: "Plus tard" });
@@ -1844,7 +1844,7 @@ export const CharGen = {
     if (choix === "convoke" && node) {
       if (Dossiers.convoke(node.id, "entity", pnj.id)) {
         DossierBar.refresh();
-        toast(`${pnj.name} convoqué dans « ${node.name} ».`);
+        toast(`${pnj.name} ajouté au casting de « ${node.name} ».`);
       }
     } else if (choix === "export") {
       FoundryExport.exportPnj(pnj.id);

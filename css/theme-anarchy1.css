@@ -279,6 +279,9 @@
 [data-edition="anarchy1"] .debrief-modal .modal-header {
   background: var(--bg-header);
 }
+[data-edition="anarchy1"] {
+  --cold: var(--accent2-ink);
+}
 [data-edition="anarchy1"] .tampon {
   border: 0;
   background: color-mix(in srgb, currentcolor 18%, transparent);

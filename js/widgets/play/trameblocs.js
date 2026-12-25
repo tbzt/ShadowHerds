@@ -2,7 +2,7 @@
 
 /* ============================================================
    TRAME BLOCS — les morceaux de trame qu'on lit EN PARTIE : indices,
-   horloges, sorties de l'étape courante. Deux surfaces les montrent, Jouer
+   horloges, fronts, sorties de l'étape courante. Deux surfaces les montrent, Jouer
    et la marge MJ de la scène : un seul rendu, un seul chemin d'écriture
    (`ScenarioStore`, qui émet), aucune donnée ici.
    Les actions gardent le préfixe `play-` : même geste, même nom partout.
@@ -18,7 +18,7 @@ export const TrameBlocs = {
       la surface appelante quand un effet de seuil a changé l'étape ou les
       sorties ; ailleurs, l'abonnement s'en charge. */
   geste(el, refaire) {
-    const { action, scenario, node, clock, clue, delta } = el.dataset;
+    const { action, scenario, clock, clue, danger, delta } = el.dataset;
     switch (action) {
       case "play-trame-back":
         // Dépile le fil : un 2ᵉ patchRuntime ré-empilerait.
@@ -26,6 +26,9 @@ export const TrameBlocs = {
         return true;
       case "play-trame-clock":
         if (scenario && clock) this._patchClock(el, scenario, clock, parseInt(delta, 10) || 0, refaire);
+        return true;
+      case "play-trame-portent":
+        if (scenario && danger) this._patchPortent(el, scenario, danger, parseInt(delta, 10) || 0);
         return true;
       case "play-clue-reveal": {
         const sc = scenario && clue ? ScenarioStore.get(scenario) : null;
@@ -39,8 +42,10 @@ export const TrameBlocs = {
   /** La porte vers l'étape suivante. Le geste est à `Passage` (suite-…). */
   ensuite(sc) {
     if (!sc.sceneNodes.length || !sc.runId) return "";
-    const debut = !(sc.runtime && sc.runtime.currentSceneId);
-    return `<button class="btn-secondary btn-small" data-action="suite-ouvrir" data-run="${sc.runId}">${debut ? "▶ Commencer la trame" : "Et ensuite ?"}</button>`;
+    return `<button class="btn-secondary btn-small" data-action="suite-ouvrir" data-run="${sc.runId}">${this.ensuiteLabel(sc)}</button>`;
+  },
+  ensuiteLabel(sc) {
+    return sc.runtime && sc.runtime.currentSceneId ? "Et ensuite ?" : "▶ Commencer la trame";
   },
 
   GLYPH: {
@@ -92,7 +97,7 @@ export const TrameBlocs = {
         return `<div class="cluster play-clue${revealed ? " revealed" : ""}">
           <button type="button" class="play-clue-check" data-action="play-clue-reveal" data-scenario="${sc.id}" data-clue="${c.id}" aria-pressed="${revealed}" title="${revealed ? "Marquer non révélé" : "Marquer révélé"}"><span aria-hidden="true">${revealed ? "✓" : "○"}</span></button>
           <span class="stack play-clue-body">
-            <span class="play-clue-fact"><span class="play-clue-mark" aria-hidden="true">${glyph}</span> ${esc(factText)}${badges}</span>
+            <span class="play-clue-fact"><span class="play-clue-mark" aria-hidden="true">${glyph}</span> ${esc(factText)}${badges}${revealed ? ` <span class="tampon tampon-petit">Révélé</span>` : ""}</span>
             ${c.description ? `<span class="play-clue-desc">${esc(c.description)}</span>` : ""}
             ${via ? `<span class="play-clue-via">via ${esc(via)}</span>` : ""}
           </span>
@@ -132,6 +137,103 @@ export const TrameBlocs = {
       })
       .join("");
     return `<div class="stack stack--tight play-trame-pression">${bare ? "" : '<span class="play-trame-word">Horloges</span>'}${rows}</div>`;
+  },
+
+  /** Résumé glanceable des Fronts (compte + présages révélés) pour le sommaire. */
+  frontsResume(sc) {
+    const fronts = sc.fronts || [];
+    let rev = 0;
+    let tot = 0;
+    for (const f of fronts)
+      for (const d of f.dangers || []) {
+        rev += ScenarioStore.frontPortent(sc, d.id);
+        tot += (d.grimPortents || []).length;
+      }
+    return `${fronts.length} · présages ${rev}/${tot}`;
+  },
+
+  /** S5b — les FRONTS en cockpit : faction + dangers dont on avance les présages
+      ordonnés en live (−/＋ → `setFrontPortent`). Tous présages révélés → échéance. */
+  frontsHtml(sc, { bare = false } = {}) {
+    const esc = CardRenderer._esc;
+    const fronts = sc.fronts || [];
+    if (!fronts.length) return "";
+    const facName = (id) => (typeof FactionStore !== "undefined" && id && FactionStore.get(id)) ? FactionStore.get(id).name : "";
+    const rows = fronts.map((f) => {
+      const fn = facName(f.factionId);
+      // Chrome (board) : le Front s'identifie par la PASTILLE de sa faction —
+      // plus de ⚑, réservé au type d'étape « retombée » (collision levée).
+      const fcol = (typeof FactionStore !== "undefined" && f.factionId && FactionStore.get(f.factionId) || {}).color || "";
+      const dangers = (f.dangers || []).map((d) => {
+        const total = (d.grimPortents || []).length;
+        const rev = ScenarioStore.frontPortent(sc, d.id);
+        const portents = (d.grimPortents || []).map((p, i) => `<li class="play-portent${i < rev ? " revealed" : ""}">${i < rev ? esc(p) : "étape à venir"}</li>`).join("");
+        const doom = total && rev >= total && d.impendingDoom ? `<div class="play-portent-doom">⚠ ${esc(d.impendingDoom)}</div>` : "";
+        return `<div class="play-danger">
+          <div class="cluster play-danger-head">
+            <span class="play-danger-impulse">${esc(d.impulse || "(danger)")}</span>
+            <span class="play-portent-count">${rev}/${total}</span>
+            <span class="cluster play-clock-btns">
+              <button class="play-clock-btn" data-action="play-trame-portent" data-scenario="${sc.id}" data-danger="${d.id}" data-delta="-1"${rev <= 0 ? " disabled" : ""} aria-label="Reculer d'une étape">−</button>
+              <button class="play-clock-btn" data-action="play-trame-portent" data-scenario="${sc.id}" data-danger="${d.id}" data-delta="1"${rev >= total || !total ? " disabled" : ""} aria-label="Avancer d'une étape">＋</button>
+            </span>
+          </div>
+          <ol class="stack play-portents">${portents}</ol>
+          ${doom}
+        </div>`;
+      }).join("");
+      return `<div class="play-front">
+        <div class="cluster play-front-head"><span class="play-front-dot" aria-hidden="true"${fcol ? ` style="background:${esc(fcol)}"` : ""}></span> <span class="play-front-title">${esc(f.title || "(front)")}</span>${fn ? `<span class="play-front-faction">${esc(fn)}</span>` : ""}</div>
+        ${dangers}
+      </div>`;
+    }).join("");
+    return `<div class="stack stack--tight play-trame-fronts">${bare ? "" : '<span class="play-trame-word">Fronts</span>'}${rows}</div>`;
+  },
+
+  /** Patch-in-place d'un présage (aucun effet de seuil → jamais de re-render). */
+  _patchPortent(btn, scId, dgId, delta) {
+    const sc = ScenarioStore.get(scId);
+    if (!sc) return;
+    let danger = null;
+    for (const f of sc.fronts || []) {
+      const d = (f.dangers || []).find((x) => x && x.id === dgId);
+      if (d) { danger = d; break; }
+    }
+    if (!danger) return;
+    const before = ScenarioStore.frontPortent(sc, dgId);
+    this.enCours = true;
+    ScenarioStore.setFrontPortent(scId, dgId, before + delta);
+    this.enCours = false;
+    this._paintPortents(btn.closest(".play-danger"), danger, ScenarioStore.frontPortent(sc, dgId));
+  },
+  /** Peint la révélation sur les <li> EXISTANTS (transition + micro-glissé), le
+      compteur, les boutons et l'échéance. */
+  _paintPortents(box, danger, rev) {
+    if (!box) return;
+    const portents = danger.grimPortents || [];
+    box.querySelectorAll(".play-portent").forEach((li, i) => {
+      const on = i < rev;
+      const was = li.classList.contains("revealed");
+      li.classList.toggle("revealed", on);
+      li.textContent = on ? portents[i] : "étape à venir";
+      if (on && !was) { li.classList.remove("just"); void li.offsetWidth; li.classList.add("just"); }
+    });
+    const count = box.querySelector(".play-portent-count");
+    if (count) count.textContent = `${rev}/${portents.length}`;
+    const minus = box.querySelector('[data-delta="-1"]');
+    const plus = box.querySelector('[data-delta="1"]');
+    if (minus) minus.disabled = rev <= 0;
+    if (plus) plus.disabled = rev >= portents.length || !portents.length;
+    let doom = box.querySelector(".play-portent-doom");
+    const show = portents.length && rev >= portents.length && danger.impendingDoom;
+    if (show && !doom) {
+      doom = document.createElement("div");
+      doom.className = "play-portent-doom";
+      doom.textContent = `⚠ ${danger.impendingDoom}`;
+      box.appendChild(doom);
+    } else if (!show && doom) {
+      doom.remove();
+    }
   },
 
   /** ↩ revenir à l'étape précédente — rendu seulement s'il y a un AVANT dans le

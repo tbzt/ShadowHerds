@@ -81,7 +81,7 @@ export const SpectatorView = {
       { compact: false },
     );
     const passLabel = state.pass > 1 ? ` · Passe ${state.pass}` : "";
-    const header = `<div class="spectator-header">Round ${state.round}${passLabel}</div>`;
+    const header = `<div class="spectator-header">${state.register === "social" ? "Scène" : `Round ${state.round}${passLabel}`}</div>`;
     const activeId = this._activeId(rows, state);
     const list = rows.map((r) => this._row(r, r.pnjId === activeId)).join("");
     zone.innerHTML = header + this._chase(state, rows) + `<div class="stack spectator-list">${list}</div>`;

@@ -927,6 +927,12 @@ export const TourSteps = {
       body: "Un PJ créé dans une campagne en fait partie : il entre en scène avec les autres et reçoit sa part au débrief. La page de campagne prépare aussi vos runs, et le débrief ramène vos notes de scène.",
       try: "ouvrez une campagne dans Jouer, touchez « Modifier » à côté de l'équipe, puis « ＋ Préparer un run ».",
     },
+    {
+      id: "wn-scene-centre", anchor: "nav-play", tours: ["whatsnew"], since: "1.251.0", fallback: "center",
+      title: "Restez dans la scène",
+      body: "Une scène sociale montre à qui on parle et ce que chacun veut ; les chiffres reviennent avec le combat. Dés, journal, recherche et fronts s'ouvrent sans la fermer.",
+      try: "ouvrez une scène sociale, touchez un nom, puis lancez des dés depuis l'en-tête.",
+    },
   ],
 };
 

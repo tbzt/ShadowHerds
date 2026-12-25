@@ -150,6 +150,16 @@ export const Parler = {
     if (!Avis.concerne(pnj) || !UI._entityCopies(pnj.id).length) return "";
     return `<div class="parler" data-parler data-id="${Utils.escHtml(pnj.id)}">${this._lignesHtml(pnj)}${this._avisHtml(pnj)}</div>`;
   },
+  /** Ses lignes remplies, en lecture : `[{ key, label, texte }]`. */
+  enBref(pnj) {
+    if (!Avis.concerne(pnj)) return [];
+    return Leviers.LIGNES.map(({ key, label }) => ({ key, label, texte: Leviers.lire(pnj, key) })).filter((l) => l.texte);
+  },
+  /** Son avis sur l'équipe, en un mot ; "" s'il n'en a pas. */
+  avisLabel(pnj) {
+    const cran = Avis.concerne(pnj) ? this.avisDe(pnj) : null;
+    return cran ? Avis.label(cran) : "";
+  },
   _lignesHtml(pnj) {
     const esc = Utils.escHtml;
     const tires = Leviers.ontEteTires(pnj);

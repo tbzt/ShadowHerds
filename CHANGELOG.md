@@ -10,6 +10,37 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.251.0] — 2026-12-25
+
+### Ajouté
+
+- **« À qui on parle ».** En scène sociale, la colonne de droite montre les PNJ présents : ce
+  qu'ils veulent, craignent, cachent, ce qui les ferait céder, et leur avis. Toucher un nom ouvre
+  son comportement. Au téléphone, ces lignes sont dans la liste des présents.
+- **Dés, journal et recherche dans l'en-tête de la scène.** Ils s'ouvrent par-dessus. Une fiche
+  trouvée par la recherche aussi.
+- **Les fronts dans la marge MJ**, repliés.
+- **« Écran des joueurs »** dans le menu ⋯ de la scène.
+- Un tampon « Révélé » sur un indice donné, « Joué » sur une étape déjà jouée.
+
+### Modifié
+
+- La scène porte son nom. En scène sociale, ni round, ni passe, ni « combattant », dans la scène
+  comme dans Jouer.
+- « Et ensuite ? » est l'action principale d'une scène sociale qui suit une trame ; « Passer au
+  combat » est à côté.
+- **Un seul mot : Casting.** Qui est attendu à une étape rejoint le casting du run. En jeu, « Attendus
+  ici » vient d'abord ; les autres sont repliés sous « Ailleurs dans le run ».
+- La console « Réagir » prend les encres de chaque édition.
+- Plus aucun conseil ne se pose sur la scène ouverte.
+- Au téléphone, l'en-tête de la scène tient sur deux lignes, trois avec le Bruit ou la Menace.
+
+### Corrigé
+
+- Échap ferme une chose à la fois : la fiche, les dés ou un panneau de jet, sans fermer la scène.
+- Le bas de « Et ensuite ? » était coupé quand on l'ouvrait depuis la scène.
+- Une scène libre ne présente plus comme attendus les PNJ de l'étape en cours.
+
 ## [1.250.0] — 2026-12-25
 
 ### Ajouté

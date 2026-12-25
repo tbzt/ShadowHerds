@@ -3,6 +3,8 @@
 /* ============================================================
    APP — Bootstrap, routing, sélecteur d'édition
    ============================================================ */
+import { DiceLog } from "./widgets/dice/dicelog.js";
+import { DicePanel } from "./widgets/dice/dicepanel.js";
 import { CardPeek } from "./widgets/card/cardpeek.js";
 import { CardRenderer } from "./widgets/card/cardrenderer.js";
 import { ContextSelector } from "./widgets/journal/contextselector.js";
@@ -23,7 +25,7 @@ export const App = {
       Storage (qui versionne les données) : celui-ci versionne la RELEASE.
       Lisible en console pour le support ; future base de la révision « Quoi
       de neuf » (chantier V9). Voir CONTRIBUTING.md § Versionner les schémas. */
-  VERSION: "1.250.0",
+  VERSION: "1.251.0",
 
   edition: "none",
   editionModule: null,
@@ -95,29 +97,9 @@ export const App = {
       if (next === this.scene) return;
       this.scene = next;
       this._save();
-      // VIS-1 (co-MJ) : une scène devient vivante → propose l'écran joueurs,
-      // une seule fois. `enterScene` rouvre d'abord le budget « 1 nudge neuf /
-      // scène » (throttle). Le CTA FAIT l'action (openSpectator), il ne
-      // désigne pas le bouton de Paramètres, hors écran ici.
-      if (next) {
-        Nudge.enterScene();
-        this.offerSpectatorNudge();
-      }
-    },
-
-    /** Le nudge « écran joueurs » ne s'offre que sur une scène qui a
-        quelqu'un à montrer : sur un tracker vide, il proposait de projeter
-        du vide (D2, CODIR 2026-09-03). Rappelé par `Encounter._commit` dès
-        que le premier combattant arrive ; `Nudge.offer` est idempotent
-        (vu une fois, un seul par scène), l'appel répété ne coûte rien. */
-    offerSpectatorNudge() {
-      if (!this.scene || !Encounter.state || !Encounter.state.combatants.length) return;
-      Nudge.offer("open-spectator", {
-        anchor: "nav-combat",
-        title: "Un écran pour vos joueurs ?",
-        body: "Une scène tourne. Vous pouvez ouvrir un second écran en lecture seule, à poser côté table : initiative et moniteurs, rien de secret.",
-        cta: { label: "Ouvrir l'écran joueurs", run: () => Settings.openSpectator() },
-      });
+      // Rouvre le budget « 1 conseil neuf par scène ». L'écran des joueurs n'en
+      // est plus un : il recouvrait la scène, il vit dans son menu ⋯.
+      if (next) Nudge.enterScene();
     },
 
     /** Fil d'Ariane : chaîne d'échelles de la racine au dossier en focus,
@@ -922,6 +904,15 @@ document.addEventListener("DOMContentLoaded", () => {
         DicePanel.close();
         OpposedRoll.open();
         break;
+      case "des-ouvrir":
+        DicePanel.open();
+        break;
+      case "journal-ouvrir":
+        DiceLog.open();
+        break;
+      case "ecran-joueurs":
+        Settings.openSpectator();
+        break;
       case "open-palette":
         Palette.open();
         break;
@@ -983,8 +974,21 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target === e.currentTarget) App.closeMore();
   });
 
+  // Les panneaux de jet s'ouvrent au-dessus de la scène et se ferment seuls à
+  // Échap. Relevé en CAPTURE, avant leur propre écouteur : sinon, déjà
+  // refermés, ils laisseraient la même touche fermer la scène dessous.
+  let jetOuvert = false;
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape")
+        jetOuvert = !!document.querySelector(".risk-panel-overlay:not([hidden])");
+    },
+    true,
+  );
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (jetOuvert) return;
       // Échap EN COUCHES — une touche ferme UNE couche, la plus haute (ordre du
       // z-index : menu ⋯ > coup d'œil > modale légère / dialogue > éditeur >
       // assistant > palette > feuilles > suivi de combat). Avant, tout se
@@ -993,7 +997,10 @@ document.addEventListener("DOMContentLoaded", () => {
       // Chaque état est MESURÉ sur le DOM (pas un drapeau), et c'est la seule
       // source d'Échap pour CardMenu et ContentModal ; Dialog garde la sienne
       // (annuler = résoudre sa Promise), on s'efface tant qu'il est ouvert.
+      if (e.defaultPrevented) return; // une couche s'est déjà servie (palette)
       if (CardMenu.closeAll()) return;
+      if (DiceLog.isOpen()) return void DiceLog.close();
+      if (DicePanel.isOpen()) return void DicePanel.close();
       if (CardPeek.isOpen()) return void CardPeek.hide();
       if (ContentModal.isOpen()) return void ContentModal.hide();
       if (Dialog.isOpen()) return;

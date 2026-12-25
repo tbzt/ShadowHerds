@@ -40,6 +40,7 @@ export const SceneMarge = {
       TrameBlocs.geste(el, () => this._blocs());
       // L'horloge s'est peinte en place : le HTML gardé ne décrit plus le DOM.
       delete this._ecrit.horloges;
+      delete this._ecrit.fronts;
     });
     document.getElementById("encounter-mj-btn").addEventListener("click", () => this.basculer());
     window.addEventListener("resize", () => this._forme());
@@ -180,6 +181,15 @@ export const SceneMarge = {
       indices.length ? TrameBlocs.indicesHtml(sc, indices) : "",
     );
     this._poser("horloges", "Horloges", sc ? TrameBlocs.horlogesHtml(sc, { bare: true }) : "");
+    // Repliés : on les ouvre quand le danger bouge, pas à chaque tour.
+    const deplies = document.querySelector("#mj-fronts details")?.open;
+    this._poser(
+      "fronts",
+      "Fronts",
+      sc && (sc.fronts || []).length
+        ? `<details class="play-pli"${deplies ? " open" : ""}><summary>${TrameBlocs.frontsResume(sc)}</summary>${TrameBlocs.frontsHtml(sc, { bare: true })}</details>`
+        : "",
+    );
     this.renderJet();
   },
 
@@ -192,11 +202,11 @@ export const SceneMarge = {
     if (this._ecrit[cle] === html) return;
     this._ecrit[cle] = html;
     const f = document.activeElement;
-    const { action, clue, clock, delta } = (box.contains(f) && f.dataset) || {};
+    const { action, clue, clock, danger, delta } = (box.contains(f) && f.dataset) || {};
     box.innerHTML = html;
     if (!action) return;
     const jumeau = [...box.querySelectorAll(`[data-action="${action}"]`)].find(
-      (b) => b.dataset.clue === clue && b.dataset.clock === clock && b.dataset.delta === delta,
+      (b) => b.dataset.clue === clue && b.dataset.clock === clock && b.dataset.danger === danger && b.dataset.delta === delta,
     );
     (jumeau || box.querySelector("button, summary"))?.focus();
   },

@@ -147,7 +147,7 @@ export const Encounter = {
     if (n) this._commit();
     if (n)
       toastAction(
-        `${this._motSort(entres)}${n} combattant${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""} à la scène.`,
+        `${this._motSort(entres)}${n} personnage${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""} à la scène.`,
         "Ouvrir",
         () => this.open(),
       );
@@ -3507,11 +3507,6 @@ export const Encounter = {
     this.save();
     this._render(turnAdvance);
     this._renderPicker();
-    // Le nudge « écran joueurs » attend le premier combattant (D2) — même
-    // point de passage que le nudge pré-jet, même idempotence.
-    if (this.activeDossierId && this.state.combatants.length && typeof App !== "undefined" && App.context)
-      App.context.offerSpectatorNudge();
-    this._maybeNudgePreRollEdge();
     this._scheduleRefreshCards();
   },
 
@@ -3526,9 +3521,7 @@ export const Encounter = {
       attrs (minuteur « ALARME », ligne libre) renvoie `[]` → jamais candidat,
       garde-fou « combattant qui n'en est pas » préservé. Rien à expliquer si
       le MJ a déjà coupé le pré-jet (« off »). Gardes chères-en-dernier : pas de
-      scan une fois vu (appelé à chaque `_commit`). Le throttle « 1 nudge/scène »
-      (réarmé par `App.context.setScene`) fait passer open-spectator d'abord ;
-      ce nudge suit à une scène ultérieure. */
+      scan une fois vu (appelé à chaque `_commit`). */
   _maybeNudgePreRollEdge() {
     if (!this.activeDossierId) return; // pas de scène vivante
     if (Nudge.seen("preroll-edge")) return; // déjà expliqué une fois
@@ -3622,6 +3615,7 @@ export const Encounter = {
   /* ---- Overlay ---- */
   _releaseTrap: null,
   open() {
+    Nudge.ranger();
     const overlay = document.getElementById("encounter-overlay");
     overlay.classList.add("open");
     // B1.8 (C-003) — le cockpit est une MODALE à toutes les largeurs, donc
@@ -3671,8 +3665,11 @@ export const Encounter = {
   close() {
     ListSheet.close();
     const el = document.getElementById("encounter-overlay");
+    const ouverte = !!el && el.classList.contains("open");
     if (el) el.classList.remove("open");
     document.documentElement.classList.remove("is-cockpit-open");
+    // Un conseil ne se pose jamais sur la scène : celui-ci attend qu'on en sorte.
+    if (ouverte) this._maybeNudgePreRollEdge();
     SceneMarge.fermer();
     if (this._releaseTrap) {
       this._releaseTrap();

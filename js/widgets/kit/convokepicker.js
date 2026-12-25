@@ -37,7 +37,7 @@ export const ConvokePicker = {
     const panel = document.createElement("div");
     panel.id = "convoke-picker-panel";
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "Convoquer sur ce run");
+    panel.setAttribute("aria-label", "Casting de ce run");
     document.body.appendChild(panel);
 
     // Toggle d'une case → convoque/retire par RÉFÉRENCE, puis re-rend la liste
@@ -134,12 +134,12 @@ export const ConvokePicker = {
     if (!panel) return;
     panel.innerHTML = `
       <div class="cluster group-picker-head">
-        <span class="group-picker-title">Convoquer</span>
+        <span class="group-picker-title">Casting</span>
         <button class="btn-icon-tiny" data-action="close" aria-label="Fermer">✕</button>
       </div>
       <input class="convoke-search" data-role="convoke-search" type="search"
              placeholder="Chercher un PNJ, un contact, un serveur…"
-             aria-label="Chercher une entité à convoquer">
+             aria-label="Chercher qui ajouter au casting">
       <div class="group-picker-list" id="convoke-picker-list"></div>`;
     this._renderList();
   },
