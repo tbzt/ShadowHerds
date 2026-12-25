@@ -38,7 +38,7 @@ export const ScenarioCastPicker = {
     panel.id = "scenario-cast-picker-panel";
     panel.className = "picker-panel";
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "Qui attend à cette étape");
+    panel.setAttribute("aria-label", "PNJ de la scène");
     document.body.appendChild(panel);
 
     panel.addEventListener("change", (e) => {
@@ -146,12 +146,12 @@ export const ScenarioCastPicker = {
     if (!panel) return;
     panel.innerHTML = `
       <div class="cluster group-picker-head">
-        <span class="group-picker-title">Qui attend à cette étape</span>
+        <span class="group-picker-title">PNJ de la scène</span>
         <button class="btn-icon-tiny" data-action="close" aria-label="Fermer">✕</button>
       </div>
       <input class="convoke-search" data-role="cast-search" type="search"
              placeholder="Chercher un PNJ, un contact, un serveur…"
-             aria-label="Chercher qui attend à cette étape">
+             aria-label="Chercher un PNJ">
       <div class="group-picker-list" id="scenario-cast-picker-list"></div>`;
     this._renderList();
   },
@@ -194,7 +194,7 @@ export const ScenarioCastPicker = {
     }
     box.innerHTML =
       rows ||
-      `<div class="group-picker-empty">${q ? "Aucune entité trouvée." : "Tapez un nom pour l'ajouter."}</div>`;
+      `<div class="group-picker-empty">${q ? "Aucun résultat." : "Tapez un nom."}</div>`;
   },
 };
 

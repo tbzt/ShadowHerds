@@ -130,18 +130,18 @@ export const RepetitionBloc = {
     const r = this._reponse(sc, x, st.q);
     if (st.ed) {
       const texte = st.brouillon ?? (r || []).join("\n");
-      return `<label class="rep-mot">Votre réponse, pour cette trame
+      return `<label class="rep-mot">Votre réponse
         <textarea class="rep-champ" rows="5">${esc(texte)}</textarea></label>
         <div class="cluster"><button type="button" class="btn-primary btn-small" data-action="rep-garder">Garder</button><button type="button" class="btn-secondary btn-small" data-action="rep-fermer">Fermer</button></div>`;
     }
     const bouton = (t) => `<div class="cluster"><button type="button" class="btn-secondary btn-small" data-action="rep-ecrire">${t}</button></div>`;
-    if (!r) return ligne("Rien d'écrit pour cette trame.") + bouton("Écrire une réponse");
+    if (!r) return ligne("Rien d'écrit pour ce run.") + bouton("Écrire une réponse");
     const sienne = !!(sc.reponses || {})[st.q];
     return (sienne ? r.map(ligne).join("") : `${ligne(r[0])}${mot("Ça repart")}${ligne(r[1])}`) + bouton("Réécrire");
   },
 
   _calculee(x, st) {
-    if (st.q === "tuent" && !x.gens.length) return ligne("Personne dans cette trame. Ajoutez des gens à ses étapes.");
+    if (st.q === "tuent" && !x.gens.length) return ligne("Aucun PNJ dans ce run.");
     const r = Repetition.calculer(x, st.q, st.morts);
     const nu = x.faits.length < 2;
     const tient = r.tient.length || r.parlent.length
@@ -151,13 +151,13 @@ export const RepetitionBloc = {
       : "";
     const casse = r.perdus.length || r.suites.length || r.indices.length
       ? mot("Casse") +
-        r.perdus.map((e) => `<p><b>${esc(nu ? "Plus rien ne mène à la vérité." : `« ${coupe(e.fait.fact, 90)} » : plus aucun indice.`)}</b></p>`).join("") +
+        r.perdus.map((e) => `<p><b>${esc(nu ? "L'équipe ne peut plus découvrir l'intrigue." : `« ${coupe(e.fait.fact, 90)} » : plus aucun indice.`)}</b></p>`).join("") +
         r.suites.map(ligne).join("") + this._liste(x, r.indices) + r.reparer.map((q) => this._reparer(q, r.reparer.length > 1)).join("")
       : "";
     if (st.q === "tuent") return this._qui(x, st) + (st.morts.size || r.indices.length ? tient + casse : "");
-    if (st.q === "brulent") return x.indices.length ? tient + (casse || mot("Casse") + ligne("Rien : aucun indice ne tient à un lieu.")) : ligne("Aucun indice dans cette trame.");
+    if (st.q === "brulent") return x.indices.length ? tient + (casse || mot("Casse") + ligne("Rien. Aucun indice ne dépend d'un lieu.")) : ligne("Aucun indice dans ce run.");
     return `${mot("Peuvent encore les aider")}${
-      r.aident.slice(0, 5).map((g) => `<p><b>${esc(g.nom)}</b>${g.metier ? `, ${esc(this._bas(g.metier))}` : ""}, si ${esc(g.cede)}.</p>`).join("") || ligne("Personne. Donnez à quelqu'un une raison de céder.")
+      r.aident.slice(0, 5).map((g) => `<p><b>${esc(g.nom)}</b>${g.metier ? `, ${esc(this._bas(g.metier))}` : ""}, si ${esc(g.cede)}.</p>`).join("") || ligne("Personne.")
     }${mot("Hors de portée pour l'instant")}${r.dehors.length ? this._liste(x, r.dehors) : ligne("Aucun indice : tout s'apprend ailleurs.")}`;
   },
   /** « Garde de nuit » se lit « garde de nuit » ; « SIN volé » reste. */
@@ -170,7 +170,7 @@ export const RepetitionBloc = {
   },
   _qui(x, st) {
     const b = (g) =>
-      `<button type="button" class="rep-qui" data-action="rep-mort" data-id="${esc(g.id)}" aria-pressed="${g.parti || st.morts.has(g.id)}"${g.parti ? ' disabled title="Déjà hors du jeu"' : ""}>${esc(g.nom)}</button>`;
+      `<button type="button" class="rep-qui" data-action="rep-mort" data-id="${esc(g.id)}" aria-pressed="${g.parti || st.morts.has(g.id)}"${g.parti ? ' disabled title="Déjà mort ou parti"' : ""}>${esc(g.nom)}</button>`;
     const n = x.gens.length - x.autres;
     const reste = x.gens.slice(n);
     const premiers = `<div class="cluster rep-gens">${x.gens.slice(0, n).map(b).join("")}</div>`;
@@ -234,7 +234,7 @@ export const RepetitionBloc = {
         // Relue sans y toucher : elle reste celle de l'affaire.
         if (texte !== avant && texte !== proposee) {
           const { q } = st;
-          st.avant = { cle: q, avant, apres: texte, dit: texte ? "Réponse gardée pour cette trame." : "Réponse retirée." };
+          st.avant = { cle: q, avant, apres: texte, dit: texte ? "Réponse enregistrée." : "Réponse retirée." };
           ecrire(() => ScenarioStore.setReponse(sc.id, q, texte));
         }
         cible = '[data-action="rep-ecrire"]';

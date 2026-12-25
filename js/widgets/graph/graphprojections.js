@@ -49,7 +49,7 @@ const FLOW_TYPES = {
   action: { glyph: "⚔", shape: "rect", label: "Action", tint: "--t-action" },
   sociale: { glyph: "❝", shape: "rect", label: "Sociale", tint: "--t-sociale" },
   "décision": { glyph: "⑂", shape: "diamond", label: "Décision", tint: "--t-decision" },
-  "retombée": { glyph: "⚑", shape: "circle-double", label: "Retombée", tint: "--t-retombee" },
+  "retombée": { glyph: "⚑", shape: "circle-double", label: "Conséquences", tint: "--t-retombee" },
 };
 // Motif de trait par type d'arête (édition-neutre, canal `pattern` du moteur).
 const FLOW_KIND_PATTERN = { libre: "solid", conditionnelle: "dotted", evenement: "dashed" };

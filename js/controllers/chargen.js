@@ -668,7 +668,7 @@ export const CharGen = {
       </div>
       <div class="cluster cg-add-row">
         ${this._edgeSuggestions()}
-        <input type="text" id="cg-edge-custom-label" list="cg-edge-suggestions" placeholder="Atout — tapez ou choisissez…">
+        <input type="text" id="cg-edge-custom-label" list="cg-edge-suggestions" placeholder="Nom de l'Atout">
         <input type="number" id="cg-edge-custom-level" min="1" value="1" style="width:4em">
         <button class="btn-secondary btn-small" data-cg-action="add-edge-custom">＋ Ajouter</button>
       </div>
@@ -1091,7 +1091,7 @@ export const CharGen = {
     const skills = cibles.skills.length
       ? cibles.skills.map(ligne).join("")
       : cibles.attrs.length
-        ? `<p class="cg-hint">Aucune compétence à monter — prends-en à l'étape Compétences.</p>`
+        ? `<p class="cg-hint">Aucune compétence à monter : achetez-en d'abord à l'étape Compétences.</p>`
         : "";
     // Connaissances : seulement quand le module en fait des cibles (SR5,
     // « nouvel indice × 1 ») ; SR6 les compte d'office au-delà des gratuites.
@@ -1374,7 +1374,7 @@ export const CharGen = {
       ${rows || '<p class="cg-hint">Aucun Atout.</p>'}
       <div class="cluster cg-add-row">
         ${this._edgeSuggestions()}
-        <input type="text" id="cg-edge-custom-label" list="cg-edge-suggestions" placeholder="Atout — tapez ou choisissez…">
+        <input type="text" id="cg-edge-custom-label" list="cg-edge-suggestions" placeholder="Nom de l'Atout">
         <input type="number" id="cg-edge-custom-level" min="1" value="1" style="width:4em">
         <button class="btn-secondary btn-small" data-cg-action="add-edge-custom">＋ Ajouter</button>
       </div>
@@ -1408,7 +1408,7 @@ export const CharGen = {
 
     return `<div class="stack">
       ${this._stepErrorBox("gear")}
-      <div class="stack cg-field"><label>Armure de départ — elle déplace vos points de compétence</label>
+      <div class="stack cg-field"><label>Armure de départ (change vos points de compétence)</label>
         <select data-cg="armor">${armorOpts}</select></div>
       <p class="cg-hint">Armure finale : <strong>${c.armorTotal(b)}</strong>${(c.metaEntry(b.meta) || {}).armor ? ` (dont +${c.metaEntry(b.meta).armor} de ${this._esc(b.meta)})` : ""}.</p>
       <div class="cg-section-label">Armes <span class="cg-section-note">${(b.weapons || []).length} / ${c.weaponsTotal(b)}</span></div>
@@ -1657,10 +1657,10 @@ export const CharGen = {
       <p class="cg-hint">Trois modules imposés, puis exactement ${LM.adultSlots} modules adultes ; un seul peut être pris deux fois. Les ressources s'additionnent et se dépensent à la fin.</p>
       <div class="cg-section-label">Les trois premiers, imposés</div>
       ${imposes}
-      ${(grants.overflow || []).length ? `<div class="stack cg-step-errors"><div class="cg-hint">⚑ Rangs perdus au plafond : ${this._esc(grants.overflow.join(" · "))}. Le parcours donne plus que le métatype ne peut porter — c'est légal, mais l'excédent ne compte pas.</div></div>` : ""}
+      ${(grants.overflow || []).length ? `<div class="stack cg-step-errors"><div class="cg-hint">⚑ Rangs perdus au plafond : ${this._esc(grants.overflow.join(" · "))}. Ils dépassent le maximum du métatype.</div></div>` : ""}
       <div class="cg-section-label">Âge adulte <span class="cg-section-note">${grants.modules}/${LM.adultSlots} · ${grants.nuyen.toLocaleString("fr-FR")} ¥ · ${grants.contactPts} points de contacts</span></div>
       ${slots.join("")}
-      <p class="cg-hint">Ici, ce sont les modules qui donnent les points de contacts (indice maximum ${LM.contacts.ratingCap}), pas le Charisme.</p>
+      <p class="cg-hint">Les modules donnent les points de contacts (indice maximum ${LM.contacts.ratingCap}), pas le Charisme.</p>
     </div>`;
   },
 
@@ -1786,7 +1786,7 @@ export const CharGen = {
          visites. On le dit, on ne le laisse pas croire. */
       if (!(clean.name || "").trim()) {
         const idx = this._steps().findIndex((s) => s.id === "concept");
-        items.push(`<div class="cg-hint cg-error-link" data-cg-action="goto" data-idx="${idx}">Sans nom — un nom sera tiré au sort à la création. <span class="cg-error-goto">→ Concept</span></div>`);
+        items.push(`<div class="cg-hint cg-error-link" data-cg-action="goto" data-idx="${idx}">Sans nom, il sera tiré au sort. <span class="cg-error-goto">→ Concept</span></div>`);
       }
       errBox.innerHTML = items.length ? items.join("") : '<div class="cg-ok">✓ Personnage valide.</div>';
     }
@@ -1816,7 +1816,7 @@ export const CharGen = {
     this.close();
     App.showPanel("characters");
     if (nbContacts) {
-      toast(`Personnage créé, ${nbContacts} contact${nbContacts > 1 ? "s" : ""} ajouté${nbContacts > 1 ? "s" : ""} au carnet.`);
+      toast(`Personnage créé, ${nbContacts} contact${nbContacts > 1 ? "s" : ""} ajouté${nbContacts > 1 ? "s" : ""}.`);
     }
     this._offerExits(pnj);
   },
@@ -1832,19 +1832,19 @@ export const CharGen = {
     const node = focus ? Dossiers.get(focus) : null;
     const canExport = !!(App.editionModule && App.editionModule.foundryExport);
     const options = [];
-    if (node) options.push({ value: "convoke", label: `Au casting de « ${node.name} »`, primary: true });
+    if (node) options.push({ value: "convoke", label: `Ajouter à « ${node.name} »`, primary: true });
     options.push({ value: "open", label: "Ouvrir la fiche", primary: !node });
     if (canExport) options.push({ value: "export", label: "Exporter vers Foundry" });
     options.push({ value: "later", label: "Plus tard" });
     const choix = await Dialog.choose({
       title: "Personnage créé",
-      message: `${pnj.name} est dans la bibliothèque.${node ? `\nRun ou campagne en focus : ${node.name}.` : ""}`,
+      message: `${pnj.name} est dans la bibliothèque.${node ? `\nRun ou campagne en cours : ${node.name}.` : ""}`,
       options,
     });
     if (choix === "convoke" && node) {
       if (Dossiers.convoke(node.id, "entity", pnj.id)) {
         DossierBar.refresh();
-        toast(`${pnj.name} ajouté au casting de « ${node.name} ».`);
+        toast(`${pnj.name} ajouté à « ${node.name} ».`);
       }
     } else if (choix === "export") {
       FoundryExport.exportPnj(pnj.id);
@@ -2327,7 +2327,7 @@ export const CharGen = {
       case "draw-mentor": {
         const mentor = c.drawMentor(b.awakened);
         if (mentor) b.mentorSpirit = mentor;
-        else toast("Aucun esprit mentor cette fois — retentez.");
+        else toast("Aucun esprit mentor cette fois. Relancez.");
         afterMutate();
         break;
       }

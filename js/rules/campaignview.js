@@ -50,7 +50,7 @@ export const CampaignView = {
       ...tri([...this._horloges(runs), ...contacts.favor]),
       ...runs
         .filter((r) => !r.closedAt && r.id !== campagne.courant)
-        .map((r) => ({ cle: "", nom: r.name, pourquoi: `${r.cote ? `${r.cote}, ` : ""}pas encore clos`, quand: 0, runId: r.id })),
+        .map((r) => ({ cle: "", nom: r.name, pourquoi: `${r.cote ? `${r.cote}, ` : ""}pas terminé`, quand: 0, runId: r.id })),
     ];
     const regles = ChronicleStore.regles(campagne.id);
     const regle = (f) => !!f.cle && regles.get(f.cle) === String(f.trace);
@@ -196,8 +196,8 @@ export const CampaignView = {
         return {
           cle: `horloge:${c.id}`,
           trace: n,
-          nom: c.title || "Horloge",
-          pourquoi: `Horloge à ${n} sur ${c.segments} (${r.ref})`,
+          nom: c.title || "Compte à rebours",
+          pourquoi: `${n} sur ${c.segments} (${r.ref})`,
           quand: r.quand || Infinity,
           runId: r.id,
         };

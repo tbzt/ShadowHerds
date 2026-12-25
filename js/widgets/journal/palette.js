@@ -40,7 +40,7 @@ export const Palette = {
     overlay.id = "palette-overlay";
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", "Palette de commandes");
+    overlay.setAttribute("aria-label", "Rechercher");
     overlay.innerHTML = `
       <div id="palette-box">
         <input id="palette-input" type="text" autocomplete="off" spellcheck="false"
@@ -146,7 +146,7 @@ export const Palette = {
             : "Tapez #mot-clé pour retrouver les notes qui le portent."
           : typed
             ? "Aucun résultat."
-            : "Tapez pour rechercher dans vos bibliothèques.";
+            : "Tapez un nom.";
       box.innerHTML = `<div class="palette-empty">${empty}</div>`;
       return;
     }

@@ -48,7 +48,7 @@ export const Characters = Object.assign(
     },
     labels: {
       removeConfirm: (key) =>
-        `Supprimer le groupe "${key}" ? (Les personnages restent dans la bibliothèque.)`,
+        `Supprimer le groupe "${key}" ? (Les personnages ne sont pas supprimés.)`,
       allSummary: (n) => `Tous les personnages (${n})`,
       groupSummary: (name, n) => `${name} (${n})`,
       emptyTitle: "Aucun personnage",

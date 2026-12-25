@@ -23,11 +23,11 @@ export const Shadows = Object.assign(
     dom: { grid: "shadows-grid", sidebar: "shadows-group-list", label: "shadows-group-label" },
     labels: {
       removeConfirm: (key) =>
-        `Supprimer le groupe "${key}" ? (Les PNJ restent dans les Ombres.)`,
-      allSummary: (n) => `Tous les figurants (${n})`,
-      emptyTitle: "Aucun figurant ici",
-      emptyBody: "Générez des PNJ et sauvegardez-les depuis le générateur.",
-      noMatch: (q) => `Aucun figurant ne correspond à « ${q} ».`,
+        `Supprimer le groupe "${key}" ? (Les PNJ ne sont pas supprimés.)`,
+      allSummary: (n) => `Tous les PNJ (${n})`,
+      emptyTitle: "Aucun PNJ ici",
+      emptyBody: "Créez-en un avec le générateur.",
+      noMatch: (q) => `Aucun PNJ ne correspond à « ${q} ».`,
     },
     searchFields: (pnj) => [
       pnj.name,
@@ -71,7 +71,7 @@ export const Shadows = Object.assign(
     savePNJ(id, { muet = false } = {}) {
       const pnj = Gen.findInPool(id);
       if (!pnj) {
-        toast("PNJ introuvable dans le pool.", "warning");
+        toast("PNJ introuvable.", "warning");
         return;
       }
       if (this.data.all.find((p) => p.id === id)) {

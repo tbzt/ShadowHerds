@@ -713,7 +713,7 @@ export const EditionSR6 = {
       { key: "retrouverEquilibre", name: "Retrouver l'équilibre", cost: [{ key: "minor", n: 1 }], timing: "I",
         sets: [{ status: "desequilibre", level: 0 }], lines: [
         "Retire l'état Déséquilibré, qui persiste sinon",
-        "Source : Cartes d'états A02 (l'action n'est pas dans la table p.45)",
+        "Source : Cartes d'états A02",
       ] },
       // `maySet` et non `sets` : « effectuer un test d'Agilité + Réaction (2) ;
       // SI VOUS RÉUSSISSEZ, le feu s'éteint ». L'app tend les dés et ne lit pas
@@ -723,7 +723,7 @@ export const EditionSR6 = {
         maySet: [{ status: "enflamme", level: 0, when: "sur une réussite du test" }], lines: [
         "Test d'Agilité + Réaction (2) — sur une réussite, l'état Enflammé s'éteint",
         "Sauter dans l'eau y met fin sans aucun test",
-        "Source : description de l'état Enflammé (l'action n'est pas dans la table p.45)",
+        "Source : description de l'état Enflammé",
       ] },
 
       /* ---------------- ACTIONS MAJEURES (13) ---------------- */
@@ -2710,17 +2710,17 @@ export const EditionSR6 = {
       if (kind === "atk")
         return {
           txt: `Attaque ${i * 2}d`,
-          tip: "Jet d'attaque de la CI : indice × 2 (p.188)",
+          tip: "Jet d'attaque de la CI : indice × 2",
         };
       if (kind === "def")
         return {
           txt: `Défense ${i * 2}d`,
-          tip: "Jet de défense de la CI : indice × 2 (p.188)",
+          tip: "Jet de défense de la CI : indice × 2",
         };
       return null;
     },
     convergenceText() {
-      return "l'appareil de la dernière action illégale est brické, éjection avec choc, localisation signalée aux autorités (p.178).";
+      return "l'appareil de la dernière action illégale est brické, éjection avec choc, localisation signalée aux autorités.";
     },
     /** T6c — asymétrie SR6 (p.195) : un sprite accumule un SS comme toute
         entité matricielle ; à la Convergence il disparaît ET révèle la
@@ -2893,7 +2893,7 @@ export const EditionSR6 = {
   cyberdeckModel: {
     attrKeys: ["attack", "sleaze", "dataProcessing", "firewall"],
     reallocatable: true,
-    reallocCostLabel: "action mineure (p.185)",
+    reallocCostLabel: "action mineure",
     hasReroll: false,
     hasBiofeedbackFilter: false,
     label: "Cyberdeck",

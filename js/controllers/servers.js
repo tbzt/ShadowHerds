@@ -47,7 +47,7 @@ export const Servers = Object.assign(
     labels: {
       allSummary: (n) => `Tous les serveurs (${n})`,
       emptyTitle: "Aucun serveur",
-      emptyBody: "Un serveur avec ses CI et son spider, prêt pour une intrusion.",
+      emptyBody: "Un serveur, ses CI et son spider.",
       emptyCta: { label: "Créer le serveur", action: "create-server" },
       noMatch: (q) => `Aucun serveur ne correspond à « ${q} ».`,
     },
@@ -266,7 +266,7 @@ export const Servers = Object.assign(
       srv.spider = ServerGen.makeSpider(srv);
       this.save();
       this.render();
-      if (srv.spider) toast(`Spider ${srv.spider.name} en poste sur ${srv.name}.`);
+      if (srv.spider) toast(`Spider ${srv.spider.name} affecté à ${srv.name}.`);
     },
 
     removeSpider(id) {

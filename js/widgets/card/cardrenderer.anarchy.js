@@ -17,7 +17,7 @@ Object.assign(CardRenderer, {
   _anarchyPointBadge(s) {
     const n = AnarchyAtouts.scenePoints(s);
     if (n <= 0) return "";
-    return ` <span class="anarchy-point-badge" title="Octroie +${n} point${n > 1 ? "s" : ""} d'Anarchy par scène (crédit au tap dans le cockpit)">◆+${n}</span>`;
+    return ` <span class="anarchy-point-badge" title="Octroie +${n} point${n > 1 ? "s" : ""} d'Anarchy par scène">◆+${n}</span>`;
   },
 
   /** Tags cliquables des armures optionnelles, dans la zone Combat. */
@@ -67,7 +67,7 @@ Object.assign(CardRenderer, {
       const r = deps.WeaponRoll ? deps.WeaponRoll.resolvePool(pnj, a, pnj.edition) : null;
       if (r) {
         const rrTxt = r.rr ? ` RR${r.rr}` : "";
-        const title = `${r.weaponName} : ${r.pool} dés (${r.matchedSkill || r.skill} ${r.skillVal}+${r.attr} ${r.attrVal}${rrTxt}) — cliquer pour lancer`;
+        const title = `${r.weaponName} : ${r.pool} dés (${r.matchedSkill || r.skill} ${r.skillVal}+${r.attr} ${r.attrVal}${rrTxt}) : cliquer pour lancer`;
         html += `<div class="cluster weapon-line weapon-rollable rollable" data-roll-weapon-anarchy="${this._esc(a.name)}" data-roll-pnj="${pnj.id}" title="${this._esc(title)}">
             <div><div class="weapon-name">${this._esc(a.name)}${noteStr}</div><div class="weapon-stat">VD ${a.vd} · ${this._esc(a.ranges)}</div></div>
             <span class="weapon-pool">⚄${r.pool}${r.rr ? `<span class="lim">RR${r.rr}</span>` : ""}</span>
@@ -117,7 +117,7 @@ Object.assign(CardRenderer, {
       capBody += this._rollableTag(
         pool >= 1,
         `tag skill-tag${pool >= 1 ? " rollable" : ""}`,
-        `${rollMain} title="${this._esc(s.name)} : ${pool} (${s.val}+${s.attr}${rrStr}) — cliquer pour lancer"`,
+        `${rollMain} title="${this._esc(s.name)} : ${pool} (${s.val}+${s.attr}${rrStr}) : cliquer pour lancer"`,
         `${this._esc(s.name)}&nbsp;<strong style="color:var(--text)">${pool}</strong>${effRr > 0 ? `<span class="lim">RR${effRr}</span>` : ""}`,
       );
       // Puce de spécialisation (indice+2). La spé principale + chaque
@@ -134,7 +134,7 @@ Object.assign(CardRenderer, {
         return this._rollableTag(
           specPool >= 1,
           `tag skill-tag skill-tag-spec${specPool >= 1 ? " rollable" : ""}`,
-          `${rollSpec} title="Spécialisation ${this._esc(specName)} : ${specPool} (${specVal}+${specAttrKey || s.attr}${specRrStr}) — cliquer pour lancer"`,
+          `${rollSpec} title="Spécialisation ${this._esc(specName)} : ${specPool} (${specVal}+${specAttrKey || s.attr}${specRrStr}) : cliquer pour lancer"`,
           `◊&nbsp;${this._esc(specName)}&nbsp;<strong style="color:var(--text)">${specPool}</strong>${specRr > 0 ? `<span class="lim">RR${specRr}</span>` : ""}`,
         );
       };
@@ -262,7 +262,7 @@ Object.assign(CardRenderer, {
     combatBody += `<div class="stack anarchy-seuils combat-seuils">
       <div class="cluster anarchy-seuil-row"><span class="anarchy-seuil-label">Seuils phys.${armorBonus ? ` <span class="armor-bonus-note">(armure +${armorBonus})</span>` : ""}</span><span class="anarchy-seuil-val">${fmtThresholds(effPhys)}</span></div>
       <div class="cluster anarchy-seuil-row" style="margin-top:3px;"><span class="anarchy-seuil-label">Seuils ment.</span><span class="anarchy-seuil-val">${fmtThresholds(mentMonitor)}</span></div>
-      ${physMagicMonitor ? `<div class="cluster anarchy-seuil-row" style="margin-top:3px;"><span class="anarchy-seuil-label" title="Le livre imprime deux barèmes : celui-ci vaut face aux armes magiques">Seuils phys. (magiques)</span><span class="anarchy-seuil-val">${fmtThresholds(physMagicMonitor.map((v) => v + armorBonus))}</span></div>` : ""}
+      ${physMagicMonitor ? `<div class="cluster anarchy-seuil-row" style="margin-top:3px;"><span class="anarchy-seuil-label" title="Contre les armes magiques">Seuils phys. (magiques)</span><span class="anarchy-seuil-val">${fmtThresholds(physMagicMonitor.map((v) => v + armorBonus))}</span></div>` : ""}
       ${matrixMonitor ? `<div class="cluster anarchy-seuil-row" style="margin-top:3px;"><span class="anarchy-seuil-label">Seuils matr.</span><span class="anarchy-seuil-val">${fmtThresholds(matrixMonitor)}</span></div>` : ""}
     </div>`;
 

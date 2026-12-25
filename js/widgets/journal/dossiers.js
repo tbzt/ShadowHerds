@@ -351,7 +351,7 @@ export const Dossiers = {
   },
 
   /** Clôture d'un run — le seul état de FIN de la timeline Campagne › Run ›
-      Scène. Jusqu'ici un run s'ouvrait (`RunGen.toDossier`) et rien ne le
+      Scène. Jusqu'ici un run s'ouvrait et rien ne le
       fermait : le débrief RACONTAIT la fin sans la MARQUER, donc l'index
       montrait à jamais des runs joués il y a six mois comme s'ils étaient en
       cours.

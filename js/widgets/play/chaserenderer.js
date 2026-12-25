@@ -187,7 +187,7 @@ export const ChaseRenderer = {
       .map(
         (t) =>
           `<button class="chase-chip${t.key === vm.terrain ? " is-on" : ""}" data-action="chase-terrain" data-key="${t.key}"${
-            t.unruled ? ' title="Ce terrain n\'est pas réglé par cette édition — arbitrage MJ"' : ""
+            t.unruled ? ' title="Pas de règle pour ce terrain dans cette édition"' : ""
           }>${Utils.escHtml(t.label)}${t.unruled ? " ⚠" : ""}</button>`,
       )
       .join("");
@@ -247,7 +247,7 @@ export const ChaseRenderer = {
     // et surtout aucun livre du corpus ne compare une Force à un Intervalle
     // de vitesse. On le dit, et le point d'Atout du round n'est plus proposé.
     const mixte = vm.mixte
-      ? `<span class="chase-attr-mixed">Piste mixte — chaque jeton porte son attribut ; le livre ne les compare pas, le point d'Atout du round est à votre main.</span>`
+      ? `<span class="chase-attr-mixed">Attributs différents : attribuez vous-même le point d'Atout du round.</span>`
       : "";
     // ⚠ LOT G — l'avertissement ne dépend PAS de l'attribut.
     // Il était imbriqué dans `if (!vm.attr)`, comme si « cette édition ne règle
@@ -257,7 +257,7 @@ export const ChaseRenderer = {
     // jamais là où il sert le plus — le meneur voyait une piste qui a l'air
     // réglée, sans savoir que l'arbitrage lui revient entièrement.
     const note = vm.unruled
-      ? `<p class="chase-unruled">⚠ ${Utils.escHtml(vm.terrainNote || "Cette édition ne règle pas ce terrain — l'app tient les positions, vous tenez l'arbitrage.")}</p>`
+      ? `<p class="chase-unruled">⚠ ${Utils.escHtml(vm.terrainNote || "Pas de règle pour ce terrain dans cette édition.")}</p>`
       : "";
     if (!vm.attr) return mixte ? `${note}<div class="cluster chase-attr-bar">${mixte}</div>` : note;
     const cause = vm.envLabel ? `${Utils.escHtml(vm.envLabel)} ⇒` : "Attribut du round ⇒";
@@ -302,7 +302,7 @@ export const ChaseRenderer = {
   _amorce(vm) {
     if (!vm.vierge) return "";
     return `<p class="chase-amorce">▲▼ rapproche ou éloigne de la cible ·
-      ⚄ joue le test du round · un tap sur un <b>nom</b> ouvre sa fiche.
+      ⚄ joue le test du round · toucher un <b>nom</b> ouvre sa fiche.
       Les actions se jouent au tour de l'intéressé, dans la console.</p>`;
   },
 
@@ -324,7 +324,7 @@ export const ChaseRenderer = {
     if (!t)
       return `<div class="chase-anchor is-empty">
         <span class="chase-anchor-lbl">Cible</span>
-        <span class="chase-anchor-hint">tapez ▣ sur un combattant pour l'ancrer</span>
+        <span class="chase-anchor-hint">▣ sur un combattant : c'est lui qu'on poursuit</span>
       </div>`;
     // ── Le déplacement acquis de l'ANCRE (lot A) ─────────────────────
     // Elle n'a pas de bande, donc pas de ▲▼ dans son jeton — mais elle teste
@@ -378,7 +378,7 @@ export const ChaseRenderer = {
     const attr = r.attr || vm.attr;
     const val = Number.isFinite(r.value)
       ? `<span class="chase-tok-val">${r.value}</span>`
-      : `<button class="chase-tok-val is-void" data-action="chase-attr" data-id="${r.key}" title="Valeur inconnue de l'app — l'annoncer">—</button>`;
+      : `<button class="chase-tok-val is-void" data-action="chase-attr" data-id="${r.key}" title="Valeur à saisir">—</button>`;
     const marks = [];
     if (!opts.anchor) {
       const t = r.test;
@@ -391,14 +391,14 @@ export const ChaseRenderer = {
         ? "Corriger le test du round"
         : r.roll
           ? `Lancer ${r.roll.label}${r.roll.threshold != null ? `, seuil ${r.roll.threshold}` : ""}`
-          : "Le joueur annonce — taper pour poser ✓ ou ✗";
+          : "Noter le résultat du joueur : ✓ ou ✗";
       marks.push(
         `<button class="chase-mark chase-roll ${t === "ok" ? "is-ok" : t === "ko" ? "is-ko" : "is-todo"}${dés ? " has-pool" : ""}" data-action="chase-roll" data-id="${r.key}" title="${Utils.escHtml(titre)}">${t === "ok" ? "✓" : t === "ko" ? "✗" : `⚄${dés}`}</button>`,
       );
       // Ce que l'échec coûte ICI : proposé au bon moment, jamais appliqué.
       if (t === "ko" && vm.failCostLabel)
         marks.push(
-          `<button class="chase-mark is-fail" data-action="chase-fail" data-id="${r.key}" title="${Utils.escHtml(vm.failCostLabel)} — proposé, jamais appliqué">!</button>`,
+          `<button class="chase-mark is-fail" data-action="chase-fail" data-id="${r.key}" title="${Utils.escHtml(vm.failCostLabel)} ">!</button>`,
         );
       // ── Cascade (SR5, lot B) : le test IMPOSÉ ────────────────────
       // « Tous les véhicules poursuivants doivent immédiatement faire un test
@@ -410,7 +410,7 @@ export const ChaseRenderer = {
         marks.push(
           `<span class="chase-mark is-retest${r.mustRetest === "lost" ? " is-last" : ""}" title="${Utils.escHtml(
             r.mustRetest === "lost"
-              ? "Cascade — doit refaire le test au même seuil. Déjà à la dernière bande : s'il échoue, il perd la cible (le MJ tranche)."
+              ? "Cascade — doit refaire le test au même seuil. Déjà à la dernière bande : s'il échoue, il perd la cible."
               : "Cascade — doit refaire le test au même seuil ; un échec l'éloigne d'une catégorie.",
           )}" aria-label="Doit refaire le test (Cascade)">⟳</span>`,
         );
@@ -428,7 +428,7 @@ export const ChaseRenderer = {
     // livre laisse un point d'Anarchy accélérer, et c'est le MJ qui tranche.
     const cross =
       !opts.anchor && r.crossing
-        ? `<button class="chase-cross" data-action="chase-arrive" data-id="${r.key}" title="Franchit vers ${Utils.escHtml(r.crossing.to)} — ${r.crossing.left} Narration${r.crossing.left > 1 ? "s" : ""} restante${r.crossing.left > 1 ? "s" : ""}. Taper pour arriver tout de suite (un point d'Anarchy accélère le franchissement).">⇢${r.crossing.left}</button>`
+        ? `<button class="chase-cross" data-action="chase-arrive" data-id="${r.key}" title="Franchit vers ${Utils.escHtml(r.crossing.to)} — ${r.crossing.left} Narration${r.crossing.left > 1 ? "s" : ""} restante${r.crossing.left > 1 ? "s" : ""}. Toucher pour arriver tout de suite (un point d'Anarchy accélère le franchissement).">⇢${r.crossing.left}</button>`
         : "";
     const trend =
       !opts.anchor && Number.isFinite(r.trend)
@@ -499,15 +499,15 @@ export const ChaseRenderer = {
           ? `<span class="chase-tok-name">${CardRenderer._esc(r.name)}</span>`
           : `<button class="chase-tok-name" data-action="chase-sheet" data-id="${r.key}" title="${Utils.escHtml(
               r.crew
-                ? "Fiche de la monture — équipage, volant, position"
-                : [r.move ? vm.moveDetail(r.move) : "", "Fiche du participant — ancrer, avantage, réserve, valeur, sortie de course"]
+                ? "Réglages du véhicule"
+                : [r.move ? vm.moveDetail(r.move) : "", "Réglages"]
                     .filter(Boolean)
                     .join("\n\n"),
             )}">${CardRenderer._esc(r.name)}</button>`
       }
       ${crew}${cross}${trend}${grant}${pool}${marks.join("")}${moves}
-      ${opts.anchor ? "" : `<button class="chase-mark is-anchor-set is-secondary" data-action="chase-target" data-id="${r.key}" title="Ancrer : faire de ce participant la cible de la poursuite">▣</button>`}
-      <button class="chase-mark is-sheet is-secondary${vm.sheetFor === r.key ? " is-on" : ""}" data-action="chase-sheet" data-id="${r.key}" title="Fiche de plateau — ancrer, avantage, réserve, valeur, sortie de course">${vm.glyph}</button>
+      ${opts.anchor ? "" : `<button class="chase-mark is-anchor-set is-secondary" data-action="chase-target" data-id="${r.key}" title="Désigner comme cible de la poursuite">▣</button>`}
+      <button class="chase-mark is-sheet is-secondary${vm.sheetFor === r.key ? " is-on" : ""}" data-action="chase-sheet" data-id="${r.key}" title="Réglages">${vm.glyph}</button>
     </span>`;
   },
 
@@ -581,7 +581,7 @@ export const ChaseRenderer = {
     const r = vm.sheetRow;
     const gestes = r
       ? `<div class="chase-sheet-acts">
-          <button data-action="chase-target" data-id="${r.key}" class="${vm.sheetIsTarget ? "is-on" : ""}">▣ ${vm.sheetIsTarget ? "Retirer l'ancre" : "Ancrer comme cible"}</button>
+          <button data-action="chase-target" data-id="${r.key}" class="${vm.sheetIsTarget ? "is-on" : ""}">▣ ${vm.sheetIsTarget ? "Retirer l'ancre" : "Désigner comme cible"}</button>
           <button data-action="chase-edge" data-id="${r.key}" class="${r.edgeUp ? "is-on" : ""}">⊙ Avantage positionnel</button>
           ${
             vm.poolOn
@@ -651,7 +651,7 @@ export const ChaseRenderer = {
       <p class="chase-ride-stats">${
         v.stats.length
           ? Utils.escHtml(v.stats.join(" · "))
-          : "Aucune caractéristique de course au catalogue — la valeur du round se saisit ci-dessous."
+          : "Pas de valeur connue : saisissez-la ci-dessous."
       }</p>
       <div class="cluster chase-crew-row">${membres || "<em>Personne à bord.</em>"}</div>
     </div>`;
@@ -738,7 +738,7 @@ export const ChaseRenderer = {
     // Matrice (`ServerRenderer._combatDriven`, « CI déployée au Round suivant
     // du combat »). La filature, elle, compte en minutes et garde son bouton.
     const avance = vm.combatDriven
-      ? `<span class="chase-turn-hint" title="Le test de la ronde se paie sur le tour du personnage : la piste et le combat n'ont qu'une ronde">Ronde suivie par le combat — « ${Utils.escHtml(vm.modeSpec.counter || "Round")} suivant » du suivi</span>`
+      ? `<span class="chase-turn-hint" title="Le test compte dans les actions du personnage">Ronde suivie par le combat — « ${Utils.escHtml(vm.modeSpec.counter || "Round")} suivant » du suivi</span>`
       : `<button class="btn-primary chase-end" data-action="chase-end-round">▶ ${Utils.escHtml(vm.modeSpec.next || "Round suivant")}</button>`;
     return `<div class="cluster chase-foot">
       <span class="chase-recall">${rappel}</span>

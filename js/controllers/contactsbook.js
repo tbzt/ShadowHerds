@@ -24,7 +24,7 @@ const _contactsCollection = Collection.create(
     labels: {
       allSummary: (n) => `Tous les contacts (${n})`,
       emptyTitle: "Aucun contact",
-      emptyBody: "Un fixer, un informateur, un relais, à mettre au casting d'un run.",
+      emptyBody: "Fixers, informateurs, receleurs…",
       // § 6.7 : l'action de l'état vide EST l'action reine de la barre.
       emptyCta: { label: "Générer un contact", action: "contact-generate" },
       noMatch: (q) => `Aucun contact ne correspond à « ${q} ».`,
@@ -168,7 +168,7 @@ export const ContactsBook = Object.assign(_contactsCollection, {
       if (typeof Characters === "undefined") return;
       const { members, added } = Characters.linkContactsToActiveTeam(ids);
       if (!members) {
-        toast("Aucun PJ dans l'équipe active.", "warning");
+        toast("Aucun PJ dans l'équipe.", "warning");
         return;
       }
       toast(
@@ -259,7 +259,7 @@ export const ContactsBook = Object.assign(_contactsCollection, {
       const c = this.data.all.find((x) => x.id === id);
       if (!c) return;
       if (Shadows.data.all.some((p) => p.sourceContactId === id)) {
-        toast("PNJ déjà déployé pour ce contact.", "warning");
+        toast("Ce contact a déjà une fiche de PNJ.", "warning");
         return;
       }
       const ed = App.editionModule;
@@ -283,7 +283,7 @@ export const ContactsBook = Object.assign(_contactsCollection, {
       Shadows.data.all.push(pnj);
       Shadows.save();
       Shadows.render();
-      toast(`✓ ${pnj.name} déployé aux Ombres depuis ${c.name}.`);
+      toast(`✓ ${pnj.name} ajouté aux PNJ d'après ${c.name}.`);
     },
 
     initPanel() {

@@ -2,7 +2,7 @@
 
 /* ============================================================
    BLOC-NOTES DE SÉANCE — scratchpad persistant du MJ (montants
-   négociés, promesses, fils narratifs, alertes). Volontairement LÉGER :
+   négociés, promesses, ce qui reste à régler, alertes). Volontairement LÉGER :
    un simple textarea, pas un wiki. Overlay calqué sur le journal des jets
    (DiceLog) ; persistance globale via Storage, jamais localStorage direct.
    ============================================================ */
@@ -37,7 +37,7 @@ export const Notepad = {
     panel.setAttribute("aria-label", "Bloc-notes de séance");
     panel.innerHTML = `
       <div class="cluster dice-log-head">
-        <button class="ctx-trigger notepad-ctx" id="notepad-ctx" title="Changer de carnet (contexte)" aria-haspopup="listbox">
+        <button class="ctx-trigger notepad-ctx" id="notepad-ctx" title="Changer de run ou de campagne" aria-haspopup="listbox">
           <span class="ctx-trigger-icon" aria-hidden="true">⇱</span><span class="ctx-trigger-label" id="notepad-ctx-label">Bloc-notes de séance</span><span class="ctx-trigger-caret" aria-hidden="true">▾</span>
         </button>
         <button class="btn-icon-tiny" data-action="toggle-mode" title="Lire / Éditer" aria-label="Lire / Éditer">✎</button>
@@ -46,7 +46,7 @@ export const Notepad = {
       <div class="notepad-body">
         <div class="notepad-read" id="notepad-read"></div>
         <textarea class="notepad-textarea" id="notepad-textarea" data-mentions
-          placeholder="Montants négociés, promesses, alertes, fils narratifs…"></textarea>
+          placeholder="Montants négociés, promesses, alertes, ce qui reste à régler…"></textarea>
       </div>`;
     document.body.appendChild(panel);
 

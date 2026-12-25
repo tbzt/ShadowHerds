@@ -111,7 +111,7 @@ export const GearList = {
     const x = (n) => Number(n).toLocaleString("fr-FR");
     const total = cfg.total ? cfg.total() : null;
     const tete = `<div class="cg-section-label">Équipement choisi <span class="cg-section-note">${gear.length} objet${gear.length > 1 ? "s" : ""}${total != null ? ` · ${x(total)} ¥` : ""}</span></div>`;
-    const rows = gear.map((g, i) => this.rowHtml(cfg, g, i)).join("") || '<p class="cg-hint">Aucun équipement — choisis dans le catalogue.</p>';
+    const rows = gear.map((g, i) => this.rowHtml(cfg, g, i)).join("") || '<p class="cg-hint">Aucun équipement.</p>';
     const libre = cfg.freeAdd
       ? `<div class="cluster cg-add-row">
           <input type="text" data-gl-free placeholder="Équipement libre…" aria-label="Équipement libre">
@@ -210,7 +210,7 @@ export const GearList = {
         <div class="stack cg-gear-body">
           <div class="cluster cg-add-row">
             <label class="cg-section-note cg-essence-in">Prix <input type="number" class="cg-in-price" min="0" step="100" data-gl="gear.${i}.cost" value="${g.cost || 0}" title="${implant ? "Prix au tarif standard — la gamme s'applique ensuite" : "Coût en nuyens"}"> ¥</label>
-            ${g.costNote && !g.cost ? `<span class="cg-section-note" title="Le livre donne une formule, pas un nombre : à calculer">${esc(g.costNote)}</span>` : ""}
+            ${g.costNote && !g.cost ? `<span class="cg-section-note" title="À calculer">${esc(g.costNote)}</span>` : ""}
             <label class="cg-section-note cg-essence-in">Disp. <input type="number" class="cg-in-dispo" min="0" data-gl="gear.${i}.availability" value="${g.availability ?? ""}" title="${implant ? "Disponibilité standard — la gamme s'applique ensuite" : "Disponibilité"}"></label>
           </div>
           ${implant ? this._implantRow(cfg, g, i) : ""}
@@ -288,7 +288,7 @@ export const GearList = {
       <select data-gl="gear.${i}.grade" aria-label="Gamme de l'implant">${opts}</select>
       ${
         st.essence == null || g.essenceBase != null
-          ? `<label class="cg-section-note cg-essence-in">Essence standard <input type="number" class="cg-in-dispo" min="0" step="0.05" data-gl="gear.${i}.essenceBase" value="${g.essenceBase ?? ""}" placeholder="?" title="Coût en Essence au livre, gamme standard"></label>`
+          ? `<label class="cg-section-note cg-essence-in">Essence standard <input type="number" class="cg-in-dispo" min="0" step="0.05" data-gl="gear.${i}.essenceBase" value="${g.essenceBase ?? ""}" placeholder="?" title="Coût en Essence, gamme standard"></label>`
           : ""
       }
       <span class="cg-pick-tag${st.essence == null ? " cg-tag-libre" : ""}" title="Essence perdue à cette gamme">Essence ${st.essence == null ? "?" : x(st.essence)}</span>
@@ -296,7 +296,7 @@ export const GearList = {
       ${st.multiplicateurs.dispo && st.availability != null ? `<span class="cg-section-note">Disp. ${st.availability}</span>` : ""}
       ${capHtml}
     </div>
-    ${st.essence == null ? `<p class="cg-hint">⚑ Le catalogue ne donne pas l'Essence de cet implant : saisis-la, sinon elle n'est pas comptée.</p>` : ""}`;
+    ${st.essence == null ? `<p class="cg-hint">⚑ Essence inconnue : saisissez-la, sinon elle n'est pas comptée.</p>` : ""}`;
   },
 
   /* La CAPACITÉ d'une armure, quand l'objet porte au moins une modification
@@ -318,7 +318,7 @@ export const GearList = {
       <input type="number" class="cg-in-dispo" min="0" data-gl="gear.${i}.${esc(base.key)}" value="${val ?? ""}" title="${esc(base.hint)}">
       <span class="cg-pick-tag${over ? " cg-tag-over" : ""}" title="${esc(e.pris.join(", ") || "rien d'installé")}">Utilisée ${e.utilises}/${e.total == null ? "?" : e.total}</span>
     </div>
-    ${val == null ? `<p class="cg-hint">Saisis l'indice d'Armure : ${esc(base.hint)}</p>` : ""}
+    ${val == null ? `<p class="cg-hint">Saisissez l'indice d'Armure : ${esc(base.hint)}</p>` : ""}
     ${over ? `<p class="cg-hint">⚑ ${e.utilises - e.total} point(s) de capacité de trop pour cette protection.</p>` : ""}
     ${e.indetermines.map((m) => `<p class="cg-hint">⚑ ${esc(m.nom)} : capacité ${esc(m.note)} — non comptée.</p>`).join("")}`;
   },
@@ -379,7 +379,7 @@ export const GearList = {
       <input type="number" class="cg-in-dispo" min="0" data-gl="gear.${i}.${esc(base.key)}" value="${val ?? ""}" title="${esc(base.hint)} — à saisir">
       ${puces}
     </div>
-    ${val == null ? `<p class="cg-hint">Saisis la ${esc(base.label)} du véhicule : ${esc(base.hint)}</p>` : ""}
+    ${val == null ? `<p class="cg-hint">Saisissez la ${esc(base.label)} du véhicule : ${esc(base.hint)}</p>` : ""}
     ${ligneDeficit}
     ${etat.indetermines.map((m) => `<p class="cg-hint">⚑ ${esc(m.nom)} : emplacements ${esc(m.note)} — non comptés dans ${esc(m.famille)}.</p>`).join("")}`;
   },

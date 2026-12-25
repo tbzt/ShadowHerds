@@ -76,7 +76,7 @@ export const CardRenderer = {
       stub.dataset.edition = pnj.edition;
       stub.innerHTML =
         `<div class="stack" style="padding:var(--sp-3)"><strong>${Utils.escHtml(pnj.name || "Fiche")}</strong>` +
-        `<span class="dim">Fiche d'une autre édition (${Utils.escHtml(pnj.edition)}) — non affichable ici.</span></div>`;
+        `<span class="dim">Fiche d'une autre édition (${Utils.escHtml(pnj.edition)}).</span></div>`;
       return stub;
     }
     const el = document.createElement("div");
@@ -194,7 +194,7 @@ export const CardRenderer = {
       if (ratingBadge.options) {
         const tier = pnj[ratingBadge.field] || ratingBadge.options[0];
         const tierClass = `rang-${tier.toLowerCase()}`;
-        badge = `<span class="pnj-rank-badge ${tierClass}" title="Rang tactique — poids du PNJ dans une scène">${tier}</span>`;
+        badge = `<span class="pnj-rank-badge ${tierClass}" title="Importance du PNJ dans une scène">${tier}</span>`;
       } else {
         badge = `<span class="pnj-rank-badge" title="Niveau de professionnalisme">PRO&nbsp;${pnj[ratingBadge.field]}</span>`;
       }
@@ -414,7 +414,7 @@ export const CardRenderer = {
         const link = linkOf(p);
         const rel = link && link.relation ? ` — ${this._esc(link.relation)}` : "";
         return `<span class="tag tag-clickable pjlink-chip" role="button" tabindex="0" data-action="contact-goto-pj"
-          data-pj-id="${this._esc(p.id)}" data-pj-name="${this._esc(p.name)}">${this._pcAvatar(p)}${this._esc(p.name)}${rel}<button type="button" class="pjlink-unlink" title="Délier ce PJ" aria-label="Délier"
+          data-pj-id="${this._esc(p.id)}" data-pj-name="${this._esc(p.name)}">${this._pcAvatar(p)}${this._esc(p.name)}${rel}<button type="button" class="pjlink-unlink" title="Retirer ce PJ" aria-label="Délier"
             data-action="contact-unlink-pj" data-id="${this._esc(c.id)}" data-pj-id="${this._esc(p.id)}">×</button></span>`;
       })
       .join("");
@@ -437,7 +437,7 @@ export const CardRenderer = {
         <div class="stack contact-pjlink-menu" hidden>${teamItem}${items}</div>
       </span>`;
     } else if (!linked.length) {
-      addControl = `<span class="pjlink-empty">Aucun PJ — créez-en un dans Équipe.</span>`;
+      addControl = `<span class="pjlink-empty">Aucun PJ. Créez-en un d'abord.</span>`;
     }
 
     return `<div class="card-section contact-pjlink-section" style="margin-top:6px;">
@@ -480,7 +480,7 @@ export const CardRenderer = {
       ${
         pnj.notes
           ? `<div class="pc-light-notes">${this._esc(pnj.notes)}</div>`
-          : `<div class="pc-light-empty">Fiche légère — nom seul. « Éditer » pour joueur/notes.</div>`
+          : `<div class="pc-light-empty">Pas encore de fiche complète.</div>`
       }
       ${this._contactLinksSection(pnj)}
       ${this._factionsSection(pnj)}
@@ -545,7 +545,7 @@ export const CardRenderer = {
     return `<div class="card-section">
       <div class="card-section-label">Liens</div>
       <div class="card-section-content">
-        <button type="button" class="tag graph-open-btn" data-action="open-relations-graph" data-id="${this._esc(pnj.id)}" title="Voir et tisser les liens en graphe">${label}</button>
+        <button type="button" class="tag graph-open-btn" data-action="open-relations-graph" data-id="${this._esc(pnj.id)}" title="Voir les liens">${label}</button>
       </div>
     </div>`;
   },
@@ -598,7 +598,7 @@ export const CardRenderer = {
       })
       .join("");
     return `<div class="card-section">
-      <div class="card-section-label">Au casting de</div>
+      <div class="card-section-label">Apparaît dans</div>
       <div class="card-section-content">${items}</div>
     </div>`;
   },
@@ -615,7 +615,7 @@ export const CardRenderer = {
       .map((f) => {
         const dot = `<span class="faction-dot"${f.color ? ` style="background:${this._esc(f.color)}"` : ""}></span>`;
         // A3c — le nom ouvre le graphe scopé aux membres de la faction (poche).
-        return `<span class="tag faction-chip">${dot}<button type="button" class="faction-chip-name" data-action="faction-graph" data-faction="${this._esc(f.id)}" title="Voir « ${this._esc(f.name)} » en graphe">${this._esc(f.name)}</button><button type="button" class="faction-chip-x" data-action="faction-remove" data-faction="${this._esc(f.id)}" data-id="${id}" title="Retirer de « ${this._esc(f.name)} »" aria-label="Retirer de la faction">✕</button></span>`;
+        return `<span class="tag faction-chip">${dot}<button type="button" class="faction-chip-name" data-action="faction-graph" data-faction="${this._esc(f.id)}" title="Voir « ${this._esc(f.name)} »">${this._esc(f.name)}</button><button type="button" class="faction-chip-x" data-action="faction-remove" data-faction="${this._esc(f.id)}" data-id="${id}" title="Retirer de « ${this._esc(f.name)} »" aria-label="Retirer de la faction">✕</button></span>`;
       })
       .join("");
     const add = `<button type="button" class="tag faction-add" data-action="faction-open-picker" data-id="${id}" title="Ajouter à une faction">＋ Faction</button>`;
@@ -1334,7 +1334,7 @@ export const CardRenderer = {
       .join("");
     const curated = CardRenderer.isContact(pnj)
       ? ""
-      : `<button type="button" class="lens-view lens-curated${this._curatedView.has(pnj.id) ? " is-active" : ""}" data-curated-toggle data-id="${pnj.id}" title="Vue de jeu épurée : le système à gauche, la fiction à droite" aria-pressed="${this._curatedView.has(pnj.id)}">Paysage</button>`;
+      : `<button type="button" class="lens-view lens-curated${this._curatedView.has(pnj.id) ? " is-active" : ""}" data-curated-toggle data-id="${pnj.id}" title="Vue de jeu" aria-pressed="${this._curatedView.has(pnj.id)}">Paysage</button>`;
     return `<div class="cluster lens-row" role="group" aria-label="Vue de la fiche">${views}${curated}</div>`;
   },
 

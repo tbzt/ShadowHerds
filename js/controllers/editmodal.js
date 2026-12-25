@@ -359,7 +359,7 @@ export const EditModal = {
           <input type="number" id="em-contact-loyalty" placeholder="Loyauté" min="1" max="6">
           <button type="button" class="em-add-skill-btn" data-action="add-contact-link">Lier</button>
         </div>`
-      : `<p style="font-size:var(--fs-xs);color:var(--text-dim);">Aucun contact disponible — créez-en un dans Contacts.</p>`;
+      : `<p style="font-size:var(--fs-xs);color:var(--text-dim);">Aucun contact. Créez-en un d'abord dans Contacts.</p>`;
     return `<details class="modal-section em-contact-links-section">
       <summary class="modal-section-title">Contacts liés</summary>
       <div id="em-contact-links-list">${rows}</div>
@@ -552,7 +552,7 @@ export const EditModal = {
         return `<div class="em-id-block">
           <div class="em-id-head">
             <button type="button" class="em-id-active${isActive ? " is-active" : ""}" data-action="id-set-active" data-idx="${i}"
-              title="${isActive ? "Identité jouée" : "Jouer cette identité"}" aria-label="Jouer cette identité" aria-pressed="${isActive}">${isActive ? "●" : "○"}</button>
+              title="${isActive ? "Identité jouée" : "Utiliser cette identité"}" aria-label="Utiliser cette identité" aria-pressed="${isActive}">${isActive ? "●" : "○"}</button>
             <input type="text" id="em-id-name-${i}" value="${esc(idn.name || "")}" placeholder="Nom sur la SIN" aria-label="Nom sur la SIN">
             <input type="text" id="em-id-nat-${i}" value="${esc(idn.nationality || "")}" placeholder="Nationalité" aria-label="Nationalité">
             <input type="number" id="em-id-rating-${i}" value="${idn.rating ?? ""}" min="1" max="6" placeholder="Niv." aria-label="Niveau de la SIN">
@@ -587,7 +587,7 @@ export const EditModal = {
 
     return `<details class="modal-section em-identities-section"${open ? " open" : ""}>
       <summary class="modal-section-title">Identités (SIN)</summary>
-      <p class="modal-section-hint">Fausses identités, licences qu'elles portent et styles de vie qu'elles paient. ● marque celle que le personnage joue en ce moment.</p>
+      <p class="modal-section-hint">● : l'identité utilisée en ce moment.</p>
       ${blocks}
       ${orphanBlock}
       <div class="cluster em-id-add-row em-id-add-identity">
@@ -748,7 +748,7 @@ export const EditModal = {
       .join("");
     return `<details class="modal-section em-campaign-section"${open ? " open" : ""}>
       <summary class="modal-section-title">Suivi de campagne (optionnel)</summary>
-      <p class="modal-section-hint">Réglez le solde courant : l'écart est enregistré comme un ajustement daté. Le suivi fin (gains/dépenses motivés) se fait ensuite sur la fiche.</p>
+      <p class="modal-section-hint">La différence est notée avec la date.</p>
       <div class="modal-grid">${rows}</div>
       <div class="em-camp-customs">
         <div class="modal-section-hint">Compteurs personnalisés (mois de style de vie, faveurs dues…)</div>
@@ -1046,7 +1046,7 @@ export const EditModal = {
       Actor.attr(pnj, resonanceAttr) > 0
     ) {
       html += `<p class="stack form-group" style="color:var(--warning);font-size:.85em;">
-        ⚠ Ce personnage porte à la fois ${magicAttr} et ${resonanceAttr} — un être est normalement soit Éveillé, soit Émergé, jamais les deux.
+        ⚠ Ce personnage porte à la fois ${magicAttr} et ${resonanceAttr} : normalement, c'est l'un ou l'autre.
       </p>`;
     }
     // Ressource de relance (Chance SR5 / Atout SR6), clé portée par le
@@ -1065,7 +1065,7 @@ export const EditModal = {
     // correctif que l'Équipement). Hors esprits (sémantique distincte). ----
     if (App.getEditionModule(pnj.edition).hasEdges && pnj.type !== "spirit") {
       const atoutsBody = `<div class="stack form-group">
-          <label>Un edge par ligne</label>
+          <label>Un Atout par ligne</label>
           <textarea id="em-atouts" rows="5">${(pnj.edges || []).join("\n")}</textarea>
         </div>
         ${this._edgeCatalogControls(pnj)}`;
@@ -1434,7 +1434,7 @@ export const EditModal = {
       <input type="text" class="em-skill-name-input" id="em-know-name-${i}"
         value="${esc(k.name)}" placeholder="Nom de la connaissance">
       <input type="number" class="em-skill-val" id="em-know-val-${i}" value="${k.val}" min="1" max="12" title="Niveau">
-      <select class="em-skill-spec" id="em-know-cat-${i}" title="Catégorie (câble l'attribut lié)">${blankOpt}${catOpts}</select>
+      <select class="em-skill-spec" id="em-know-cat-${i}" title="Catégorie">${blankOpt}${catOpts}</select>
       <button type="button" class="em-skill-del" title="Retirer"
         data-action="remove-knowledge">×</button>
     </div>`;

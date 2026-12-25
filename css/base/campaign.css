@@ -391,6 +391,7 @@
 .jobs-job:hover b { color: var(--accent-ink); }
 .jobs-pied { gap: var(--sp-5); padding-top: var(--sp-3); border-top: 1px solid var(--border); }
 .jobs-pied .linklike, .run-barre .linklike, .run-pied .linklike { min-height: 44px; color: var(--text); }
+.jobs-oublier { align-self: flex-start; min-height: 44px; color: var(--text); }
 
 .run-barre { justify-content: space-between; margin-bottom: var(--sp-3); }
 .run-menu { position: relative; margin-left: auto; }

@@ -1261,7 +1261,7 @@ Object.assign(EditionSR6, {
           path: "_metaKarma",
           label:
             typeof kMeta === "string"
-              ? `${build.meta} coûte ${kMeta} karma de personnalisation — le livre donne deux valeurs selon l'option choisie, à trancher avec le meneur.`
+              ? `${build.meta} coûte ${kMeta} karma de personnalisation. Le livre donne deux valeurs : voyez avec le MJ.`
               : `${build.meta} coûte ${kMeta} karma de personnalisation, sur les ${this.KARMA} de départ.`,
           type: "note",
         });

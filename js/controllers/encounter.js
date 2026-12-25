@@ -130,7 +130,7 @@ export const Encounter = {
   _motSort(ids) {
     const l = ids.map((id) => PnjLookup.find(id)).filter((p) => p && ["mort", "arrete"].includes(p.destin?.etat));
     if (!l.length) return "";
-    return `${l.map((p) => `${p.name} (${Bilan.sort(p).label.toLowerCase()})`).join(", ")} : sort déjà noté au débrief. `;
+    return `${l.map((p) => `${p.name} (${Bilan.sort(p).label.toLowerCase()})`).join(", ")} : déjà noté au débriefing. `;
   },
 
   /** Ajout groupé : dédup, UN seul commit + UN seul toast. */
@@ -203,7 +203,7 @@ export const Encounter = {
     }
     if (!ajoutes) return;
     this._commit();
-    if (ajoutes > 1) toast(`${ajoutes} PJ ajoutés — annoncez vos initiatives.`);
+    if (ajoutes > 1) toast(`${ajoutes} PJ ajoutés. Demandez leur initiative.`);
     // B3.5 (C-002) — « l'initiative de table », sans nouvelle machinerie. Le
     // dossier demandait un second champ dans la modale d'ajout ; `Dialog.prompt`
     // n'en porte qu'un et son retour est une CHAÎNE, partagé par toutes les
@@ -254,7 +254,7 @@ export const Encounter = {
     if (!opts.length) return;
     const icKey = await Dialog.choose({
       title: "Ajouter une CI",
-      message: "Quelle contre-mesure rejoint le combat ?",
+      message: "Quelle CI ?",
       options: opts,
     });
     if (!icKey) return;
@@ -725,7 +725,7 @@ export const Encounter = {
     const bloquant = mod && mod.interruptBlockedBy;
     if (bloquant && Statuses.level(pnj, bloquant) > 0 && !c.hasActed) {
       const nom = (Statuses.find(pnj, bloquant) || {}).name || bloquant;
-      toast(`${action.label} impossible — ${pnj.name} est ${nom} et n'a pas encore joué (p.169).`);
+      toast(`${action.label} impossible — ${pnj.name} est ${nom} et n'a pas encore joué.`);
       return false;
     }
     const score = this._passInit(c);
@@ -768,7 +768,7 @@ export const Encounter = {
   /** Déclare une interruption AUTRE que la Défense totale (qui garde son
       bouton ⛨ dédié, cf. `ownControl`). Applique la porte, débite le score
       d'initiative — « la réduction se produit au moment où l'action a lieu »
-      (p.169) — et ne touche AUCUN jeton de budget : une interruption « ne
+      — et ne touche AUCUN jeton de budget : une interruption « ne
       coûte pas sa phase d'action ». */
   useInterrupt(pnjId, key) {
     const c = this._find(pnjId);
@@ -1153,7 +1153,7 @@ export const Encounter = {
           return nom ? `${m.level ? "pose" : "retire"} ${nom} ${m.when}` : null;
         })
         .filter(Boolean);
-      const sous = peut.length ? ` ⚠ ${peut.join(" · ")} — à vous de trancher` : "";
+      const sous = peut.length ? ` ⚠ ${peut.join(" · ")}` : "";
       // B3.4 — le retour vit DANS le retour de l'action, pas dans une seconde
       // affordance. Le dossier proposait « un second tap sur l'action la
       // retire » : ç'aurait cassé la déclaration LÉGITIME d'une même action deux
@@ -1773,7 +1773,7 @@ export const Encounter = {
     // appliquée ici. On ne fabrique plus : la ligne reste en saisie manuelle,
     // et le champ d'init de la ligne EST le chemin (steppers compris).
     if (spec.base == null || spec.dice == null) {
-      if (!silent) toast(`${pnj.name} — à la table, le joueur annonce son initiative : saisissez-la sur sa ligne.`);
+      if (!silent) toast(`${pnj.name} — le joueur annonce son initiative : saisissez-la sur sa ligne.`);
       return false;
     }
     // DiceRoller pose pnj.lastInit (champ neutre, déjà utilisé par les
@@ -1840,7 +1840,7 @@ export const Encounter = {
       return;
     }
     if (rolled) toast(`Initiative lancée${sorted ? " et classée" : ""} (${rolled} combattant${s}).`);
-    else if (model.narrative) toast("Ordre narratif : pas d'initiative à lancer, glissez ⠿ pour réordonner.");
+    else if (model.narrative) toast("Pas d'initiative dans cette édition : glissez ⠿ pour réordonner.");
     else toast(`${sorted ? "Classé — " : ""}toutes les initiatives sont déjà posées.`);
   },
 
@@ -2194,7 +2194,7 @@ export const Encounter = {
     c.edge = next;
     if (delta > 0) {
       c.edgeTurn = (c.edgeTurn || 0) + 1;
-      if (c.edgeTurn > 2) toast("Atout : déjà 2 gagnés ce tour (SR6 p.50).", "warning");
+      if (c.edgeTurn > 2) toast("Atout : déjà 2 gagnés ce tour.", "warning");
     }
     // La rangée Atout vit dans la fiche active mise en cache par _activeCardId :
     // forcer sa reconstruction pour que les jetons reflètent la nouvelle valeur.
@@ -2767,7 +2767,7 @@ export const Encounter = {
   async healAll() {
     const ok = await Dialog.confirm({
       title: "Fin de scène",
-      message: "Réinitialiser les moniteurs de tous les combattants (les remettre « frais ») ?",
+      message: "Réinitialiser les moniteurs de tous les combattants ?",
       confirmLabel: "Tout soigner",
     });
     if (!ok) return;
@@ -3009,11 +3009,11 @@ export const Encounter = {
       this.openMatrixDrawer();
       toast(
         this.hasMotor("combat")
-          ? "Moteur Matrice allumé — il tourne avec le combat."
-          : "Scène Matrice — pas d'initiative, suivez l'intrusion.",
+          ? "Matrice ouverte."
+          : "Scène Matrice, sans initiative.",
       );
     } else {
-      toast("Moteur Matrice éteint.");
+      toast("Matrice fermée.");
     }
   },
 
@@ -3051,7 +3051,7 @@ export const Encounter = {
     if (this.state.serverId && this.matrixState() === 3) {
       const ok = await Dialog.confirm({
         title: "Changer de serveur affiché",
-        message: "Une CI est en jeu sur le serveur actuellement affiché. L'intrusion continue en arrière-plan — afficher ce nouveau serveur à la place ?",
+        message: "Une CI est en jeu sur le serveur actuellement affiché. Elle reste active. Afficher l'autre serveur ?",
         confirmLabel: "Afficher",
       });
       if (!ok) return;
@@ -3062,7 +3062,7 @@ export const Encounter = {
     // panneau Serveurs, rien de dupliqué.
     this.intrusionFor(id);
     this._commit();
-    toast("Serveur affiché dans le tiroir.");
+    toast("Serveur affiché.");
     // C-020 — la scène vient d'acquérir un serveur, c'est le moment de le
     // montrer : plus de 4e geste pour rouvrir le tiroir Matrice à la main.
     this.openMatrixDrawer();
@@ -3077,7 +3077,7 @@ export const Encounter = {
     if (this.matrixState() === 3) {
       const ok = await Dialog.confirm({
         title: "Masquer le serveur",
-        message: "Une CI est en jeu sur ce serveur. L'intrusion continue en arrière-plan — cesser de l'afficher dans le tiroir ?",
+        message: "Une CI est en jeu sur ce serveur. Elle reste active. Masquer le serveur ?",
         confirmLabel: "Masquer",
       });
       if (!ok) return;
@@ -3546,8 +3546,8 @@ export const Encounter = {
     if (!res) return;
     const geste =
       mode === "panel"
-        ? `un panneau s'ouvre au lancer depuis sa carte (repousser une limite, dés explosifs…)`
-        : `un petit bouton « ${res} » apparaît à côté du jet — le tap nu, lui, lance directement`;
+        ? `un panneau s'ouvre au moment du jet`
+        : `un bouton « ${res} » apparaît à côté du jet`;
     Nudge.offer("preroll-edge", {
       anchor: "nav-combat",
       title: `${res} avant le jet`,

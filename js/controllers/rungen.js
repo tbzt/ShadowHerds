@@ -1,24 +1,20 @@
 "use strict";
 
 /* ============================================================
-   RUN GENERATOR — contrôleur du panneau « Topos » (amorces de run),
-   PAS de contacts. Il ne détient plus les tables : la donnée taggée
-   et le moteur d'assemblage cohérent vivent dans `ToposCatalog`
-   (couche rules). Ici : formulaire → assemblage → stockage → rendu.
-   Rangé avec les générateurs (près de Generator), pas avec le trio
-   contact, dont il ne partage ni la donnée ni la persistance.
+   RUN GENERATOR — les jobs : en proposer, en faire des runs, les relire.
+   La donnée taggée et l'assemblage cohérent vivent dans `ToposCatalog`
+   (couche rules). Ici : assemblage → stockage. Aucun écran : la page du run
+   et le choix d'un job sont à Jouer.
    ============================================================ */
 import { Dialog } from "../widgets/kit/dialog.js";
 import { DossierBar } from "../widgets/journal/dossierbar.js";
 import { Dossiers } from "../widgets/journal/dossiers.js";
-import { RunRenderer } from "../widgets/play/runrenderer.js";
 import { ScenarioStore } from "../core/scenariostore.js";
 import { FactionStore } from "../core/factionstore.js";
 import { ScenarioTemplates } from "../widgets/graph/scenariotemplates.js";
 import { MapGen } from "../rules/mapgen.js";
 import { TrameGen } from "../rules/tramegen.js";
 import { Storage } from "../core/storage.js";
-import { Passage } from "./passage.js";
 import { ToposCatalog } from "../rules/toposcatalog.js";
 import { Affaire } from "../rules/affaire.js";
 import { Leviers } from "../rules/leviers.js";
@@ -62,6 +58,22 @@ export const RunGen = {
     this.completer(dossier.id);
     return dossier;
   },
+  /** Les jobs enregistrés sans run : tirés avant la 1.257, ou restés d'un run
+      supprimé. Le nom compte aussi, comme dans `forDossier`. */
+  gardes() {
+    const noms = new Set(Dossiers.list().map((d) => d.name));
+    return Storage.get(this._RUNS_KEY, []).filter((t) => !t.dossierId && !noms.has(t.dossierName));
+  },
+  /** Rend de quoi annuler. */
+  oublierGarde(id) {
+    const avant = Storage.get(this._RUNS_KEY, []);
+    this.oublier([id]);
+    return () => {
+      const t = avant.find((x) => x.id === id);
+      const l = Storage.get(this._RUNS_KEY, []);
+      if (t && !l.some((x) => x.id === id)) this._remplacer([...l, t]);
+    };
+  },
   /** Pose les PNJ, les indices et les scènes d'un run qui n'en a pas encore, et
       note sur le topos ce qui a été créé (`pose`) : c'est ce que « Changer de
       job » retire, et rien d'autre. Rend `false` si le job n'a pas d'intrigue. */
@@ -70,7 +82,7 @@ export const RunGen = {
     if (!topos || !topos.affaire || ScenarioStore.byRun(runId)) return false;
     const pnj = new Set(Shadows.data.all.map((p) => p.id));
     const factions = new Set(FactionStore.all().map((f) => f.id));
-    if (!this.generateTrameForRun(topos.id, { muet: true })) return false;
+    if (!this._poserTrame(topos.id)) return false;
     const t = this.trouver(topos.id);
     t.pose = {
       pnj: Shadows.data.all.filter((p) => !pnj.has(p.id)).map((p) => p.id),
@@ -123,16 +135,6 @@ export const RunGen = {
   trameDe(run) {
     return (run && run.dossierId && ScenarioStore.byRun(run.dossierId)) || null;
   },
-  /** « Une autre vérité » : même lieu, même paie, mêmes gens. Annulable. */
-  autreVerite(id) {
-    const run = this.trouver(id);
-    if (!run || this.trameDe(run)) return;
-    const champs = Affaire.autre(run, this._vues(run.dossierId));
-    if (!champs) return;
-    const avant = structuredClone(Object.fromEntries(Object.keys(champs).map((k) => [k, run[k]])));
-    this.updateTopos(id, champs);
-    toastUndo(`Autre vérité : ${Savoir.minuscule(champs.affaire.titre)}.`, () => this.updateTopos(id, avant));
-  },
   /** Les gens de l'affaire deviennent des PNJ, déjà nommés sur le topos : rôle
       → id. Une trame refaite retrouve les mêmes ; ce que le MJ a écrit sur eux
       reste, sauf si la vérité a changé. */
@@ -161,37 +163,11 @@ export const RunGen = {
     return ids;
   },
 
-  /** Génère un topos et le RATTACHE d'emblée à un run — le verbe que VIS-8
-      étape 3 avait dû différer (« il n'existe pas d'appel unique générer-dans-ce-
-      dossier »), et qui manquait au Briefing : sans lui, préparer une amorce
-      obligeait à quitter Jouer, générer ailleurs, puis « Faire un run » en
-      retapant le nom. Rien de neuf côté moteur — `generate()` (donc
-      `ToposCatalog` + `WorldState`) et le rattachement par `dossierId` existent
-      déjà ; on les met bout à bout.
-
-      ⚠ LIT STORAGE FRAIS, comme `forDossier`. `this._runs` n'est peuplé que par
-      `_restore()`, à l'ouverture du panneau Topos : appelé depuis Jouer sans y
-      être jamais passé, il vaut `[]`, et un `_save()` naïf ÉCRASERAIT tous les
-      topos déjà enregistrés. On repart donc de la clé, on préfixe, on réécrit. */
-  generateForRun(runId) {
-    if (!runId || Dossiers.kindOf(runId) !== "run") return null;
-    const topos = this._rattacher(this.generate(), runId);
-    toastAction(
-      `Topos généré pour « ${topos.dossierName} ».`,
-      "Éditer",
-      () => ToposEdit.open(topos.id),
-    );
-    return topos;
-  },
   _rattacher(topos, runId) {
     topos.dossierId = runId;
     topos.dossierName = Dossiers.nameOf(runId);
-    const stored = Storage.get(this._RUNS_KEY, []);
-    stored.unshift(topos);
-    Storage.set(this._RUNS_KEY, stored);
-    this._runs = stored; // la mémoire du module rejoint la vérité de la clé
-    // Le panneau Topos peut être monté derrière (rare, mais gratuit à tenir).
-    if (document.getElementById("run-list")) this._renderCard(topos, true);
+    // Lu frais : `_runs` peut être vide. Un job gardé quitte sa place.
+    this._remplacer([topos, ...Storage.get(this._RUNS_KEY, []).filter((t) => t.id !== topos.id)]);
     return topos;
   },
 
@@ -235,7 +211,14 @@ export const RunGen = {
         if (faction && !(faction.members || []).length && !ailleurs.has(f)) FactionStore.remove(f);
       }
     }
-    const reste = Storage.get(this._RUNS_KEY, []).filter((r) => r.dossierId !== id);
+    // Un job qui était gardé le redevient.
+    const reste = Storage.get(this._RUNS_KEY, []).filter((r) => r.dossierId !== id || r.garde);
+    for (const t of reste)
+      if (t.dossierId === id) {
+        delete t.dossierId;
+        delete t.dossierName;
+        delete t.pose;
+      }
     this._remplacer(reste);
     Arbre.effacer(id);
     DossierBar.render();
@@ -284,176 +267,9 @@ export const RunGen = {
     Storage.set(this._RUNS_KEY, l);
     this.relister();
   },
-  /** Le panneau Topos, s'il est monté, montre ce qui est enregistré. */
+  /** Un autre onglet a écrit : relire. */
   relister() {
     this._runs = Storage.get(this._RUNS_KEY, []);
-    const liste = document.getElementById("run-list");
-    if (!liste) return;
-    liste.innerHTML = "";
-    this._ouverts.clear();
-    for (const run of this._runs) this._renderCard(run, false);
-  },
-
-  initPanel() {
-    this._bindDelegation();
-    const zone = document.getElementById("run-panel-content");
-    delete zone.dataset.init;
-    zone.dataset.init = "1";
-    zone.innerHTML = `
-      <div class="cluster gen-actions panel-toolbar">
-        <button class="btn-primary"   data-action="add-one">Générer un topos</button>
-        <button class="btn-secondary" data-action="add-blank">Topos vierge</button>
-        <button class="btn-secondary" data-action="clear-all">Effacer tout</button>
-      </div>
-      <p style="margin:.4rem 0 .2rem;color:var(--text-dim,#9fb0c0);font-size:var(--fs-sm);">Une amorce qui mérite une aventure structurée ? <button class="linklike" data-action="show-panel" data-panel="trames">La construire en trame ◈</button></p>
-      <div style="display:flex;flex-wrap:wrap;gap:1rem;" id="run-list"></div>`;
-    this._restore();
-  },
-
-  _delegated: false,
-  _bindDelegation() {
-    if (this._delegated) return;
-    this._delegated = true;
-    document.getElementById("panel-run").addEventListener("click", (e) => {
-      const actionEl = e.target.closest("[data-action]");
-      if (!actionEl) return;
-      switch (actionEl.dataset.action) {
-        case "add-one":
-          this.addOne();
-          break;
-        case "add-blank":
-          this.addBlank();
-          break;
-        case "edit-run": {
-          const card = actionEl.closest(".run-card");
-          if (card) ToposEdit.open(card.dataset.id);
-          break;
-        }
-        case "run-plan": {
-          const card = actionEl.closest(".run-card");
-          if (card) this.generatePlan(card.dataset.id, actionEl);
-          break;
-        }
-        case "run-map": {
-          const card = actionEl.closest(".run-card");
-          if (card) this.showMap(card.dataset.id);
-          break;
-        }
-        case "clear-all":
-          this.clearAll();
-          break;
-        case "discard-run": {
-          const card = actionEl.closest(".run-card");
-          this._runs = this._runs.filter((r) => r.id !== card.dataset.id);
-          this._save();
-          card.remove();
-          break;
-        }
-        case "run-to-dossier": {
-          const card = actionEl.closest(".run-card");
-          this.toDossier(card.dataset.id, actionEl.dataset.runName);
-          break;
-        }
-        case "run-autre-verite":
-          this.autreVerite(actionEl.closest(".run-card").dataset.id);
-          break;
-        case "run-verite": {
-          const { id } = actionEl.closest(".run-card").dataset;
-          this._ouverts.add(id);
-          this._refreshCard(id);
-          this._carte(id)?.querySelector(".pnj-card-footer button")?.focus({ preventScroll: true });
-          break;
-        }
-        case "run-trame-ouvrir": {
-          const trame = this.trameDe(this.trouver(actionEl.closest(".run-card").dataset.id));
-          if (trame) ScenarioGraph.open(trame.id);
-          break;
-        }
-        case "run-trame": {
-          const card = actionEl.closest(".run-card");
-          this.generateTrameForRun(card.dataset.id);
-          break;
-        }
-        // R4 : miroir du geste « rencontre » de dossierbar sur la carte de
-        // run (même dossierId, mêmes méthodes — aucune logique dupliquée).
-        case "open-rencontre": {
-          const cardId = actionEl.closest(".run-card")?.dataset.id;
-          Passage.lancer(actionEl.dataset.dossier).then(() => this._refreshCard(cardId));
-          break;
-        }
-        case "close-rencontre":
-          DossierBar.closeRencontre(actionEl.dataset.dossier);
-          this._refreshCard(actionEl.closest(".run-card")?.dataset.id);
-          break;
-      }
-    });
-  },
-
-  /** « Faire un run » — promeut un topos (amorce générée) en RUN canon.
-      Crée (ou réutilise) un dossier typé `run` où ranger PNJ, contacts et
-      serveurs de la prep, et relie le topos au dossier (la carte l'affiche
-      ensuite au lieu du bouton — le topos ne reste plus sans lien visible une
-      fois promu). Le nom est proposé d'après le topos, éditable. */
-  async toDossier(runId, suggested) {
-    // PASSAGE — un run naît DANS son contexte, plus par jointure de nom à
-    // l'aveugle : le run en focus (ou la scène / le sous-dossier d'un run) est
-    // PROPOSÉ comme nom ; le garder rattache le topos à ce run ; en taper un
-    // autre crée un run neuf SOUS la campagne en focus (ou celle du run en
-    // focus), à la racine à défaut. Avant, tout run né d'un topos était orphelin
-    // de campagne, et le message de Jouer « le rangera ici » mentait.
-    const focus = (typeof App !== "undefined" && App.context && App.context.dossier) || null;
-    const focusRun = focus ? Dossiers.runOf(focus) : null;
-    const input = await Dialog.prompt({
-      title: "Faire un run",
-      label: focusRun ? "Nom du run (le run en cours de préparation est proposé)" : "Nom du run",
-      value: (focusRun && Dossiers.nameOf(focusRun)) || suggested || "Run",
-      confirmLabel: "Faire le run",
-    });
-    if (input === null || !input.trim()) return;
-    const name = input.trim();
-    // Le dossier créé est typé « run » (mission canon de la colonne
-    // Campagne › Run › Scène) ; un run existant du même nom est réutilisé
-    // (jamais de doublon silencieux), sans redéfinir sa structure.
-    let dossier =
-      focusRun && name === Dossiers.nameOf(focusRun)
-        ? Dossiers.get(focusRun)
-        : Dossiers.list().find((d) => d.name === name && d.kind === "run") || null;
-    if (!dossier) {
-      const parentId =
-        focus && Dossiers.kindOf(focus) === "campaign"
-          ? focus
-          : focusRun
-            ? (Dossiers.get(focusRun) || {}).parentId || null
-            : null;
-      dossier = Dossiers.add(name, parentId, "run");
-    }
-    const run = this.trouver(runId);
-    if (run && dossier) {
-      // R0 : jointure par id (stable au renommage) ; dossierName gardé en
-      // secours d'affichage 1 release pour les topos pas encore migrés.
-      run.dossierId = dossier.id;
-      run.dossierName = name;
-      this._save();
-      this._refreshCard(runId);
-    }
-    // VIS-3 (annexe B a) : le run tout juste promu devient le contexte courant
-    // (focus + destination de rangement + fil d'Ariane) — sinon il fallait
-    // aller le focaliser à la main pour que « Jouer » l'affiche en tête.
-    if (dossier) DossierBar.select(dossier.id);
-    // VIS-3 (annexe B b) : la trame est PROPOSÉE, pas imposée (informer jamais
-    // décider). Un topos porteur d'un profil de sécurité offre un bouton qui
-    // pose une trame jouable (scènes, horloges, front, faction + casting) d'un
-    // clic ; sinon, simple confirmation.
-    if (run && run.dossierId && run.securityProfile) {
-      toastAction(
-        `Run « ${name} » créé — rangez-y votre prep.`,
-        "Générer la trame",
-        () => this.generateTrameForRun(runId),
-        6000,
-      );
-    } else {
-      toast(`Run « ${name} » créé — rangez-y votre prep.`);
-    }
   },
 
   /* Casting du topos (Lot 3b) : catégorie de rôle du profil de sécurité →
@@ -504,40 +320,18 @@ export const RunGen = {
     combattant: "combat", mage: "combat", decker: "tech", rigger: "tech", social: "social",
   },
 
-  /** « Générer la trame » — d'un topos promu en run, POSE une trame jouable
-      COMPLÈTE et la lie au run (le cockpit « Jouer » la retrouve via
-      `ScenarioStore.byRun(dossierId)`). Le contrôleur ORCHESTRE : il résout le
-      contexte (opposition, mandant, sécurité, menace, **modèle tiré au sort**) et
-      le passe au bâtisseur pur `TrameGen.fromTopos` (feuille), puis pose TOUTES
-      les couches — factions en lice, scènes+beats dramatiques, arêtes, horloges,
-      fronts, calque d'indices, casting distribué par rôle. Ne duplique pas : si
-      une trame est déjà liée, propose de l'ouvrir. */
-  generateTrameForRun(runId, { muet = false } = {}) {
+  /** Pose les scènes d'un run et ce qui va avec. Le contrôleur résout le
+      contexte (opposition, client, sécurité, menace, modèle de scènes) et le
+      passe au bâtisseur pur `TrameGen.fromTopos`, puis écrit chaque couche :
+      factions, scènes, liens, alertes, indices, PNJ. Rend `false` si le run a
+      déjà ses scènes. */
+  _poserTrame(runId) {
     const run = this.trouver(runId);
-    if (!run || !run.dossierId) {
-      toast("Faites d'abord un run (dossier) pour y ancrer la trame.", "warning");
-      return;
-    }
     // Une faction du MJ n'a pas de sécurité au catalogue : pas de gardes d'office.
     const prof = ToposCatalog.securityProfiles[run.securityProfile] || (run.affaire && { label: "", roles: [] });
-    if (!prof) {
-      toast("Topos sans profil de sécurité — régénérez-le.", "warning");
-      return;
-    }
     const dossierName = Dossiers.nameOf(run.dossierId);
-    if (!dossierName) {
-      toast("Dossier du run introuvable.", "warning");
-      return;
-    }
-    const openTrame = (id) => {
-      if (typeof ScenarioGraph !== "undefined") ScenarioGraph.open(id);
-    };
     // Une trame par run (convention `byRun`) : ne pas dupliquer.
-    const existing = ScenarioStore.byRun(run.dossierId);
-    if (existing) {
-      toastAction(`« ${dossierName} » a déjà une trame.`, "Ouvrir la trame", () => openTrame(existing.id));
-      return;
-    }
+    if (!prof || !dossierName || ScenarioStore.byRun(run.dossierId)) return false;
 
     // Contexte résolu pour le bâtisseur pur (aucune connaissance du catalogue
     // ni des stores côté TrameGen). Modèle de scènes TIRÉ AU SORT parmi les
@@ -559,8 +353,8 @@ export const RunGen = {
       menace, system,
     });
     if (!spec) {
-      toast("Modèle de trame indisponible.", "warning");
-      return;
+      toast("Les scènes de ce run n'ont pas pu être créées.", "warning");
+      return false;
     }
 
     if (affaire) Affaire.poser(spec, run, Utils.rand(ToposCatalog.districtAmbiances[run.district] || [""]));
@@ -579,8 +373,8 @@ export const RunGen = {
     const oppFactionId = factionIdByRole.opposition || null;
     const sc = ScenarioStore.create(spec.scenario);
     if (!sc) {
-      toast("Création de la trame impossible.", "warning");
-      return;
+      toast("Les scènes de ce run n'ont pas pu être créées.", "warning");
+      return false;
     }
     ScenarioStore.setRunId(sc.id, run.dossierId);
 
@@ -676,66 +470,19 @@ export const RunGen = {
     for (const [sid, ids] of Object.entries(sceneCast))
       ScenarioStore.updateSceneNode(sc.id, sid, { castIds: ids });
 
-    this._refreshCard(runId);
-    if (muet) return true;
-
-    // Un seul toast à la fois (socle utils). VIS-12 (P5) : si un visage déjà
-    // croisé de l'opposition traîne dans la campagne, on PROPOSE de le ramener
-    // (une némésis récurrente, ré-attachée par référence + versée en faction) ;
-    // sinon, l'accès direct à la trame fraîche.
-    const head = `Trame « ${sc.title} » générée — ${[[spec.scenes.length, "scène"], [spec.clocks.length, "horloge"], [spec.fronts.length, "front"]].map(([n, m]) => `${n} ${m}${n > 1 ? "s" : ""}`).join(", ")}, ${cast.length + Object.keys(gens).length} PNJ.`;
-    const faces =
-      typeof WorldState !== "undefined"
-        ? WorldState.recurringFacesFor(run.dossierId, run.opposition, run.dossierId)
-        : [];
-    if (faces.length) {
-      const face = Utils.rand(faces);
-      const factionName = opposition.name || "";
-      toastAction(
-        `${head} ${face.name} — déjà croisé${factionName ? ` chez ${factionName}` : ""}. Le ramener ?`,
-        "Ramener",
-        () => {
-          Dossiers.convoke(run.dossierId, "entity", face.id); // convoque par référence
-          if (oppFactionId) FactionStore.addMember(oppFactionId, face.id);
-          toast(`${face.name} rejoint « ${dossierName} ».`);
-        },
-        6000,
-      );
-    } else {
-      toastAction(head, "Ouvrir la trame", () => openTrame(sc.id), 6000);
-    }
-  },
-
-  /** Les affaires dont la vérité est montrée dans la liste : la plus récente
-      d'office, les autres d'un geste. Vingt topos restent parcourables. */
-  _ouverts: new Set(),
-  _carte(id) {
-    return [...document.querySelectorAll("#run-list .run-card")].find((c) => c.dataset.id === id) || null;
-  },
-  /** Ré-affiche une seule carte de run après mutation (évite un re-render
-      complet de la liste). */
-  _refreshCard(id) {
-    const run = this._runs.find((r) => r.id === id);
-    const old = this._carte(id);
-    if (!run || !old) return;
-    const el = RunRenderer.render(run, { ouvert: this._ouverts.has(id) });
-    el.dataset.id = run.id;
-    old.replaceWith(el);
+    return true;
   },
 
   /* ---- Persistance des runs générés (édition-scopée) ----
      Miroir du pattern gen_pool : les runs survivent au F5 et au changement de
      panel, restaurées par initPanel(). Storage = source de vérité. */
   _RUNS_KEY: "gen_runs",
-  _PURGE_KEY: "gen_runs_blueprint_purged", // flag one-shot (blueprint→ambiance)
   _runs: [],
   _save() {
     Storage.set(this._RUNS_KEY, this._runs);
   },
-  /** Le topos `id`, relu de Storage — la seule porte des gestes par id. `_runs`
-      n'est peuplé qu'à l'ouverture du panneau Topos : s'y fier rendait muets
-      « Éditer », « Plan tactique » et « Générer la trame » de Jouer après un
-      rechargement. Toute mutation passe par `_save()` : la clé fait foi. */
+  /** Le topos `id`, relu de Storage : toute mutation passe par `_save()`, la
+      clé fait foi. */
   trouver(id) {
     this._runs = Storage.get(this._RUNS_KEY, []);
     return this._runs.find((r) => r.id === id) || null;
@@ -753,65 +500,6 @@ export const RunGen = {
       (r) => r.dossierId === id || (!r.dossierId && r.dossierName === name),
     );
   },
-  /** Rend une carte et la relie à son objet run par data-id (suppression +
-      persistance). RunRenderer reste générique. */
-  _renderCard(run, prepend) {
-    const list = document.getElementById("run-list");
-    if (prepend || !list.children.length) this._ouverts.add(run.id);
-    const el = RunRenderer.render(run, { ouvert: this._ouverts.has(run.id) });
-    el.dataset.id = run.id;
-    prepend ? list.prepend(el) : list.append(el);
-  },
-  _restore() {
-    this._runs = Storage.get(this._RUNS_KEY, []);
-    // Purge unique (par édition) des anciennes images « plan » : c'étaient des
-    // blueprints IA structurels, redondants avec le plan SVG, avant que
-    // `planUrl` ne serve l'AMBIANCE. On les efface pour que le MJ régénère une
-    // vraie ambiance ; garde-fou = flag scopé édition → ne s'exécute qu'une
-    // fois et ne touche jamais une ambiance générée depuis.
-    if (!Storage.get(this._PURGE_KEY, false)) {
-      let touched = false;
-      for (const run of this._runs)
-        if (run.planUrl) {
-          delete run.planUrl;
-          touched = true;
-        }
-      if (touched) this._save();
-      Storage.set(this._PURGE_KEY, true);
-    }
-    this._ouverts.clear();
-    // _runs est du plus récent au plus ancien : append les rend haut → bas.
-    for (const run of this._runs) this._renderCard(run, false);
-  },
-  addOne() {
-    const run = this.generate();
-    this._runs.unshift(run);
-    this._save();
-    this._renderCard(run, true);
-  },
-
-  /** Crée un topos VIERGE (champs plats vides) et ouvre l'éditeur dessus — pour
-      le MJ qui écrit son amorce à la main plutôt que de la générer. Aucune clé
-      structurée → pas de casting auto (le MJ compose tout). */
-  addBlank() {
-    const run = { id: Utils.uid(), ...VIERGE };
-    this._runs.unshift(run);
-    this._save();
-    this._renderCard(run, true);
-    ToposEdit.open(run.id);
-  },
-
-  /** Applique les champs édités (ToposEdit) à un topos et persiste. Ne touche
-      qu'aux libellés plats ; les clés structurées de génération sont conservées. */
-  updateTopos(id, fields) {
-    const run = this.trouver(id);
-    if (!run) return;
-    this._suivreContrat(run, fields);
-    this._save();
-    this._refreshCard(id);
-    Play.render(); // « Éditer » existe aussi dans la Commande de Jouer
-  },
-
   /** Le contrat ouvre aussi la trame : il la suit, sauf si le MJ y a réécrit. */
   _suivreContrat(run, champs) {
     const { contrat } = run;
@@ -873,12 +561,6 @@ export const RunGen = {
         if (!frais) return;
         frais.planUrl = url;
         this._save();
-        this._refreshCard(runId);
-        // Le bouton « ✨ Ambiance » existe AUSSI dans Jouer (VIS-8 étape 3,
-        // moment « Avant »), où il n'y a pas de `#run-list` : `_refreshCard`
-        // n'y trouve aucune carte et la vue n'apparaissait qu'au re-render
-        // suivant. Même garde que `convokepicker`/`debrief` — Jouer est un
-        // pont global, et re-dessiner un panneau masqué ne coûte rien.
         if (typeof Play !== "undefined") Play.render();
       },
     });
@@ -942,24 +624,6 @@ export const RunGen = {
       confirmLabel: "Générer le plan",
     }).then((v) => {
       if (v && v.trim()) render(v.trim());
-    });
-  },
-  clearAll() {
-    if (!this._runs.length) return;
-    // FILET — la seule suppression de masse sans annulation de l'app, alors
-    // que « Virer » unitaire vit en rouge derrière ⋯ : même patron que
-    // `Collection.removeMany` (instantané + toastUndo).
-    const snapshot = this._runs;
-    this._runs = [];
-    this._save();
-    document.getElementById("run-list").innerHTML = "";
-    toastUndo(`${snapshot.length} topos effacé${snapshot.length > 1 ? "s" : ""}.`, () => {
-      this._runs = snapshot;
-      this._save();
-      const list = document.getElementById("run-list");
-      if (!list) return;
-      list.innerHTML = "";
-      for (const run of this._runs) this._renderCard(run, false);
     });
   },
 };

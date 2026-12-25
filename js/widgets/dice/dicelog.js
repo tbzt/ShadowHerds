@@ -221,7 +221,7 @@ export const DiceLog = {
       backup.js). Une ligne par jet, plus récent en premier. */
   export() {
     if (!this.history.length) {
-      toast("Journal vide — rien à exporter.");
+      toast("Aucun jet à exporter.");
       return;
     }
     const stamp = (t) => new Date(t).toLocaleString("fr-FR");
@@ -655,7 +655,7 @@ export const DiceLog = {
       note = `<button class="dice-log-detail-btn" data-action="log-note-open" data-t="${e.t}">✎ Note</button>`;
     }
     const pinBtn = `<button class="dice-log-pin-btn${e.pinned ? " is-pinned" : ""}" data-action="log-pin" data-t="${e.t}"
-      title="${e.pinned ? "Désépingler" : "Épingler — garder ce jet même après la purge"}"
+      title="${e.pinned ? "Désépingler" : "Garder ce jet"}"
       aria-label="${e.pinned ? "Désépingler" : "Épingler"}">${e.pinned ? "★" : "☆"}</button>`;
     return `<div class="cluster dice-log-item ${e.cls}${isCard ? " is-card" : ""}${e.pinned ? " is-pinned" : ""}">
       <span class="dice-log-time">${fmt(e.t)}</span>

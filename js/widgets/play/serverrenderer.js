@@ -95,7 +95,7 @@ export const ServerRenderer = {
           .filter(Boolean)
       : [];
     if (!noms.length) return "";
-    return `<p class="intrusion-runners" title="Personas qui tournent contre ce serveur — lu sur leur fiche (cible matricielle), pas déclaré ici">
+    return `<p class="intrusion-runners" title="Personas dans ce serveur">
       <span class="intrusion-runners-lbl">Dans le serveur</span>
       ${noms.map((n) => `<span class="intrusion-runner">${CardRenderer._esc(n)}</span>`).join("")}
     </p>`;
@@ -519,7 +519,7 @@ export const ServerRenderer = {
             title="La Patrouilleuse a repéré l'intrus : le serveur déploie une CI par Round">
             ${intr.alerted ? "⚠ Alerte en cours" : "Donner l'alerte"}</button>
           ${this._combatDriven(srv)
-            ? `<span class="intrusion-turn-hint" title="Le déploiement suit l'horloge du combat">CI déployée au « Round suivant » du combat</span>`
+            ? `<span class="intrusion-turn-hint">CI déployée au « Round suivant » du combat</span>`
             : `<button class="btn-primary btn-small" data-action="next-turn" data-id="${srv.id}">Round suivant <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-chevron"></use></svg></button>`}
           <button class="btn-icon" data-action="reset-intrusion" data-id="${srv.id}" title="Réinitialiser l'intrusion"><svg class="icon" aria-hidden="true"><use href="#ic-reset"></use></svg></button>
         </div>
@@ -563,9 +563,9 @@ export const ServerRenderer = {
       : `<span class="ss-marks"><small>Aucun PJ connecté dans la scène.</small></span>`;
 
     return `
-      <div class="ss-marks-head" title="Max 3 par cible (p.233). Une mark posée par une CI ou le spider l'est au nom du serveur : toutes ses CI la partagent (p.247).">Marks du serveur sur les PJ <small>(+2 VD CI/mark · Traqueuse à 2+ · convergence pose 3 marks, p.232)</small></div>
+      <div class="ss-marks-head" title="Max 3 par cible. Une mark posée par une CI ou le spider l'est au nom du serveur : toutes ses CI la partagent.">Marks du serveur sur les PJ <small>(+2 VD CI/mark · Traqueuse à 2+ · convergence pose 3 marks)</small></div>
       ${pjRows}
-      <span class="ss-marks" title="Marks du decker sur le serveur : monnaie d'accès (Manipulation). 3 marks = accès propriétaire (miroir SR5 de l'échelle SR6).">Marks de l'équipe sur le serveur : ${stepper("mark-held", "", intr.marksHeld || 0, "Marks de l'équipe")} <small>(3 = propriétaire)</small></span>`;
+      <span class="ss-marks" title="Marks du decker sur le serveur. 3 marks = accès propriétaire.">Marks de l'équipe sur le serveur : ${stepper("mark-held", "", intr.marksHeld || 0, "Marks de l'équipe")} <small>(3 = propriétaire)</small></span>`;
   },
 
   /** Les CI en réserve que le MJ a dépliées : état de vue, il survit aux
@@ -625,17 +625,17 @@ export const ServerRenderer = {
     const sr5Extra =
       srv.edition === "sr5"
         ? `<button class="btn-secondary btn-small" data-action="add-ss-2d6" data-id="${srv.id}"
-            title="Le SS augmente de 2D6 toutes les 15 minutes après le premier point (p.233)">
+            title="Le SS augmente de 2D6 toutes les 15 minutes après le premier point">
             +2D6 ⏱${intr.lastRollT ? ` ${Math.round((Date.now() - intr.lastRollT) / 60000)} min` : ""}</button>
           ${this._marksBlock(srv, intr)}`
         : `<button class="btn-secondary btn-small" data-action="add-ss" data-id="${srv.id}" data-n="1" data-label="programme de hacking"
-            title="+1 SS par action matricielle modifiée par un programme de hacking (p.178)">+1 prog.</button>
+            title="+1 SS par action matricielle modifiée par un programme de hacking">+1 prog.</button>
           <span class="ss-marks">Accès illégaux maintenus —
             Utilisateur <button class="btn-icon-tiny" data-action="set-illegal" data-id="${srv.id}" data-kind="user" data-n="-1" title="Accès utilisateur −1" aria-label="Accès utilisateur −1">−</button><b>${intr.illUser}</b><button class="btn-icon-tiny" data-action="set-illegal" data-id="${srv.id}" data-kind="user" data-n="1" title="Accès utilisateur +1" aria-label="Accès utilisateur +1">＋</button>
             · Admin <button class="btn-icon-tiny" data-action="set-illegal" data-id="${srv.id}" data-kind="admin" data-n="-1" title="Accès admin −1" aria-label="Accès admin −1">−</button><b>${intr.illAdmin}</b><button class="btn-icon-tiny" data-action="set-illegal" data-id="${srv.id}" data-kind="admin" data-n="1" title="Accès admin +1" aria-label="Accès admin +1">＋</button>
             <small>(+1/+3 SS par Round, appliqués à « Round suivant »)</small>
           </span>
-          <span class="ss-marks" title="Score Défensif de la cible = Traitement de données + Firewall (p.177), opposition de Forcer l'accès / Sonder l'accès">Accès obtenu —
+          <span class="ss-marks" title="Score Défensif de la cible = Traitement de données + Firewall, opposition de Forcer l'accès / Sonder l'accès">Accès obtenu —
             <button class="btn-icon-tiny" data-action="set-access" data-id="${srv.id}" data-n="-1" title="Baisser l'accès obtenu" aria-label="Baisser l'accès obtenu">−</button>
             <b>${esc(Matrix.use(srv.edition).accessLevels()[intr.access || 0] || "Invité")}</b>
             <button class="btn-icon-tiny" data-action="set-access" data-id="${srv.id}" data-n="1" title="Monter l'accès obtenu" aria-label="Monter l'accès obtenu">＋</button>
@@ -650,7 +650,7 @@ export const ServerRenderer = {
     if (ss >= 40 && M.spriteConvergenceReveal()) {
       const owners = typeof Sprites !== "undefined" ? Sprites.deployedOwners() : [];
       if (owners.length)
-        convergenceExtra = ` <b>Sprite${owners.length > 1 ? "s" : ""} en jeu : la position physique de ${owners.map((o) => esc(o.name)).join(", ")} est révélée (p.195).</b>`;
+        convergenceExtra = ` <b>Sprite${owners.length > 1 ? "s" : ""} en jeu : la position physique de ${owners.map((o) => esc(o.name)).join(", ")} est révélée.</b>`;
     }
     const convergence =
       ss >= 40
@@ -736,7 +736,7 @@ export const ServerRenderer = {
         </div>
         <div class="ss-gauge"><div class="ss-fill ${zone}" style="width:${pct}%"></div></div>
         <div class="cluster ss-actions">
-          <span class="ss-actions-label" title="Agir hors du paradigme du serveur monte la Variance">Variance :</span>
+          <span class="ss-actions-label" title="Monte quand on agit hors du paradigme">Variance :</span>
           ${actions}
           <button class="btn-icon-tiny" data-action="undo-variance" data-id="${srv.id}" title="Annuler le dernier ajout">⌫</button>
           <button class="btn-icon-tiny" data-action="reset-variance" data-id="${srv.id}" title="Nouvelle plongée : Variance à zéro"><svg class="icon" aria-hidden="true"><use href="#ic-reset"></use></svg></button>
@@ -779,7 +779,7 @@ export const ServerRenderer = {
         </div>
         ${
           intr.converged
-            ? `<div class="ss-convergence">☠ DÉSASTRE — le DIEU converge : cyberdeck brické, choc d'éjection, force d'intervention d'élite sur place en quelques minutes (p.218).</div>`
+            ? `<div class="ss-convergence">☠ DÉSASTRE — le DIEU converge : cyberdeck brické, choc d'éjection, force d'intervention d'élite sur place en quelques minutes.</div>`
             : ""
         }
       </div>`;

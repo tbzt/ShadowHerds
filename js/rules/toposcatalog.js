@@ -15,7 +15,7 @@
      mandant → cible ∈ rivaux(mandant) → lieu où la cible opère
              → sécurité du site → objectif compatible → difficulté
    Les libellés plats de sortie (`type`/`client`/`lieu`/…) restent
-   compatibles avec `RunRenderer`/`Play` ; les clés structurées
+   compatibles avec `Play` ; les clés structurées
    (`objectif`/`opposition`/`securityProfile`/`planUtile`…) alimentent
    le casting (Lot 3b) et le plan de lieu (Lot 4).
    ============================================================ */
@@ -378,7 +378,7 @@ export const ToposCatalog = {
   /* ======================= MOTEUR ======================= */
 
   /** Assemble un topos cohérent. Retourne les libellés plats (compatibles
-      `RunRenderer`/`Play`) + les clés structurées (Lot 3b/4).
+      `Play`) + les clés structurées (Lot 3b/4).
       `voulu` = `{ cle, nom, objectif }` : le MJ a choisi la faction en face (hors
       catalogue si `cle` y est inconnue) et, au mieux, l'objectif. */
   assemble(facts = null, voulu = null) {

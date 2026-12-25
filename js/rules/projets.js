@@ -51,7 +51,7 @@ export const Projets = {
       p("Étouffer une bavure", "enquete", "Réécrire le rapport", "Éloigner la patrouille en cause", "Faire pression sur la famille", "Perdre les enregistrements", "Désigner quelqu'un d'autre"),
     ],
     dragon: [
-      p("Compléter un trésor ancien", "recuperation_objet", "Faire lire de vieux inventaires", "Racheter les pièces les plus faciles", "Envoyer quelqu'un fouiller une ruine", "Convaincre un collectionneur, ou le ruiner", "Réunir l'ensemble au fond de l'antre"),
+      p("Compléter un trésor ancien", "recuperation_objet", "Faire lire de vieux inventaires", "Racheter les pièces les plus faciles", "Envoyer quelqu'un fouiller une ruine", "Convaincre un collectionneur, ou le ruiner", "Tout rassembler dans l'antre"),
       p("Placer un pion au sommet", "enquete", "Choisir une personne d'avenir", "Lever un à un ses obstacles", "Lui rendre un service qui ne s'oublie pas", "L'amener au poste voulu", "Lui rappeler à qui tout est dû"),
       p("Affaiblir un rival de longue date", "protection", "Compter ses alliés", "En retourner un par la patience", "Couper une de ses sources d'argent", "L'humilier en public", "Prendre ce qu'il protégeait"),
     ],

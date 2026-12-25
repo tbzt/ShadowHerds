@@ -420,7 +420,7 @@ export const Intrusion = {
           liste courte que le meneur consulte quand le joueur annonce. Vide
           là où l'édition n'a pas de SS. */
       illegal: seuil == null ? [] : this._illegalActions(srv.edition),
-      /** Une CI n'accumule jamais de SS (p.233) : on ne lui propose pas de
+      /** Une CI n'accumule jamais de SS : on ne lui propose pas de
           bordereau. Le rappel reste lisible, le geste disparaît. */
       accumulates: !(c && c.kind === "matrix"),
     };
@@ -446,7 +446,7 @@ export const Intrusion = {
     const raw = await Dialog.prompt({
       title: nom,
       // `label`, pas `message` : `Dialog.prompt` masque l'élément de message.
-      label: `Succès obtenus par la cible à son test de défense — c'est ce nombre qui s'ajoute au Score de Surveillance (p.233). Laissez vide pour ne rien inscrire.`,
+      label: `Succès obtenus par la cible à son test de défense — c'est ce nombre qui s'ajoute au Score de Surveillance. Laissez vide pour ne rien inscrire.`,
       value: "",
     });
     if (raw === null) return;

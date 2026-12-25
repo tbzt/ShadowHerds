@@ -95,7 +95,7 @@ export const Settings = {
     );
   },
 
-  /* ---- Astuces du co-MJ (VIS-1) : maître on/off du contextuel, global hors
+  /* ---- Astuces (VIS-1) : maître on/off du contextuel, global hors
      édition. Défaut ON. Le « vu une fois » par nudge couvre l'essentiel ;
      cette case coupe toute la catégorie d'un coup (soupape). ---- */
   _TIPS_KEY: "coachTips",
@@ -105,11 +105,11 @@ export const Settings = {
   setCoachTips(on) {
     Storage.setGlobal(this._TIPS_KEY, !!on);
     Nudge.setEnabled(!!on);
-    toast(on ? "Astuces du co-MJ activées." : "Astuces du co-MJ désactivées.");
+    toast(on ? "Astuces activées." : "Astuces désactivées.");
   },
   resetCoachTips() {
     Nudge.reset();
-    toast("Astuces réinitialisées — elles réapparaîtront au bon moment.");
+    toast("Les astuces réapparaîtront.");
   },
 
   /* ---- La section « Affichage des cartes » (radio layout + cases
@@ -155,7 +155,7 @@ export const Settings = {
     const st = Sync.status();
     let h = `<div class="settings-section" id="sync-section">
       <h3>Sauvegarde &amp; synchronisation</h3>
-      <p>Vos fiches sont enregistrées dans ce navigateur. Sauvegardez-les, ou synchronisez-les automatiquement entre vos appareils via un stockage qui vous appartient — rien ne transite par un serveur ShadowHerds.</p>
+      <p>Vos fiches sont enregistrées dans ce navigateur. Sauvegardez-les, ou synchronisez vos appareils avec votre propre stockage.</p>
       <div class="sync-reminder" id="sync-reminder">${this._syncReminderHTML(st)}</div>
       <div class="stack stack--tight display-prefs" style="margin-top:0.6rem;">
         <button class="btn-primary" data-action="backup-export">Exporter une sauvegarde</button>
@@ -358,11 +358,11 @@ export const Settings = {
     const pg = this.getPortraitSettings();
     const tips = this.getCoachTips();
     return `<div class="settings-section">
-        <h3>Assistant (co-MJ)</h3>
-        <p>ShadowHerds vous souffle, une fois et au bon moment, une fonction déjà présente qui sert l'instant — sans jamais décider à votre place.</p>
+        <h3>Astuces</h3>
+        <p>Présente une fonction la première fois qu'elle peut servir.</p>
         <div class="stack stack--tight display-prefs">
           <div class="cluster cluster--between display-pref-row">
-            <label for="coach_tips">Astuces contextuelles</label>
+            <label for="coach_tips">Afficher les astuces</label>
             <input type="checkbox" id="coach_tips" ${tips ? "checked" : ""}
               data-action="set-coach-tips">
           </div>
@@ -370,7 +370,7 @@ export const Settings = {
         <div class="stack stack--tight display-prefs" style="margin-top:0.6rem;">
           <button class="btn-secondary" data-action="reset-coach-tips">Revoir les astuces</button>
         </div>
-        <p class="settings-note">Réaffiche les astuces déjà vues : elles réapparaîtront au moment utile.</p>
+        <p class="settings-note">Affiche de nouveau les astuces déjà vues.</p>
       </div>
       <div data-install>${this._installHtml()}</div>
       <div class="settings-section">
@@ -410,7 +410,7 @@ export const Settings = {
             </select>
           </div>
         </div>
-        <p class="settings-note">Quand c'est activé, un jet lancé depuis une carte SR5/SR6 dont le personnage a de la Chance (SR5) ou de l'Atout (SR6) à dépenser ouvre un panneau (« Panneau ») ou affiche un petit menu à côté de la pastille lançable (« Pastille ») : « Repousser les limites » (SR5) ou « Prendre un risque » / « Ajouter son rang d'Atout » (SR6), sinon lancer sans rien dépenser. Le tap nu reste un lancer immédiat dès qu'il n'y a rien à dépenser.</p>
+        <p class="settings-note">Quand le personnage a de la Chance (SR5) ou de l'Atout (SR6), propose d'en dépenser avant de lancer.</p>
       </div>
       <div class="settings-section">
         <h3>Images IA</h3>
@@ -419,7 +419,7 @@ export const Settings = {
           <input type="checkbox" id="pg_enabled" ${pg.enabled ? "checked" : ""}
             data-action="toggle-portrait-gen">
         </div>
-        <p class="settings-note">Génère un portrait au clic sur une carte PNJ, esprit, créature ou contact, et un plan de lieu depuis un topos. Nécessite une connexion internet ; le prompt part vers un service tiers.</p>
+        <p class="settings-note">Génère un portrait au clic sur une carte PNJ, esprit, créature ou contact, et un plan de lieu. Il faut une connexion : la description est envoyée à un service extérieur.</p>
         <div class="stack form-group" style="margin-top:0.6rem;">
           <label for="pg_token">Token personnel Pollinations (optionnel)</label>
           <input type="password" id="pg_token" value="${CardRenderer._esc(pg.token)}"
@@ -438,10 +438,10 @@ export const Settings = {
         </div>
       </div>
       <div class="settings-section">
-        <h3>Écran spectateur</h3>
-        <p>Ouvre un second onglet en lecture seule (rien d'éditable, aucune fiche secrète) : ordre d'initiative et moniteurs de condition des combattants de la rencontre en cours. À poser côté joueurs.</p>
+        <h3>Écran des joueurs</h3>
+        <p>Un second onglet à montrer aux joueurs : ordre d'initiative et moniteurs, rien de secret.</p>
         <div class="stack stack--tight display-prefs">
-          <button class="btn-secondary" data-action="open-spectator">Ouvrir l'écran spectateur ↗</button>
+          <button class="btn-secondary" data-action="open-spectator">Ouvrir l'écran des joueurs ↗</button>
         </div>
       </div>`;
   },
@@ -450,8 +450,8 @@ export const Settings = {
       this._syncSectionHTML() +
       `<div class="settings-section is-danger">
         <h3>Remise à zéro globale</h3>
-        <p>Efface TOUTES les données (PJ, PNJ, contacts, serveurs, trames…) de TOUTES les éditions — retour à une sauvegarde vierge. Action irréversible.</p>
-        <button class="danger-btn" data-action="atomize-all">⚠ Tout atomiser</button>
+        <p>Efface TOUTES les données (PJ, PNJ, contacts, serveurs, runs…) de TOUTES les éditions. Irréversible.</p>
+        <button class="danger-btn" data-action="atomize-all">⚠ Tout effacer</button>
       </div>`
     );
   },
@@ -460,11 +460,11 @@ export const Settings = {
     return (
       (edHTML && edHTML.trim()
         ? edHTML
-        : `<div class="settings-section"><p class="settings-note">Aucun réglage spécifique à cette édition — la table suit le livre.</p></div>`) +
+        : `<div class="settings-section"><p class="settings-note">Aucun réglage propre à cette édition.</p></div>`) +
       `<div class="settings-section is-danger">
         <h3>Remise à zéro</h3>
-        <p>Efface toutes les données de cette édition — PJ, PNJ, contacts, serveurs, trames, dossiers — et les paramètres associés. Action irréversible.</p>
-        <button class="danger-btn" data-action="atomize">⚠ Atomiser</button>
+        <p>Efface tout dans cette édition : PJ, PNJ, contacts, serveurs, campagnes, runs et réglages. Irréversible.</p>
+        <button class="danger-btn" data-action="atomize">⚠ Tout effacer</button>
       </div>`
     );
   },
@@ -613,16 +613,16 @@ export const Settings = {
 
   async atomize() {
     const ok = await Dialog.confirm({
-      title: "Atomiser cette édition",
-      message: `Supprimer TOUTES les données Shadowrun ${App.edition.toUpperCase()} — PJ, PNJ, contacts, serveurs, trames, dossiers ? Cette action est irréversible.`,
-      confirmLabel: "Atomiser",
+      title: "Effacer cette édition",
+      message: `Supprimer TOUTES les données Shadowrun ${App.edition.toUpperCase()} : PJ, PNJ, contacts, serveurs, campagnes et runs ? Irréversible.`,
+      confirmLabel: "Tout effacer",
       danger: true,
     });
     if (!ok) return;
     Storage.clearEdition();
     Gen.vider();
     Backup._reloadActive();
-    toast("Atomisé. Table rase.");
+    toast("Édition effacée.");
     Sync.pushWipe();
   },
 
@@ -635,7 +635,7 @@ export const Settings = {
     const ok = await Dialog.confirm({
       title: "Remise à zéro globale",
       message: "Supprimer TOUTES les données de TOUTES les éditions (SR5, SR6, Anarchy 1re, Anarchy 2e) ? Cette action est irréversible.",
-      confirmLabel: "Tout atomiser",
+      confirmLabel: "Tout effacer",
       danger: true,
     });
     if (!ok) return;

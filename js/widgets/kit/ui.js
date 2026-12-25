@@ -314,7 +314,7 @@ export const UI = {
     // Une cible déjà à 0 est morte (SR5 p.401, SR6 p.229) : on ne draine pas
     // un cadavre, et le silence de l'app vaudrait acceptation.
     if (Actor.attr(cible, "ESS") <= 0)
-      return toast(`${cible.name} est déjà à 0 d'Essence — le livre dit qu'elle est morte.`, "warning");
+      return toast(`${cible.name} n'a plus d'Essence.`, "warning");
     // Le plafond du draineur : le DOUBLE de son Essence naturelle. `essBase`
     // est posée à la génération ; une fiche d'avant retombe sur sa valeur
     // courante, ce qui n'invente rien.
@@ -344,7 +344,7 @@ export const UI = {
       Encounter.notifyPnjChanged(cible);
       Encounter.notifyPnjChanged(drainer);
     }
-    const mort = Actor.attr(cible, "ESS") <= 0 ? ` — ${cible.name} tombe à 0 : le livre dit qu'elle meurt.` : "";
+    const mort = Actor.attr(cible, "ESS") <= 0 ? ` ${cible.name} tombe à 0 et meurt.` : "";
     toast(`${drainer.name} draine 1 point d'Essence à ${cible.name}${perdu ? " (perdu : plafond au double de son Essence naturelle)" : ""}.${mort}`,
           mort ? "warning" : undefined);
   },

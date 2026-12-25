@@ -196,8 +196,8 @@ export const Pursuit = {
     const choix = await Dialog.choose({
       title: "Monter dans…",
       message: aCatalogue
-        ? "Une monture déjà en scène, ou un engin pris au catalogue de l'édition."
-        : "Cette édition n'a pas de table de véhicules — ses engins se lisent dans le libellé d'équipement. Saisissez le vôtre.",
+        ? "Un véhicule déjà en scène, ou du catalogue."
+        : "Saisissez le véhicule.",
       options,
     });
     if (!choix) return;
@@ -238,7 +238,7 @@ export const Pursuit = {
     if (!st || !owner) return;
     const nom = await Dialog.prompt({
       title: "Véhicule à la volée",
-      message: "Le nom de l'engin — un taxi, une bagnole volée, le van du fixer.",
+      message: "Taxi, voiture volée, van du fixer…",
       value: "",
     });
     if (nom === null || !nom.trim()) return;
@@ -247,8 +247,8 @@ export const Pursuit = {
     const brut = await Dialog.prompt({
       title: nom.trim(),
       message: attr
-        ? `${attr.label} de l'engin — laissez vide si vous ne l'avez pas, la piste le demandera au bon moment.`
-        : "Caractéristique de course de l'engin — laissez vide si vous ne l'avez pas.",
+        ? `${attr.label} de l'engin (facultatif)`
+        : "Caractéristique de course de l'engin (facultatif)",
       value: "",
     });
     if (brut === null) return;
@@ -284,7 +284,7 @@ export const Pursuit = {
     Encounter.state.chase = Chase.newState(this.edition(), depart ? { ...opts, round: depart } : opts);
     Encounter.setMotor("chase", true);
     this._persist();
-    toast("Scène de poursuite — posez la cible, puis les positions.");
+    toast("Poursuite ouverte. Désignez la cible.");
     return true;
   },
 
@@ -303,7 +303,7 @@ export const Pursuit = {
     Encounter.state.chase = null;
     Encounter.setMotor("chase", false);
     this._persist();
-    toast("Poursuite fermée — la scène continue.");
+    toast("Poursuite fermée.");
   },
 
   /* ---- Réglages de piste ---- */
@@ -344,7 +344,7 @@ export const Pursuit = {
     if (spec.hasTotal && !st.total) st.total = spec.defaultTotal || null;
     if (!spec.hasTotal) st.total = null;
     this._persist();
-    toast(`${spec.label} — ${spec.note || "les libellés suivent le livre."}`);
+    toast(spec.note ? `${spec.label} : ${spec.note}` : spec.label);
   },
   setTotal(delta) {
     const st = this.state();
@@ -436,7 +436,7 @@ export const Pursuit = {
     if (res.kind === "grant")
       toast(
         res.max == null
-          ? `${nom} peut changer de portée — un niveau par succès excédentaire (Accélération inconnue de l'app).`
+          ? `${nom} peut changer de portée — un niveau par succès excédentaire.`
           : `${nom} peut changer de portée — jusqu'à ${res.max} niveau${res.max > 1 ? "x" : ""} (Accélération).`,
       );
     else if (res.kind === "cascade")
@@ -730,7 +730,7 @@ export const Pursuit = {
     // sans un mot — vu en vérification, la modale ne montrait que son titre.
     const raw = await Dialog.prompt({
       title: "Réserve du test de la ronde",
-      label: `${nom} n'a pas la compétence sur sa fiche, et ce livre ne règle pas la défausse — annoncez la réserve.${
+      label: `${nom} n'a pas la compétence sur sa fiche. Saisissez la réserve.${
         terr.testLabel ? ` Le test est « ${terr.testLabel} ».` : ""
       } Elle est retenue pour toute la poursuite.`,
       value: String(Chase.poolOverride(st, key) ?? ""),
@@ -806,7 +806,7 @@ export const Pursuit = {
     // Défaut d'origine, corrigé en même temps que son jumeau `promptPool`.
     const raw = await Dialog.prompt({
       title: spec ? spec.label : "Attribut du round",
-      label: `${nom} — valeur à comparer ce round. L'app ne la trouve ni sur la fiche ni au catalogue : annoncez-la.`,
+      label: `${nom} : valeur pour ce round.`,
       value: String(st.attrOverride[key] ?? ""),
     });
     if (raw === null) return;
@@ -897,7 +897,7 @@ export const Pursuit = {
     const nom = (id) => (PnjLookup.find(id) || {}).name || "?";
     const bits = (recap.moves || []).map((m) => `${nom(m.pnjId)} ${m.delta > 0 ? "+" : ""}${m.delta}`);
     if (recap.untested.length)
-      bits.push(`${recap.untested.length} sans test — le livre les fait perdre la course`);
+      bits.push(`${recap.untested.length} sans test : ils perdent la course`);
     toastUndo(bits.length ? bits.join(" · ") : `Round ${st.round}.`, () => {
       Chase.undoRound(st);
       this._persist();

@@ -26,7 +26,7 @@ export const App = {
       Storage (qui versionne les données) : celui-ci versionne la RELEASE.
       Lisible en console pour le support ; future base de la révision « Quoi
       de neuf » (chantier V9). Voir CONTRIBUTING.md § Versionner les schémas. */
-  VERSION: "1.257.0",
+  VERSION: "1.258.0",
 
   edition: "none",
   editionModule: null,
@@ -202,59 +202,19 @@ export const App = {
   welcomeContent: {
     sr5: {
       title: "Shadowrun 5e édition",
-      body: `
-        <h2>Shadow Herds — Shadowrun 5e</h2>
-        <p>Gestionnaire de PNJ pour <strong>Shadowrun 5e édition</strong>, calibré sur le LdB SR5 (p.68–396).</p>
-        <ul>
-          <li><strong>Personnages</strong> : vos PNJ, PJ, contacts et serveurs enregistrés.</li>
-          <li><strong>Générateur PNJ</strong> — 48 professions, 5 métatypes, 8 attributs, Limites (Physique / Mental / Social), compétences tirées dans un pool, équipement authentique du livre.</li>
-          <li><strong>Contacts</strong> — 24 types de contacts avec Influence (1–12) et Loyauté (1–6), lieux, traits de personnalité, champ Notes et groupes.</li>
-          <li><strong>Matrice</strong> — Serveurs (indice 1–12, attributs ASDF), 14 types de CI (p.248–251), tracker d'intrusion avec Score de Surveillance (+2D6/15 min, convergence à 40) et marks, spider lié.</li>
-          <li><strong>Run</strong> — Ébauche de scénario : type de mission, client, lieu, complication, objectif secondaire, paiement.</li>
-        </ul>
-        <p>Les PNJ SR5 incluent les <strong>huit attributs</strong>, les <strong>trois Limites naturelles</strong>, l'Essence, deux moniteurs séparés (physique et étourdissement), initiative et résistance au Drain pour les Éveillés. Profils calibrés sur les six niveaux de Professionnalisme.</p>`,
+      body: "<p>Règles, PNJ et équipement d'après le livre de base SR5 et ses suppléments (Black Book Éditions).</p>",
     },
     sr6: {
       title: "Shadowrun 6e édition",
-      body: `
-        <h2>Shadow Herds — Shadowrun 6e</h2>
-        <p>Gestionnaire de PNJ pour <strong>Shadowrun 6e édition</strong>, calibré sur le LdB SR6, Feu Nourri et le Compagnon du Sixième Monde (BBE).</p>
-        <ul>
-          <li><strong>Personnages</strong> : vos PNJ, PJ, contacts et serveurs enregistrés.</li>
-          <li><strong>Générateur PNJ</strong> — 50+ professions, 5 métatypes + 19 métavariantes (Compagnon), Score Défensif, Potentiel d'Actions, Moniteur d'état unique, compétences SR6 regroupées, weapons avec Scores Offensifs (Feu Nourri).</li>
-          <li><strong>Contacts</strong> — 24 types de contacts avec Influence et Loyauté, lieux, traits, champ Notes et groupes.</li>
-          <li><strong>Matrice</strong> — Serveurs (indice 1–12, attributs ASDF), 13 types de CI (p.188–189), tracker d'intrusion avec Score de Surveillance (accès illégaux maintenus +1/+3 par round, convergence à 40), spider lié.</li>
-          <li><strong>Run</strong> — Ébauche de scénario orientée SR6 : factions, lieux nommés de Seattle, complications.</li>
-        </ul>
-        <p>Les PNJ SR6 utilisent le <strong>Score Défensif (SD)</strong>, le <strong>Potentiel d'Actions (PA)</strong> et un <strong>Moniteur d'état unique</strong>. Professionnalisme 0–10 calé sur les 20 PNJ de référence du livre (p.212–220). Les métavariantes couvrent Hobgobelin, Oni, Ogre, Satyre, Cyclope, Fomori, Géant, Minotaure, Nocturna, Wakyambi, Dalakitnon, Dryade, Xapiri thëpë, Nartaki, Valkyrie, Duende, Gnome, Hanuman, Koborokuru et Menehune.</p>`,
+      body: "<p>Règles, PNJ et équipement d'après le livre de base SR6, Feu nourri et le Compagnon du Sixième Monde (Black Book Éditions).</p>",
     },
     anarchy2: {
       title: "Shadowrun Anarchy 2e édition",
-      body: `
-        <h2>Shadow Herds — Anarchy 2e</h2>
-        <p>Gestionnaire de PNJ pour <strong>Shadowrun : Anarchy 2e édition</strong>, calibré sur le LdB SRA 2.0 (p.244–257).</p>
-        <ul>
-          <li><strong>Personnages</strong> : vos PNJ, PJ, contacts et serveurs enregistrés.</li>
-          <li><strong>Générateur PNJ</strong> — 25 statBlocks officiels du livre : Ganger, Ganger d'élite, Ganger éveillé, Ganger adepte, Ganger decker, Go-ganger, Agent de sécurité, Officier de sécurité, Mage / Decker / Adepte / Rigger de sécurité, versions élite, Médecin de combat, Militaire, Commando, Johnson, Employé corpo, Enquêteur, Cadre corpo, Coyote. Cinq attributs (FOR / AGI / VOL / LOG / CHA), compétences avec réserve de dès et RR, armes avec VD par métatype, atouts fixes et au choix, seuils de blessures.</li>
-          <li><strong>Contacts</strong> — 30 types de contacts, avec level (0–6), domaine de Réseau, coût en ¥, champ Notes et groupes.</li>
-          <li><strong>Matrice</strong> — Serveurs (indice 2–7, +1 sécurité physique, p.222), 7 types de glaces à succès fixes (p.223), tracker d'intrusion (une glace par tour, moniteurs 2L/1G/1I), surveillance du DIEU (complications, p.218), spider lié.</li>
-          <li><strong>Run</strong> — Ébauche de scénario : types de missions courts, clients, lieux.</li>
-        </ul>
-        <p>Les PNJ Anarchy incluent les <strong>variantes métatype</strong> sur chaque attribut, arme et threshold de blessure, les <strong>edges au choix</strong>, et la distinction <strong>Éveillé / Adepte</strong> et les spells.</p>`,
+      body: "<p>Règles, PNJ et équipement d'après le livre de base Anarchy 2.0 (Black Book Éditions).</p>",
     },
     anarchy1: {
       title: "Shadowrun Anarchy 1re édition",
-      body: `
-        <h2>Shadow Herds — Anarchy 1re</h2>
-        <p>Gestionnaire de PNJ pour <strong>Shadowrun : Anarchy (1re édition)</strong>, calibré sur le livre de base (<em>sran_01</em>) et Anarchistes (<em>sran_03</em>).</p>
-        <ul>
-          <li><strong>Personnages</strong> : vos PNJ, PJ, contacts et serveurs enregistrés.</li>
-          <li><strong>Générateur PNJ</strong> — 21 archétypes officiels du livre (gangers typique / troll / éveillé / decker / rigger, go-ganger, employés et cadres corpo, agents et officiers de sécurité ou police, versions Forces d'élite, soldats, M. Johnson). Six attributs (FOR / AGI / VOL / LOG / CHA / Chance), deux moniteurs Physique/Étourdissement, score de Défense, compétences en pool indice + attribut, VD imprimées, Atouts fixes et au choix, sorts pour les Éveillés, esprits mentors, métavariantes (Anarchistes).</li>
-          <li><strong>Contacts</strong> — Contacts avec Influence et Loyauté, métatype, lieux, traits, champ Notes et groupes.</li>
-          <li><strong>Matrice</strong> — Serveurs à pool de défense (4–12 dés, +2 en sécurité physique), 9 types de GLACE à jets de dés (cybercombat Hacking + LOG vs LOG + Firewall, dégâts (LOG/2)E), tracker d'intrusion, spider lié.</li>
-          <li><strong>Run</strong> — Ébauche de scénario : factions, lieux, complications.</li>
-        </ul>
-        <p>Les PNJ Anarchy 1re incluent les <strong>variantes métatype</strong>, la <strong>Chance</strong> (seconde chance sur les échecs), les <strong>esprits</strong> (6 types × 3 puissances) et les créatures du bestiaire (combat narratif, sans initiative chiffrée).</p>`,
+      body: "<p>Règles, PNJ et équipement d'après le livre de base Anarchy et Anarchistes (Black Book Éditions).</p>",
     },
   },
 
@@ -534,11 +494,6 @@ export const App = {
       case "matrix":
         Servers.initGenPanel();
         break;
-      case "run":
-        // P2 : plus de colonne de dossiers sur cet écran (elle ne filtrait rien
-        // et doublait celle de Personnages) — donc plus rien à monter ni à rendre.
-        RunGen.initPanel();
-        break;
       case "play":
         Play.initPanel(); // colonne Campagne › Run › Scène
         break;
@@ -564,7 +519,6 @@ export const App = {
       "generator",
       "contacts",
       "matrix",
-      "run",
       "play",
       "trames",
       "settings",
@@ -658,7 +612,7 @@ export const App = {
     const cockpit = EncounterRenderer.cockpitLegend();
     list.innerHTML =
       entries.map(row).join("") +
-      (cockpit.length ? `<div class="shortcut-subhead">Cockpit de combat</div>` + cockpit.map(row).join("") : "");
+      (cockpit.length ? `<div class="shortcut-subhead">Combat</div>` + cockpit.map(row).join("") : "");
   },
 
   /* ---- Changer d'édition ---- */
@@ -694,9 +648,8 @@ const SHORTCUT_PANELS = {
   3: "generator",
   4: "contacts",
   5: "matrix",
-  6: "run", // Topos : plus d'entrée de nav (P1), mais la porte reste ouverte
   7: "settings",
-  8: "play", // Jouer (8 pour ne pas décaler la mémoire des touches 1-7)
+  8: "play", // les touches gardent leur place : la 6 est libre depuis la 1.258
 };
 
 /* ============================================================

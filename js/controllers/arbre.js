@@ -71,13 +71,13 @@ export const Arbre = {
       n(de("run"), "run", "runs"),
       n(de("scene"), "scène", "scènes"),
       n(sous.length - de("run") - de("scene"), "autre dossier", "autres dossiers"),
-      n([...ids].filter((x) => Notebooks.get(x).trim()).length, "carnet de notes", "carnets de notes"),
+      n([...ids].filter((x) => Notebooks.get(x).trim()).length, "page de notes", "pages de notes"),
       n(ChronicleStore.compter(ids), "événement de la chronologie", "événements de la chronologie"),
       n(ProjetStore.deCampagne(d.id).length, "faction suivie", "factions suivies"),
     ]);
     const trames = ScenarioStore.all().filter((s) => ids.has(s.runId)).length;
     const topos = [...ids].reduce((t, x) => t + RunGen.forDossier(x).length, 0);
-    const reste = enumerer(["les fiches", trames && (trames > 1 ? `les ${trames} trames` : "la trame"), topos && (topos > 1 ? `les ${topos} topos` : "le topos")]);
+    const reste = enumerer(["les fiches", trames && (trames > 1 ? `les ${trames} schémas de scènes` : "le schéma des scènes"), topos && (topos > 1 ? `les ${topos} jobs` : "le job")]);
     return [
       `« ${d.name} »${part ? ` part avec ${part}` : " sera supprimé"}.`,
       encours && "La scène en cours en fait partie : elle sera fermée.",
@@ -199,7 +199,7 @@ export const Arbre = {
     this._rafraichir();
     const quoi = enumerer([
       n(Dossiers.runsOf(res.rootId).length, "run", "runs"),
-      n(trames.length, "trame", "trames"),
+      n(trames.length, "schéma", "schémas"),
     ]);
     toastUndo(
       `« ${Dossiers.nameOf(res.rootId)} »${quoi ? ` : ${quoi}` : ""}, sans l'équipe ni ce qui a été joué. Les PNJ sont les mêmes fiches dans les deux campagnes.`,

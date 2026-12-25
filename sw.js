@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.257.0";
-const EMPREINTE = "3c14b271299886b8";
+const APP = "1.258.0";
+const EMPREINTE = "2524ffa957098dce";
 const FICHIERS = [
   "assets/app/icone-192.png",
   "assets/app/icone-512.png",
@@ -303,7 +303,6 @@ const FICHIERS = [
   "js/widgets/kit/singleselect.js",
   "js/widgets/kit/tagpicker.js",
   "js/widgets/kit/ui.js",
-  "js/widgets/play/affairerenderer.js",
   "js/widgets/play/briefingpanel.js",
   "js/widgets/play/campaignpage.js",
   "js/widgets/play/chaserenderer.js",
@@ -316,12 +315,10 @@ const FICHIERS = [
   "js/widgets/play/piecepanel.js",
   "js/widgets/play/repetitionbloc.js",
   "js/widgets/play/runpage.js",
-  "js/widgets/play/runrenderer.js",
   "js/widgets/play/scenemarge.js",
   "js/widgets/play/serverrenderer.js",
   "js/widgets/play/spectatorview.js",
   "js/widgets/play/summonpanel.js",
-  "js/widgets/play/toposedit.js",
   "js/widgets/play/trameblocs.js",
   "js/widgets/tour/nudge.js",
   "js/widgets/tour/onboarding.js",

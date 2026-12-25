@@ -387,9 +387,9 @@ export const EncounterRenderer = {
       restHtml +
       devicesHtml +
       `<div class="encounter-scene-actions">
-        ${Encounter.groupStatusAvailable() ? `<button class="btn-secondary btn-small" data-action="group-status" title="Poser le même état sur plusieurs combattants — une fumigène, un gaz, une zone d'effet">⊘ État de groupe</button>` : ""}
-        ${Servers.data.all.length ? `<button class="btn-secondary btn-small" data-action="scene-matrix" title="${Encounter.state.serverId ? "Ouvrir le tiroir Matrice" : "Lier un serveur à la scène"}">⚡︎ Matrice</button>` : ""}
-        <button class="btn-secondary btn-small" data-action="heal-all" title="Réinitialiser les moniteurs de tous les combattants">⛨ Fin de scène — tout soigner</button>
+        ${Encounter.groupStatusAvailable() ? `<button class="btn-secondary btn-small" data-action="group-status" title="Poser le même état sur plusieurs combattants">⊘ État de groupe</button>` : ""}
+        ${Servers.data.all.length ? `<button class="btn-secondary btn-small" data-action="scene-matrix" title="${Encounter.state.serverId ? "Ouvrir la Matrice" : "Lier un serveur à la scène"}">⚡︎ Matrice</button>` : ""}
+        <button class="btn-secondary btn-small" data-action="heal-all" title="Réinitialiser les moniteurs de tous les combattants">⛨ Fin de scène, tout soigner</button>
       </div>`;
     this._playFlip(flipRoot, flipPrev);
   },
@@ -696,7 +696,7 @@ export const EncounterRenderer = {
       la console « n'existait pas dans les éditions narratives ». Elle existe dans
       les deux, avec ses 4 lignes de réaction ; c'est le libellé qui mentait. */
   _narrativeNote() {
-    return "✓ marque « joué ». Une ligne de PNJ ouvre ses actions, celle d'un PJ fait réagir les PNJ. ⠿ réordonne.";
+    return "✓ marque « joué », ⠿ réordonne.";
   },
   _narrativeProgress(rows) {
     const present = rows.filter((r) => r.pnj);
@@ -1039,7 +1039,7 @@ export const EncounterRenderer = {
     const shaky = r.morale === "shaky";
     const label = shaky ? "Moral fragile — à tester" : "Devrait fuir";
     return `<div class="cluster encounter-flee">
-      <span class="encounter-flee-tag status ${shaky ? "is-info" : "is-warning"} is-filled" title="Selon la règle de moral de l'édition">⚑ ${label}</span>
+      <span class="encounter-flee-tag status ${shaky ? "is-info" : "is-warning"} is-filled" title="Règle de moral">⚑ ${label}</span>
       <button class="btn-small encounter-flee-act" data-action="flee-combatant" data-id="${r.pnjId}" title="Retirer ce combattant (fuite)">Faire fuir</button>
     </div>`;
   },
@@ -1239,10 +1239,10 @@ export const EncounterRenderer = {
       .join("");
 
     panel.innerHTML = `<div class="encounter-add-actions">
-        <button class="btn-secondary btn-small" data-action="add-team" title="Toute l'équipe active (désignée dans Personnages), moins ceux déjà en scène">＋ Équipe</button>
+        <button class="btn-secondary btn-small" data-action="add-team" title="Ajouter toute l'équipe">＋ Équipe</button>
         <button class="btn-secondary btn-small" data-action="add-pj">＋ Ajouter un PJ</button>
-        <button class="btn-secondary btn-small" data-action="add-adhoc" title="Ligne jetable : nom + compteur libre (ALARME, la bombe, renforts…) — non enregistrée dans les personnages">＋ Ligne libre</button>
-        <button class="btn-secondary btn-small" data-action="add-ic" title="Ajouter une CI comme combattante (initiative du livre, moniteur, jets) — sans monter de serveur">＋ CI</button>
+        <button class="btn-secondary btn-small" data-action="add-adhoc" title="Une ligne avec un compteur : alarme, bombe, renforts">＋ Ligne libre</button>
+        <button class="btn-secondary btn-small" data-action="add-ic" title="Ajouter une CI sans serveur">＋ CI</button>
         <input type="search" class="encounter-picker-search" data-action="filter-candidates"
           placeholder="Filtrer par nom ou type…" value="${Utils.escHtml(this._pickerQuery || "")}"
           aria-label="Filtrer les combattants à ajouter">
@@ -1252,9 +1252,9 @@ export const EncounterRenderer = {
         ${
           rows || serverRows
             ? ""
-            : `<div class="empty-state"><span class="empty-state-title">Aucune entité disponible</span>Générez ou sauvegardez des PNJ, créatures ou esprits pour les ajouter ici.</div>`
+            : `<div class="empty-state"><span class="empty-state-title">Personne à ajouter</span>Créez d'abord un PNJ.</div>`
         }
-        <div class="encounter-picker-empty empty-state" style="display:none"><span class="empty-state-title">Aucun résultat</span>Aucune entité ne correspond à ce filtre.
+        <div class="encounter-picker-empty empty-state" style="display:none"><span class="empty-state-title">Aucun résultat</span>Aucun résultat.
           <button type="button" class="btn-secondary btn-small empty-state-cta" data-action="clear-picker-filter">Effacer les filtres</button>
         </div>
       </div>`;
@@ -1644,7 +1644,7 @@ export const EncounterRenderer = {
       atouts && atouts.narrationAction
         ? `<button class="encounter-anarchy-narration${narrationActive ? " is-active" : ""}" data-action="narration-bonus" data-id="${r.pnjId}" title="Un atout octroie +1 action par narration — active le bonus pour ce tour" aria-pressed="${narrationActive}">+1 action/narration</button>`
         : "";
-    return `<div class="cluster encounter-anarchy" title="Points d'Anarchy de scène (Anarchy 2.0 — atouts p.77, drogues p.159)">
+    return `<div class="cluster encounter-anarchy" title="Points d'Anarchy de la scène">
       <span class="encounter-anarchy-lbl">Points d'Anarchy</span>
       <button class="btn-icon-tiny" data-action="anarchy-step" data-delta="-1" data-id="${r.pnjId}" title="Points d'Anarchy −1" aria-label="Points d'Anarchy −1">−</button>
       <span class="encounter-anarchy-val">${ap}</span>
@@ -1663,7 +1663,7 @@ export const EncounterRenderer = {
     // EncounterRenderer._pulseToken pour retrouver LE jeton qui vient de
     // changer d'état après le re-rendu qui l'a recréé — cf. Encounter.adjustEdge.
     const tokens = Array.from({ length: 7 }, (_, i) => `<span class="edge-token${i < edge ? " filled" : ""}" data-id="${r.pnjId}" data-idx="${i}"></span>`).join("");
-    return `<div class="cluster encounter-edge" title="Atout SR6 (max 7, gain +2/tour de personnage — p.50)">
+    return `<div class="cluster encounter-edge" title="Atout SR6 (max 7, gain +2/tour de personnage)">
       <span class="encounter-edge-lbl">Atout</span>
       <button class="btn-icon-tiny" data-action="edge-step" data-delta="-1" data-id="${r.pnjId}" title="Atout −1" aria-label="Atout −1">−</button>
       <span class="cluster edge-tokens" aria-hidden="true">${tokens}</span>
@@ -1720,7 +1720,7 @@ export const EncounterRenderer = {
         </span>`;
       })
       .join("");
-    return `<div class="cluster encounter-actions" title="Actions du tour (économie de l'édition — taper pour consommer)">${groups}${this._attackTally(r)}${this._actionTrades(r, budget)}${this._actionPick(r, budget)}${this._activeGrafts(r)}</div>`;
+    return `<div class="cluster encounter-actions" title="Actions du tour ">${groups}${this._attackTally(r)}${this._actionTrades(r, budget)}${this._actionPick(r, budget)}${this._activeGrafts(r)}</div>`;
   },
 
   /* ========================================================
@@ -1766,14 +1766,14 @@ export const EncounterRenderer = {
     const lim = App.editionModule && App.editionModule.attackLimit;
     if (!lim) return "";
     const regle = [
-      `Le livre en autorise ${lim.n} par ${lim.scopeLabel.replace(/^(cette|sa|ce) /, "")} — ${lim.why} (${lim.page})`,
-      lim.broad ? `Ce que ça couvre : ${lim.broad}` : "",
-      lim.buys ? `Pour en porter une de plus : ${lim.buys}` : "",
+      `${lim.n} au plus par ${lim.scopeLabel.replace(/^(cette|sa|ce) /, "")} : ${lim.why}`,
+      lim.broad ? `Compte aussi : ${lim.broad}` : "",
+      lim.buys ? `Une de plus : ${lim.buys}` : "",
     ].filter(Boolean);
 
     // Éditions qui ne peuvent pas compter : la règle, en clair et en continu.
     if (lim.counted === false) {
-      const info = ["Limite d'attaques", ...regle, "L'app ne compte pas : les actions offensives d'Anarchy ne passent pas toutes par le budget. Le suivi vous revient."].join("\n• ");
+      const info = ["Limite d'attaques", ...regle, "À compter vous-même."].join("\n• ");
       return `<span class="attack-tally is-rule" title="${Utils.escHtml(info)}"><span aria-hidden="true">⚔</span> ${lim.n} offensive${lim.n > 1 ? "s" : ""}</span>`;
     }
 
@@ -1783,7 +1783,7 @@ export const EncounterRenderer = {
     const info = [
       `${n} attaque${n > 1 ? "s" : ""} portée${n > 1 ? "s" : ""} ${lim.scopeLabel}`,
       ...regle,
-      trop ? "L'app ne bloque rien : l'arbitrage vous revient." : "",
+      trop ? "Une de trop." : "",
     ]
       .filter(Boolean)
       .join("\n• ");
@@ -1935,11 +1935,11 @@ export const EncounterRenderer = {
       const peut = Actions.maySet(a)
         .map((m) => {
           const nom = Actions.statusName(r.pnj, m.status);
-          return nom ? `⚠ ${m.level ? "Peut poser" : "Peut retirer"} ${nom} ${m.when} — à vous de trancher` : null;
+          return nom ? `⚠ ${m.level ? "Peut poser" : "Peut retirer"} ${nom} ${m.when}` : null;
         })
         .filter(Boolean);
       const surtaxes = res.sources.map((s) => `Surtaxe ${s.name} : +${Actions.costLabel(r.pnj, a, s.cost)} (${s.why})`);
-      const doutes = res.warnings.map((w) => `⚠ ${w.name} : +${Actions.costLabel(r.pnj, a, w.cost)} pour ${w.why}. À vous de trancher : l'app ne l'ajoute pas.`);
+      const doutes = res.warnings.map((w) => `⚠ ${w.name} : +${Actions.costLabel(r.pnj, a, w.cost)} pour ${w.why}. À ajouter vous-même.`);
       const info = [
         `${a.name} — ${Actions.costLabel(r.pnj, a, res.cost)}${hors}`,
         ...poses,
@@ -1995,7 +1995,7 @@ export const EncounterRenderer = {
     const stopHtml = arrets.length
       ? `<span class="action-notice is-halt">⊘ ${arrets
           .map((h) => `${Utils.escHtml(h.name)} : ${Utils.escHtml(h.why)}${h.except ? ` — sauf ${Utils.escHtml(h.except)}` : ""}`)
-          .join(" · ")}. L'app n'en bloque aucune : le tri vous revient.</span>`
+          .join(" · ")}. </span>`
       : "";
     // G2 — les actions qui se jouent AILLEURS. Même discipline que les domaines
     // fermés, et pour la même raison : une puce qui disparaît doit dire où elle
@@ -2011,7 +2011,7 @@ export const EncounterRenderer = {
     const notice = fermesHtml + portesHtml + stopHtml + (rappels.length
       ? `<span class="action-notice">⚠ ${rappels
           .map((w) => `${Utils.escHtml(w.name)} : +${Utils.escHtml(Actions.costLabel(r.pnj, null, w.cost))} pour ${Utils.escHtml(w.why)}`)
-          .join(" · ")} — à vous de trancher, l'app ne l'ajoute pas.</span>`
+          .join(" · ")}. À ajouter vous-même.</span>`
       : "");
     const rapides = Actions.quick(r.pnj).map(puce).join("");
     // F1b — le reste se range par DOMAINE (combat, magie, Matrice ; pilotage
@@ -2126,11 +2126,11 @@ export const EncounterRenderer = {
       .filter((e) => dispo(e.from.key) >= e.from.n)
       .map(
         (e) =>
-          `<button class="btn-icon-tiny action-trade" data-action="trade-action" data-key="${e.key}" data-id="${r.pnjId}" title="${Utils.escHtml(e.label)} (p.42)">${Utils.escHtml(e.label)}</button>`,
+          `<button class="btn-icon-tiny action-trade" data-action="trade-action" data-key="${e.key}" data-id="${r.pnjId}" title="${Utils.escHtml(e.label)}">${Utils.escHtml(e.label)}</button>`,
       )
       .join("");
     const annuler = r.actionsTraded
-      ? `<button class="btn-icon-tiny action-trade" data-action="reset-trades" data-id="${r.pnjId}" title="Annuler les échanges de ce tour (l'échange est à perte : on rend, on ne re-troque pas)" aria-label="Annuler les échanges">↺</button>`
+      ? `<button class="btn-icon-tiny action-trade" data-action="reset-trades" data-id="${r.pnjId}" title="Annuler les échanges de ce tour" aria-label="Annuler les échanges">↺</button>`
       : "";
     if (!btns && !annuler) return "";
     return `<span class="action-trades">${btns}${annuler}</span>`;
@@ -2191,7 +2191,7 @@ export const EncounterRenderer = {
       geste déplacé, jamais un geste réinventé. */
   _activeStrip(active, model) {
     if (!active || !active.pnj)
-      return `<p class="encounter-strip-void">Aucun combattant actif — la scène tourne sur son autre moteur.</p>`;
+      return `<p class="encounter-strip-void">Aucun combattant actif.</p>`;
     const pnj = active.pnj;
     const isMatrix = active.kind === "matrix";
     const { full } = Utils.parseName(pnj.name);
@@ -2266,7 +2266,7 @@ export const EncounterRenderer = {
     const t = r.test;
     const dés = r.roll && !t ? ` ${r.roll.pool}` : "";
     const test = `<button class="chase-mark chase-roll ${t === "ok" ? "is-ok" : t === "ko" ? "is-ko" : "is-todo"}${dés ? " has-pool" : ""}" data-action="chase-roll" data-id="${r.key}" title="${Utils.escHtml(
-      t ? "Corriger le test du round" : r.roll ? `Lancer ${r.roll.label}` : "Le joueur annonce — taper pour poser ✓ ou ✗",
+      t ? "Corriger le test du round" : r.roll ? `Lancer ${r.roll.label}` : "Noter le résultat du joueur : ✓ ou ✗",
     )}">${t === "ok" ? "✓" : t === "ko" ? "✗" : `⚄${dés}`}</button>`;
     // Le déplacement acquis se prend ICI aussi : c'est au tour de l'intéressé
     // qu'on décide s'il se rapproche, pas trois gestes plus loin.
@@ -2284,7 +2284,7 @@ export const EncounterRenderer = {
       ? `<span class="chase-mark is-retest${r.mustRetest === "lost" ? " is-last" : ""}" title="Cascade — doit refaire le test au même seuil">⟳</span>`
       : "";
     const cross = r.crossing
-      ? `<button class="chase-cross" data-action="chase-arrive" data-id="${r.key}" title="Franchissement en cours — taper pour arriver tout de suite">⇢${r.crossing.left}</button>`
+      ? `<button class="chase-cross" data-action="chase-arrive" data-id="${r.key}" title="En chemin. Toucher pour arriver tout de suite">⇢${r.crossing.left}</button>`
       : "";
     // Les manœuvres du livre, avec leur prix et leur portée. Ternies hors de
     // portée, jamais retirées : le livre écrit une condition, pas une
@@ -2381,7 +2381,7 @@ export const EncounterRenderer = {
     const ss =
       r.convergenceAt == null
         ? ""
-        : `<span class="emr-ss${r.ss >= r.convergenceAt ? " is-conv" : r.ss >= r.convergenceAt * 0.75 ? " is-hot" : ""}" title="Score de Surveillance — convergence à ${r.convergenceAt} (p.233)">SS ${r.ss}/${r.convergenceAt}</span>`;
+        : `<span class="emr-ss${r.ss >= r.convergenceAt ? " is-conv" : r.ss >= r.convergenceAt * 0.75 ? " is-hot" : ""}" title="Score de Surveillance — convergence à ${r.convergenceAt}">SS ${r.ss}/${r.convergenceAt}</span>`;
     // L'accès se dit dans l'échelle de l'édition : un niveau nommé en SR6, des
     // marks en SR5. Jamais le mot de l'autre livre.
     const acces = r.accessLabel
@@ -2396,7 +2396,7 @@ export const EncounterRenderer = {
     // la saisie des succès de défense — c'est ce nombre qui monte au SS.
     const puce = (a) =>
       `<button class="chase-manoeuvre${a.optional ? " is-optional" : ""}" data-action="ss-illegal" data-id="${r.serverId}" data-key="${a.key}" title="${Utils.escHtml(
-        [a.name, a.source ? `— ${a.source}` : "", a.optional ? "· règle optionnelle du livre" : ""].filter(Boolean).join(" "),
+        [a.name, a.source ? `— ${a.source}` : "", a.optional ? "· règle optionnelle" : ""].filter(Boolean).join(" "),
       )}">${Utils.escHtml(a.name)}${a.optional ? " <em>opt.</em>" : ""}</button>`;
     // ── Le pli des SUPPLÉMENTS ────────────────────────────────────────
     // Le peuplement a fait passer le bordereau de 16 à 34 puces en SR6 : une
@@ -2415,7 +2415,7 @@ export const EncounterRenderer = {
     const sources = [...new Set(suppl.map((a) => a.source))].join(" · ");
     const pli = suppl.length
       ? `<details class="emr-more">
-          <summary class="emr-more-summary" title="${Utils.escHtml(`${sources} — actions hors livre de base`)}">+ ${suppl.length} de supplément</summary>
+          <summary class="emr-more-summary" title="${Utils.escHtml(`${sources} — suppléments`)}">+ ${suppl.length} de supplément</summary>
           <span class="emr-illegal">${suppl.map(puce).join("")}</span>
         </details>`
       : "";
@@ -2425,11 +2425,11 @@ export const EncounterRenderer = {
           ? // Bandeau mobile : un seul pli pour tout le bordereau — le
             // livre de base y est déjà trop long pour rester ouvert.
             `<details class="emr-more"><summary class="emr-more-summary">+ ${r.illegal.length} action${r.illegal.length > 1 ? "s" : ""} illégale${r.illegal.length > 1 ? "s" : ""}</summary><span class="emr-illegal">${r.illegal.map(puce).join("")}</span></details>`
-          : `<span class="emr-illegal" title="Actions illégales de cette édition — un tap inscrit les succès de la défense au Score de Surveillance">${base
+          : `<span class="emr-illegal" title="Ajoute les succès de la défense au Score de Surveillance">${base
               .map(puce)
               .join("")}</span>${pli}`
         : r.illegal.length
-          ? `<span class="emr-note" title="SR5 p.233 : les spiders, CI et autres utilisateurs soutenus par le DIEU n'accumulent jamais de Score de Surveillance">soutenu par le DIEU — aucun SS</span>`
+          ? `<span class="emr-note" title="Les spiders, CI et autres utilisateurs soutenus par le DIEU n'accumulent jamais de Score de Surveillance">soutenu par le DIEU — aucun SS</span>`
           : "";
     return `<div class="encounter-chase-row encounter-matrix-row${compact ? " is-compact" : ""}">
       <span class="ecr-lead">⚡︎ ${Utils.escHtml(r.serverName)}</span>
@@ -2746,7 +2746,7 @@ export const EncounterRenderer = {
       ? `${Utils.escHtml(srv.name)} · indice ${srv.indice}`
       : `CI autonome · indice ${indice}`;
     const drawerBtn = srv
-      ? `<button class="btn-secondary btn-small encounter-ic-open" data-action="toggle-matrix-drawer" title="Ouvrir le tiroir Matrice (jets, moniteur, surveillance)">⚡︎ Ouvrir la Matrice</button>`
+      ? `<button class="btn-secondary btn-small encounter-ic-open" data-action="toggle-matrix-drawer" title="Ouvrir la Matrice">⚡︎ Ouvrir la Matrice</button>`
       : "";
     box.hidden = false;
     box.innerHTML =
@@ -2828,7 +2828,7 @@ export const EncounterRenderer = {
     // décide justement là. Et l'app ne lance ni ne choisit pour lui (B3.5) :
     // la rangée POSE ce qu'il annonce.
     box.innerHTML = `<div class="encounter-react${modeEnter ? " mode-enter" : ""}">
-      <div class="cluster encounter-mode-head is-react">Réagir · ${pjName} agit — faites réagir les PNJ${this._headActs(active)}</div>
+      <div class="cluster encounter-mode-head is-react">Réaction · ${pjName} agit — faites réagir les PNJ${this._headActs(active)}</div>
       ${this._headSheet(active)}
       ${this._chaseRow(active)}
       ${this._matrixRow(active)}
@@ -2912,7 +2912,7 @@ export const EncounterRenderer = {
     const raisonOff = !fdOff
       ? ""
       : interruptOpts[0] && interruptOpts[0].surpris
-        ? "Surpris : aucune interruption avant sa première phase d'action (p.169)"
+        ? "Surpris : aucune interruption avant sa première phase d'action"
         : `${interruptOpts[0] ? interruptOpts[0].score : 0} en initiative — la moins chère des ${interruptOpts.length} en coûte ${Math.min(...interruptOpts.map((o) => o.initCost))}`;
     const fdBtn = !fd
       ? ""
@@ -2967,7 +2967,7 @@ export const EncounterRenderer = {
     // Coup d'œil : ouvre la fiche complète en overlay (swipe/prev-next, comme
     // dans Jouer) plutôt qu'un accordéon vers le bas — même geste partout.
     const peek = !pnj._adhoc
-      ? `<button class="react-expand-btn" data-action="react-expand" data-id="${pnj.id}" aria-label="Voir la fiche de ${name}" title="Voir la fiche (feuilleter)"><span class="react-peek-glyph" aria-hidden="true">⛶</span></button>`
+      ? `<button class="react-expand-btn" data-action="react-expand" data-id="${pnj.id}" aria-label="Voir la fiche de ${name}" title="Voir la fiche"><span class="react-peek-glyph" aria-hidden="true">⛶</span></button>`
       : "";
     const chipsBody = damageBtn ? this._reactDamageChips(pnj) : "";
     // A2 — porte fermée : pas de feuille du tout. Neuf puces désactivées dans
@@ -3019,9 +3019,9 @@ export const EncounterRenderer = {
     const chips = opts
       .map((o) => {
         const raison = o.surpris
-          ? "Surpris : aucune interruption avant sa première phase d'action (p.169)"
+          ? "Surpris : aucune interruption avant sa première phase d'action"
           : `${o.score} en initiative — il en faut plus de ${o.initCost}`;
-        return `<button class="react-btn${o.abordable ? "" : " is-off"}" ${o.abordable ? `data-action="react-interrupt" data-id="${pnj.id}" data-key="${o.key}"` : "disabled"} title="${Utils.escHtml(o.abordable ? `${o.note || ""} · ${o.page}` : raison)}">${Utils.escHtml(o.label)} <span class="react-multidef">−${o.initCost}</span></button>`;
+        return `<button class="react-btn${o.abordable ? "" : " is-off"}" ${o.abordable ? `data-action="react-interrupt" data-id="${pnj.id}" data-key="${o.key}"` : "disabled"} title="${Utils.escHtml(o.abordable ? o.note || "" : raison)}">${Utils.escHtml(o.label)} <span class="react-multidef">−${o.initCost}</span></button>`;
       })
       .join("");
     return `<div class="cluster react-interrupt-chips" data-interrupt-for="${pnj.id}"${Sheets.hiddenAttr("interrupt", pnj.id)}>${chips}</div>`;
@@ -3415,7 +3415,7 @@ export const EncounterRenderer = {
       const soak = l.pnj.damageResist || 0;
       const geste = l.resisted
         ? `<button class="react-btn" data-roll="${soak}" data-roll-label="Encaissement — ${nom}" data-roll-pnj="${l.pnj.id}" title="Résister à ${l.vd}${type}"><span class="react-glyph" aria-hidden="true">✳</span> ${soak}</button>`
-        : `<button class="react-btn react-btn-danger" data-action="round-apply" data-idx="${i}" title="Dégâts déjà nets — le livre dit « non résisté »"><span class="react-glyph react-glyph-danger" aria-hidden="true">✸</span> ${l.vd}${type}</button>`;
+        : `<button class="react-btn react-btn-danger" data-action="round-apply" data-idx="${i}" title="Dégâts sans résistance"><span class="react-glyph react-glyph-danger" aria-hidden="true">✸</span> ${l.vd}${type}</button>`;
       return `<div class="cluster round-line" data-todo>
         <span class="round-line-who">${nom}</span>
         <span class="round-line-what">${Utils.escHtml(l.name)}${l.level > 1 ? ` ${l.level}` : ""} · VD ${l.vd}${type}${l.resisted ? "" : " non résisté"}</span>
@@ -3599,11 +3599,11 @@ export const EncounterRenderer = {
         ? [{ keys: "✳", html: "<strong>Encaisser</strong> — résistance aux dommages." }]
         : []),
       { keys: "✸", html: "<strong>Dégâts</strong> — applique un résultat déjà résisté (net) au moniteur." },
-      { keys: "＋", html: "<strong>Poser un état</strong> — Enflammé, Aveuglé… le catalogue de l'édition ; le tap sur un état posé monte d'un cran, le ✕ le retire." },
+      { keys: "＋", html: "<strong>Poser un état</strong> — Enflammé, Aveuglé… Toucher un état monte d'un cran, ✕ le retire." },
       { keys: "⚔", html: "Envoyer <strong>en scène</strong> / rejoindre l'initiative." },
       { keys: "◎", html: "<strong>Perception matricielle</strong> d'une CI." },
-      { keys: "⚡︎", html: "Ouvrir le <strong>tiroir Matrice</strong> (jets, moniteur, surveillance)." },
-      { keys: "⛶", html: "<strong>Voir la fiche</strong> d'un PNJ en réaction (coup d'œil, feuilletable)." },
+      { keys: "⚡︎", html: "Ouvrir la <strong>Matrice</strong>." },
+      { keys: "⛶", html: "<strong>Voir la fiche</strong> d'un PNJ en réaction." },
       { keys: "CI", html: "<strong>Contre-mesure d'Intrusion</strong> engagée dans l'initiative." },
       { keys: "⧉", html: "<strong>Lier</strong> un serveur (ou la cible d'un decker) à la scène." },
       { keys: "⬡", html: "<strong>Protéger</strong> un appareil ciblé avec le Firewall d'un decker allié." },
@@ -3732,7 +3732,7 @@ export const EncounterRenderer = {
         const replie =
           modalEl && modalEl.classList.contains("has-chase") && !modalEl.classList.contains("has-matrix");
         btn.title = replie
-          ? `Matrice — ${srv.name} · la piste occupe la colonne. Ouvrir le tiroir, ou allumer le moteur Matrice (⋯ › ⚡︎ Scène Matrice) pour lui rendre sa place.`
+          ? `Matrice — ${srv.name} . Toucher pour l'ouvrir.`
           : "Matrice — " + srv.name;
       }
     }

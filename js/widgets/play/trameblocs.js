@@ -47,7 +47,7 @@ export const TrameBlocs = {
     return `<button class="btn-secondary btn-small" data-action="suite-ouvrir" data-run="${sc.runId}">${this.ensuiteLabel(sc)}</button>`;
   },
   ensuiteLabel(sc) {
-    return sc.runtime && sc.runtime.currentSceneId ? "Et ensuite ?" : "▶ Commencer la trame";
+    return sc.runtime && sc.runtime.currentSceneId ? "Et ensuite ?" : "Première scène";
   },
 
   GLYPH: {
@@ -76,7 +76,7 @@ export const TrameBlocs = {
   /** Résumé glanceable du drawer Indices : compte + révélés (règle des 3 indices). */
   indicesResume(sc, list) {
     const rev = list.reduce((n, { c }) => n + (ScenarioStore.isClueRevealed(sc, c.id) ? 1 : 0), 0);
-    return `${list.length} · révélés ${rev}/${list.length}`;
+    return list.length ? `${rev} sur ${list.length}` : "";
   },
   /** Les secrets à portée de main, chacun avec SES indices d'ici :
       `[{ fait, ici: [{ c, floating }], trouves, total }]`. Un fait y est dès
@@ -112,8 +112,8 @@ export const TrameBlocs = {
         const su = fait && portee && Savoir.equipe(portee, fait.id);
         const tete = fait
           ? `<p class="play-secret-fait"><span class="play-clue-mark" aria-hidden="true">${fait.role === "progression" ? "◆" : "◇"}</span> ${esc(fait.fact || "(fait sans texte)")}</p>
-            ${fait.dit ? `<p class="play-secret-dit">On raconte : ${esc(fait.dit)}</p>` : ""}
-            ${su ? `<span class="tampon tampon-petit">L'équipe sait</span>` : portee && fait.fact ? `<button type="button" class="btn-secondary btn-small play-secret-geste" data-action="dire-compris" data-scenario="${sc.id}" data-fait="${esc(fait.id)}">L'équipe a compris</button>` : ""}`
+            ${fait.dit ? `<p class="play-secret-dit">Version officielle : ${esc(fait.dit)}</p>` : ""}
+            ${su ? `<span class="tampon tampon-petit">Trouvé</span>` : portee && fait.fact ? `<button type="button" class="btn-secondary btn-small play-secret-geste" data-action="dire-compris" data-scenario="${sc.id}" data-fait="${esc(fait.id)}">L'équipe a compris</button>` : ""}`
           : "";
         const compte = total ? `<p class="play-secret-compte">${trouves} indice${trouves > 1 ? "s" : ""} sur ${total}</p>` : "";
         return `<div class="play-secret">${tete}${compte}${ici.map((x) => this._indiceHtml(sc, x, nom)).join("")}</div>`;
@@ -124,11 +124,11 @@ export const TrameBlocs = {
     const esc = CardRenderer._esc;
     const revealed = ScenarioStore.isClueRevealed(sc, c.id);
     const badges =
-      (c.gated ? `<span class="play-clue-gate" title="Derrière un jet — non garanti">jet</span>` : "") +
-      (floating ? `<span class="play-clue-gate is-floating" title="Flottant — révélable n'importe où">flottant</span>` : "");
+      (c.gated ? `<span class="play-clue-gate" title="Demande un jet">jet</span>` : "") +
+      (floating ? `<span class="play-clue-gate is-floating" title="Peut se trouver n'importe où">partout</span>` : "");
     const via = (c.viaContactIds || []).map(nom).filter(Boolean).join(", ");
     return `<div class="cluster play-clue${revealed ? " revealed" : ""}">
-      <button type="button" class="play-clue-check" data-action="play-clue-reveal" data-scenario="${sc.id}" data-clue="${c.id}" aria-pressed="${revealed}" title="${revealed ? "Marquer non révélé" : "Marquer révélé"}"><span aria-hidden="true">${revealed ? "✓" : "○"}</span><span>${esc(c.description || "Indice à décrire")}${badges}${via ? `<span class="play-clue-via">par ${esc(via)}</span>` : ""}</span></button>
+      <button type="button" class="play-clue-check" data-action="play-clue-reveal" data-scenario="${sc.id}" data-clue="${c.id}" aria-pressed="${revealed}" title="${revealed ? "Pas trouvé" : "Trouvé"}"><span aria-hidden="true">${revealed ? "✓" : "○"}</span><span>${esc(c.description || "Indice à décrire")}${badges}${via ? `<span class="play-clue-via">par ${esc(via)}</span>` : ""}</span></button>
       <button type="button" class="play-clue-piece" data-action="piece-ouvrir" data-genre="indice" data-scenario="${sc.id}" data-id="${c.id}" data-clue="${c.id}" title="Préparer un document à donner aux joueurs">▤ Document</button>
     </div>`;
   },
@@ -150,18 +150,18 @@ export const TrameBlocs = {
         for (let i = 0; i < c.segments; i++) segs += `<span class="play-seg${i < fill ? " on" : ""}"></span>`;
         return `<div class="play-clock t-${c.type}">
           <div class="cluster play-clock-top">
-            <span class="play-clock-title">${esc(c.title || "(horloge)")}<small>${TL[c.type] || esc(c.type)}</small></span>
+            <span class="play-clock-title">${esc(c.title || "(sans titre)")}${c.title === TL[c.type] ? "" : `<small>${TL[c.type] || esc(c.type)}</small>`}</span>
             <span class="play-clock-count">${fill}/${c.segments}</span>
             <span class="cluster play-clock-btns">
-              <button class="play-clock-btn" data-action="play-trame-clock" data-scenario="${sc.id}" data-clock="${c.id}" data-delta="-1"${fill <= 0 ? " disabled" : ""} title="Baisser l'horloge" aria-label="Baisser l'horloge">−</button>
-              <button class="play-clock-btn" data-action="play-trame-clock" data-scenario="${sc.id}" data-clock="${c.id}" data-delta="1"${fill >= c.segments ? " disabled" : ""} title="Monter l'horloge" aria-label="Monter l'horloge">＋</button>
+              <button class="play-clock-btn" data-action="play-trame-clock" data-scenario="${sc.id}" data-clock="${c.id}" data-delta="-1"${fill <= 0 ? " disabled" : ""} title="Une case de moins" aria-label="Une case de moins">−</button>
+              <button class="play-clock-btn" data-action="play-trame-clock" data-scenario="${sc.id}" data-clock="${c.id}" data-delta="1"${fill >= c.segments ? " disabled" : ""} title="Une case de plus" aria-label="Une case de plus">＋</button>
             </span>
           </div>
           <div class="cluster play-segs">${segs}</div>
         </div>`;
       })
       .join("");
-    return `<div class="stack stack--tight play-trame-pression">${bare ? "" : '<span class="play-trame-word">Horloges</span>'}${rows}</div>`;
+    return `<div class="stack stack--tight play-trame-pression">${bare ? "" : '<span class="play-trame-word">Comptes à rebours</span>'}${rows}</div>`;
   },
 
   /** Résumé glanceable des Fronts (compte + présages révélés) pour le sommaire. */
@@ -174,7 +174,7 @@ export const TrameBlocs = {
         rev += ScenarioStore.frontPortent(sc, d.id);
         tot += (d.grimPortents || []).length;
       }
-    return `${fronts.length} · présages ${rev}/${tot}`;
+    return `${rev} sur ${tot}`;
   },
 
   /** S5b — les FRONTS en cockpit : faction + dangers dont on avance les présages
@@ -192,11 +192,11 @@ export const TrameBlocs = {
       const dangers = (f.dangers || []).map((d) => {
         const total = (d.grimPortents || []).length;
         const rev = ScenarioStore.frontPortent(sc, d.id);
-        const portents = (d.grimPortents || []).map((p, i) => `<li class="play-portent${i < rev ? " revealed" : ""}">${i < rev ? esc(p) : "étape à venir"}</li>`).join("");
+        const portents = (d.grimPortents || []).map((p, i) => `<li class="play-portent${i < rev ? " revealed" : ""}">${i < rev ? esc(p) : "pas encore arrivé"}</li>`).join("");
         const doom = total && rev >= total && d.impendingDoom ? `<div class="play-portent-doom">⚠ ${esc(d.impendingDoom)}</div>` : "";
         return `<div class="play-danger">
           <div class="cluster play-danger-head">
-            <span class="play-danger-impulse">${esc(d.impulse || "(danger)")}</span>
+            <span class="play-danger-impulse">${esc(d.impulse || "(sans texte)")}</span>
             <span class="play-portent-count">${rev}/${total}</span>
             <span class="cluster play-clock-btns">
               <button class="play-clock-btn" data-action="play-trame-portent" data-scenario="${sc.id}" data-danger="${d.id}" data-delta="-1"${rev <= 0 ? " disabled" : ""} aria-label="Reculer d'une étape">−</button>
@@ -208,11 +208,11 @@ export const TrameBlocs = {
         </div>`;
       }).join("");
       return `<div class="play-front">
-        <div class="cluster play-front-head"><span class="play-front-dot" aria-hidden="true"${fcol ? ` style="background:${esc(fcol)}"` : ""}></span> <span class="play-front-title">${esc(f.title || "(front)")}</span>${fn ? `<span class="play-front-faction">${esc(fn)}</span>` : ""}</div>
+        <div class="cluster play-front-head"><span class="play-front-dot" aria-hidden="true"${fcol ? ` style="background:${esc(fcol)}"` : ""}></span> <span class="play-front-title">${esc(f.title || "(sans titre)")}</span>${fn ? `<span class="play-front-faction">${esc(fn)}</span>` : ""}</div>
         ${dangers}
       </div>`;
     }).join("");
-    return `<div class="stack stack--tight play-trame-fronts">${bare ? "" : '<span class="play-trame-word">Fronts</span>'}${rows}</div>`;
+    return `<div class="stack stack--tight play-trame-fronts">${bare ? "" : '<span class="play-trame-word">Opposition</span>'}${rows}</div>`;
   },
 
   /** Patch-in-place d'un présage (aucun effet de seuil → jamais de re-render). */
@@ -240,7 +240,7 @@ export const TrameBlocs = {
       const on = i < rev;
       const was = li.classList.contains("revealed");
       li.classList.toggle("revealed", on);
-      li.textContent = on ? portents[i] : "étape à venir";
+      li.textContent = on ? portents[i] : "pas encore arrivé";
       if (on && !was) { li.classList.remove("just"); void li.offsetWidth; li.classList.add("just"); }
     });
     const count = box.querySelector(".play-portent-count");
@@ -275,7 +275,7 @@ export const TrameBlocs = {
     const prev = sc.sceneNodes.find((n) => n.id === prevId);
     if (!prev) return "";
     const name = CardRenderer._esc(prev.title || "(sans titre)");
-    return `<button class="play-trame-back" data-action="play-trame-back" data-scenario="${sc.id}" title="Revenir à « ${name} »" aria-label="Revenir à l'étape précédente : ${name}">↩</button>`;
+    return `<button class="play-trame-back" data-action="play-trame-back" data-scenario="${sc.id}" title="Revenir à « ${name} »" aria-label="Revenir à : ${name}">↩</button>`;
   },
 
   /** Patch-in-place d'une horloge : mute le runtime, puis DÉTECTE un éventuel

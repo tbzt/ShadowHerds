@@ -403,7 +403,7 @@ export const GraphView = {
     const panel = this._el.querySelector('[data-graph="inspector"]');
     if (!panel) return;
     panel.classList.add("empty");
-    panel.innerHTML = `<p class="graph-hint">Touchez un nœud pour afficher sa fiche, une arête pour la styler.<br>Glissez pour déplacer · <strong>◈ Tisser</strong> pour relier.</p>`;
+    panel.innerHTML = `<p class="graph-hint">Touchez une fiche ou un lien pour l'ouvrir.<br><strong>◈ Ajouter un lien</strong>, puis tirez de l'une à l'autre.</p>`;
   },
 
   /* ============================================================
@@ -662,9 +662,9 @@ export const GraphView = {
       <div class="modal graph-modal">
         <div class="cluster modal-header">
           <span class="modal-title" id="graph-title" data-graph="title">Liens</span>
-          <button class="graph-pockets-toggle" data-graph-action="toggle-pockets" aria-pressed="true" title="Afficher les poches de faction (zones colorées)">◇ Poches</button>
-          <button class="graph-halo-toggle" data-graph-action="toggle-halo" aria-pressed="true" title="Afficher les voisins hors périmètre (estompés)">Voisins</button>
-          <button class="graph-weave-toggle" data-graph-action="toggle-weave" aria-pressed="false" title="Tisser un lien : tirer d'un nœud à l'autre">◈ Tisser</button>
+          <button class="graph-pockets-toggle" data-graph-action="toggle-pockets" aria-pressed="true" title="Regrouper par faction">◇ Factions</button>
+          <button class="graph-halo-toggle" data-graph-action="toggle-halo" aria-pressed="true" title="Afficher aussi les liens hors du run">Voisins</button>
+          <button class="graph-weave-toggle" data-graph-action="toggle-weave" aria-pressed="false" title="Tirer d'une fiche à l'autre">◈ Ajouter un lien</button>
           <button class="graph-weave-toggle" data-graph-action="lieu-ajouter" title="Ajouter un lieu">＋ Lieu</button>
           <button class="modal-close" data-graph-action="close" aria-label="Fermer">✕</button>
         </div>

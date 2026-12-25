@@ -92,10 +92,10 @@ export const EntreSeances = {
     ].sort((a, b) => plat(a).localeCompare(plat(b)));
     this._el.querySelector("#seance-title").textContent = neufs.length ? "Entre deux séances" : "Factions";
     this._el.querySelector(".modal-body").innerHTML = `
-      <p class="seance-tete">Rien ne bouge avant votre validation.</p>
+      <p class="seance-tete"></p>
       ${vives.map((l) => this._ligneHtml(l)).join("")}
-      ${this._lignes.length ? "" : `<p class="seance-tete">Aucune faction croisée pour l'instant.</p>`}
-      ${calmes.length ? `<details class="play-pli"${vives.length ? "" : " open"}><summary>${vives.length ? "Autres factions croisées" : "Factions croisées"} (${calmes.length})</summary>${calmes.map((l) => this._ligneHtml(l)).join("")}</details>` : ""}
+      ${this._lignes.length ? "" : `<p class="seance-tete">Aucune faction pour l'instant.</p>`}
+      ${calmes.length ? `<details class="play-pli"${vives.length ? "" : " open"}><summary>${vives.length ? "Autres factions" : "Factions croisées"} (${calmes.length})</summary>${calmes.map((l) => this._ligneHtml(l)).join("")}</details>` : ""}
       <form class="cluster seance-ajout">
         <input type="text" maxlength="80" autocomplete="off" list="seance-noms" placeholder="Une autre faction" aria-label="Nom d'une autre faction">
         <datalist id="seance-noms">${noms.map((n) => `<option value="${esc(n)}"></option>`).join("")}</datalist>
@@ -115,7 +115,7 @@ export const EntreSeances = {
         .map((c) => `<button type="button" class="debrief-choix-btn" ${attr}="${c.key}" aria-pressed="${c.key === (choisi || "")}">${c.label}</button>`)
         .join("")}</span>`;
     const plan = Projets.duFront(l.cle, this._joues);
-    const tirer = `<button type="button" class="btn-secondary btn-small" data-seance="tirer">${p.but ? "⟳ Un autre projet" : "＋ Tirer un projet"}</button>`;
+    const tirer = `<button type="button" class="btn-secondary btn-small" data-seance="tirer">${p.but ? "⟳ Un autre projet" : "＋ Projet au hasard"}</button>`;
     const reprendre = plan && plan.but !== p.but ? `<button type="button" class="btn-secondary btn-small" data-seance="reprendre">Reprendre son plan du run</button>` : "";
     const neuf = !p.but || suite || l.tire;
     return `<section class="seance-f" data-cle="${esc(l.cle)}">
@@ -256,7 +256,7 @@ export const EntreSeances = {
     refaire();
     const dit = runs.length
       ? `« ${runs[0].name} » est prêt dans Tous les runs.`
-      : bouge ? `${bouge} faction${bouge > 1 ? "s" : ""} mise${bouge > 1 ? "s" : ""} à jour.` : "Rien n'a bougé.";
+      : bouge ? `${bouge} faction${bouge > 1 ? "s" : ""} mise${bouge > 1 ? "s" : ""} à jour.` : "Rien à enregistrer.";
     toastUndo(dit, () => {
       for (const f of defaire.reverse()) f();
       refaire();

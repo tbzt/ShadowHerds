@@ -41,9 +41,9 @@ export const ScenarioValidators = {
       if (f.role !== "progression") continue;
       const cs = cluesFor(f.id);
       if (!cs.length)
-        out.push({ level: "error", code: "progression-noclue", targetId: f.id, message: `Le fait de progression « ${_short(f.fact)} » n'a aucun indice : le fil peut se bloquer.` });
+        out.push({ level: "error", code: "progression-noclue", targetId: f.id, message: `« ${_short(f.fact)} » n'a aucun indice : l'équipe risque de rester bloquée.` });
       else if (!cs.some((c) => !c.gated))
-        out.push({ level: "error", code: "progression-gated", targetId: f.id, message: `Le fait de progression « ${_short(f.fact)} » n'a que des indices derrière un jet : prévoyez une voie garantie.` });
+        out.push({ level: "error", code: "progression-gated", targetId: f.id, message: `Tous les indices de « ${_short(f.fact)} » demandent un jet. Prévoyez-en un sans jet.` });
       else if (cs.length === 1)
         out.push({ level: "warn", code: "single-clue", targetId: f.id, message: `« ${_short(f.fact)} » ne tient qu'à un seul indice. S'il se perd, l'équipe ne l'apprendra jamais.` });
     }
@@ -53,7 +53,7 @@ export const ScenarioValidators = {
       if (f.role !== "enrichissement") continue;
       const n = cluesFor(f.id).length;
       if (n < 3)
-        out.push({ level: "warn", code: "three-clues", targetId: f.id, message: `Le fait « ${_short(f.fact)} » n'a que ${n} piste${n > 1 ? "s" : ""} (règle des 3 indices).` });
+        out.push({ level: "warn", code: "three-clues", targetId: f.id, message: `« ${_short(f.fact)} » n'a que ${n} indice${n > 1 ? "s" : ""}. Trois, c'est plus sûr.` });
     }
 
     // 3. Diversité d'ancrage — les pistes d'un fait ne reposent pas toutes sur UNE
@@ -69,7 +69,7 @@ export const ScenarioValidators = {
         else a.forEach((s) => anchors.add(s));
       }
       if (!floating && anchors.size === 1)
-        out.push({ level: "warn", code: "single-anchor", targetId: f.id, message: `Toutes les pistes du fait « ${_short(f.fact)} » passent par une seule scène.` });
+        out.push({ level: "warn", code: "single-anchor", targetId: f.id, message: `Tous les indices de « ${_short(f.fact)} » sont dans une seule scène.` });
     }
 
     // 4. Sortie de secours (Alexander) — une scène d'action a ≥1 arête sortante
@@ -77,7 +77,7 @@ export const ScenarioValidators = {
     for (const s of sceneNodes) {
       if (s.type !== "action") continue;
       if (!sceneEdges.some((e) => e && e.from === s.id && e.isEscapeHatch))
-        out.push({ level: "warn", code: "no-escape", targetId: s.id, message: `La scène d'action « ${_short(s.title)} » n'a pas d'issue de secours.` });
+        out.push({ level: "warn", code: "no-escape", targetId: s.id, message: `« ${_short(s.title)} » : rien de prévu en cas d'échec.` });
     }
 
     // 5. Atteignabilité — tout nœud atteignable depuis une accroche (BFS) ; pas de
@@ -85,7 +85,7 @@ export const ScenarioValidators = {
     if (sceneNodes.length) {
       const accroches = sceneNodes.filter((s) => s.type === "accroche").map((s) => s.id);
       if (!accroches.length && sceneNodes.length >= 2) {
-        out.push({ level: "warn", code: "no-accroche", message: "Aucune accroche : la trame n'a pas de point d'entrée." });
+        out.push({ level: "warn", code: "no-accroche", message: "Aucune scène de départ (type Accroche)." });
       } else if (accroches.length) {
         const adj = new Map(sceneNodes.map((s) => [s.id, []]));
         for (const e of sceneEdges) if (adj.has(e.from)) adj.get(e.from).push(e.to);
@@ -97,7 +97,7 @@ export const ScenarioValidators = {
         }
         for (const s of sceneNodes)
           if (!seen.has(s.id))
-            out.push({ level: "warn", code: "unreachable", targetId: s.id, message: `La scène « ${_short(s.title)} » n'est atteignable depuis aucune accroche.` });
+            out.push({ level: "warn", code: "unreachable", targetId: s.id, message: `Aucune scène ne mène à « ${_short(s.title)} ».` });
       }
     }
 
@@ -107,14 +107,14 @@ export const ScenarioValidators = {
     const edgeIds = new Set(sceneEdges.map((e) => e.id));
     for (const c of sc.clocks || []) {
       for (const eff of c.effects || []) {
-        if (!eff.targetId) { out.push({ level: "warn", code: "clock-notarget", targetId: null, message: `L'horloge « ${_short(c.title)} » a un effet sans cible : il ne se passera rien.` }); continue; }
+        if (!eff.targetId) { out.push({ level: "warn", code: "clock-notarget", targetId: null, message: `Le compte à rebours « ${_short(c.title)} » a un effet incomplet : il ne se passera rien.` }); continue; }
         const ok = eff.action === "activateNode" ? nodeIds.has(eff.targetId) : edgeIds.has(eff.targetId);
-        if (!ok) out.push({ level: "warn", code: "clock-badtarget", targetId: null, message: `Un effet de l'horloge « ${_short(c.title)} » vise une cible qui n'existe plus.` });
+        if (!ok) out.push({ level: "warn", code: "clock-badtarget", targetId: null, message: `Le compte à rebours « ${_short(c.title)} » vise une scène ou un lien supprimé.` });
       }
     }
     for (const f of sc.fronts || []) {
       if (f.factionId && factionIds && !factionIds.has(f.factionId))
-        out.push({ level: "warn", code: "front-badfaction", targetId: null, message: `Le front « ${_short(f.title)} » est lié à une faction supprimée.` });
+        out.push({ level: "warn", code: "front-badfaction", targetId: null, message: `« ${_short(f.title)} » : la faction a été supprimée.` });
     }
 
     return out;

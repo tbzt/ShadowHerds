@@ -148,7 +148,7 @@ export const Contacts = {
     { id: "magique", label: "Magique", desc: "Profils Éveillés hétéroclites, des apprentis aux chercheurs et marchands de talismans : infos, services et matériel liés à la magie." },
     { id: "matriciel", label: "Matriciel", desc: "Hackers de garage, administrateurs de paradis de données, professionnels : infos, services et matériel liés à la Matrice." },
     { id: "mediatique", label: "Médiatique", desc: "Des deux côtés de la caméra : journalistes, éditeurs, simstars. Beaucoup de services, des infos s'ils ont enquêté, peu de matériel." },
-    { id: "medical", label: "Médical", desc: "Infirmiers, médecins, chirurgiens, pharmaciens : soins quand une run tourne mal, mais aussi cyberware et drogues." },
+    { id: "medical", label: "Médical", desc: "Infirmiers, médecins, chirurgiens, pharmaciens : soins quand un run tourne mal, mais aussi cyberware et drogues." },
     { id: "universitaire", label: "Universitaire", desc: "Enseignants et chercheurs, pointus dans leur domaine : la connaissance théorique qui fait la différence." },
   ],
 

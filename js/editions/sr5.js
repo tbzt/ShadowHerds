@@ -946,7 +946,7 @@ export const EditionSR5 = {
       { key: "mxPisterIcone", name: "Pister une icône", cost: [{ key: "complex", n: 1 }, { key: "simple", n: 2 }], domain: "matrice", lines: ["Localise physiquement le porteur d'une icône"] },
       { key: "mxPlanterProgramme", name: "Planter un programme", illegal: true, cost: [{ key: "complex", n: 1 }, { key: "simple", n: 2 }], domain: "matrice", via: "matrice", lines: [
         "Met hors service un programme actif de la cible",
-        "⚠ Le livre le donne complexe p.165 et simple p.245 — on retient la liste d'actions",
+        "⚠ Action complexe ou simple : le livre se contredit",
       ] },
       { key: "mxPlongerVehicule", name: "Plonger dans un véhicule interfacé", cost: [{ key: "complex", n: 1 }, { key: "simple", n: 2 }], domain: "matrice", lines: ["Prend le contrôle direct d'un véhicule interfacé"] },
       { key: "mxPoserBombe", name: "Poser une bombe matricielle", illegal: true, cost: [{ key: "complex", n: 1 }, { key: "simple", n: 2 }], domain: "matrice", lines: ["Piège un fichier ou un appareil"] },
@@ -1117,7 +1117,7 @@ export const EditionSR5 = {
       // personne ne « corrigera » cette entrée un jour sans savoir qu'il
       // choisit entre deux passages du même livre.
       { key: "surpris", name: "Surpris", levels: 0, quick: true, page: "p.193-194",
-        forbids: [{ actions: ["seJeterAuSol", "seMettreACouvert"], why: "un personnage surpris ne peut ni se jeter au sol ni se mettre à couvert (chap. Actions) — ⚠ le chapitre Combat, « Effets de la surprise », donne au contraire « se jeter au sol » en exemple de ce qui reste permis : à vous de trancher" }],
+        forbids: [{ actions: ["seJeterAuSol", "seMettreACouvert"], why: "un personnage surpris ne peut ni se jeter au sol ni se mettre à couvert (⚠ le livre se contredit pour « se jeter au sol »)" }],
         until: "pass", initMalus: 10,
         lines: [
           "−10 au score d'initiative",
@@ -1930,7 +1930,7 @@ export const EditionSR5 = {
       if (kind === "atk")
         return {
           txt: `Attaque ${i * 2}d [A ${a.attack}]`,
-          tip: "Attaque de la CI : indice × 2, limitée par l'Attaque du serveur (p.249)",
+          tip: "Attaque de la CI : indice × 2, limitée par l'Attaque du serveur",
         };
       if (kind === "def")
         return {
@@ -1940,7 +1940,7 @@ export const EditionSR5 = {
       if (kind === "soak")
         return {
           txt: `Encaisse ${i + (a.firewall || 0)}d`,
-          tip: "Résistance aux dommages matriciels : indice + Firewall du serveur (p.229)",
+          tip: "Résistance aux dommages matriciels : indice + Firewall du serveur",
         };
       return null;
     },
@@ -1950,7 +1950,7 @@ export const EditionSR5 = {
     /** T6c — actions de Résonance du technomancien : hors SS, sans mark
         (p.252). Ses actions matricielles STANDARD suivent le SS normalement. */
     resonanceOSNote() {
-      return "Technomancien — ses actions de Résonance (compiler/décompiler, formes complexes, pouvoirs) sont hors Score de Surveillance et sans mark (p.252) ; seules ses actions matricielles standard comptent au SS.";
+      return "Technomancien — ses actions de Résonance (compiler/décompiler, formes complexes, pouvoirs) sont hors Score de Surveillance et sans mark ; seules ses actions matricielles standard comptent au SS.";
     },
     attrLimit(kind, srv) {
       const a = srv.attrs || {};
@@ -1992,7 +1992,7 @@ export const EditionSR5 = {
       entryText:
         "Poser une mark sur le portail du serveur (Passer en force ou Hacker à la volée), " +
         "puis, une fois marké et en RV dans le serveur, entrer par une Action complexe. " +
-        "Aussi via une ancre déjà posée (p.120).",
+        "Aussi via une ancre déjà posée.",
       paradigmHint:
         "Le paradigme EST le mécanisme de défense : agir hors-thème crée une Variance. " +
         "Réutilise la sculpture du serveur ci-dessus.",
@@ -2065,7 +2065,7 @@ export const EditionSR5 = {
           label: "Régie d'asservissement",
           role: "Tous les appareils asservis du serveur.",
           actions: [
-            { name: "Contrôler un appareil asservi", roll: "Comme l'action matricielle « Contrôler » (p.238), sans mark." },
+            { name: "Contrôler un appareil asservi", roll: "Comme l'action matricielle « Contrôler », sans mark." },
             { name: "Bricker un appareil", roll: "Hacking + Logique [Attaque] vs Indice + Firewall" },
             { name: "Appareil perma-marké", roll: "Hacking + Intuition [Corruption] vs Indice + Firewall", effect: "1 mark persistante (3 max, retirable normalement)." },
           ],
@@ -2100,7 +2100,7 @@ export const EditionSR5 = {
   cyberdeckModel: {
     attrKeys: ["attack", "sleaze", "dataProcessing", "firewall"],
     reallocatable: true,
-    reallocCostLabel: "action gratuite (p.229)",
+    reallocCostLabel: "action gratuite",
     hasReroll: false,
     hasBiofeedbackFilter: false,
     label: "Cyberdeck",

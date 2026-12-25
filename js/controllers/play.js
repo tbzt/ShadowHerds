@@ -103,8 +103,17 @@ export const Play = {
           this._choisir(id);
           break;
         case "play-job":
-          this._prendre(this._jobs.liste[+el.dataset.job]);
+          this._prendre(el.dataset.garde ? { ...RunGen.trouver(el.dataset.garde), garde: true } : this._jobs.liste[+el.dataset.job]);
           break;
+        case "play-garde-oublier": {
+          const remettre = RunGen.oublierGarde(el.dataset.garde);
+          this.render();
+          toastUndo("Job supprimé.", () => {
+            remettre();
+            this.render();
+          });
+          break;
+        }
         case "play-job-blanc":
           this._prendre(null);
           break;
@@ -166,11 +175,6 @@ export const Play = {
             title: `Liens — ${(Dossiers.get(id) || {}).name || "run"}`,
           });
           break;
-        case "play-front-coach-ok":
-          // Lot C — « Compris » : le MJ a vu l'explication du Front une fois.
-          if (typeof Storage !== "undefined") Storage.setGlobal(this._FRONT_COACH_KEY, true);
-          this.render();
-          break;
         case "play-trame-link": {
           // Lier une trame existante au run ; aucune → ouvrir l'atelier pour créer.
           if (typeof ScenarioStore === "undefined") break;
@@ -180,7 +184,7 @@ export const Play = {
             break;
           }
           Dialog.choose({
-            title: "Prendre les scènes d'un autre schéma",
+            title: "Reprendre les scènes d'un autre run",
             message: "Lequel ?",
             options: trames.map((t) => ({ value: t.id, label: t.title })),
           }).then((scId) => {
@@ -442,6 +446,7 @@ export const Play = {
       projets: camp && !(this._choix && this._choix.remplace)
         ? ProjetStore.deCampagne(camp.id).filter((p) => ProjetStore.abouti(p) && !p.runId).map((p) => ({ campagne: camp.id, cle: p.cle, but: p.but, nom: Projets.nom(p.cle) }))
         : [],
+      gardes: RunGen.gardes(),
       retour: `<button type="button" class="linklike" data-action="play-choix-retour">Retour</button>`,
       autres,
     });
@@ -652,7 +657,7 @@ export const Play = {
     const liveBadge = live
       ? `<span class="play-live" title="Scène en cours"><span class="tb-crumb-live" aria-hidden="true"></span>En cours</span>`
       : closed
-        ? `<span class="play-run-closed" title="Run débriefé et clos">✓ Clos</span>`
+        ? `<span class="play-run-closed" title="Run terminé">✓ Terminé</span>`
         : "";
     const resumeBtn = this._sceneActions(cible, { closeId: run.id });
     // Corps projeté : le vivant a la priorité (scène active) ; sinon le résumé
@@ -661,7 +666,7 @@ export const Play = {
 
     return `<div class="play-run${live ? " is-live vif" : stashed ? " is-stashed" : ""}${closed ? " is-closed" : ""}">
       <div class="cluster play-run-head">
-        <button class="play-run-name" data-action="play-enter" data-dossier="${run.id}" title="Ouvrir « ${CardRenderer._esc(run.name)} » ici — poste de commandement">
+        <button class="play-run-name" data-action="play-enter" data-dossier="${run.id}" title="Ouvrir « ${CardRenderer._esc(run.name)} »">
           <span class="play-run-icon" aria-hidden="true">◆</span>${CardRenderer._esc(run.name)}
         </button>
         ${liveBadge}
@@ -747,8 +752,8 @@ export const Play = {
     const label = pt.mode === "astral" ? "Astral" : "RV";
     const next = on ? "ar" : pt.mode;
     const title = on
-      ? `${label} — taper pour repasser en RA`
-      : `Taper : passe en ${label}`;
+      ? `${label} : toucher pour repasser en RA`
+      : `Toucher pour passer en ${label}`;
     return `<button class="play-presence is-${pt.mode}${on ? " is-on" : ""}" data-action="play-presence" data-id="${r.pnjId}" data-next="${next}" title="${title}" aria-pressed="${on}">${label}</button>`;
   },
 
@@ -868,7 +873,7 @@ export const Play = {
       // En jeu : le roster (la star) d'abord + la barre de trame + Horloges/Fronts.
       const drawers = [];
       if (trame && (trame.clocks || []).length)
-        drawers.push(this._drawerHtml("Horloges", this._pressionSummary(trame), TrameBlocs.horlogesHtml(trame, { bare: true }), true));
+        drawers.push(this._drawerHtml("Comptes à rebours", this._pressionSummary(trame), TrameBlocs.horlogesHtml(trame, { bare: true }), true));
       // Indices de la scène courante (+ flottants) — aide-mémoire d'enquête + coche « révélé ».
       const secrets = trame ? TrameBlocs.secrets(trame) : [];
       if (secrets.length)
@@ -877,9 +882,7 @@ export const Play = {
         drawers.push(this._drawerHtml("Indices", TrameBlocs.indicesResume(trame, TrameBlocs.indices(trame)), TrameBlocs.indicesHtml(trame, secrets), true));
       if (trame && (trame.fronts || []).length) {
         // Lot C — coachmark « C'est quoi un Front ? » PROACTIF une fois.
-        const teach = !this._frontCoachSeen();
-        const frontsBody = (teach ? this._frontCoachHtml() : "") + TrameBlocs.frontsHtml(trame, { bare: true });
-        drawers.push(this._drawerHtml("Fronts", TrameBlocs.frontsResume(trame), frontsBody, teach));
+        drawers.push(this._drawerHtml("Opposition", TrameBlocs.frontsResume(trame), TrameBlocs.frontsHtml(trame, { bare: true }), false));
       }
       body =
         this._enjeuSceneHtml(run, cible) +
@@ -913,7 +916,7 @@ export const Play = {
         ["play-briefing", "Donner aux joueurs", d],
         t && t.planUtile && ["play-map", "Plan des lieux", `data-id="${t.id}"`],
         ia && (t.planUrl ? ["", "Image du lieu", `data-portrait-preview="${esc(t.planUrl)}" data-portrait-caption="${esc(t.lieu || "")}"`] : ["play-plan", "Image du lieu (IA)", `data-id="${t.id}"`]),
-        trame ? ["play-trame-open", "Schéma des scènes", `data-scenario="${trame.id}"`] : ScenarioStore.all().length > 0 && ["play-trame-link", "Prendre les scènes d'un autre schéma", d],
+        trame ? ["play-trame-open", "Schéma des scènes", `data-scenario="${trame.id}"`] : ScenarioStore.all().length > 0 && ["play-trame-link", "Reprendre les scènes d'un autre run", d],
         ["play-relations-graph", "Liens entre PNJ", d],
         ["play-notes", "Mes notes", d],
         ["play-renommer", "Renommer", d],
@@ -942,7 +945,7 @@ export const Play = {
     const curId = sc.runtime && sc.runtime.currentSceneId;
     const cur = curId && sc.sceneNodes.find((n) => n.id === curId);
     if (!cur)
-      return `<div class="play-trame">${head}<div class="cluster play-trame-body">${TrameBlocs.ensuite(sc) || `<span class="play-trame-note">Trame sans étape.</span>`}</div></div>`;
+      return `<div class="play-trame">${head}<div class="cluster play-trame-body">${TrameBlocs.ensuite(sc) || `<span class="play-trame-note">Aucune scène.</span>`}</div></div>`;
     const g = TrameBlocs.GLYPH[cur.type] || "●";
     const tint = TrameBlocs.TINT[cur.type];
     const tintBar = tint ? ` style="--tint:var(${tint})"` : "";
@@ -999,22 +1002,7 @@ export const Play = {
       const ratio = c.segments ? fill / c.segments : 0;
       if (!top || ratio > top.ratio) top = { title: c.title, fill, seg: c.segments, ratio };
     }
-    return top ? `${clocks.length} · ${CardRenderer._esc(top.title || "horloge")} ${top.fill}/${top.seg}` : `${clocks.length}`;
-  },
-
-  _FRONT_COACH_KEY: "cockpit_front_coach_seen",
-  _frontCoachSeen() {
-    return typeof Storage !== "undefined" && Storage.getGlobal(this._FRONT_COACH_KEY, false) === true;
-  },
-  /** Lot C — le coachmark première rencontre : enseigne « Front » sans jargon.
-      « Compris » pose le drapeau global (via Storage — prohibition n°2) → il ne
-      revient plus. Proactif « une fois » : le tiroir Fronts s'ouvre tant que non vu. */
-  _frontCoachHtml() {
-    return `<div class="cluster play-front-coach">
-      <span class="play-front-coach-i" aria-hidden="true">ⓘ</span>
-      <div class="play-front-coach-txt"><b>Un Front</b>, c'est un danger organisé — souvent une faction — qui avance vers une catastrophe, étape par étape. À vous de le ralentir.
-        <button class="btn-secondary btn-small" data-action="play-front-coach-ok">Compris</button></div>
-    </div>`;
+    return top ? `${clocks.length} · ${CardRenderer._esc(top.title || "sans titre")} ${top.fill}/${top.seg}` : `${clocks.length}`;
   },
 
   /* ============================================================
@@ -1083,7 +1071,7 @@ export const Play = {
         : "◆ hors campagne";
     return `<div class="cluster play-cockpit-head">
       <span class="pch-run"><span class="panel-title pch-name">${esc(run.name)}</span><span class="pch-camp">${camp}</span></span>
-      <span class="cluster pch-tools"><button class="btn-secondary btn-small" data-action="play-notes" data-dossier="${run.id}" title="Ouvrir le carnet de ce run">✎ Notes</button></span>
+      <span class="cluster pch-tools"><button class="btn-secondary btn-small" data-action="play-notes" data-dossier="${run.id}" title="Notes du run">✎ Notes</button></span>
     </div>`;
   },
   /** Compteurs de la marge, par partie active. */
@@ -1147,14 +1135,12 @@ export const Play = {
         })
         .join("")}</ul>`
       : "";
-    const corps = Debrief.resumeHtml(runId) + moments || `<p class="play-stash-note">Rien de noté pour l'instant.</p>`;
+    const corps = Debrief.resumeHtml(runId) + moments || `<p class="play-stash-note">Rien pour l'instant.</p>`;
 
     return `<div class="play-cloture">
-      <div class="play-cloture-head">Ce que ce run a laissé</div>
       ${corps}
       <div class="cluster play-cloture-cta">
-        <button class="btn-primary btn-small" data-action="play-debrief" data-dossier="${runId}" title="Débrief : ce que ce run a laissé (paie, karma, réputation, retombées)">✓ Faire le débrief</button>
-        <span class="play-cloture-note">Versé au carnet et au registre.</span>
+        <button class="btn-primary btn-small" data-action="play-debrief" data-dossier="${runId}">Faire le débriefing</button>
       </div>
       ${this._seanceHtml(runId)}
     </div>`;
@@ -1187,7 +1173,7 @@ export const Play = {
         if (s.turn > 0) bits.push(`<span class="play-motor-clock">Tour ${s.turn}</span>`);
         if (s.activeIC > 0)
           bits.push(`<span class="play-motor-clock">${s.activeIC} CI</span>`);
-        return `<button class="cluster play-motor-line play-mx-row" data-action="play-matrix" title="Ouvrir le tiroir Matrice (Surveillance, CI, marks)">
+        return `<button class="cluster play-motor-line play-mx-row" data-action="play-matrix" title="Ouvrir la Matrice">
           <span class="play-motor-name">⚡︎ ${CardRenderer._esc(s.name)}</span>
           <span class="play-motor-bits">${bits.join("")}</span>
         </button>`;
@@ -1247,11 +1233,11 @@ export const Play = {
   /** « ＋ Casting » (→ ConvokePicker). UN SEUL par nœud à l'écran : le picker
       s'ancre sur lui après chaque coche (`ConvokePicker._trigger`). */
   _convoquerBtn(scopeId) {
-    return `<button class="play-cast-convoke" data-action="play-cast-convoke" data-dossier="${scopeId}" title="Qui peut apparaître dans « ${CardRenderer._esc(Dossiers.nameOf(scopeId) || "?")} » : une fiche ou une faction">＋ Casting</button>`;
+    return `<button class="play-cast-convoke" data-action="play-cast-convoke" data-dossier="${scopeId}" title="Qui peut apparaître dans « ${CardRenderer._esc(Dossiers.nameOf(scopeId) || "?")} » : une fiche ou une faction">＋ PNJ</button>`;
   },
   /** VIS-15 B4 — le graphe des relations scopé au casting. */
   _liensBtn(scopeId) {
-    return `<button class="btn-secondary btn-small" data-action="play-relations-graph" data-dossier="${scopeId}" title="Voir les liens du casting en graphe">◈ Liens</button>`;
+    return `<button class="btn-secondary btn-small" data-action="play-relations-graph" data-dossier="${scopeId}" title="Liens entre PNJ">◈ Liens</button>`;
   },
   /** Nom court d'une ref de casting : l'alias, sinon le nom ; "" si elle ne
       résout plus rien. */
@@ -1272,8 +1258,8 @@ export const Play = {
     const herite = this._inheritedConvokes(sceneId).some((c) => this._castNom(c));
     const noms = CardRenderer._esc(plus.slice(0, 4).join(", ")) + (plus.length > 4 ? "…" : "");
     const dit = herite
-      ? plus.length ? `Même casting, + ${plus.length} : ${noms}` : "Même casting"
-      : plus.length ? noms : "Personne au casting";
+      ? plus.length ? `Les mêmes PNJ, plus ${noms}` : "Les mêmes PNJ"
+      : plus.length ? noms : "Aucun PNJ";
     return `<details class="play-pli" data-cast="${sceneId}" data-pli="cast-${sceneId}">
       <summary>${dit}</summary>
       <div class="cluster play-cast-chips">${this._castPucesHtml(sceneId)}${this._convoquerBtn(sceneId)}${herite || plus.length ? this._liensBtn(sceneId) : ""}</div>
@@ -1330,10 +1316,10 @@ export const Play = {
       action =
         inMatrix && inMatrix.has(id)
           ? `<span class="play-cast-in" title="Serveur en jeu dans la scène">⚡︎ en jeu</span>`
-          : `<button class="play-cast-add" data-action="play-cast-server" data-id="${id}" title="Mettre « ${name} » en jeu (moteur Matrice)" aria-label="Mettre en jeu (Matrice)">⚡︎</button>`;
+          : `<button class="play-cast-add" data-action="play-cast-server" data-id="${id}" title="Mettre « ${name} » en jeu" aria-label="Mettre en jeu">⚡︎</button>`;
     }
     const cls = inherited ? "play-cast-chip is-inherited" : "play-cast-chip";
-    const inhTitle = inherited ? ' title="Au casting de la campagne"' : "";
+    const inhTitle = inherited ? ' title="Vient de la campagne"' : "";
     return `<span class="${cls}"${inhTitle}><button class="play-cast-name" data-action="play-cast-consult" data-id="${id}" title="Consulter « ${name} »">${name}</button>${action}</span>`;
   },
 
@@ -1371,7 +1357,7 @@ export const Play = {
     // scène à lui n'a pas de ligne.
     const etapeDAbord = cible.id === run.id && cible.status === "none" && suites.length > 0;
     const caste = (noeud) =>
-      `<button type="button" class="btn-secondary btn-small" data-action="play-trame-cast" data-scenario="${trame.id}" data-node="${noeud.id}" title="Choisir qui attend à cette étape">＋ Casting</button>`;
+      `<button type="button" class="btn-secondary btn-small" data-action="play-trame-cast" data-scenario="${trame.id}" data-node="${noeud.id}" title="Choisir les PNJ de cette scène">＋ PNJ</button>`;
     const ici = cible.status === "live";
     const lignes = suites
       .map((o, i) => Passage.ligneHtml(run.id, trame, o, { ici, plus: caste(o.noeud) }))

@@ -158,8 +158,8 @@ export const Debrief = {
       if (!la && !avant) restent++;
       b.disabled = avant;
       b.setAttribute("aria-pressed", String(la || avant));
-      b.setAttribute("aria-label", `${avant ? "Déjà au débrief" : la ? "Gardée" : "Garder"} : ${n.nom}`);
-      b.textContent = avant ? "Déjà au débrief" : la ? "✓ Gardée" : "Garder";
+      b.setAttribute("aria-label", `${avant ? "Déjà au débriefing" : la ? "Gardée" : "Garder"} : ${n.nom}`);
+      b.textContent = avant ? "Déjà au débriefing" : la ? "✓ Gardée" : "Garder";
     }
     const tout = this._el.querySelector('[data-debrief-garder="tout"]');
     if (tout) tout.disabled = !restent;
@@ -296,14 +296,14 @@ export const Debrief = {
         const reglee = regles.get(cle) === String(h.n);
         return ligne(
           h.nom,
-          ouverte ? `horloge à ${h.n} sur ${h.max}` : "horloge pleine",
+          ouverte ? `${h.n} sur ${h.max}` : "au bout",
           camp && ouverte
             ? boutons(
                 `data-debrief-horloge="${esc(cle)}" data-n="${h.n}"`,
                 h.nom,
                 [
-                  { key: "", label: "Reste en suspens" },
-                  { key: "1", label: "Réglée" },
+                  { key: "", label: "Pas réglé" },
+                  { key: "1", label: "Réglé" },
                 ],
                 reglee ? "1" : "",
               )
@@ -373,27 +373,27 @@ export const Debrief = {
     const repEmpty =
       !((App.editionModule && App.editionModule.reputationTracks) || []).length;
     const repNote = repEmpty
-      ? `<p class="debrief-hint">Cette édition ne chiffre pas la réputation — notez les retombées ci-dessous.</p>`
+      ? `<p class="debrief-hint">Cette édition ne chiffre pas la réputation.</p>`
       : "";
 
     return `<div class="stack debrief-lead">
         <span class="cluster cluster--between"><span class="debrief-run">${cote ? `<span class="debrief-cote">${esc(cote.text)}</span> ` : ""}${esc(runName)}</span>${Dossiers.isClosed(runId) ? `<span class="tampon">Clos</span>` : ""}</span>
-        <span class="debrief-sub">Rien ne s'applique avant votre validation.</span>
+        
       </div>
       ${this._joueHtml(runId)}
       ${this._suHtml(runId)}
       ${gens.length
         ? `${teamHtml}
-      <div class="debrief-section-title">Paie &amp; progression <span class="debrief-team-count">pour chacun</span></div>
+      <div class="debrief-section-title">Récompenses <span class="debrief-team-count">pour chacun</span></div>
       <div class="stack stack--tight debrief-tracks">${rows}</div>`
-        : `<p class="debrief-warn">Ni paie ni karma : aucun PJ dans l'équipe. Elle se compose sur la page de campagne.</p>`}
+        : `<p class="debrief-warn">Ni paie ni karma : aucun PJ dans l'équipe. Ajoutez-en sur la page de campagne.</p>`}
       ${repNote}
       ${this._notesHtml(runId)}
       ${this._relationsHtml(runId)}
-      <div class="debrief-section-title">Ce que le run a laissé</div>
+      <div class="debrief-section-title">Conséquences</div>
       ${this._beatsHtml(runId)}
-      <p class="debrief-hint">Contact grillé ou gagné, corpo fâchée, faveur due… — ce texte rejoint le carnet du run, daté.</p>
-      <textarea class="debrief-notes" data-debrief="notes" rows="5" placeholder="Ex. « Le fixer Hachette est grillé ; la decker Ø-Mercy nous doit une faveur ; Ares a ouvert un dossier sur l'équipe. »"></textarea>`;
+      
+      <textarea class="debrief-notes" data-debrief="notes" rows="5" placeholder="Ce qui change après ce run"></textarea>`;
   },
 
   /** Ce qui s'est su : relu, jamais deviné. Une faction n'apprend que si l'un
@@ -418,7 +418,7 @@ export const Debrief = {
         ),
       ),
     ]);
-    return `<div class="debrief-section-title">Ce qui s'est su</div><div class="debrief-faits">${lignes.join("")}</div>`;
+    return `<div class="debrief-section-title">Qui est au courant</div><div class="debrief-faits">${lignes.join("")}</div>`;
   },
 
   /** Racine de campagne d'un run (remontée `parentId`) — la portée des arêtes
@@ -471,14 +471,14 @@ export const Debrief = {
           <span class="debrief-row-label">${esc(c.name)}${rel}</span>
           <span class="debrief-rel-stances">
             <button type="button" class="${cls("")}" data-debrief-stance="">neutre</button>
-            <button type="button" class="${cls("favor")}" data-debrief-stance="favor">★ doit</button>
+            <button type="button" class="${cls("favor")}" data-debrief-stance="favor">★ doit une faveur</button>
             <button type="button" class="${cls("burned")}" data-debrief-stance="burned">⚑ grillé</button>
           </span>
         </div>`;
       })
       .join("");
-    return `<div class="debrief-section-title">Relations de campagne</div>
-      <p class="debrief-hint">Un contact grillé ne sera plus proposé ; un contact qui vous doit une faveur peut resurgir.</p>
+    return `<div class="debrief-section-title">Contacts</div>
+      <p class="debrief-hint">Un contact grillé ne sera plus proposé.</p>
       <div class="debrief-relations" data-debrief="relations">${rows}</div>`;
   },
 
@@ -602,7 +602,7 @@ export const Debrief = {
     }
 
     // 4. CLÔTURE — arbitrage utilisateur (2026-07-31) : faire le débrief EST le
-    //    geste de fin d'un run. Le run s'ouvrait (`RunGen.toDossier`) sans que
+    //    geste de fin d'un run. Le run s'ouvrait sans que
     //    rien ne le ferme, donc l'index montrait à jamais des runs joués il y a
     //    six mois comme s'ils tournaient encore. Aucun geste neuf à apprendre :
     //    la clôture SUIT le débrief au lieu de s'ajouter à côté.
@@ -629,17 +629,17 @@ export const Debrief = {
 
     if (wroteSomething) {
       // Tout se défait d'un geste, y compris un second débrief sur un run clos.
-      toastUndo(closed ? `« ${runName} » est débriefé et clos.` : `Débrief de « ${runName} » enregistré.`, async () => {
+      toastUndo(closed ? `« ${runName} » est terminé.` : `Débriefing de « ${runName} » enregistré.`, async () => {
         if (closed) Dossiers.closeRun(runId, false);
         for (const f of defaire.reverse()) await f();
         if (typeof Play !== "undefined") Play.render();
         DossierBar.refresh();
-        toast(closed ? `Débrief retiré, « ${runName} » est rouvert.` : "Débrief retiré.");
+        toast(closed ? `Débriefing annulé, « ${runName} » est rouvert.` : "Débriefing annulé.");
       }, 10000);
       if (typeof Play !== "undefined") Play.render();
       DossierBar.render();
     } else {
-      toast("Rien à enregistrer — aucune bascule saisie.");
+      toast("Rien à enregistrer.");
     }
   },
 
@@ -655,13 +655,13 @@ export const Debrief = {
     overlay.innerHTML = `
       <div class="modal debrief-modal">
         <div class="cluster modal-header">
-          <span class="modal-title" id="debrief-title">Débrief de séance</span>
+          <span class="modal-title" id="debrief-title">Débriefing</span>
           <button class="modal-close" data-debrief-action="cancel" aria-label="Fermer">✕</button>
         </div>
         <div class="modal-body debrief-body" data-debrief="body"></div>
         <div class="cluster cluster--end modal-footer">
           <button class="btn-secondary" data-debrief-action="cancel">Annuler</button>
-          <button class="btn-primary" data-debrief-action="apply">Valider le débrief</button>
+          <button class="btn-primary" data-debrief-action="apply">Valider</button>
         </div>
       </div>`;
     document.body.appendChild(overlay);

@@ -245,10 +245,10 @@ export const Passage = {
     const who = fighters.map((f) => Utils.parseName(f.name).alias || f.name).join(", ");
     const parts = [];
     if (fighters.length)
-      parts.push(`Au casting : ${who}.`);
-    if (server) parts.push(`Le serveur « ${server.name} » sera mis en jeu (Matrice).`);
+      parts.push(`PNJ prévus : ${who}.`);
+    if (server) parts.push(`Le serveur « ${server.name} » sera mis en jeu.`);
     const choice = await Dialog.choose({
-      title: "Envoyer le casting en scène ?",
+      title: "Qui entre en scène ?",
       message: parts.join(" "),
       options: [
         { label: fighters.length ? "Tous en scène" : "Mettre en jeu", value: "all", primary: true },
@@ -272,7 +272,7 @@ export const Passage = {
         ${scene ? `<span class="tampon tampon-petit">Joué</span>` : ""}<span class="suite-detail">${arete && arete.label ? `${esc(arete.label)}. ` : ""}${esc(this.detail(trame, noeud))}</span>
       </div>
       <div class="cluster suite-gestes">
-        <button type="button" class="${premiere ? "btn-primary" : "btn-secondary"} btn-small" data-action="suite-jouer" ${data}>▶ ${scene ? "Rouvrir la scène" : "Jouer cette étape"}</button>
+        <button type="button" class="${premiere ? "btn-primary" : "btn-secondary"} btn-small" data-action="suite-jouer" ${data}>▶ ${scene ? "Rouvrir la scène" : "Jouer cette scène"}</button>
         ${ici ? `<button type="button" class="btn-secondary btn-small" data-action="suite-continuer" ${data}>Continuer ici</button>` : ""}${plus}
       </div>
     </div>`;
@@ -289,7 +289,7 @@ export const Passage = {
     ListSheet.open(modale || document.body, titre, {
       html:
         (lignes.map((o, i) => this.ligneHtml(runId, trame, o, { ici, premiere: !i })).join("") ||
-          `<p class="suite-fin">La trame s'arrête ici.</p>`) + this.resteHtml(runId, trame, reste, { ici }),
+          `<p class="suite-fin">C'était la dernière scène.</p>`) + this.resteHtml(runId, trame, reste, { ici }),
       pied: `<button type="button" class="btn-secondary" data-action="suite-libre" data-run="${runId}">Scène libre</button><button type="button" class="btn-secondary" data-action="suite-debrief" data-run="${runId}">Débriefer</button>`,
     });
   },

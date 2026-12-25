@@ -44,8 +44,8 @@ export const Mentions = {
   _COMMANDS: [
     { id: "date", label: "/date", hint: "Date du jour", run: () => new Date().toLocaleDateString("fr-FR") },
     { id: "heure", label: "/heure", hint: "Heure", run: () => new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) },
-    { id: "scene", label: "/scène", hint: "Insérer la scène courante", run: () => Mentions._ctxLabel("scene") },
-    { id: "run", label: "/run", hint: "Insérer la run courante", run: () => Mentions._ctxLabel("run") },
+    { id: "scene", label: "/scène", hint: "Insérer la scène en cours", run: () => Mentions._ctxLabel("scene") },
+    { id: "run", label: "/run", hint: "Insérer le run en cours", run: () => Mentions._ctxLabel("run") },
   ],
 
   /** Libellé lisible du contexte courant (App.context.trail), sans id (une run

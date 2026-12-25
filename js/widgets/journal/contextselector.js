@@ -32,7 +32,7 @@ export const ContextSelector = {
   /** HTML d'un bouton déclencheur (à insérer par les hôtes). `label` visible
       quand aucun contexte n'est en focus (sinon le fil d'Ariane porte le nom). */
   triggerHtml(label = "Contexte") {
-    return `<button type="button" class="ctx-trigger" data-action="ctx-open" title="Changer de contexte (campagne / run / scène)" aria-haspopup="listbox">
+    return `<button type="button" class="ctx-trigger" data-action="ctx-open" title="Changer de campagne, de run ou de scène" aria-haspopup="listbox">
       <span class="ctx-trigger-icon" aria-hidden="true">⇱</span><span class="ctx-trigger-label">${label}</span><span class="ctx-trigger-caret" aria-hidden="true">▾</span>
     </button>`;
   },
@@ -96,7 +96,7 @@ export const ContextSelector = {
     for (const root of Dossiers.roots()) walk(root, 0);
 
     if (!Dossiers.list().some(isTimeline)) {
-      html += `<div class="ctx-empty">Aucun run ni campagne. Créez-en un depuis « Jouer », ou par le « + » des dossiers dans Personnages et Topos.</div>`;
+      html += `<div class="ctx-empty">Aucun run ni campagne.</div>`;
     }
     return html;
   },

@@ -1047,27 +1047,6 @@
   flex: 0 0 auto;
 }
 
-/* Lot C — coachmark « C'est quoi un Front ? » (proactif une fois) */
-.play-front-coach {
-  align-items: flex-start;
-  flex-wrap: nowrap;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  border-radius: var(--radius-lg);
-  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
-  background: color-mix(in srgb, var(--accent) 9%, transparent);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-}
-.play-front-coach-i {
-  color: var(--text-dim);
-  font-size: 1.1rem;
-  line-height: 1.2;
-  flex: 0 0 auto;
-}
-.play-front-coach-txt b { color: var(--text); }
-.play-front-coach-txt .btn-small { margin-top: 8px; }
-
 @keyframes play-cockpit-pulse {
   0%,
   100% {
@@ -1110,17 +1089,9 @@
   color: var(--text);
 }
 
-.play-cloture-note {
-  color: var(--text-dim);
-  font-size: var(--fs-sm);
-  min-width: 0;
-}
-
 /* Préparation : ce qu'on va jouer à gauche, ce qu'on consulte à droite. Le
    contenu décide du pli, pas l'écran : la marge et la barre latérale prennent
    des largeurs différentes. */
-@media (max-width: 1180px) {
-}
 .play-bloc + .play-bloc { margin-top: var(--sp-5); }
 .play-bloc-t {
   margin: 0 0 var(--sp-2);
@@ -2497,7 +2468,6 @@ body.reordering .reorder-handle {
   content: "●";
   color: var(--warning);
 }
-
 
 /* ---- Débrief : le premier DOCUMENT de l'app (1.245.0) ----
    Ce qui se joue reste sombre ; ce qui garde trace se lit sur une page

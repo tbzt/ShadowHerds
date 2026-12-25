@@ -95,7 +95,7 @@ export const EditionAnarchy2 = {
     cost: 1,
     from: "scene:anarchy",
     resourceLabel: "Points d'Anarchy",
-    hint: "1 Point d'Anarchy · avantage déclaré avant les dés (p.77)",
+    hint: "1 Point d'Anarchy · avantage déclaré avant les dés",
   },
   /** Modèle de complication (p.170) : le verdict d'Anarchy 2.0 vit dans
       `res.complication` (mineure / critique / désastre selon les 1 sur les
@@ -304,7 +304,7 @@ export const EditionAnarchy2 = {
     why: "un personnage normal effectue une action significative par narration, et attaquer en est une",
     broad:
       "sont significatives les actions qui demandent un test de compétence : attaquer, lancer un sort, invoquer un esprit, hacker un appareil, piloter un véhicule",
-    buys: "un point d'Anarchy accorde une action supplémentaire (p.77)",
+    buys: "un point d'Anarchy accorde une action supplémentaire",
   },
   /** CONTRESORT (lot G4) — p.184. Deux usages, comme dans les trois autres
       éditions, et ils ne se jouent toujours pas pareil :

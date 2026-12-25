@@ -319,7 +319,7 @@ export const Gen = {
       pnj = this.edition.generate(opts);
     }
     if (!pnj || !conforme(pnj)) {
-      toast("Aucun tirage ne respecte ces verrous. Libérez-en un.", "warning");
+      toast("Rien ne correspond à ces verrous. Libérez-en un.", "warning");
       return;
     }
     if (this._verrous.has("flavor") && p.flavor) {
@@ -577,7 +577,7 @@ export const Gen = {
         label: "Professionnalisme",
         mode: "flat",
         options: this._strip(fo.proRating),
-        hint: "Du grouille amateur à l'élite chevronnée — pèse sur les réserves de dés.",
+        hint: "De l'amateur à l'élite : change les réserves de dés.",
       });
     }
 
@@ -589,7 +589,7 @@ export const Gen = {
       label: "Profession",
       mode: "grouped",
       groups,
-      hint: "Le métier du PNJ (decker, samouraï…) — fixe compétences et équipement.",
+      hint: "Fixe les compétences et l'équipement.",
     });
 
     if (fo.special) {
@@ -668,7 +668,7 @@ export const Gen = {
   },
 
   /**
-   * Sélecteurs Rôle / Milieu (composition libre) — bornent le tirage
+   * Sélecteurs Rôle / Milieu — bornent le tirage
    * « Aléatoire » de Profession à un tuple cohérent (js/rules/coherence.js)
    * au lieu de piocher parmi tous les archétypes nommés sans distinction.
    */
@@ -684,17 +684,17 @@ export const Gen = {
     return (
       MultiSelect.create({
         id: `${prefix}-role`,
-        label: "Rôle (composition libre)",
+        label: "Rôle",
         mode: "flat",
         options: roleLabels,
-        hint: "Ce que le PNJ fait dans la scène. Composition libre : oriente le tirage « Aléatoire » sans remplacer une profession nommée.",
+        hint: "Pour un tirage au hasard, sans profession choisie.",
       }) +
       MultiSelect.create({
         id: `${prefix}-milieu`,
-        label: "Milieu (composition libre)",
+        label: "Milieu",
         mode: "flat",
         options: milieuLabels,
-        hint: "D'où vient le PNJ (rue, corpo…). Composition libre : oriente le tirage « Aléatoire » sans remplacer une profession nommée.",
+        hint: "Pour un tirage au hasard, sans profession choisie.",
       })
     );
   },

@@ -550,25 +550,6 @@
         </div>
 
         <!-- TOPOS — amorces de mission (id `run` interne, historique) -->
-        <div class="panel" id="panel-run">
-          <div class="cluster panel-title">Générateur de topos</div>
-          <!-- P2 — plus de colonne de dossiers ici. C'était le SECOND montage du
-               MÊME arbre (DossierBar n'en rendait que deux : celui-ci et celui de
-               Personnages), et le seul des deux à ne rien filtrer : `rungen.js` ne
-               lit jamais `DossierBar.current`, la liste des topos est rendue en
-               entier quoi qu'on y sélectionne. Elle ne servait donc qu'à dire « où
-               je suis » — ce que le fil d'Ariane et le sélecteur de contexte disent
-               déjà, en haut, sur tous les écrans. Le montage de Personnages, lui,
-               RESTE : il porte le seul CRUD de dossiers de l'app (renommer,
-               supprimer, typer, dupliquer, sous-groupe). Même gabarit sans aside
-               que le générateur, Contacts et Serveurs. -->
-          <div class="shadows-layout">
-            <div class="stack shadows-main">
-              <div id="run-panel-content"></div>
-            </div>
-          </div>
-        </div>
-
         <!-- JOUER (R3-E) : vue dédiée de la colonne Campagne › Run › Scène,
              pendant « monde Jouer » du hub « monde Créer ». Contenu rendu par
              Play (js/controllers/play.js) depuis Dossiers + l'état vivant. -->
@@ -686,7 +667,7 @@
           </span>
           <!-- M6 : Bruit matriciel de scène (SR5 p.232), visible fiche active
                (SR5/SR6) et narratif (A2) — un seul point d'affichage désormais. -->
-          <span class="encounter-noise" id="encounter-noise" hidden title="Bruit matriciel (SR5 p.232) — retranché des jets du decker">
+          <span class="encounter-noise" id="encounter-noise" hidden title="Bruit matriciel : retranché des jets du decker">
             <span class="encounter-noise-lbl">Bruit</span>
             <button class="btn-icon-tiny" data-action="noise-step" data-delta="-1" title="Bruit −1" aria-label="Bruit −1">−</button>
             <span id="encounter-noise-val">0</span>
@@ -700,15 +681,15 @@
           <button type="button" class="encounter-outil" data-action="journal-ouvrir" title="Journal des jets" aria-label="Journal des jets"><svg class="icon" aria-hidden="true"><use href="#ic-log"></use></svg></button>
           <button type="button" class="encounter-outil encounter-outil-large" data-action="open-palette" title="Retrouver une fiche (Ctrl/Cmd+K)" aria-label="Retrouver une fiche"><svg class="icon" aria-hidden="true"><use href="#ic-search"></use></svg></button>
         </span>
-        <button type="button" class="btn-secondary btn-small encounter-mj-btn" id="encounter-mj-btn" aria-controls="encounter-mj" aria-expanded="false">Marge MJ</button>
+        <button type="button" class="btn-secondary btn-small encounter-mj-btn" id="encounter-mj-btn" aria-controls="encounter-mj" aria-expanded="false">Notes et infos</button>
         <button class="modal-close" data-action="encounter-close" title="Fermer" aria-label="Fermer">✕</button>
       </div>
       <div class="cluster modal-body encounter-body">
         <!-- Marge MJ : la trame lue sans quitter la scène. Hôte unique, blocs
              remplis par SceneMarge (js/widgets/play/scenemarge.js). -->
-        <aside class="encounter-mj" id="encounter-mj" aria-label="Marge du meneur">
+        <aside class="encounter-mj" id="encounter-mj" aria-label="Notes et infos du run">
           <div class="mj-corps">
-            <button type="button" class="btn-icon-tiny mj-fermer" data-action="mj-fermer" title="Fermer la marge" aria-label="Fermer la marge">✕</button>
+            <button type="button" class="btn-icon-tiny mj-fermer" data-action="mj-fermer" title="Fermer" aria-label="Fermer">✕</button>
             <section class="mj-bloc" id="mj-situation" hidden></section>
             <section class="mj-bloc" id="mj-indices" hidden></section>
             <section class="mj-bloc" id="mj-repetition" hidden></section>
@@ -786,8 +767,7 @@
                c'est le panneau ci-dessus qui occupe la place, et le CSS masque
                cette note. -->
           <div id="encounter-matrix-only-note" class="encounter-matrix-only-note" hidden>
-            <p><b>Aucun serveur n'est lié à la scène</b> — le moteur Matrice tourne,
-            mais il n'a pas encore d'intrusion à suivre.</p>
+            <p><b>Aucun serveur dans la scène.</b></p>
             <!-- La liste des serveurs vit dans le picker « Ajouter » (rangée
                  « Serveur ⚡︎ »), dont le bouton de barre d'outils est masqué
                  dans ce mode : sans ce raccourci, lier un serveur était
@@ -892,22 +872,22 @@
           <button class="btn-primary btn-small" data-action="tour-full"><svg class="icon icon-sm" aria-hidden="true"><use href="#ic-chevron"></use></svg> Visite guidée</button>
           <button class="btn-secondary btn-small" id="help-whatsnew" data-action="tour-whatsnew" hidden>✦ Quoi de neuf</button>
         </div>
-        <p class="help-intro">Assistant de MJ Shadowrun, 100 % local à votre navigateur. Générez PNJ, contacts et runs, pilotez le combat et la Matrice.</p>
-        <p class="help-intro"><strong>Démarrer :</strong> ouvrez <em>PNJ</em> dans CRÉER, cliquez « Générer », puis « Sauvegarder » : la fiche rejoint « Ombres portées ». Pour la jouer, ajoutez-la au casting d'un run depuis « Jouer ».</p>
-        <p class="help-intro"><strong>Astuce :</strong> sur une fiche, les réserves <span class="help-die">⚄</span> sont cliquables — un clic lance les dés.</p>
+        <p class="help-intro">Vos fiches restent dans ce navigateur. Pensez à les sauvegarder dans les Réglages.</p>
+        <p class="help-intro"><strong>Pour commencer :</strong> ouvrez « Campagne », donnez un nom à votre campagne, puis choisissez un job.</p>
+        <p class="help-intro"><strong>Astuce :</strong> sur une fiche, les réserves <span class="help-die">⚄</span> lancent les dés d'un clic.</p>
         <!-- Raccourcis clavier : sans objet au doigt — masqués sur mobile
              (@media 640px) sans emporter la légende des symboles qui suit,
              elle, reste utile en tactile (VIS-5, découplage). -->
         <div class="help-kbd-section">
         <div class="help-section-label">Raccourcis clavier</div>
         <div class="stack shortcuts-list">
-          <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>1</kbd>–<kbd>8</kbd></span><span>Changer de panel (Ombres, Personnages, PNJ, Contacts, Serveurs, Topos, Paramètres, Jouer)</span></div>
-          <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>G</kbd></span><span>Générer (panneau PNJ affiché)</span></div>
+          <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>1</kbd>–<kbd>8</kbd></span><span>Changer d'écran</span></div>
+          <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>G</kbd></span><span>Générer (écran PNJ)</span></div>
           <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>R</kbd></span><span>Lancer les dés (réserve de la barre du haut)</span></div>
           <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>C</kbd></span><span>Ouvrir la scène</span></div>
           <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>J</kbd></span><span>Journal des jets</span></div>
-          <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd></span><span>Palette : trouver une entité et y aller</span></div>
-          <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>/</kbd></span><span>Focus sur le filtre de la liste affichée</span></div>
+          <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd></span><span>Rechercher une fiche</span></div>
+          <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>/</kbd></span><span>Filtrer la liste affichée</span></div>
           <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>?</kbd></span><span>Afficher/masquer cette aide</span></div>
           <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>Échap</kbd></span><span>Fermer une fenêtre ouverte</span></div>
           <div class="cluster shortcut-row"><span class="cluster shortcut-keys"></span><span><strong>En scène</strong> (écran Scène ouvert)</span></div>
@@ -915,7 +895,7 @@
           <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>R</kbd></span><span>Relancer l'initiative de tous</span></div>
           <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>↑</kbd> <kbd>↓</kbd></span><span>Réordonner le combattant actif</span></div>
           <div class="cluster shortcut-row"><span class="cluster shortcut-keys"><kbd>Échap</kbd></span><span>Fermer la scène</span></div>
-          <div class="cluster shortcut-row" id="cheat-menace" hidden><span class="cluster shortcut-keys"><kbd>M</kbd> / <kbd>Maj</kbd>+<kbd>M</kbd></span><span>Réserve de Menace : +1 / −1</span></div>
+          <div class="cluster shortcut-row" id="cheat-menace" hidden><span class="cluster shortcut-keys"><kbd>M</kbd> / <kbd>Maj</kbd>+<kbd>M</kbd></span><span>Menace : +1 / −1</span></div>
         </div>
         </div>
         <!-- Sensible à l'édition (CH-V6-T1.4) : rempli par App._renderHelpLegend()
@@ -1028,15 +1008,12 @@
   <script type="module" src="js/widgets/kit/amplitudeselector.js"></script>
   <script type="module" src="js/widgets/play/summonpanel.js"></script>
   <script type="module" src="js/widgets/collection/rosterview.js"></script>
-  <script type="module" src="js/widgets/play/affairerenderer.js"></script>
-  <script type="module" src="js/widgets/play/runrenderer.js"></script>
   <script type="module" src="js/widgets/kit/focustrap.js"></script>
   <script type="module" src="js/widgets/kit/listsheet.js"></script>
   <script type="module" src="js/widgets/kit/contentmodal.js"></script>
   <script type="module" src="js/widgets/kit/dialog.js"></script>
   <script type="module" src="js/widgets/play/contactcreate.js"></script>
   <script type="module" src="js/widgets/play/contactedit.js"></script>
-  <script type="module" src="js/widgets/play/toposedit.js"></script>
   <script type="module" src="js/widgets/play/pagejoueurs.js"></script>
   <script type="module" src="js/widgets/play/briefingpanel.js"></script>
   <script type="module" src="js/widgets/play/piecepanel.js"></script>

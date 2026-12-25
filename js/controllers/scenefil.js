@@ -182,7 +182,7 @@ export const SceneFil = {
       const [id, n] = [...cases][0];
       return n > 0 ? `${this._nom(id)}, ${n} case${n > 1 ? "s" : ""} de blessure` : `${this._nom(id)}, soin`;
     }
-    for (const [k, quoi] of [["t:revealedClueIds", "indice"], ["t:clockFills", "horloge"], ["t:frontPortents", "présage"], ["t:currentSceneId", "changement d'étape"]])
+    for (const [k, quoi] of [["t:revealedClueIds", "indice"], ["t:clockFills", "compte à rebours"], ["t:frontPortents", "opposition"], ["t:currentSceneId", "changement de scène"]])
       if (a(k)) return quoi;
     if (a("s:turnIndex")) return "tour suivant";
     if (a("s:chase")) return "poursuite";
@@ -270,7 +270,7 @@ export const SceneFil = {
       for (const c of sc.clocks || []) {
         const [av, ap] = [(x || {})[c.id] || 0, (y || {})[c.id] || 0];
         if (av === ap) continue;
-        if (ap) poser(`horloge:${c.id}`, { kind: "horloge", id: c.id, nom: c.title || "Horloge", n: ap, max: c.segments });
+        if (ap) poser(`horloge:${c.id}`, { kind: "horloge", id: c.id, nom: c.title || "Compte à rebours", n: ap, max: c.segments });
         else bouge = par.delete(`horloge:${c.id}`) || bouge;
       }
     }

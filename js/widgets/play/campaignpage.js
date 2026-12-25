@@ -41,11 +41,11 @@ export const CampaignPage = {
           <span class="pch-camp">${n ? `${n} run${n > 1 ? "s" : ""}${clos ? `, ${clos} terminé${clos > 1 ? "s" : ""}` : ""}` : ""}</span></span>
         ${menu}
       </div>
-      <section class="camp-ou" aria-label="Où en est-on">${reprise}${this._dernierHtml(f.dernier)}${this._seanceHtml(campagne.id, f.aRepondre)}</section>
+      <section class="camp-ou" aria-label="Reprendre">${reprise}${this._dernierHtml(f.dernier)}${this._seanceHtml(campagne.id, f.aRepondre)}</section>
       ${this._equipeHtml(campagne)}
       ${f.hostiles.length || f.suspens.length ? `<div class="camp-duo">
-        ${this._blocHtml("hostiles", "Qui nous en veut", f.hostiles)}
-        ${this._blocHtml("suspens", "En suspens", f.suspens)}
+        ${this._blocHtml("hostiles", "Qui en veut à l'équipe", f.hostiles)}
+        ${this._blocHtml("suspens", "Pas réglé", f.suspens)}
       </div>` : ""}
       ${this._reglesHtml(f.regles)}
       ${this._chronoHtml(f.chronologie)}
@@ -55,12 +55,12 @@ export const CampaignPage = {
   _dernierHtml(r) {
     if (!r) return "";
     const esc = CardRenderer._esc;
-    return `<p class="camp-dernier">Dernier run ${r.closedAt ? "clos" : "débriefé"} : ${this._runBtn(r.id, r.name)}${r.quand ? `, ${esc(this._date(r.quand))}` : ""}</p>`;
+    return `<p class="camp-dernier">Dernier run ${r.closedAt ? "terminé" : "joué"} : ${this._runBtn(r.id, r.name)}${r.quand ? `, ${esc(this._date(r.quand))}` : ""}</p>`;
   },
 
   _seanceHtml(id, n) {
     if (!n) return "";
-    return `<div class="cluster camp-seance"><p>${n > 1 ? `${n} factions ont` : "1 faction a"} une raison de bouger.</p><button class="btn-secondary btn-small" data-action="play-seance" data-dossier="${CardRenderer._esc(id)}">Entre deux séances</button></div>`;
+    return `<div class="cluster camp-seance"><p>${n > 1 ? `${n} factions ont` : "1 faction a"} des projets en cours.</p><button class="btn-secondary btn-small" data-action="play-seance" data-dossier="${CardRenderer._esc(id)}">Entre deux séances</button></div>`;
   },
 
   /* ---- L'équipe ---- */
@@ -147,7 +147,7 @@ export const CampaignPage = {
     const esc = CardRenderer._esc;
     const corps = x.texte || x.moments.map((m) => `• ${m}`).join("\n");
     return `<li class="camp-pas is-run">
-      <div class="cluster camp-pas-tete">${x.cote ? `<span class="camp-pas-cote">${esc(x.cote)}</span>` : ""}<span class="camp-fait-nom">${this._runBtn(x.id, x.nom)}</span>${x.date ? `<span class="camp-pas-date">${x.clos ? "clos le " : "débriefé le "}${esc(this._date(x.date))}</span>` : ""}</div>
+      <div class="cluster camp-pas-tete">${x.cote ? `<span class="camp-pas-cote">${esc(x.cote)}</span>` : ""}<span class="camp-fait-nom">${this._runBtn(x.id, x.nom)}</span>${x.date ? `<span class="camp-pas-date">${x.clos ? "terminé le " : "joué le "}${esc(this._date(x.date))}</span>` : ""}</div>
       ${corps ? this._texteHtml(corps, x.id) : ""}
     </li>`;
   },
@@ -194,7 +194,7 @@ export const CampaignPage = {
         // La ligne touchée a disparu : le clavier reprend au titre de son bloc.
         this._viser(bloc ? `[data-bloc="${bloc}"] .play-bloc-t` : ".camp-regles summary", ".camp-regles summary", ".camp .play-bloc-t");
         if (trace)
-          toastUndo("Réglé. La ligne revient si la situation bouge.", () => {
+          toastUndo("Réglé.", () => {
             for (const [c, t] of avant) ChronicleStore.regler(camp, c, t);
             refaire();
           });

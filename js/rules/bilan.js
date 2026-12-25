@@ -45,7 +45,7 @@ export const Bilan = {
     const clues = (trame && trame.clues) || [];
     const trouves = clues.filter((c) => ScenarioStore.isClueRevealed(trame, c.id));
     const horloges = ((trame && trame.clocks) || [])
-      .map((c) => ({ id: c.id, nom: c.title || "Horloge", n: ScenarioStore.clockFill(trame, c.id), max: c.segments }))
+      .map((c) => ({ id: c.id, nom: c.title || "Compte à rebours", n: ScenarioStore.clockFill(trame, c.id), max: c.segments }))
       .filter((c) => c.n > 0);
     return {
       gens: [...gens.values()],

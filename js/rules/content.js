@@ -3090,14 +3090,14 @@ export const Content = {
         cat: "utilitaire",
         vt: "N-3",
         proRatingMin: 2,
-        desc: "Scanne le serveur occupé et affiche une liste de CI déployables, aussi longue que le nombre de succès obtenus. Test opposé contre Indice Serveur + Corruption. Cible serveur, durée Immédiate. (Data Trails p.62)",
+        desc: "Scanne le serveur occupé et affiche une liste de CI déployables, aussi longue que le nombre de succès obtenus. Test opposé contre Indice Serveur + Corruption. Cible serveur, durée Immédiate.",
       },
       {
         name: "Derezz",
         cat: "combat",
         vt: "N-1",
         proRatingMin: 3,
-        desc: "Attaque directe façon pic à glace : une case de dommage matriciel par succès excédentaire, plus 1 point de Firewall en moins tant que l'appareil n'est pas rebooté (ne cumule pas entre lancers). Test opposé contre Volonté + Firewall. Cible persona, durée Immédiate. (Data Trails p.62)",
+        desc: "Attaque directe façon pic à glace : une case de dommage matriciel par succès excédentaire, plus 1 point de Firewall en moins tant que l'appareil n'est pas rebooté (ne cumule pas entre lancers). Test opposé contre Volonté + Firewall. Cible persona, durée Immédiate.",
       },
       {
         name: "FAQ",
@@ -3105,21 +3105,21 @@ export const Content = {
         vt: "N-3",
         proRatingMin: 1,
         manualTest: true,
-        desc: "Scanne la Matrice pour des informations sur l'appareil possédé ou le serveur occupé — le MJ dose les révélations selon les succès (6 pour les plus obscures). Test Informatique + Intuition [Niveau], +Niveau/2 dés (exception au patron habituel, jet non motorisé). Cible appareil, durée Persistante. (Data Trails p.62)",
+        desc: "Scanne la Matrice pour des informations sur l'appareil possédé ou le serveur occupé — le MJ dose les révélations selon les succès (6 pour les plus obscures). Test Informatique + Intuition [Niveau], +Niveau/2 dés (exception au patron habituel, jet non motorisé). Cible appareil, durée Persistante.",
       },
       {
         name: "Mark leurres",
         cat: "furtivite",
         vt: "N-1",
         proRatingMin: 2,
-        desc: "Leurre une CI pendant un nombre de Passes d'Initiative égal aux succès excédentaires : elle ignore le technomancien et traite ses autres marks comme hostiles (sans effet si aucun mark posé). Test opposé contre Volonté + Firewall. Cible CI, durée Persistante. (Data Trails p.62)",
+        desc: "Leurre une CI pendant un nombre de Passes d'Initiative égal aux succès excédentaires : elle ignore le technomancien et traite ses autres marks comme hostiles (sans effet si aucun mark posé). Test opposé contre Volonté + Firewall. Cible CI, durée Persistante.",
       },
       {
         name: "Redondance",
         cat: "soutien",
         vt: "N-3",
         proRatingMin: 1,
-        desc: "Ajoute des cases temporaires au moniteur de dommages matriciels d'un appareil, en nombre égal aux succès obtenus. Cible appareil, durée Maintenue. (Data Trails p.62)",
+        desc: "Ajoute des cases temporaires au moniteur de dommages matriciels d'un appareil, en nombre égal aux succès obtenus. Cible appareil, durée Maintenue.",
       },
     ],
     /* SR6 (p.191-193, 15 formes du cœur) + Hacker vaillant (24 formes).
@@ -3256,7 +3256,7 @@ export const Content = {
         vt: 3,
         proRatingMin: 2,
         gen: false,
-        desc: "Réduit l'indice d'une bombe matricielle déclenchée pendant la maintenance, du nombre de succès ; à 0 ou moins la bombe est absorbée sans dégât. Durée Maintenue. (Hacker vaillant p.62-63)",
+        desc: "Réduit l'indice d'une bombe matricielle déclenchée pendant la maintenance, du nombre de succès ; à 0 ou moins la bombe est absorbée sans dégât. Durée Maintenue.",
       },
       {
         name: "Accumulation de puissance",
@@ -3265,7 +3265,7 @@ export const Content = {
         proRatingMin: 2,
         gen: false,
         manualTest: true,
-        desc: "Test Électronique + LOGIQUE (pool dérogatoire, jet non motorisé) : gagne 1 point d'Atout par tranche de 2 succès pleins pour booster la prochaine action/forme ; l'Atout restant est perdu après résolution. Technodrain = succès du test. Durée Maintenue. (Hacker vaillant p.63)",
+        desc: "Test Électronique + LOGIQUE (pool dérogatoire, jet non motorisé) : gagne 1 point d'Atout par tranche de 2 succès pleins pour booster la prochaine action/forme ; l'Atout restant est perdu après résolution. Technodrain = succès du test. Durée Maintenue.",
       },
       {
         name: "Amélioration d'autosofts",
@@ -3273,7 +3273,7 @@ export const Content = {
         vt: "succès",
         proRatingMin: 2,
         gen: false,
-        desc: "Ajoute 1 dé bonus par tranche de 2 succès à chaque test réalisé via un autosoft de l'appareil ciblé, tant que la forme est active. Technodrain = succès. Durée Maintenue. (Hacker vaillant p.63)",
+        desc: "Ajoute 1 dé bonus par tranche de 2 succès à chaque test réalisé via un autosoft de l'appareil ciblé, tant que la forme est active. Technodrain = succès. Durée Maintenue.",
       },
       {
         name: "Amplificateur de smartgun",
@@ -3281,7 +3281,7 @@ export const Content = {
         vt: "succès",
         proRatingMin: 2,
         gen: false,
-        desc: "Augmente le Score Offensif des armes smartgun / M-TOC ciblés d'un montant égal aux succès, tant que maintenue (mode sans-fil requis). Technodrain = succès. Durée Maintenue. (Hacker vaillant p.63)",
+        desc: "Augmente le Score Offensif des armes smartgun / M-TOC ciblés d'un montant égal aux succès, tant que maintenue (mode sans-fil requis). Technodrain = succès. Durée Maintenue.",
       },
       {
         name: "Analyse de menace",
@@ -3289,7 +3289,7 @@ export const Content = {
         vt: "succès",
         proRatingMin: 2,
         gen: false,
-        desc: "Cible un M-TOC : augmente le SD de chaque personnage/drone enregistré de 1 par succès (nécessite IND ou interface RA). Technodrain = succès. Durée Maintenue. (Hacker vaillant p.63)",
+        desc: "Cible un M-TOC : augmente le SD de chaque personnage/drone enregistré de 1 par succès (nécessite IND ou interface RA). Technodrain = succès. Durée Maintenue.",
       },
       {
         name: "Arc réactif",
@@ -3297,7 +3297,7 @@ export const Content = {
         vt: 3,
         proRatingMin: 2,
         gen: false,
-        desc: "Si vous subissez des dommages matriciels (Pic de données/Résonance ou CI) pendant la maintenance, renvoie à l'attaquant des dommages matriciels égaux aux succès du test initial ; la forme disparaît ensuite. Durée Maintenue. (Hacker vaillant p.63)",
+        desc: "Si vous subissez des dommages matriciels (Pic de données/Résonance ou CI) pendant la maintenance, renvoie à l'attaquant des dommages matriciels égaux aux succès du test initial ; la forme disparaît ensuite. Durée Maintenue.",
       },
       {
         name: "Attribution d'Attaque",
@@ -3305,7 +3305,7 @@ export const Content = {
         vt: "succès",
         proRatingMin: 2,
         gen: false,
-        desc: "Donne à un persona volontaire un attribut d'Attaque égal aux succès (remplace un attribut moindre) et débloque ses actions matricielles d'Attaque. Incompatible avec Infusion d'Attaque. Technodrain = succès. Durée Maintenue. (Hacker vaillant p.63)",
+        desc: "Donne à un persona volontaire un attribut d'Attaque égal aux succès (remplace un attribut moindre) et débloque ses actions matricielles d'Attaque. Incompatible avec Infusion d'Attaque. Technodrain = succès. Durée Maintenue.",
       },
       {
         name: "Attribution de Corruption",
@@ -3313,7 +3313,7 @@ export const Content = {
         vt: "succès",
         proRatingMin: 2,
         gen: false,
-        desc: "Symétrique d'Attribution d'Attaque pour l'attribut Corruption ; débloque les actions illégales liées à la Corruption. Incompatible avec Infusion de Corruption. Technodrain = succès. Durée Maintenue. (Hacker vaillant p.63)",
+        desc: "Symétrique d'Attribution d'Attaque pour l'attribut Corruption ; débloque les actions illégales liées à la Corruption. Incompatible avec Infusion de Corruption. Technodrain = succès. Durée Maintenue.",
       },
       {
         name: "Automate illuminé",
@@ -3321,7 +3321,7 @@ export const Content = {
         vt: "succès",
         proRatingMin: 2,
         gen: false,
-        desc: "Augmente l'Autopilote et/ou les Senseurs d'un appareil (max double de l'origine) ; l'appareil devient très réactif et peut se montrer arrogant (Escroquerie/Influence pour le raisonner). Technodrain = succès. Durée Maintenue. (Hacker vaillant p.63-64)",
+        desc: "Augmente l'Autopilote et/ou les Senseurs d'un appareil (max double de l'origine) ; l'appareil devient très réactif et peut se montrer arrogant (Escroquerie/Influence pour le raisonner). Technodrain = succès. Durée Maintenue.",
       },
       {
         name: "BTL IRL",
@@ -3329,7 +3329,7 @@ export const Content = {
         vt: 4,
         proRatingMin: 3,
         gen: false,
-        desc: "Cible augmentée (seuil = 6 − Essence) : bonus de Perception égal aux succès nets mais pénalité en Influence/Escroquerie ; sur complication/échec critique/1 au dé libre, la forme cesse et la cible subit 1D6 dommages Physiques de biofeedback. Durée Maintenue. (Hacker vaillant p.64)",
+        desc: "Cible augmentée (seuil = 6 − Essence) : bonus de Perception égal aux succès nets mais pénalité en Influence/Escroquerie ; sur complication/échec critique/1 au dé libre, la forme cesse et la cible subit 1D6 dommages Physiques de biofeedback. Durée Maintenue.",
       },
       {
         name: "Bulle de protection",
@@ -3337,7 +3337,7 @@ export const Content = {
         vt: "succès",
         proRatingMin: 2,
         gen: false,
-        desc: "Par tranche de 2 succès, la cible connectée gagne 1 dé bonus pour résister aux formes complexes et pouvoirs de sprite. Détectable seulement via Percevoir la Matrice par une entité à Résonance. Technodrain = succès. Durée Maintenue. (Hacker vaillant p.64)",
+        desc: "Par tranche de 2 succès, la cible connectée gagne 1 dé bonus pour résister aux formes complexes et pouvoirs de sprite. Détectable seulement via Percevoir la Matrice par une entité à Résonance. Technodrain = succès. Durée Maintenue.",
       },
       {
         name: "Câbles de Résonance",
@@ -3345,7 +3345,7 @@ export const Content = {
         vt: 2,
         proRatingMin: 2,
         gen: false,
-        desc: "Établit une connexion directe même avec un appareil au sans-fil coupé (seuil = 2 + niveau de Bruit, contact visuel continu requis) ; sur un personnage, accès à tous ses appareils. Durée Maintenue. (Hacker vaillant p.64)",
+        desc: "Établit une connexion directe même avec un appareil au sans-fil coupé (seuil = 2 + niveau de Bruit, contact visuel continu requis) ; sur un personnage, accès à tous ses appareils. Durée Maintenue.",
       },
       {
         name: "Cyber-saturation",
@@ -3353,7 +3353,7 @@ export const Content = {
         vt: "succès",
         proRatingMin: 3,
         gen: false,
-        desc: "Cible un personnage à cyberware sans-fil actif : test opposé contre Constitution + Essence, 1 case de dommages Physiques par succès net (réductible par CON) et son cyberware asservi cesse un round. Technodrain = succès. Durée Instantanée. (Hacker vaillant p.64)",
+        desc: "Cible un personnage à cyberware sans-fil actif : test opposé contre Constitution + Essence, 1 case de dommages Physiques par succès net (réductible par CON) et son cyberware asservi cesse un round. Technodrain = succès. Durée Instantanée.",
       },
       {
         name: "Détricoter le cryptage",
@@ -3362,7 +3362,7 @@ export const Content = {
         proRatingMin: 2,
         gen: false,
         manualTest: true,
-        desc: "Retire le cryptage d'un fichier détecté sans hausser le Score de Surveillance si le cryptage n'obtient aucun succès net. Test opposé Électronique (Logiciels) + Résonance contre indice de cryptage × 2 ; Technodrain = indice de cryptage (contextuel, jet non motorisé). Durée Persistante. (Hacker vaillant p.64-65)",
+        desc: "Retire le cryptage d'un fichier détecté sans hausser le Score de Surveillance si le cryptage n'obtient aucun succès net. Test opposé Électronique (Logiciels) + Résonance contre indice de cryptage × 2 ; Technodrain = indice de cryptage (contextuel, jet non motorisé). Durée Persistante.",
       },
       {
         name: "Émulateur de serveur",
@@ -3370,7 +3370,7 @@ export const Content = {
         vt: 6,
         proRatingMin: 3,
         gen: false,
-        desc: "La cible (persona/CI d'un serveur) interagit avec une illusion du serveur et échoue silencieusement ses actions matricielles en croyant réussir, jusqu'à une vérification d'erreurs ou un échec plus net que le test initial. Test opposé contre Intuition + Firewall. Durée Maintenue. (Hacker vaillant p.65)",
+        desc: "La cible (persona/CI d'un serveur) interagit avec une illusion du serveur et échoue silencieusement ses actions matricielles en croyant réussir, jusqu'à une vérification d'erreurs ou un échec plus net que le test initial. Test opposé contre Intuition + Firewall. Durée Maintenue.",
       },
       {
         name: "Fusion avec la machine",
@@ -3378,7 +3378,7 @@ export const Content = {
         vt: "succès",
         proRatingMin: 2,
         gen: false,
-        desc: "Cible à câblage de contrôle : par tranche de 2 succès, 1 dé bonus à ses tests de Pilotage, Ingénierie et défense tant qu'elle est en plongée et la forme maintenue. Technodrain = succès. Durée Maintenue. (Hacker vaillant p.65-66)",
+        desc: "Cible à câblage de contrôle : par tranche de 2 succès, 1 dé bonus à ses tests de Pilotage, Ingénierie et défense tant qu'elle est en plongée et la forme maintenue. Technodrain = succès. Durée Maintenue.",
       },
       {
         name: "Historique",
@@ -3386,7 +3386,7 @@ export const Content = {
         vt: 2,
         proRatingMin: 2,
         gen: false,
-        desc: "Sur succès nets, liste les actions matricielles de l'appareil sur les dernières 24 h (1 tranche par succès net), cibles identifiées seulement, sans le détail du contenu. Test opposé contre Volonté (ou indice) + Firewall. Durée Instantanée. (Hacker vaillant p.65-66)",
+        desc: "Sur succès nets, liste les actions matricielles de l'appareil sur les dernières 24 h (1 tranche par succès net), cibles identifiées seulement, sans le détail du contenu. Test opposé contre Volonté (ou indice) + Firewall. Durée Instantanée.",
       },
       {
         name: "Maquillage de données",
@@ -3394,7 +3394,7 @@ export const Content = {
         vt: 2,
         proRatingMin: 2,
         gen: false,
-        desc: "Maquille l'apparence/les attributs d'une icône (persona, appareil, CI, fichier, sprite…) ou simule un persona sur un appareil. Percevoir la Matrice ne révèle le maquillage que si son total de succès dépasse le vôtre. Durée Maintenue. (Hacker vaillant p.66)",
+        desc: "Maquille l'apparence/les attributs d'une icône (persona, appareil, CI, fichier, sprite…) ou simule un persona sur un appareil. Percevoir la Matrice ne révèle le maquillage que si son total de succès dépasse le vôtre. Durée Maintenue.",
       },
       {
         name: "Marionnette",
@@ -3402,7 +3402,7 @@ export const Content = {
         vt: 6,
         proRatingMin: 3,
         gen: false,
-        desc: "Prend le contrôle du corps de la cible via son cyberware (test opposé contre Volonté + Firewall) ; chaque action forcée coûte majeure + mineure et réduit d'1 les succès nets restants. Le sans-fil coupé protège. Durée Maintenue. (Hacker vaillant p.66)",
+        desc: "Prend le contrôle du corps de la cible via son cyberware (test opposé contre Volonté + Firewall) ; chaque action forcée coûte majeure + mineure et réduit d'1 les succès nets restants. Le sans-fil coupé protège. Durée Maintenue.",
       },
       {
         name: "Overclocking de cyberjack",
@@ -3410,7 +3410,7 @@ export const Content = {
         vt: "succès",
         proRatingMin: 2,
         gen: false,
-        desc: "Chaque succès ajoute 1 à l'initiative matricielle de la cible (ajout direct au résultat du jet, pas un dé d'init), tant que maintenue. Technodrain = succès. Durée Maintenue. (Hacker vaillant p.66-67)",
+        desc: "Chaque succès ajoute 1 à l'initiative matricielle de la cible (ajout direct au résultat du jet, pas un dé d'init), tant que maintenue. Technodrain = succès. Durée Maintenue.",
       },
       {
         name: "Pic à glace",
@@ -3418,7 +3418,7 @@ export const Content = {
         vt: 4,
         proRatingMin: 3,
         gen: false,
-        desc: "Cible une CI : inflige des dommages matriciels égaux à l'attribut Attaque + succès nets (test opposé contre indice serveur × 2). Si la CI plante, la durée passe à Maintenue et le serveur ne peut relancer cet exemplaire tant que la forme est maintenue. Durée Instantanée/Maintenue. (Hacker vaillant p.67)",
+        desc: "Cible une CI : inflige des dommages matriciels égaux à l'attribut Attaque + succès nets (test opposé contre indice serveur × 2). Si la CI plante, la durée passe à Maintenue et le serveur ne peut relancer cet exemplaire tant que la forme est maintenue. Durée Instantanée/Maintenue.",
       },
       {
         name: "Renforcement du cyberware",
@@ -3426,7 +3426,7 @@ export const Content = {
         vt: 3,
         proRatingMin: 3,
         gen: false,
-        desc: "Cible augmentée (seuil = 6 − Essence) : immunise ses augmentations à la suralimentation tant que maintenue, et annule une suralimentation en cours à l'activation. Durée Maintenue. (Hacker vaillant p.67)",
+        desc: "Cible augmentée (seuil = 6 − Essence) : immunise ses augmentations à la suralimentation tant que maintenue, et annule une suralimentation en cours à l'activation. Durée Maintenue.",
       },
       {
         name: "Rétablissement de la continuité",
@@ -3434,7 +3434,7 @@ export const Content = {
         vt: "succès",
         proRatingMin: 2,
         gen: false,
-        desc: "Répare les dommages matriciels des logiciels (agents distants, IA, faune matricielle, CI) — 1 case par succès. Sans effet sur les appareils ou les sprites. Technodrain = succès. Durée Persistante. (Hacker vaillant p.67)",
+        desc: "Répare les dommages matriciels des logiciels (agents distants, IA, faune matricielle, CI) — 1 case par succès. Sans effet sur les appareils ou les sprites. Technodrain = succès. Durée Persistante.",
       },
       {
         name: "Technorégénération",
@@ -3442,7 +3442,7 @@ export const Content = {
         vt: "succès",
         proRatingMin: 2,
         gen: false,
-        desc: "Équivalent du sort de Soins pour l'électronique : répare 1 case de dommages matriciels par succès (appareils uniquement). L'appareil réparé fonctionne de façon erratique (1 dé libre en remplacement) jusqu'à réparation matérielle. Technodrain = succès. Durée Persistante. (Hacker vaillant p.67)",
+        desc: "Équivalent du sort de Soins pour l'électronique : répare 1 case de dommages matriciels par succès (appareils uniquement). L'appareil réparé fonctionne de façon erratique (1 dé libre en remplacement) jusqu'à réparation matérielle. Technodrain = succès. Durée Persistante.",
       },
     ],
     /* Anarchy 1re (cœur p.68, 7 formes) + Anarchistes (p.66, +10 +1 gratuite).
@@ -3493,7 +3493,7 @@ export const Content = {
         cat: "combat",
         vt: "1",
         proRatingMin: 1,
-        desc: "Dommages matriciels 5P, Défense Logique + Firewall (test opposé de cybercombat, succès excédentaires ajoutés aux dommages). Forme de combat. (Le livre imprime « résonnance » p.68 — coquille, graphie corrigée « résonance ».)",
+        desc: "Dommages matriciels 5P, Défense Logique + Firewall (test opposé de cybercombat, succès excédentaires ajoutés aux dommages). Forme de combat.",
       },
       {
         name: "Suture",
@@ -3515,7 +3515,7 @@ export const Content = {
         vt: "2/3/4",
         proRatingMin: 2,
         gen: false,
-        desc: "Tant que maintenue, inflige 1/2/3 cases de dommages matriciels à tout adversaire qui touche la cible en cybercombat. Forme d'effet. (Anarchistes p.66)",
+        desc: "Tant que maintenue, inflige 1/2/3 cases de dommages matriciels à tout adversaire qui touche la cible en cybercombat. Forme d'effet.",
       },
       {
         name: "BTL IRL",
@@ -3523,7 +3523,7 @@ export const Content = {
         vt: "2",
         proRatingMin: 2,
         gen: false,
-        desc: "+3 dés aux tests de Perception basés sur un équipement cybernétique, mais impose de relancer un succès aux tests de Comédie et de Négociation. Forme d'effet. (Anarchistes p.66)",
+        desc: "+3 dés aux tests de Perception basés sur un équipement cybernétique, mais impose de relancer un succès aux tests de Comédie et de Négociation. Forme d'effet.",
       },
       {
         name: "Bulle de protection",
@@ -3531,7 +3531,7 @@ export const Content = {
         vt: "2/3/4",
         proRatingMin: 2,
         gen: false,
-        desc: "+1/2/3 dés (selon le niveau d'Atout) aux tests de défense contre les formes complexes et de cybercombat contre les sprites. Forme d'effet. (Anarchistes p.66)",
+        desc: "+1/2/3 dés (selon le niveau d'Atout) aux tests de défense contre les formes complexes et de cybercombat contre les sprites. Forme d'effet.",
       },
       {
         name: "Ciblage de GLACE",
@@ -3539,7 +3539,7 @@ export const Content = {
         vt: "1",
         proRatingMin: 2,
         gen: false,
-        desc: "Empêche un serveur de relancer une GLACE qui vient d'être vaincue, tant que la forme est maintenue. Forme d'effet. (Anarchistes p.66)",
+        desc: "Empêche un serveur de relancer une GLACE qui vient d'être vaincue, tant que la forme est maintenue. Forme d'effet.",
       },
       {
         name: "Cyber-saturation",
@@ -3547,7 +3547,7 @@ export const Content = {
         vt: "2/3/4",
         proRatingMin: 3,
         gen: false,
-        desc: "Dommages 5P/6P/7P CA (selon le niveau d'Atout) à une cible possédant au moins un équipement cybernétique, Défense Logique + Firewall. Forme de combat. (Anarchistes p.66)",
+        desc: "Dommages 5P/6P/7P CA (selon le niveau d'Atout) à une cible possédant au moins un équipement cybernétique, Défense Logique + Firewall. Forme de combat.",
       },
       {
         name: "Historique",
@@ -3555,7 +3555,7 @@ export const Content = {
         vt: "1",
         proRatingMin: 2,
         gen: false,
-        desc: "Récupère l'historique des actions (pas les données) d'un appareil ; test Technomancie + Logique contre la défense matricielle de l'appareil. Forme d'effet. (Anarchistes p.66)",
+        desc: "Récupère l'historique des actions (pas les données) d'un appareil ; test Technomancie + Logique contre la défense matricielle de l'appareil. Forme d'effet.",
       },
       {
         name: "Infusion d'autopilote",
@@ -3563,7 +3563,7 @@ export const Content = {
         vt: "2/3/4",
         proRatingMin: 2,
         gen: false,
-        desc: "Augmente l'Autopilote d'un drone/véhicule de 1/2/3 (selon le niveau d'Atout) tant que maintenue. Forme d'effet. (Anarchistes p.66)",
+        desc: "Augmente l'Autopilote d'un drone/véhicule de 1/2/3 (selon le niveau d'Atout) tant que maintenue. Forme d'effet.",
       },
       {
         name: "Infusion de cyberware",
@@ -3571,7 +3571,7 @@ export const Content = {
         vt: "2",
         proRatingMin: 2,
         gen: false,
-        desc: "Augmente le niveau d'un Atout cyberware de 1 tant que maintenue. Forme d'effet. (Anarchistes p.66)",
+        desc: "Augmente le niveau d'un Atout cyberware de 1 tant que maintenue. Forme d'effet.",
       },
       {
         name: "Maquillage de données",
@@ -3579,7 +3579,7 @@ export const Content = {
         vt: "2/3/4",
         proRatingMin: 2,
         gen: false,
-        desc: "Fait passer une icône pour autre chose ; test Électronique + Logique + 1/2/3 dés (selon le niveau d'Atout) contre la Perception matricielle des cibles. Forme d'effet. (Anarchistes p.66)",
+        desc: "Fait passer une icône pour autre chose ; test Électronique + Logique + 1/2/3 dés (selon le niveau d'Atout) contre la Perception matricielle des cibles. Forme d'effet.",
       },
       {
         name: "Overclock",
@@ -3587,7 +3587,7 @@ export const Content = {
         vt: "2/3/4",
         proRatingMin: 3,
         gen: false,
-        desc: "En VR uniquement : niveau 2 = +1 point d'Anarchy/Scène ; niveau 3 = +1 attaque/Narration et +1 point d'Anarchy/Scène ; niveau 4 = +1 attaque/Narration et +2 points d'Anarchy/Scène. Forme d'effet. (Anarchistes p.66)",
+        desc: "En VR uniquement : niveau 2 = +1 point d'Anarchy/Scène ; niveau 3 = +1 attaque/Narration et +1 point d'Anarchy/Scène ; niveau 4 = +1 attaque/Narration et +2 points d'Anarchy/Scène. Forme d'effet.",
       },
       {
         name: "Marionnettiste",
@@ -3595,7 +3595,7 @@ export const Content = {
         vt: null,
         proRatingMin: 1,
         gen: false,
-        desc: "Forme gratuite — aucun Atout requis, tout Émergé la maîtrise nativement. Effectue une action matricielle sans le niveau d'accès requis (test Technomancie + Logique contre la défense de l'appareil, +3 dés par niveau d'accès manquant) ; indétectable pour le DIEU. Impose 2 dés de complication de technodrain. (Anarchistes p.68)",
+        desc: "Forme gratuite — aucun Atout requis, tout Émergé la maîtrise nativement. Effectue une action matricielle sans le niveau d'accès requis (test Technomancie + Logique contre la défense de l'appareil, +3 dés par niveau d'accès manquant) ; indétectable pour le DIEU. Impose 2 dés de complication de technodrain.",
       },
     ],
   },
@@ -4504,31 +4504,31 @@ export const Content = {
         name: "Neurofiltre",
         page: 260,
         gen: false,
-        desc: "Effet non détaillé dans la campagne d'extraction (nom + cumul ×2 relevés p.260) — à vérifier au livre avant usage en jeu.",
+        desc: "Effet à vérifier dans le livre.",
       },
       {
         name: "Overclocking",
         page: 260,
         gen: false,
-        desc: "Effet non détaillé dans la campagne d'extraction (nom relevé p.260) — à vérifier au livre avant usage en jeu.",
+        desc: "Effet à vérifier dans le livre.",
       },
       {
         name: "Possession de la machine",
         page: 260,
         gen: false,
-        desc: "Effet non détaillé dans la campagne d'extraction (nom + cumul ×3 relevés p.260) — sert de prérequis à IRHM (Data Trails). À vérifier au livre avant usage en jeu.",
+        desc: "Sert de prérequis à IRHM. Effet à vérifier dans le livre.",
       },
       {
         name: "[Programme] de résonance",
         page: 260,
         gen: false,
-        desc: "Effet non détaillé dans la campagne d'extraction (nom relevé p.260) — à vérifier au livre avant usage en jeu.",
+        desc: "Effet à vérifier dans le livre.",
       },
       {
         name: "Upgrade de [attribut matriciel]",
         page: 260,
         gen: false,
-        desc: "Effet non détaillé dans la campagne d'extraction (nom + cumul ×2/attribut relevés p.260) — à vérifier au livre avant usage en jeu.",
+        desc: "Effet à vérifier dans le livre.",
       },
       // ---- Data Trails (+7 standards) ----
       {

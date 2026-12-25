@@ -359,7 +359,7 @@ export const Hub = {
       const hasPrep = RunGen.forDossier(node.id).length > 0;
       right = hasPrep
         ? `<button class="btn-secondary btn-small" data-action="show-panel" data-panel="play">Ouvrir le run</button>`
-        : `<span class="hub-section-count">prep non générée</span>`;
+        : `<span class="hub-section-count">pas encore préparé</span>`;
     } else if (node.kind === "campaign") {
       title = "❖ Campagne";
       const runs = Dossiers.children(node.id).filter((d) => d.kind === "run").length;
@@ -371,13 +371,13 @@ export const Hub = {
     // (campagne/run), dès qu'elle a convoqué au moins une entité. Une lentille
     // de plus sur la même vérité (convenedIds), jamais un store.
     const liensBtn = DossierBar.convenedIds(node.id).length
-      ? `<button class="btn-secondary btn-small" data-hub data-action="scope-relations-graph" data-dossier="${node.id}" title="Voir les liens de « ${CardRenderer._esc(node.name)} » en graphe">◈ Liens</button>`
+      ? `<button class="btn-secondary btn-small" data-hub data-action="scope-relations-graph" data-dossier="${node.id}" title="Voir les liens de « ${CardRenderer._esc(node.name)} » ">◈ Liens</button>`
       : "";
-    // VIS-15 B3 — « ⇉ Flux » : enchaîner les enfants directs (runs d'une
+    // VIS-15 B3 — « ⇉ Ordre » : enchaîner les enfants directs (runs d'une
     // campagne, scènes d'un run — même grammaire), dès qu'il y en a au moins
     // un à ranger/typer (même à un seul enfant, le typer sert déjà).
     const fluxBtn = Dossiers.children(node.id).length
-      ? `<button class="btn-secondary btn-small" data-hub data-action="scope-flow-graph" data-dossier="${node.id}" title="Enchaîner les ${node.kind === "campaign" ? "runs" : "scènes"} de « ${CardRenderer._esc(node.name)} »">⇉ Flux</button>`
+      ? `<button class="btn-secondary btn-small" data-hub data-action="scope-flow-graph" data-dossier="${node.id}" title="Enchaîner les ${node.kind === "campaign" ? "runs" : "scènes"} de « ${CardRenderer._esc(node.name)} »">⇉ Ordre</button>`
       : "";
     box.insertAdjacentHTML(
       "afterbegin",
@@ -402,7 +402,7 @@ export const Hub = {
       `<div class="hub-section hub-context-banner">
         <div class="cluster hub-section-head">
           <span class="hub-section-title">❖ Campagnes</span>
-          <button class="btn-secondary btn-small" data-hub data-action="root-flow-graph" title="Enchaîner les campagnes entre elles (une trilogie se lit ici)">⇉ Flux</button>
+          <button class="btn-secondary btn-small" data-hub data-action="root-flow-graph" title="Enchaîner les campagnes entre elles">⇉ Ordre</button>
           <span class="hub-section-count">${camps.length} campagnes</span>
         </div>
       </div>`,

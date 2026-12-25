@@ -121,7 +121,7 @@ export const Backup = {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast(`Export : ${s.pnj} PNJ, ${s.contacts} contacts, ${s.servers} serveurs, ${s.trames} trames.`);
+    toast(`Export : ${s.pnj} PNJ, ${s.contacts} contacts, ${s.servers} serveurs, ${s.trames} runs.`);
     // Alimente le rappel de sauvegarde : même horodatage que la synchro.
     if (typeof Sync !== "undefined" && Sync.noteLocalSave) Sync.noteLocalSave();
     // Alimente aussi le rappel d'archive téléchargée (#47), distinct : un
@@ -135,7 +135,7 @@ export const Backup = {
     if (pkg.format && pkg.format !== this.FORMAT)
       return "Ce fichier n'est pas une sauvegarde ShadowHerds.";
     if (!pkg.data || typeof pkg.data !== "object")
-      return "Sauvegarde sans données exploitables.";
+      return "Cette sauvegarde est vide.";
     // Un paquet sans schemaVersion est antérieur à ce champ (donc plus ancien
     // que le schéma courant) : `undefined > SCHEMA_VERSION` vaut toujours
     // faux, il n'est jamais refusé ici — seulement migré par `_migrate`.
@@ -247,7 +247,7 @@ export const Backup = {
     if (!silent) {
       const s = this.stats(pkg);
       toast(
-        `Import ${mode === "replace" ? "(remplacement)" : "(fusion)"} : ${s.pnj} PNJ, ${s.contacts} contacts, ${s.servers} serveurs, ${s.trames} trames.`,
+        `Import ${mode === "replace" ? "(remplacement)" : "(fusion)"} : ${s.pnj} PNJ, ${s.contacts} contacts, ${s.servers} serveurs, ${s.trames} runs.`,
       );
     }
     return true;
@@ -470,12 +470,12 @@ export const Backup = {
     const parts = s.editions
       .map(
         (e) =>
-          `${e.edition.toUpperCase()} : ${e.pnj} PNJ${e.contacts ? `, ${e.contacts} contacts` : ""}${e.trames ? `, ${e.trames} trames` : ""}`,
+          `${e.edition.toUpperCase()} : ${e.pnj} PNJ${e.contacts ? `, ${e.contacts} contacts` : ""}${e.trames ? `, ${e.trames} runs` : ""}`,
       )
       .join(" · ");
     document.getElementById("backup-summary").innerHTML =
       `<strong>${s.pnj}</strong> PNJ, <strong>${s.contacts}</strong> contacts` +
-      `${s.trames ? ` et <strong>${s.trames}</strong> trames` : ""} trouvés.` +
+      `${s.trames ? ` et <strong>${s.trames}</strong> runs` : ""} trouvés.` +
       (parts ? `<br><span class="backup-detail">${parts}</span>` : "");
     this._setStage("confirm");
   },

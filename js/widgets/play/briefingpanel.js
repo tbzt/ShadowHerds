@@ -70,7 +70,7 @@ export const BriefingPanel = {
     overlay.addEventListener("input", (e) => {
       if (e.target.id === "brief-mot") this._regler({ mot: e.target.value });
     });
-    // Capture, avant les raccourcis globaux — même patron que ToposEdit.
+    // Capture, avant les raccourcis globaux.
     document.addEventListener(
       "keydown",
       (e) => {

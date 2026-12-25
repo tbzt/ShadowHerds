@@ -53,7 +53,7 @@ export const ScenarioGraph = {
     { key: "action", glyph: "⚔", label: "Action" },
     { key: "sociale", glyph: "❝", label: "Sociale" },
     { key: "décision", glyph: "⑂", label: "Décision" },
-    { key: "retombée", glyph: "⚑", label: "Retombée" },
+    { key: "retombée", glyph: "⚑", label: "Conséquences" },
   ],
   // P1 — forme par catégorie (BPMN-like), canal NEUTRE `n.shape` lu par le
   // moteur. Lecture pré-attentive : seuils = cercle (entrée) / anneau double
@@ -105,7 +105,7 @@ export const ScenarioGraph = {
   _CLOCK_ACTIONS: [
     { key: "closeEdge", label: "Ferme une voie" },
     { key: "openEdge", label: "Rouvre une voie" },
-    { key: "activateNode", label: "Active une étape" },
+    { key: "activateNode", label: "Ajoute une scène" },
   ],
 
   /* ---- Navigation / montage ---- */
@@ -184,8 +184,8 @@ export const ScenarioGraph = {
       // Lien croisé « deux rampes » : depuis l'atelier vide, on peut basculer sur
       // Topos (l'amorce rapide). `data-action` = délégation globale de l'app.
       empty.innerHTML = ScenarioStore.all().length
-        ? "Choisissez une trame ci-dessus."
-        : `Aucune trame. Créez-en une (＋ Nouvelle trame) pour poser vos étapes.<br>Vous préférez jouer vite ? <button class="linklike" data-action="show-panel" data-panel="run">Partir d'un topos</button>.`;
+        ? "Choisissez un schéma ci-dessus."
+        : "Aucun schéma pour l'instant.";
       GraphEngine.destroy();
       return;
     }
@@ -379,25 +379,25 @@ export const ScenarioGraph = {
     const pastHtml = dated.length || undated.length
       ? `<ol class="stack scenario-tl-list">${dated.map(factItem).join("")}</ol>` +
         (undated.length ? `<div class="scenario-tl-sub">Non datés (${undated.length})</div><ul class="stack scenario-tl-list">${undated.map(factItem).join("")}</ul>` : "")
-      : `<p class="graph-hint">Aucun fait. Ajoutez des faits (◇ Indices) et donnez-leur un rang temporel pour reconstruire le passé.</p>`;
+      : `<p class="graph-hint">Aucun fait daté.</p>`;
 
     // Futur : horloges (remplissage) + fronts (présages révélés).
     const clocks = (sc.clocks || []).map((c) => {
       const fill = ScenarioStore.clockFill(sc, c.id);
-      return `<div class="cluster scenario-tl-future-row">${this.clockRingHtml(c.segments, fill, c.type, 26)}<span>${esc(c.title || "(horloge)")}</span><span class="scenario-tl-count">${fill}/${c.segments}</span></div>`;
+      return `<div class="cluster scenario-tl-future-row">${this.clockRingHtml(c.segments, fill, c.type, 26)}<span>${esc(c.title || "(sans titre)")}</span><span class="scenario-tl-count">${fill}/${c.segments}</span></div>`;
     }).join("");
     const fronts = (sc.fronts || []).map((f) => {
       const tot = (f.dangers || []).reduce((n, d) => n + (d.grimPortents || []).length, 0);
       const rev = (f.dangers || []).reduce((n, d) => n + ScenarioStore.frontPortent(sc, d.id), 0);
-      return `<div class="cluster scenario-tl-future-row"><span class="scenario-front-glyph">⚑</span><span>${esc(f.title || "(front)")}</span><span class="scenario-tl-count">${rev}/${tot}</span></div>`;
+      return `<div class="cluster scenario-tl-future-row"><span class="scenario-front-glyph">⚑</span><span>${esc(f.title || "(sans titre)")}</span><span class="scenario-tl-count">${rev}/${tot}</span></div>`;
     }).join("");
-    const futureHtml = clocks || fronts ? clocks + fronts : `<p class="graph-hint">Aucune horloge ni front (⏱ Horloges).</p>`;
+    const futureHtml = clocks || fronts ? clocks + fronts : `<p class="graph-hint">Rien de prévu.</p>`;
 
     panel.innerHTML = `<div class="stack scenario-inspector">
       <div class="scenario-insp-head">Chronologie</div>
-      <div class="scenario-subhead">↤ Passé reconstruit</div>
+      <div class="scenario-subhead">↤ Avant le run</div>
       ${pastHtml}
-      <div class="scenario-subhead">Futur qui avance ↦</div>
+      <div class="scenario-subhead">Pendant le run ↦</div>
       ${futureHtml}
     </div>`;
   },
@@ -409,17 +409,16 @@ export const ScenarioGraph = {
     panel.classList.remove("empty");
     const clocks = sc.clocks || [];
     const fronts = sc.fronts || [];
-    const clockRows = clocks.length ? clocks.map((c) => this._clockRowHtml(c, sc)).join("") : `<p class="graph-hint">Une horloge se remplit : à un seuil, elle ferme une voie ou active une étape.</p>`;
-    const frontRows = fronts.length ? fronts.map((f) => this._frontRowHtml(f)).join("") : `<p class="graph-hint">Un front porte une faction et des étapes « si on ne fait rien… » qui escaladent.</p>`;
+    const clockRows = clocks.length ? clocks.map((c) => this._clockRowHtml(c, sc)).join("") : `<p class="graph-hint">Un compte à rebours plein ferme une voie ou ajoute une scène.</p>`;
+    const frontRows = fronts.length ? fronts.map((f) => this._frontRowHtml(f)).join("") : `<p class="graph-hint">Aucune opposition.</p>`;
     panel.innerHTML = `<div class="stack scenario-inspector">
-      <div class="scenario-insp-head">Horloges & Fronts</div>
-      <div class="scenario-subhead">⏱ Horloges</div>
+      <div class="scenario-insp-head">Comptes à rebours et opposition</div>
+      <div class="scenario-subhead">⏱ Comptes à rebours</div>
       ${clockRows}
-      <button type="button" class="scenario-cast-add" data-scenario-clock="add">＋ Horloge</button>
-      <div class="scenario-subhead">⚑ Fronts</div>
+      <button type="button" class="scenario-cast-add" data-scenario-clock="add">＋ Compte à rebours</button>
+      <div class="scenario-subhead">⚑ Opposition</div>
       ${frontRows}
-      <button type="button" class="scenario-cast-add" data-scenario-front="add">＋ Front</button>
-      <p class="graph-hint">Le remplissage / l'avancée se font en partie (écran Jouer).</p>
+      <button type="button" class="scenario-cast-add" data-scenario-front="add">＋ Opposition</button>
     </div>`;
   },
 
@@ -439,10 +438,10 @@ export const ScenarioGraph = {
         <span class="scenario-front-glyph" aria-hidden="true">⚑</span>
         <input type="text" class="scenario-front-title" data-scenario-front="title" data-fr="${f.id}" value="${esc(f.title || "")}" placeholder="ex. Les représailles d'une faction" maxlength="60">
         <select data-scenario-front="faction" data-fr="${f.id}">${this._factionOptions(f.factionId)}</select>
-        <button type="button" class="scenario-clock-del" data-scenario-front="delete" data-fr="${f.id}" aria-label="Supprimer le front">✕</button>
+        <button type="button" class="scenario-clock-del" data-scenario-front="delete" data-fr="${f.id}" aria-label="Supprimer l'opposition">✕</button>
       </div>
       <div class="scenario-front-dangers">${dangers}
-        <button type="button" class="scenario-cast-add" data-scenario-front="danger-add" data-fr="${f.id}">＋ Danger</button>
+        <button type="button" class="scenario-cast-add" data-scenario-front="danger-add" data-fr="${f.id}">＋ Menace</button>
       </div>
     </div>`;
   },
@@ -451,18 +450,18 @@ export const ScenarioGraph = {
     const esc = Utils.escHtml;
     const portents = (d.grimPortents || []).map((p, i) => `<div class="cluster scenario-portent">
       <span class="scenario-portent-n">${i + 1}.</span>
-      <input type="text" data-scenario-front="portent" data-fr="${f.id}" data-dg="${d.id}" data-idx="${i}" value="${esc(p)}" placeholder="étape vers le pire…" maxlength="80">
-      <button type="button" class="scenario-clock-del" data-scenario-front="portent-del" data-fr="${f.id}" data-dg="${d.id}" data-idx="${i}" aria-label="Supprimer l'étape">✕</button>
+      <input type="text" data-scenario-front="portent" data-fr="${f.id}" data-dg="${d.id}" data-idx="${i}" value="${esc(p)}" placeholder="ce qui arrive ensuite" maxlength="80">
+      <button type="button" class="scenario-clock-del" data-scenario-front="portent-del" data-fr="${f.id}" data-dg="${d.id}" data-idx="${i}" aria-label="Supprimer la ligne">✕</button>
     </div>`).join("");
     return `<div class="stack scenario-danger" data-fr="${f.id}" data-dg="${d.id}">
       <div class="cluster scenario-danger-head">
-        <input type="text" data-scenario-front="danger-impulse" data-fr="${f.id}" data-dg="${d.id}" value="${esc(d.impulse || "")}" placeholder="Impulsion (ce que ça VEUT)" maxlength="70">
-        <button type="button" class="scenario-clock-del" data-scenario-front="danger-del" data-fr="${f.id}" data-dg="${d.id}" aria-label="Supprimer le danger">✕</button>
+        <input type="text" data-scenario-front="danger-impulse" data-fr="${f.id}" data-dg="${d.id}" value="${esc(d.impulse || "")}" placeholder="Ce qu'ils veulent" maxlength="70">
+        <button type="button" class="scenario-clock-del" data-scenario-front="danger-del" data-fr="${f.id}" data-dg="${d.id}" aria-label="Supprimer la menace">✕</button>
       </div>
       <div class="stack scenario-portents">${portents}
-        <button type="button" class="scenario-portent-add" data-scenario-front="portent-add" data-fr="${f.id}" data-dg="${d.id}">＋ Étape vers le pire</button>
+        <button type="button" class="scenario-portent-add" data-scenario-front="portent-add" data-fr="${f.id}" data-dg="${d.id}">＋ Ce qui arrive</button>
       </div>
-      <input type="text" class="scenario-danger-doom" data-scenario-front="danger-doom" data-fr="${f.id}" data-dg="${d.id}" value="${esc(d.impendingDoom || "")}" placeholder="Catastrophe ⚠ (si personne n'agit)" maxlength="90">
+      <input type="text" class="scenario-danger-doom" data-scenario-front="danger-doom" data-fr="${f.id}" data-dg="${d.id}" value="${esc(d.impendingDoom || "")}" placeholder="Si personne n'agit" maxlength="90">
     </div>`;
   },
 
@@ -609,7 +608,7 @@ export const ScenarioGraph = {
     if (sel) {
       sel.innerHTML = list.length
         ? list.map((s) => `<option value="${s.id}"${s.id === this._scenarioId ? " selected" : ""}>${Utils.escHtml(s.title)}</option>`).join("")
-        : `<option value="">— aucune trame —</option>`;
+        : `<option value="">— aucun schéma —</option>`;
     }
     const has = !!(this._scenarioId && ScenarioStore.get(this._scenarioId));
     overlay
@@ -627,19 +626,19 @@ export const ScenarioGraph = {
     if (!tb) return;
     tb.hidden = !has;
     if (!has) { tb.innerHTML = ""; return; }
-    const types = `<span class="scenario-tb-label">Ajouter une étape :</span>` +
+    const types = `<span class="scenario-tb-label">Ajouter une scène :</span>` +
       this._TYPES.map((t) => `<button type="button" class="scenario-type-btn" data-scenario-action="add-node" data-type="${t.key}" title="Ajouter : ${t.label}"><span class="scenario-type-glyph">${t.glyph}</span> ${t.label}</button>`).join("");
     // Calque d'indices actif : offrir l'ajout d'un FAIT (S4).
     const info = this._showClues
-      ? `<button type="button" class="scenario-type-btn scenario-info-btn" data-scenario-action="add-info" title="Ajouter un fait (caché) à l'enquête"><span class="scenario-type-glyph">◆</span> Fait</button>`
+      ? `<button type="button" class="scenario-type-btn scenario-info-btn" data-scenario-action="add-info" title="Ajouter un fait"><span class="scenario-type-glyph">◆</span> Fait</button>`
       : "";
     tb.innerHTML = types + info;
   },
 
   _newScenario() {
     Dialog.prompt({
-      title: "Nouvelle trame",
-      label: "Titre de la trame",
+      title: "Nouveau schéma",
+      label: "Titre",
       placeholder: "ex. Extraction en zone rouge",
       confirmLabel: "Créer",
     }).then((name) => {
@@ -652,7 +651,7 @@ export const ScenarioGraph = {
       this._selNode = this._selEdge = this._selInfo = this._selClue = null;
       this._renderLibrary();
       this._project();
-      if (typeof toast === "function") toast(`Trame « ${sc.title} » créée.`);
+      if (typeof toast === "function") toast(`Schéma « ${sc.title} » créé.`);
     });
   },
 
@@ -670,16 +669,16 @@ export const ScenarioGraph = {
     if (templates.some((t) => ScenarioTemplates.isUser(t)))
       opts.push({ value: "__manage__", label: "⚙ Gérer mes modèles…" });
     Dialog.choose({
-      title: "Nouvelle trame depuis un modèle",
-      message: "Un squelette pré-typé, à arranger et enrichir ensuite. (★ = vos modèles.)",
+      title: "Partir d'un modèle",
+      message: "★ : vos modèles.",
       options: opts,
     }).then((key) => {
       if (key === "__manage__") return this._manageTemplates();
       const tpl = key && ScenarioTemplates.get(key);
       if (!tpl) return;
       return Dialog.prompt({
-        title: "Nouvelle trame",
-        label: "Titre de la trame",
+        title: "Nouveau schéma",
+        label: "Titre",
         value: tpl.label,
         confirmLabel: "Créer",
       }).then((name) => {
@@ -693,7 +692,7 @@ export const ScenarioGraph = {
         this._renderLibrary();
         this._project();
         if (sc.sceneNodes[0]) this._selectNode(sc.sceneNodes[0].id);
-        if (typeof toast === "function") toast(`Trame « ${sc.title} » créée depuis « ${tpl.label} ».`);
+        if (typeof toast === "function") toast(`Schéma « ${sc.title} » créé depuis « ${tpl.label} ».`);
       });
     });
   },
@@ -754,7 +753,7 @@ export const ScenarioGraph = {
     const sc = ScenarioStore.get(this._scenarioId);
     if (!sc) return;
     if (!sc.sceneNodes.length) {
-      if (typeof toast === "function") toast("Cette trame n'a aucune étape à modéliser.");
+      if (typeof toast === "function") toast("Ce schéma n'a aucune scène.");
       return;
     }
     Dialog.prompt({ title: "Enregistrer comme modèle", label: "Nom du modèle", value: sc.title, confirmLabel: "Enregistrer" })
@@ -762,8 +761,8 @@ export const ScenarioGraph = {
         const label = (name || "").trim();
         if (!label) return;
         const { beats, links } = this._extractTemplate(sc);
-        const tpl = ScenarioTemplates.saveUser({ label, desc: `${beats.length} étapes, depuis « ${sc.title} »`, beats, links });
-        if (tpl && typeof toast === "function") toast(`Modèle « ${label} » enregistré — dispo dans ＋ Depuis un modèle.`);
+        const tpl = ScenarioTemplates.saveUser({ label, desc: `${beats.length} scènes, d'après « ${sc.title} »`, beats, links });
+        if (tpl && typeof toast === "function") toast(`Modèle « ${label} » enregistré.`);
       });
   },
   /** Gestion des modèles user : choisir → renommer ou supprimer. */
@@ -790,7 +789,7 @@ export const ScenarioGraph = {
             if (clean && ScenarioTemplates.renameUser(id, clean) && typeof toast === "function") toast("Modèle renommé.");
           });
         } else if (act === "delete") {
-          Dialog.confirm({ title: "Supprimer le modèle", message: `Supprimer « ${t.label} » ? Les trames déjà créées ne sont pas touchées.`, danger: true, confirmLabel: "Supprimer" })
+          Dialog.confirm({ title: "Supprimer le modèle", message: `Supprimer « ${t.label} » ? Les schémas déjà créés ne changent pas.`, danger: true, confirmLabel: "Supprimer" })
             .then((ok) => { if (ok && ScenarioTemplates.removeUser(id) && typeof toast === "function") toast("Modèle supprimé."); });
         }
       });
@@ -800,7 +799,7 @@ export const ScenarioGraph = {
   _renameScenario() {
     const sc = ScenarioStore.get(this._scenarioId);
     if (!sc) return;
-    Dialog.prompt({ title: "Renommer la trame", label: "Titre", value: sc.title, confirmLabel: "Renommer" })
+    Dialog.prompt({ title: "Renommer le schéma", label: "Titre", value: sc.title, confirmLabel: "Renommer" })
       .then((name) => {
         const clean = (name || "").trim();
         if (!clean) return;
@@ -813,8 +812,8 @@ export const ScenarioGraph = {
     const sc = ScenarioStore.get(this._scenarioId);
     if (!sc) return;
     Dialog.confirm({
-      title: "Supprimer la trame",
-      message: `Supprimer « ${sc.title} » et toutes ses scènes ? Définitif.`,
+      title: "Supprimer le schéma",
+      message: `Supprimer « ${sc.title} » et toutes ses scènes ?`,
       danger: true,
       confirmLabel: "Supprimer",
     }).then((ok) => {
@@ -869,7 +868,7 @@ export const ScenarioGraph = {
       .map((a) => `<button type="button" class="graph-dir-btn${curArrow === a.key ? " active" : ""}" data-scenario-node="arrow" data-arrow="${a.key}" title="${a.label}" aria-pressed="${curArrow === a.key}">${a.glyph} ${a.label}</button>`)
       .join("");
     return `<div class="stack scenario-inspector">
-      <div class="scenario-insp-head">Étape</div>
+      <div class="scenario-insp-head">Scène</div>
       <label class="stack stack--tight graph-edge-field">
         <span class="graph-edge-flabel">Type</span>
         <select data-scenario-node="type">${typeOpts}</select>
@@ -879,20 +878,20 @@ export const ScenarioGraph = {
         <input type="text" data-scenario-node="title" value="${esc(n.title || "")}" placeholder="ex. Le rendez-vous avec le Johnson" maxlength="80">
       </label>
       <label class="stack stack--tight graph-edge-field">
-        <span class="graph-edge-flabel">Description (MJ)</span>
-        <textarea data-scenario-node="body" rows="5" placeholder="Ce qui se joue dans cette scène…">${esc(n.body || "")}</textarea>
+        <span class="graph-edge-flabel">Description</span>
+        <textarea data-scenario-node="body" rows="5" placeholder="Ce qui se passe">${esc(n.body || "")}</textarea>
       </label>
       <div class="stack stack--tight graph-edge-field">
-        <span class="graph-edge-flabel">Casting</span>
-        <div class="cluster scenario-cast-list">${this._castChipsHtml(n)}<button type="button" class="scenario-cast-add" data-scenario-node="cast">＋ Casting</button></div>
-        ${(n.castIds || []).length >= 2 ? `<button type="button" class="scenario-cast-link" data-scenario-node="cast-link" title="Créer les liens manquants entre ces personnages sur la carte des Liens">◈ Relier entre eux</button>` : ""}
+        <span class="graph-edge-flabel">PNJ</span>
+        <div class="cluster scenario-cast-list">${this._castChipsHtml(n)}<button type="button" class="scenario-cast-add" data-scenario-node="cast">＋ PNJ</button></div>
+        ${(n.castIds || []).length >= 2 ? `<button type="button" class="scenario-cast-link" data-scenario-node="cast-link">◈ Créer des liens entre eux</button>` : ""}
       </div>
       <div class="stack stack--tight graph-edge-field">
         <span class="graph-edge-flabel">Moment clé</span>
         <div class="cluster graph-dir-row">${arrowBtns}</div>
-        <textarea data-scenario-node="bang" rows="2" placeholder="Le moment clé : le choix qui fait basculer la scène">${esc(n.bang || "")}</textarea>
+        <textarea data-scenario-node="bang" rows="2" placeholder="Le choix que l'équipe doit faire">${esc(n.bang || "")}</textarea>
       </div>
-      <button type="button" class="graph-edge-delete" data-scenario-node="delete">Supprimer cette étape</button>
+      <button type="button" class="graph-edge-delete" data-scenario-node="delete">Supprimer cette scène</button>
     </div>`;
   },
 
@@ -971,9 +970,9 @@ export const ScenarioGraph = {
     const ids = (node.castIds || []).slice();
     if (ids.length < 2) return;
     Dialog.confirm({
-      title: "Relier le casting",
-      message: `Créer les liens manquants entre les ${ids.length} personnages de cette étape ? (relations génériques, éditables sur la carte des Liens.)`,
-      confirmLabel: "Relier",
+      title: "Créer des liens",
+      message: `Créer les liens manquants entre les ${ids.length} PNJ de cette scène ?`,
+      confirmLabel: "Créer",
     }).then((ok) => {
       if (!ok) return;
       let created = 0;
@@ -990,7 +989,7 @@ export const ScenarioGraph = {
         }
       }
       if (typeof toast === "function")
-        toast(created ? `${created} lien${created > 1 ? "s" : ""} créé${created > 1 ? "s" : ""} sur la carte des Liens.` : "Ces personnages sont déjà tous reliés.");
+        toast(created ? `${created} lien${created > 1 ? "s" : ""} créé${created > 1 ? "s" : ""}.` : "Ces personnages sont déjà tous reliés.");
     });
   },
   _onNodeInput(el, isChange) {
@@ -1059,20 +1058,20 @@ export const ScenarioGraph = {
         <span class="graph-edge-flabel">Embranchement</span>
         <div class="cluster graph-dir-row">
           ${gwBtn("", "—", "Aucun")}
-          ${gwBtn("exclusive", "⋔", "Exclusif : le joueur choisit A ou B")}
-          ${gwBtn("parallel", "∥", "Parallèle : A et B se déroulent ensemble")}
+          ${gwBtn("exclusive", "⋔", "L'un ou l'autre")}
+          ${gwBtn("parallel", "∥", "Les deux à la fois")}
         </div>
       </div>
       <label class="stack stack--tight graph-edge-field graph-edge-check">
         <input type="checkbox" data-scenario-edge="hatch"${e.isEscapeHatch ? " checked" : ""}>
-        <span>Issue de secours (échec)</span>
+        <span>En cas d'échec</span>
       </label>
       <label class="stack stack--tight graph-edge-field">
-        <span class="graph-edge-flabel">Condition / mot sur le trait</span>
+        <span class="graph-edge-flabel">Condition</span>
         <input type="text" data-scenario-edge="label" value="${esc(e.label || "")}" placeholder="ex. si l'infiltration échoue" maxlength="60">
       </label>
       <div class="stack stack--tight graph-edge-field">
-        <span class="graph-edge-flabel">Motif du trait</span>
+        <span class="graph-edge-flabel">Trait</span>
         <div class="cluster graph-dir-row">${this._patternBtns(e, "scenario-edge")}</div>
       </div>
       <div class="stack stack--tight graph-edge-field">
@@ -1227,20 +1226,19 @@ export const ScenarioGraph = {
       </label>
       ${this._quiSaitHtml(f)}
       <div class="stack stack--tight graph-edge-field">
-        <span class="graph-edge-flabel">Rôle dans l'enquête</span>
+        <span class="graph-edge-flabel">Dans l'enquête</span>
         <div class="cluster graph-dir-row">
-          ${roleBtn("progression", "Progression", "Progression : le fil ne peut avancer sans lui (révélation garantie, GUMSHOE)")}
-          ${roleBtn("enrichissement", "Enrichissement", "Enrichissement : de la couleur (règle des 3 indices)")}
+          ${roleBtn("progression", "Indispensable", "Sans lui, l'équipe est bloquée")}
+          ${roleBtn("enrichissement", "Facultatif", "Utile, mais pas nécessaire")}
         </div>
       </div>
       <label class="stack stack--tight graph-edge-field">
-        <span class="graph-edge-flabel">Rang temporel (passé reconstruit)</span>
-        <input type="number" data-scenario-info="when" value="${f.when != null ? f.when : ""}" placeholder="optionnel — ex. 1, 2, 3…">
+        <span class="graph-edge-flabel">Ordre dans le passé</span>
+        <input type="number" data-scenario-info="when" value="${f.when != null ? f.when : ""}" placeholder="1, 2, 3…">
       </label>
       <div class="stack stack--tight graph-edge-field">
         <span class="graph-edge-flabel">Indices vers ce fait (${clues.length})</span>
-        <p class="graph-hint scenario-clue-hint">Tirez d'une <strong>scène</strong> vers ce fait (◈ Relier) pour l'ancrer, ou ajoutez un indice flottant :</p>
-        <button type="button" class="scenario-cast-add" data-scenario-info="add-clue">＋ Indice flottant</button>
+        <button type="button" class="scenario-cast-add" data-scenario-info="add-clue">＋ Indice sans lieu</button>
       </div>
       <button type="button" class="graph-edge-delete" data-scenario-info="delete">Supprimer ce fait</button>
     </div>`;
@@ -1271,7 +1269,7 @@ export const ScenarioGraph = {
         : "L'équipe le sait.";
     return `<div class="stack stack--tight graph-edge-field">
         <span class="graph-edge-flabel">Qui le sait déjà ?</span>
-        ${gens.length ? vus.map(ligne).join("") : `<p class="graph-hint">Ajoutez des PNJ au run ou à une étape pour noter qui le sait.</p>`}
+        ${gens.length ? vus.map(ligne).join("") : `<p class="graph-hint">Aucun PNJ dans ce run.</p>`}
         ${plus.length ? `<details class="play-pli"${this._quiOuvert ? " open" : ""} data-scenario-qui><summary>${vus.length ? "Les autres" : "Choisir"} (${plus.length})</summary>${plus.map(ligne).join("")}</details>` : ""}
         <p class="graph-hint">${esc(dite)}</p>
       </div>`;
@@ -1363,11 +1361,11 @@ export const ScenarioGraph = {
         return `<span class="scenario-cast-chip">${esc(name)}<button type="button" class="scenario-cast-x" data-scenario-clue="anchor-remove" data-sid="${esc(sid)}" aria-label="Détacher ${esc(name)}">✕</button></span>`;
       })
       .join("");
-    const anchorLabel = (c.anchorSceneNodes || []).length ? anchors : `<span class="scenario-clue-floating">Flottant (aucune ancre) — révélable n'importe où / via un contact.</span>`;
+    const anchorLabel = (c.anchorSceneNodes || []).length ? anchors : `<span class="scenario-clue-floating">Peut se trouver n'importe où.</span>`;
     return `<div class="stack scenario-inspector">
       <div class="scenario-insp-head">Indice → <span class="scenario-info-mark">${this._INFO_GLYPH[fact && fact.role] || "◇"}</span> ${esc((fact && fact.fact) || "(fait)").slice(0, 40)}</div>
       <label class="stack stack--tight graph-edge-field">
-        <span class="graph-edge-flabel">Description (ce que la table trouve)</span>
+        <span class="graph-edge-flabel">Ce que l'équipe trouve</span>
         <textarea data-scenario-clue="description" rows="3" placeholder="ex. un indice matériel laissé sur les lieux">${esc(c.description || "")}</textarea>
       </label>
       <div class="stack stack--tight graph-edge-field">
@@ -1456,12 +1454,12 @@ export const ScenarioGraph = {
     const sc = ScenarioStore.get(this._scenarioId);
     const hasNodes = sc && sc.sceneNodes.length;
     const cluesHint = this._showClues
-      ? "<br><strong>◇ Indices</strong> actif : ajoutez un <strong>＋ Fait</strong>, tirez d'une scène vers un fait pour l'ancrer."
+      ? "<br><strong>◇ Indices</strong> actif : <strong>＋ Fait</strong>, puis tirez une scène vers lui."
       : "";
     panel.innerHTML = `<p class="graph-hint">${
       hasNodes
-        ? "Touchez une étape pour l'éditer, un lien pour le régler.<br>Glissez pour arranger · <strong>◈ Relier</strong> pour tisser une transition." + cluesHint
-        : "Ajoutez une étape avec la barre du haut pour commencer votre trame."
+        ? "Touchez une scène ou un lien pour le modifier.<br><strong>◈ Ajouter un lien</strong>, puis tirez d'une scène à l'autre." + cluesHint
+        : "Ajoutez une première scène avec la barre du haut."
     }</p>`;
   },
 
@@ -1489,28 +1487,28 @@ export const ScenarioGraph = {
     if (!panel) return null;
     this._el = panel;
     panel.innerHTML = `
-        <div class="cluster panel-title">Trames<span class="panel-subtitle">construire et relier vos scènes à l'avance</span></div>
+        <div class="cluster panel-title">Schéma des scènes</div>
         <div class="cluster scenario-header">
           <!-- Zone 1 — IDENTITÉ : quelle trame, + le menu de gestion (rarement
                touché en plein travail, donc replié dans ▾). -->
-          <select class="scenario-picker" data-scenario-action="pick" aria-label="Choisir une trame"></select>
+          <select class="scenario-picker" data-scenario-action="pick" aria-label="Choisir un schéma"></select>
           <details class="scenario-menu">
-            <summary class="btn-small scenario-menu-summary" title="Gérer la trame">Trame ▾</summary>
+            <summary class="btn-small scenario-menu-summary">Schéma ▾</summary>
             <div class="stack scenario-menu-pop">
-              <button class="scenario-menu-item" data-scenario-action="new">＋ Nouvelle trame</button>
-              <button class="scenario-menu-item" data-scenario-action="new-from-template" title="Partir d'un squelette narratif (5 salles, Story Spine, Story Circle)">＋ Depuis un modèle</button>
+              <button class="scenario-menu-item" data-scenario-action="new">＋ Nouveau schéma</button>
+              <button class="scenario-menu-item" data-scenario-action="new-from-template">＋ Depuis un modèle</button>
               <button class="scenario-menu-item" data-scenario-action="rename">Renommer</button>
-              <button class="scenario-menu-item" data-scenario-action="save-template" title="Enregistrer la structure de cette trame comme modèle réutilisable">⎘ Enregistrer comme modèle</button>
+              <button class="scenario-menu-item" data-scenario-action="save-template">⎘ Enregistrer comme modèle</button>
               <button class="scenario-menu-item scenario-menu-danger" data-scenario-action="delete">Supprimer</button>
             </div>
           </details>
           <!-- Zone 2 — LENTILLES : des façons de REGARDER la même vérité, groupées
                en segmented control (plus 4 boutons épars). -->
-          <div class="scenario-lenses" role="group" aria-label="Lentilles de la trame">
-            <button class="graph-weave-toggle" data-scenario-action="toggle-weave" aria-pressed="false" title="Relier deux étapes : tirer de l'une à l'autre">◈ Relier</button>
-            <button class="graph-weave-toggle" data-scenario-action="toggle-clues" aria-pressed="false" title="Superposer le calque d'indices : faits (◆/◇) et pistes qui y mènent">◇ Indices</button>
-            <button class="graph-weave-toggle" data-scenario-action="toggle-pressure" aria-pressed="false" title="Horloges : des cadrans (menace/alerte/objectif) qui se remplissent et déclenchent leurs effets au seuil">⏱ Horloges</button>
-            <button class="graph-weave-toggle" data-scenario-action="toggle-timeline" aria-pressed="false" title="Chronologie : le passé reconstruit (faits par rang) vs le futur qui avance (horloges/fronts)">◷ Chronologie</button>
+          <div class="scenario-lenses" role="group" aria-label="Affichage">
+            <button class="graph-weave-toggle" data-scenario-action="toggle-weave" aria-pressed="false" title="Tirer d'une scène à l'autre">◈ Ajouter un lien</button>
+            <button class="graph-weave-toggle" data-scenario-action="toggle-clues" aria-pressed="false">◇ Indices</button>
+            <button class="graph-weave-toggle" data-scenario-action="toggle-pressure" aria-pressed="false">⏱ Comptes à rebours</button>
+            <button class="graph-weave-toggle" data-scenario-action="toggle-timeline" aria-pressed="false">◷ Chronologie</button>
           </div>
           <button class="btn-secondary btn-small scenario-questions" data-scenario-action="repetition">Et s'ils…</button>
         </div>
@@ -1518,7 +1516,7 @@ export const ScenarioGraph = {
         <div class="graph-split">
           <div class="graph-canvas" data-scenario="canvas">
             <div class="stack graph-zoom" role="group" aria-label="Zoom de la carte">
-              <button type="button" class="graph-zoom-btn" data-scenario-action="zoom-in" aria-label="Zoomer" title="Zoomer (molette · pincement)">＋</button>
+              <button type="button" class="graph-zoom-btn" data-scenario-action="zoom-in" aria-label="Zoomer" title="Zoomer">＋</button>
               <button type="button" class="graph-zoom-btn" data-scenario-action="zoom-reset" aria-label="Vue d'ensemble" title="Vue d'ensemble">⤢</button>
               <button type="button" class="graph-zoom-btn" data-scenario-action="zoom-out" aria-label="Dézoomer" title="Dézoomer">−</button>
             </div>

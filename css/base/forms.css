@@ -16,7 +16,6 @@
 /* Les panels sans layout flex particulier reviennent à block */
 #panel-welcome.active,
 #panel-generator.active,
-#panel-run.active,
 #panel-settings.active {
   display: block;
 }

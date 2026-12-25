@@ -110,7 +110,7 @@ export const FlowView = {
     const warns = [];
     for (const n of graph.nodes) {
       if (n.sceneType === "action" && (outCount.get(n.id) || 0) < 2)
-        warns.push({ targetId: n.id, message: `« ${n.label} » (Action) n'a qu'une sortie — l'échec n'a nulle part où aller.` });
+        warns.push({ targetId: n.id, message: `« ${n.label} » n'a qu'une suite : rien n'est prévu en cas d'échec.` });
     }
     return warns;
   },
@@ -119,7 +119,7 @@ export const FlowView = {
     const b = overlay.querySelector('[data-flow-action="robustesse"]');
     if (!b) return;
     const n = this._warnings.length;
-    b.textContent = n ? `⚠ Robustesse (${n})` : "✓ Robustesse";
+    b.textContent = n ? `⚠ Robustesse (${n})` : "✓ À vérifier";
     b.classList.toggle("has-warnings", n > 0);
   },
 
@@ -209,7 +209,7 @@ export const FlowView = {
     const panel = this._el.querySelector('[data-flow="inspector"]');
     if (!panel) return;
     panel.classList.add("empty");
-    panel.innerHTML = `<p class="graph-hint">Touchez une scène pour la typer, une flèche pour la styler.<br>Glissez pour ranger · <strong>◈ Tisser</strong> pour enchaîner.</p>`;
+    panel.innerHTML = `<p class="graph-hint">Touchez une scène ou une flèche pour la modifier.<br><strong>◈ Ajouter un lien</strong>, puis tirez de l'une à l'autre.</p>`;
   },
 
   /** Panneau Robustesse (validateur « sortie de secours »), même patron que
@@ -223,9 +223,9 @@ export const FlowView = {
     const esc = Utils.escHtml;
     const items = this._warnings.length
       ? this._warnings.map((w) => `<li class="scenario-robust-item warn" data-flow-warn="${esc(w.targetId)}">${esc(w.message)}</li>`).join("")
-      : `<li class="scenario-robust-item ok">Aucune alerte : chaque étape Action a une issue au-delà du succès.</li>`;
+      : `<li class="scenario-robust-item ok">Rien à signaler.</li>`;
     panel.innerHTML = `<div class="stack scenario-inspector">
-      <div class="scenario-insp-head">Robustesse du flux</div>
+      <div class="scenario-insp-head">À vérifier</div>
       <ul class="stack stack--tight scenario-robust-list">${items}</ul>
     </div>`;
   },
@@ -257,15 +257,15 @@ export const FlowView = {
     overlay.innerHTML = `
       <div class="modal graph-modal">
         <div class="cluster modal-header">
-          <span class="modal-title" id="flow-title" data-flow="title">Flux</span>
-          <button class="chip scenario-robust-badge" data-flow-action="robustesse" title="Alertes de robustesse du flux (sorties de secours)">✓ Robustesse</button>
-          <button class="graph-weave-toggle" data-flow-action="toggle-weave" aria-pressed="false" title="Tisser un enchaînement : tirer d'une scène à l'autre">◈ Tisser</button>
+          <span class="modal-title" id="flow-title" data-flow="title">Ordre</span>
+          <button class="chip scenario-robust-badge" data-flow-action="robustesse">✓ À vérifier</button>
+          <button class="graph-weave-toggle" data-flow-action="toggle-weave" aria-pressed="false" title="Tirer d'une scène à l'autre">◈ Ajouter un lien</button>
           <button class="modal-close" data-flow-action="close" aria-label="Fermer">✕</button>
         </div>
         <div class="modal-body graph-body">
           <div class="graph-split">
             <div class="graph-canvas" data-flow="canvas">
-              <div class="stack graph-zoom" role="group" aria-label="Zoom du flux">
+              <div class="stack graph-zoom" role="group" aria-label="Zoom">
                 <button type="button" class="graph-zoom-btn" data-flow-action="zoom-in" aria-label="Zoomer" title="Zoomer (molette · pincement à deux doigts)">＋</button>
                 <button type="button" class="graph-zoom-btn" data-flow-action="zoom-reset" aria-label="Vue d'ensemble" title="Vue d'ensemble">⤢</button>
                 <button type="button" class="graph-zoom-btn" data-flow-action="zoom-out" aria-label="Dézoomer" title="Dézoomer">−</button>
@@ -273,7 +273,7 @@ export const FlowView = {
             </div>
             <aside class="graph-inspector empty" data-flow="inspector"></aside>
           </div>
-          <p class="graph-empty" data-flow="empty" hidden>Rien à enchaîner ici — il faut au moins une scène (ou un run) pour ouvrir le flux.</p>
+          <p class="graph-empty" data-flow="empty" hidden>Aucune scène ni aucun run.</p>
         </div>
       </div>`;
     document.body.appendChild(overlay);

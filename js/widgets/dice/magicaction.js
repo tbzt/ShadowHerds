@@ -222,7 +222,7 @@ export const MagicAction = {
     document.getElementById("magic-title").textContent =
       `${pnj.name || "PNJ"} — ${formName}`;
     document.getElementById("magic-force-row").querySelector(".summon-row-label").textContent = "Niveau";
-    document.getElementById("magic-roll-btn").textContent = "Tisser la forme";
+    document.getElementById("magic-roll-btn").textContent = "Lancer la forme";
     this._syncPanel();
 
     const p = document.getElementById("magic-panel");

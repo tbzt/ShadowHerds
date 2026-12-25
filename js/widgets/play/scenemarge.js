@@ -152,7 +152,7 @@ export const SceneMarge = {
     const esc = CardRenderer._esc;
     this._poser(
       "faits",
-      "Depuis le début",
+      "Déjà joué",
       l.length
         ? `<p>${esc(Bilan.phrase(l[0]))}</p>${l.length > 1 ? `<details class="play-pli"${ouvert ? " open" : ""}><summary>${l.length - 1} avant</summary><ul class="mj-faits">${l.slice(1).map((f) => `<li>${esc(Bilan.phrase(f))}${f.round ? ` <span class="mj-compte">round ${f.round}</span>` : ""}</li>`).join("")}</ul></details>` : ""}`
         : "",
@@ -175,15 +175,15 @@ export const SceneMarge = {
     const run = this._dossierId ? Dossiers.runOf(this._dossierId) : null;
     const sc = run ? ScenarioStore.byRun(run) : null;
     const secrets = sc ? TrameBlocs.secrets(sc) : [];
-    this._poser("situation", "Situation", sc ? this._situationHtml(sc) : "");
-    this._poser("indices", secrets.length > 1 ? "Les secrets" : "Le secret", secrets.length ? TrameBlocs.indicesHtml(sc, secrets) : "");
+    this._poser("situation", "Scène", sc ? this._situationHtml(sc) : "");
+    this._poser("indices", "L'intrigue", secrets.length ? TrameBlocs.indicesHtml(sc, secrets) : "");
     this._poser("repetition", "Et s'ils…", sc ? RepetitionBloc.html(sc) : "");
-    this._poser("horloges", "Horloges", sc ? TrameBlocs.horlogesHtml(sc, { bare: true }) : "");
+    this._poser("horloges", "Comptes à rebours", sc ? TrameBlocs.horlogesHtml(sc, { bare: true }) : "");
     // Repliés : on les ouvre quand le danger bouge, pas à chaque tour.
     const deplies = document.querySelector("#mj-fronts details")?.open;
     this._poser(
       "fronts",
-      "Fronts",
+      "Opposition",
       sc && (sc.fronts || []).length
         ? `<details class="play-pli"${deplies ? " open" : ""}><summary>${TrameBlocs.frontsResume(sc)}</summary>${TrameBlocs.frontsHtml(sc, { bare: true })}</details>`
         : "",

@@ -779,7 +779,7 @@ export const ScenarioStore = {
       son temps : la méthode est prête, la surface ne l'est pas. Lui en donner
       une supposerait tranché ce que le modèle ne dit pas encore, à savoir ce
       qu'est un run TERMINÉ (un dossier `kind:"run"` n'a pas d'état de fin ;
-      `RunGen.toDossier` ouvre, rien ne ferme). Rejouer une trame, la remettre à
+      rien ne le fermait). Rejouer une trame, la remettre à
       zéro pour une autre table, ou la clore : trois gestes différents qui
       passeraient tous par ici, et on ne sait pas encore lequel le MJ veut.
       Ne pas câbler avant cette décision — et ne pas supprimer non plus : le

@@ -108,7 +108,7 @@ export const BulkBar = {
                 `<button class="bulk-move-item" data-action="bulk-link-to" data-pj-id="${CardRenderer._esc(p.id)}">${CardRenderer._esc(p.name)}</button>`,
             )
             .join("")
-        : `<span class="bulk-move-empty">Aucun PJ — créez-en un dans Équipe.</span>`;
+        : `<span class="bulk-move-empty">Aucun PJ. Créez-en un d'abord.</span>`;
       linkBtn = `<span class="bulk-move-wrap bulk-link-wrap">
           <button class="btn-secondary btn-small" data-action="bulk-link">⧉ Lier à un PJ ▾</button>
           <div class="stack bulk-move-menu" id="bulk-link-menu" hidden>${linkMenu}</div>
@@ -146,7 +146,7 @@ export const BulkBar = {
     const ids = col.selectedIds();
     const ok = await Dialog.confirm({
       title: "Supprimer la sélection",
-      message: `Supprimer ${ids.length} entité${ids.length > 1 ? "s" : ""} ? Action annulable quelques secondes.`,
+      message: `Supprimer ${ids.length} fiche${ids.length > 1 ? "s" : ""} ? Action annulable quelques secondes.`,
       confirmLabel: "Supprimer",
       danger: true,
     });

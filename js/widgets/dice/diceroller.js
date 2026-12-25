@@ -1798,7 +1798,7 @@ export const DiceRoller = {
     // vide — il n'en fait simplement pas une attaque.
     const vide = a.arme && a.arme.reste <= 0;
     const chargeur = a.arme
-      ? `<span class="preroll-ammo${vide ? " is-empty" : ""}"${vide ? ' title="Chargeur à sec — le coup ne part pas"' : ""}>${vide ? "⦸" : "⦿"} ${a.arme.reste}/${a.arme.cap.n} (${esc(a.arme.cap.mech)})</span>`
+      ? `<span class="preroll-ammo${vide ? " is-empty" : ""}"${vide ? ' title="Chargeur vide"' : ""}>${vide ? "⦸" : "⦿"} ${a.arme.reste}/${a.arme.cap.n} (${esc(a.arme.cap.mech)})</span>`
       : "";
     const recul =
       a.recoil && a.recoil.cumul
@@ -1812,7 +1812,7 @@ export const DiceRoller = {
     // mentirait sur l'existence d'un arbitrage.
     const crosse =
       a.recoil && a.recoil.stockMatters
-        ? `<button type="button" class="tag status-pick${a.recoil.stock ? " is-on" : ""}" data-preroll-stock aria-pressed="${!!a.recoil.stock}" title="Accessoires internes déployés (crosse pliable ou détachable) — la compensation entre parenthèses est un TOTAL, pas un supplément">crosse</button>`
+        ? `<button type="button" class="tag status-pick${a.recoil.stock ? " is-on" : ""}" data-preroll-stock aria-pressed="${!!a.recoil.stock}" title="Crosse dépliée : le total entre parenthèses remplace la compensation">crosse</button>`
         : "";
 
     // MODE UNIQUE = pas un choix. Les 29 armes concernées (23 SR5, 6 SR6) sont
@@ -1937,7 +1937,7 @@ export const DiceRoller = {
          </label>`
       : `<span class="preroll-gain-static">${Utils.escHtml(g.offense.bands[0].label)} · SO <strong>${g.offense.bands[0].so ?? "—"}</strong></span>`;
     el.innerHTML = `
-      <div class="preroll-gain-head">Gagner l'Atout — SO de l'arme vs SD de la cible</div>
+      <div class="preroll-gain-head">Gagner de l'Atout : SO de l'arme contre SD de la cible</div>
       <div class="cluster preroll-gain-row">
         ${bandControl}
         <label class="stack preroll-gain-field">SD cible
@@ -1950,7 +1950,7 @@ export const DiceRoller = {
         <button class="stack risk-level-btn preroll-gain-btn" data-preroll-gain disabled>+1 Atout</button>
       </div>
       <div class="preroll-gain-verdict" data-preroll-verdict></div>
-      <div class="preroll-gain-note">Règle : 2 Atout gagnés max par tour · réserve max ${g.spec.max}.</div>`;
+      <div class="preroll-gain-note">2 par tour au plus · réserve max ${g.spec.max}.</div>`;
     this._updateGainVerdict();
   },
 
@@ -1967,9 +1967,9 @@ export const DiceRoller = {
     let text;
     let canGain = false;
     if (so == null) {
-      text = "Hors de portée à cette distance — aucun SO.";
+      text = "Hors de portée.";
     } else if (!hasSd) {
-      text = "Saisis le SD de la cible pour comparer.";
+      text = "Saisissez le SD de la cible.";
     } else {
       const d = so - sd;
       const t = g.spec.threshold;

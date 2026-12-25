@@ -10,6 +10,27 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.258.0] — 2026-12-26
+
+### Modifié
+
+- **Un seul mot par chose, partout.** Trame, topos, casting, front, horloge et « marge MJ » laissent la
+  place à schéma des scènes, job, PNJ, opposition, compte à rebours et notes. Concerne la scène, le
+  débriefing, la campagne, le schéma des scènes, le générateur, la création de PJ, les fiches, les
+  réglages et l'aide. Les données enregistrées ne changent pas.
+- Sous-titres, infobulles et consignes supprimés quand l'écran se comprend sans eux.
+- Les modèles de scènes sont réécrits.
+- Les renvois aux pages des livres quittent les infobulles et les descriptions de sorts et de formes.
+
+### Retiré
+
+- L'ancien écran des topos, qui n'était plus au menu, et l'explication des fronts.
+
+### Corrigé
+
+- Depuis la 1.257.0, les jobs tirés sans être rattachés à un run n'étaient plus accessibles. Ils sont
+  de nouveau proposés sous « Jobs gardés » quand on choisit un job.
+
 ## [1.257.0] — 2026-12-26
 
 ### Ajouté

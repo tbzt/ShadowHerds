@@ -1,73 +1,6 @@
 /* ============================================================
    RUN CARD — carte de run (js/widgets/runrenderer.js)
    ============================================================ */
-/* D6 (restructuration DOM, 2026-07-29) : même coquille à deux couches que
-   .server-card (voir le commentaire détaillé dans matrix.css) — .run-card
-   ne garde que le gabarit (largeur fixe dans #run-list, un flex-wrap : pas
-   de chrome visuel), .run-card-frame porte le rendu visible. */
-.run-card {
-  position: relative;
-  width: 320px;
-  animation: cardIn 0.3s ease;
-}
-.run-card-frame {
-  position: relative;
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  clip-path: var(--card-clip);
-  overflow: hidden;
-  transition: filter var(--dur-base);
-}
-.run-card-frame:hover {
-  filter: drop-shadow(var(--elev-2)) drop-shadow(0 0 7px var(--glow));
-}
-.run-card-frame::before {
-  content: "";
-  display: block;
-  height: 2px;
-  background: var(--accent);
-}
-.run-card-header {
-  padding: var(--sp-3) var(--sp-4) 0.6rem;
-  border-bottom: 1px solid var(--border);
-  flex-wrap: nowrap;
-}
-.run-type {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--fs-lg);
-  color: var(--text);
-  flex: 1;
-}
-.run-card-body {
-  padding: var(--sp-3) var(--sp-4);
-}
-.run-field {
-  margin-bottom: var(--sp-2);
-}
-.run-field-label {
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  color: var(--text-dim);
-  display: block;
-  margin-bottom: 1px;
-}
-.run-field-val {
-  font-size: var(--fs-sm);
-  color: var(--text);
-}
-.run-complication {
-  color: var(--text) !important;
-}
-.run-state-badge {
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  padding: 0.1rem 0.4rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  color: var(--text-dim);
-}
 /* D5 : l'état « Run » composait déjà .run-state-badge.is-run avec sa propre
    règle border-color/color:accent — remplacé par .status.is-accent (même
    couleur, spécificité supérieure à .run-state-badge donc l'override tient
@@ -150,9 +83,6 @@
   vertical-align: -0.08em;
   background: var(--cav-marque, var(--text-dim));
 }
-.te-ouvert {
-  color: var(--text);
-}
 #piece-overlay .modal-footer {
   flex-wrap: wrap;
 }
@@ -203,93 +133,12 @@
   }
 }
 
-/* ============================================================
-   AFFAIRE — contrat, vérité, gens (js/widgets/play/affairerenderer.js)
-   Deux colonnes quand la place existe, une sinon : la carte de topos et la
-   Commande de Jouer n'ont pas la même largeur, c'est l'hôte qui décide.
-   ============================================================ */
-.run-card.is-affaire {
-  width: min(100%, 1040px);
-}
-.run-card.is-affaire.is-court {
-  width: min(100%, 512px);
-}
 .run-sous {
   margin: 2px 0 0;
   font-family: var(--font-body);
   font-weight: 400;
   font-size: var(--fs-sm);
   color: var(--text-dim);
-}
-.aff {
-  container-type: inline-size;
-}
-.aff h3 {
-  margin: 0 0 var(--sp-1);
-  font-family: var(--font-display);
-  font-size: var(--fs-md);
-  font-weight: 600;
-  color: var(--text);
-}
-.aff p {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.aff-cols {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: 0 var(--sp-6);
-  align-items: start;
-  line-height: 1.45;
-}
-.aff-cols.is-court {
-  grid-template-columns: minmax(0, 1fr);
-}
-.aff-bloc,
-.aff-dl,
-.aff-vrai {
-  margin: 0 0 var(--sp-4);
-}
-.aff-dl {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: var(--sp-1) var(--sp-3);
-  font-size: var(--fs-sm);
-}
-.aff-dl dt,
-.aff .aff-dit,
-.aff .aff-note,
-.aff-metier {
-  color: var(--text-dim);
-  font-size: var(--fs-sm);
-}
-.aff-dl dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.aff-vrai {
-  padding: var(--sp-3) var(--sp-4);
-  background: var(--bg-mid);
-}
-.aff .aff-dit {
-  margin-top: var(--sp-2);
-}
-.aff-gens {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.aff-gens > li {
-  padding: var(--sp-2) 0;
-  border-top: 1px solid var(--border);
-  font-size: var(--fs-sm);
-}
-.aff-gens b {
-  font-size: var(--fs-md);
-  font-weight: 600;
-}
-.aff-gens > li > span:not(.aff-metier) {
-  display: block;
 }
 /* « Et s'ils… » : six boutons, une réponse. L'hôte peut faire 230 px. */
 .rep {
@@ -390,21 +239,9 @@
   justify-content: space-between;
   margin-bottom: var(--sp-3);
 }
-@container (max-width: 720px) {
-  .aff-cols {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 @media (pointer: coarse) {
-  .run-card .card-action-btn,
-  .run-card .card-kebab,
-  .run-card .card-menu-item,
-  .play-prep-actions .btn-small,
-  #topos-edit-overlay :is(button, input) {
+  
+  .play-prep-actions .btn-small {
     min-height: 44px;
-  }
-  .run-card .card-kebab,
-  #topos-edit-overlay .modal-close {
-    min-width: 44px;
   }
 }
