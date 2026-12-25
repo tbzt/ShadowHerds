@@ -14,8 +14,8 @@
    ce que le meneur a fait entre-temps demeure.
 
    Copier : la préparation, jamais la partie. L'équipe, les scènes jouées, les
-   débriefs, la chronologie, les avis et les projets appartiennent à l'autre
-   table. Les fiches sont les MÊMES des deux côtés, et le message le dit.
+   débriefs, la chronologie, les avis, ce qui s'est appris et les projets
+   appartiennent à l'autre table. Les fiches sont les MÊMES des deux côtés, et le message le dit.
    ============================================================ */
 import { ChronicleStore } from "../core/chroniclestore.js";
 import { EncounterStore } from "../core/encounterstore.js";
@@ -27,6 +27,7 @@ import { ScenarioStore } from "../core/scenariostore.js";
 import { Storage } from "../core/storage.js";
 import { toast, toastUndo } from "../core/utils.js";
 import { Notebooks } from "../rules/notebooks.js";
+import { Savoir } from "../rules/savoir.js";
 import { DossierBar } from "../widgets/journal/dossierbar.js";
 import { Dossiers } from "../widgets/journal/dossiers.js";
 import { Dialog } from "../widgets/kit/dialog.js";
@@ -176,8 +177,10 @@ export const Arbre = {
     );
     const res = Dossiers.duplicateSubtree(id, { sauf, convoque: (x) => !pj(x) });
     const trames = [];
+    const neufs = new Map();
     for (const sc of [...ScenarioStore.all()])
-      if (res.idMap[sc.runId]) trames.push(ScenarioStore.copier(sc.id, res.idMap[sc.runId]).id);
+      if (res.idMap[sc.runId]) trames.push(ScenarioStore.copier(sc.id, res.idMap[sc.runId], neufs).id);
+    Savoir.copier(neufs, new Set(Dossiers.descendantIds(Dossiers.rootOf(id))));
     const topos = RunGen.copier(res.idMap);
     for (const [ancien, neuf] of Object.entries(res.idMap)) {
       const texte = jouees.has(ancien) ? "" : Notebooks.notes(ancien);

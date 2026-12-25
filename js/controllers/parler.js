@@ -1,7 +1,7 @@
 "use strict";
 
 /* ============================================================
-   PARLER — à qui on parle : ses quatre lignes, son avis, « Déjà vu ».
+   PARLER — à qui on parle : ses lignes, son avis, « Déjà vu ».
    ------------------------------------------------------------
    Un seul bloc pour la scène sociale et la face « Incarner ». Il sait DANS
    QUELLE CAMPAGNE on se trouve (`contexte`), ce que `Avis` et `Leviers` n'ont
@@ -13,10 +13,12 @@ import { RelationsStore } from "../core/relationsstore.js";
 import { Utils } from "../core/utils.js";
 import { Avis } from "../rules/avis.js";
 import { Leviers } from "../rules/leviers.js";
+import { Savoir } from "../rules/savoir.js";
 import { DossierBar } from "../widgets/journal/dossierbar.js";
 import { Dossiers } from "../widgets/journal/dossiers.js";
 import { UI } from "../widgets/kit/ui.js";
 import { ContactsBook } from "./contactsbook.js";
+import { Dire } from "./dire.js";
 import { Encounter } from "./encounter.js";
 import { PnjLookup } from "./pnjlookup.js";
 import { Shadows } from "./shadows.js";
@@ -55,7 +57,7 @@ export const Parler = {
         if (!el || !["Enter", "Escape"].includes(e.key)) return;
         e.preventDefault();
         e.stopPropagation();
-        if (e.key === "Escape") el.textContent = Leviers.lire(PnjLookup.find(el.closest("[data-parler]").dataset.id), el.dataset.levier);
+        if (e.key === "Escape") el.textContent = this._lu;
         el.blur();
       },
       true,
@@ -121,6 +123,7 @@ export const Parler = {
   },
   ecrire(id, key, texte) {
     const pnj = PnjLookup.find(id);
+    if (pnj && key.startsWith("fait:")) return Dire.nommer(pnj, key.slice(5), texte);
     if (!pnj || Leviers.lire(pnj, key) === texte.trim()) return;
     this._ecrire(id, () => [[key, texte]]);
   },
@@ -150,10 +153,29 @@ export const Parler = {
     if (!Avis.concerne(pnj) || !UI._entityCopies(pnj.id).length) return "";
     return `<div class="parler" data-parler data-id="${Utils.escHtml(pnj.id)}">${this._lignesHtml(pnj)}${this._avisHtml(pnj)}</div>`;
   },
-  /** Ses lignes remplies, en lecture : `[{ key, label, texte }]`. */
+  /** Ce qu'il a en tête, dans l'ordre où cela se lit : `[{ key, label, texte }]`.
+      Un secret du run est une ligne « Cache » comme les autres. Il prend la
+      place d'une phrase tirée au sort, jamais d'une phrase écrite ; appris en
+      jeu, il devient « Sait ». `su` porte alors le fait et son arête. */
+  lignes(pnj) {
+    const siens = Dire.deLui(pnj, this.contexte(pnj)).map((x) => ({ ...x, ecart: Dire.ecart(pnj, x) }));
+    const sus = siens.filter((x) => x.lui.etat === "sait");
+    const caches = sus.filter((x) => !x.lui.joue);
+    return Leviers.LIGNES.flatMap(({ key, label }) => {
+      const l = { key, label, texte: Leviers.lire(pnj, key) };
+      if (key !== "cache") return [l];
+      const remplace = caches.length && (!l.texte || Leviers.estTiree(pnj, key));
+      return [
+        ...(remplace ? [] : [l]),
+        ...caches.map((su) => ({ key: `fait:${su.fait.id}`, label, texte: su.lui.cache || Savoir.que(su.fait.fact), su })),
+        ...sus.filter((x) => x.lui.joue).map((su) => ({ key: "sait", label: "Sait", texte: Savoir.que(su.fait.fact) + Dire.depuis(su.lui), su })),
+        ...siens.filter((x) => x.ecart).map((x) => ({ key: "equipe", label: "L'équipe", texte: x.ecart })),
+      ];
+    });
+  },
+  /** Ses lignes remplies, en lecture. */
   enBref(pnj) {
-    if (!Avis.concerne(pnj)) return [];
-    return Leviers.LIGNES.map(({ key, label }) => ({ key, label, texte: Leviers.lire(pnj, key) })).filter((l) => l.texte);
+    return Avis.concerne(pnj) ? this.lignes(pnj).filter((l) => l.texte) : [];
   },
   /** Son avis sur l'équipe, en un mot ; "" s'il n'en a pas. */
   avisLabel(pnj) {
@@ -163,14 +185,35 @@ export const Parler = {
   _lignesHtml(pnj) {
     const esc = Utils.escHtml;
     const tires = Leviers.ontEteTires(pnj);
-    const lignes = Leviers.LIGNES.filter((l) => tires || (l.key === "veut" && Leviers.lire(pnj, "veut")))
-      .map(
-        ({ key, label }) => `<div class="parler-ligne"><span class="parler-cle">${label}</span>
-          <span class="parler-val" contenteditable="true" spellcheck="false" role="textbox" aria-label="${label}" data-levier="${key}">${esc(Leviers.lire(pnj, key))}</span>
-          <button type="button" class="parler-relancer" data-action="parler-relancer" data-key="${key}" title="Relancer « ${label} »" aria-label="Relancer « ${label} »">⟳</button></div>`,
-      )
+    const toutes = this.lignes(pnj);
+    const enScene = !!(Encounter.state && Encounter._find(pnj.id));
+    const lignes = toutes
+      .filter((l) => tires || (["veut", "equipe"].includes(l.key) ? l.texte : l.su))
+      .map(({ key, label, texte, su }) => {
+        const lue = ["sait", "equipe"].includes(key);
+        const val = lue
+          ? `<span class="parler-lu">${esc(texte)}</span>`
+          : `<span class="parler-val" contenteditable="true" spellcheck="false" role="textbox" aria-label="${label}" data-levier="${esc(key)}">${esc(texte)}</span>`;
+        // Un secret ne se relance pas : à sa place, le geste qui le fait sortir.
+        const fin = su
+          ? enScene
+            ? this._ditHtml(pnj, su)
+            : ""
+          : lue
+            ? ""
+            : `<button type="button" class="parler-relancer" data-action="parler-relancer" data-key="${key}" title="Relancer « ${label} »" aria-label="Relancer « ${label} »">⟳</button>`;
+        return `<div class="parler-ligne${key === "equipe" ? " is-ecart" : ""}"><span class="parler-cle">${label}</span>${val}${fin}</div>${su && enScene ? Dire.questionHtml(pnj, su.fait.id) : ""}`;
+      })
       .join("");
-    return `${lignes}${tires ? "" : `<button type="button" class="btn-secondary btn-small parler-tirer" data-action="parler-tirer">＋ Craint, Cache, Cède si</button>`}`;
+    const manque = toutes.some((l) => l.key.startsWith("fait:")) ? "Craint, Cède si" : "Craint, Cache, Cède si";
+    return `${lignes}${tires ? "" : `<button type="button" class="btn-secondary btn-small parler-tirer" data-action="parler-tirer">＋ ${manque}</button>`}`;
+  },
+  _ditHtml(pnj, su) {
+    if (su.estTemoin && su.lui.joue) return ""; // il l'a appris avec elle
+    if (su.estTemoin) return `<span class="tampon tampon-petit">Dit</span>`;
+    const o = Dire._ouvert;
+    if (o && o.id === pnj.id && o.fait === su.fait.id) return "";
+    return `<button type="button" class="btn-secondary btn-small parler-dit" data-action="dire-ouvrir" data-fait="${Utils.escHtml(su.fait.id)}">C'est dit</button>`;
   },
   _avisHtml(pnj) {
     const esc = Utils.escHtml;

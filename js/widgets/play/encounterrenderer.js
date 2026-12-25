@@ -23,6 +23,7 @@ import { Intrusion } from "../../controllers/intrusion.js";
 import { ItemResolver } from "../../rules/itemresolver.js";
 import { Matrix } from "../../rules/matrix.js";
 import { Movement } from "../../rules/movement.js";
+import { Dire } from "../../controllers/dire.js";
 import { Parler } from "../../controllers/parler.js";
 import { Pursuit } from "../../controllers/pursuit.js";
 import { ListSheet } from "../kit/listsheet.js";
@@ -743,6 +744,7 @@ export const EncounterRenderer = {
     // Au téléphone, « À qui on parle » referait cette liste : ce qu'il veut se
     // lit donc ici (le CSS ne le montre que là).
     const veut = isMatrix || r.isPJ ? null : Parler.enBref(pnj).find((l) => l.key === "veut");
+    const marque = isMatrix || r.isPJ ? "" : Dire.marque(pnj);
     const menuItems = [
       pnj._adhoc || isMatrix
         ? null
@@ -755,6 +757,7 @@ export const EncounterRenderer = {
         <span class="cluster"><span class="encounter-nrow-name" title="${Utils.escHtml(full)}">${colorDot}${name}</span>${this._kindTag(r)}${r.down ? this._downBadge() : ""}${isMatrix ? "" : this._rowStatuses(pnj)}</span>
         ${line ? `<span class="encounter-nrow-line">${Utils.escHtml(line)}</span>` : ""}
         ${veut ? `<span class="encounter-nrow-line encounter-nrow-veut">Veut ${Utils.escHtml(veut.texte)}</span>` : ""}
+        ${marque ? `<span class="encounter-nrow-line encounter-nrow-savoir">${marque}</span>` : ""}
       </div>
       <span class="cluster encounter-controls">${this._rowMenu(menuItems)}</span>
     </div>`;

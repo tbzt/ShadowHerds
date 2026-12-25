@@ -872,42 +872,10 @@
   font-style: italic;
 }
 
-/* ---- Section Portrait (habillage) ----
-   Aligné visuellement sur le reste de la carte : mêmes couleurs,
-   même typographie d'étiquette que les autres sections, séparateurs
-   discrets cohérents avec les bordures de carte. */
-.flavor-section .flavor-row {
-  gap: 0.1rem var(--sp-2);
-  align-items: stretch;
-  font-size: var(--fs-sm);
-  line-height: 1.45;
-  padding: 3px 0;
-  border-bottom: 1px solid var(--border);
-}
-.flavor-section .flavor-row:last-child {
-  border-bottom: none;
-}
-/* Le libellé prend sa largeur NATURELLE (plus de colonne fixe qui écrase la
-   valeur) ; la valeur exige au moins ~140px : quand la place à côté manque —
-   colonne étroite ou libellé long — elle bascule EN DESSOUS, pleine largeur
-   (le « si ça dépasse 1 ligne, ça passe dessous » demandé). En colonne large
-   (vue complète), tout reste côte à côte. */
-.flavor-key {
-  flex: 0 0 auto;
-  color: var(--text-dim);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  padding-top: 2px;
-}
-.flavor-val {
-  flex: 1 1 140px;
-  min-width: 0;
-  color: var(--text-dim);
-}
-
 /* ---- À qui on parle (`Parler`) ----
-   Le même bloc dans la scène sociale et sur la face « Incarner » : quatre
-   lignes à jouer dans la voix de la fiction, puis l'avis, puis « Déjà vu ».
+   Le même bloc dans la scène, sur la face « Incarner » et sur un contact :
+   comment il se tient, ce qu'on voit (`.portrait`), ce qu'il a en tête, puis
+   l'avis et « Déjà vu ». Une ligne = un mot et le fragment qui le suit.
    L'avis mesure SA place, pas l'écran : cinq boutons s'ils tiennent, sinon une
    ligne qui s'ouvre en liste verticale. */
 .parler {
@@ -919,7 +887,7 @@
 }
 .parler-ligne {
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  grid-template-columns: 5.25rem minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--sp-2);
   font-family: var(--font-body);
@@ -955,6 +923,90 @@
   cursor: pointer;
 }
 .parler-relancer:hover {
+  color: var(--text);
+}
+.portrait {
+  position: relative;
+  padding-bottom: 0;
+}
+.portrait-tete {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+.portrait-tete::first-letter {
+  text-transform: uppercase;
+}
+.portrait-val,
+.parler-lu {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.portrait-relancer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+}
+.portrait-relancer ~ .portrait-tete {
+  padding-right: 44px;
+}
+/* Ce que l'équipe ne sait pas encore, ou qu'il ne sait pas qu'elle sait. */
+.parler-ligne.is-ecart > * {
+  color: var(--accent-ink);
+}
+.parler-dit {
+  min-height: 44px;
+}
+/* « Qui l'a entendu ? » : la question s'ouvre sous la ligne qu'elle concerne. */
+.dire {
+  scroll-margin-block: 6rem; /* la barre du bas la couvrirait au téléphone */
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  background: var(--bg-raised);
+  font-family: var(--font-body);
+}
+.dire p {
+  margin: 0;
+  padding: 0;
+}
+.dire-t {
+  font: 600 var(--fs-base) / 1.3 var(--font-display);
+  color: var(--text);
+}
+.dire-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.dire-modes > button {
+  min-height: 44px;
+}
+.dire-liste {
+  max-height: 22rem;
+  overflow-y: auto;
+}
+.dire-qui {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--sp-1) 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dire-phrase {
   color: var(--text);
 }
 .parler-tirer {
@@ -1037,17 +1089,13 @@
   }
 }
 
-/* ---- Portrait éditable des contacts (CO-e) ----
-   Généralisé depuis `.contact-portrait .xxx` (ancêtre disparu quand
-   `_flavorSection` a convergé sur le `.card-section.flavor-section`
-   partagé PNJ/contact, CO-b) : `:has()` cible directement le libellé qui
-   porte le bouton ⟳ reroll (seul cas où « Portrait » a un bouton), et le
-   sélecteur d'attribut cible tout champ éditable, sans ancêtre requis. */
+/* ---- Un libellé de section qui porte un petit bouton ---- */
 .card-section-label:has(.btn-icon-tiny) {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
+/* ---- Portrait éditable des contacts (CO-e) ---- */
 .flavor-val[contenteditable] {
   border-radius: var(--radius-sm);
   padding: 0 2px;

@@ -25,6 +25,8 @@
 import { GraphEngine } from "./graphengine.js";
 import { ScenarioTemplates } from "./scenariotemplates.js";
 import { ScenarioValidators } from "./scenariovalidators.js";
+import { Savoir } from "../../rules/savoir.js";
+import { Dire } from "../../controllers/dire.js";
 import { Utils } from "../../core/utils.js";
 
 export const ScenarioGraph = {
@@ -1225,9 +1227,14 @@ export const ScenarioGraph = {
     return `<div class="stack scenario-inspector">
       <div class="scenario-insp-head">Fait <span class="scenario-info-mark">${this._INFO_GLYPH[f.role] || "◇"}</span></div>
       <label class="stack stack--tight graph-edge-field">
-        <span class="graph-edge-flabel">Le fait (caché)</span>
-        <textarea data-scenario-info="fact" rows="3" placeholder="ex. le commanditaire cache sa véritable identité">${esc(f.fact || "")}</textarea>
+        <span class="graph-edge-flabel">Ce qui est vrai</span>
+        <textarea data-scenario-info="fact" rows="3" placeholder="ex. Kessler a vendu le prototype lui-même">${esc(f.fact || "")}</textarea>
       </label>
+      <label class="stack stack--tight graph-edge-field">
+        <span class="graph-edge-flabel">Ce qui se dit</span>
+        <textarea data-scenario-info="dit" rows="2" placeholder="ex. la Yakuza a volé le prototype">${esc(f.dit || "")}</textarea>
+      </label>
+      ${this._quiSaitHtml(f)}
       <div class="stack stack--tight graph-edge-field">
         <span class="graph-edge-flabel">Rôle dans l'enquête</span>
         <div class="cluster graph-dir-row">
@@ -1248,8 +1255,48 @@ export const ScenarioGraph = {
     </div>`;
   },
 
+  /** Qui le sait avant la partie, et ce que chacun en cache. Au-delà de six, qui
+      n'a rien de noté se replie. */
+  _quiSaitHtml(f) {
+    const esc = Utils.escHtml;
+    const sc = ScenarioStore.get(this._scenarioId);
+    const gens = Dire.gens(sc).map((p) => ({ ...p, lui: Savoir.lire(p.qui, f.id) }));
+    const ligne = ({ qui, nom, role, lui }) => {
+      const etat = lui ? lui.etat : "";
+      return `<div class="graph-qui"><span class="graph-qui-nom">${esc(nom)}${role ? ` <small>${esc(role)}</small>` : ""}</span>
+        <span class="graph-qui-choix" role="group" aria-label="${esc(nom)}">${Savoir.ETATS.map(
+          (e) => `<button type="button" class="graph-dir-btn${e.key === etat ? " active" : ""}" data-scenario-info="savoir" data-qui="${esc(qui)}" data-etat="${e.key}" aria-pressed="${e.key === etat}">${e.label}</button>`,
+        ).join("")}</span>
+        ${etat === "sait" && !lui.joue ? `<label class="stack stack--tight"><span class="graph-edge-flabel">Cache</span><input type="text" data-scenario-info="cache" data-qui="${esc(qui)}" value="${esc(lui.cache || Savoir.que(f.fact))}"></label>` : ""}
+        ${lui && lui.joue ? `<span class="graph-hint">Appris en jeu${esc(Dire.depuis(lui))}.</span>` : ""}</div>`;
+    };
+    const plus = gens.length > 6 ? gens.filter((p) => !p.lui) : [];
+    const vus = gens.filter((p) => !plus.includes(p));
+    const equipe = sc.runId && Savoir.equipe(Dossiers.descendantIds(Dossiers.rootOf(sc.runId)), f.id);
+    const dite = !equipe
+      ? "L'équipe croit ce qui se dit, sauf si vous notez le contraire en scène."
+      : equipe.texte && equipe.texte.trim() !== (f.fact || "").trim()
+        ? `L'équipe l'a appris sous cette forme : « ${equipe.texte} »`
+        : "L'équipe le sait.";
+    return `<div class="stack stack--tight graph-edge-field">
+        <span class="graph-edge-flabel">Qui le sait déjà ?</span>
+        ${gens.length ? vus.map(ligne).join("") : `<p class="graph-hint">Ajoutez des PNJ au run ou à une étape pour noter qui le sait.</p>`}
+        ${plus.length ? `<details class="play-pli"${this._quiOuvert ? " open" : ""} data-scenario-qui><summary>${vus.length ? "Les autres" : "Choisir"} (${plus.length})</summary>${plus.map(ligne).join("")}</details>` : ""}
+        <p class="graph-hint">${esc(dite)}</p>
+      </div>`;
+  },
+
   _onInfoControl(el) {
     const k = el.dataset.scenarioInfo;
+    if (k === "savoir") {
+      const { qui, etat } = el.dataset;
+      this._quiOuvert = !!el.closest("[data-scenario-qui]");
+      Savoir.noter(qui, this._selInfo, etat);
+      Dire.rafraichir(this._selInfo);
+      this._selectInfo(this._selInfo);
+      this._el.querySelector(`[data-scenario-info="savoir"][data-qui="${CSS.escape(qui)}"][data-etat="${etat}"]`)?.focus();
+      return;
+    }
     if (k === "delete") this._deleteInfo();
     else if (k === "add-clue") this._addFloatingClue();
     else if (k === "role") {
@@ -1262,7 +1309,11 @@ export const ScenarioGraph = {
     const sc = ScenarioStore.get(this._scenarioId);
     if (!sc || !this._selInfo) return;
     const k = el.dataset.scenarioInfo;
-    if (k === "fact") this._apply(() => ScenarioStore.updateInfoNode(sc.id, this._selInfo, { fact: el.value }));
+    if (k === "fact" || k === "dit") this._apply(() => ScenarioStore.updateInfoNode(sc.id, this._selInfo, { [k]: el.value }));
+    else if (k === "cache") {
+      const fait = sc.infoNodes.find((n) => n.id === this._selInfo);
+      Savoir.nommer(el.dataset.qui, fait.id, el.value.trim() === Savoir.que(fait.fact) ? "" : el.value);
+    }
     else if (k === "when") {
       const v = el.value === "" ? null : parseInt(el.value, 10);
       this._apply(() => ScenarioStore.updateInfoNode(sc.id, this._selInfo, { when: Number.isFinite(v) ? v : null }));
@@ -1336,13 +1387,42 @@ export const ScenarioGraph = {
         <input type="checkbox" data-scenario-clue="gated"${c.gated ? " checked" : ""}>
         <span>Révélation derrière un jet / une condition</span>
       </label>
+      ${this._porteurHtml(c, sc)}
       <button type="button" class="graph-ligne" data-action="piece-ouvrir" data-genre="indice" data-scenario="${esc(sc.id)}" data-id="${esc(c.id)}">▤ Document pour les joueurs</button>
       <button type="button" class="graph-edge-delete" data-scenario-clue="delete">Supprimer cet indice</button>
     </div>`;
   },
 
+  /** Qui le donne : son « C'est dit » cochera cet indice. */
+  _porteurHtml(c, sc) {
+    const esc = Utils.escHtml;
+    const gens = Dire.gens(sc);
+    if (!gens.length) return "";
+    const siens = new Set(c.viaContactIds || []);
+    const ligne = ({ qui, nom }) =>
+      `<button type="button" class="graph-ligne" data-scenario-clue="porteur" data-qui="${esc(qui)}" aria-pressed="${siens.has(qui)}">${siens.has(qui) ? "✓" : "○"} ${esc(nom)}</button>`;
+    const vus = gens.length > 6 ? gens.filter((p) => siens.has(p.qui)) : gens;
+    const plus = gens.filter((p) => !vus.includes(p));
+    return `<div class="stack stack--tight graph-edge-field">
+        <span class="graph-edge-flabel">Qui le donne ?</span>
+        ${vus.map(ligne).join("")}
+        ${plus.length ? `<details class="play-pli"><summary>${vus.length ? "Les autres" : "Choisir"} (${plus.length})</summary>${plus.map(ligne).join("")}</details>` : ""}
+      </div>`;
+  },
+
   _onClueControl(el) {
     const k = el.dataset.scenarioClue;
+    if (k === "porteur") {
+      const sc = ScenarioStore.get(this._scenarioId);
+      const c = sc && sc.clues.find((x) => x.id === this._selClue);
+      if (!c) return;
+      const { qui } = el.dataset;
+      const via = c.viaContactIds || [];
+      this._apply(() => ScenarioStore.updateClue(sc.id, c.id, { viaContactIds: via.includes(qui) ? via.filter((x) => x !== qui) : [...via, qui] }));
+      this._selectClue(c.id);
+      this._el.querySelector(`[data-scenario-clue="porteur"][data-qui="${CSS.escape(qui)}"]`)?.focus();
+      return;
+    }
     if (k === "delete") this._deleteClue();
     else if (k === "anchor-remove") this._removeAnchor(el.dataset.sid);
   },

@@ -540,7 +540,7 @@ export const CardRenderer = {
       compteur discret apparaît dès qu'il y a des arêtes incidentes. */
   _relationsLinkSection(pnj) {
     const n =
-      typeof RelationsStore !== "undefined" ? RelationsStore.edgesTouching(pnj.id).filter((e) => e.type !== "avis").length : 0;
+      typeof RelationsStore !== "undefined" ? RelationsStore.edgesTouching(pnj.id).filter((e) => !["avis", "sait"].includes(e.type)).length : 0;
     const label = n ? `◈ Liens · ${n}` : "◈ Liens";
     return `<div class="card-section">
       <div class="card-section-label">Liens</div>
@@ -943,8 +943,8 @@ export const CardRenderer = {
   /** Blocs d'ÉCHANGE du PNJ en focus, pour la console du tracker quand la
       scène est en registre « social » (`Encounter.register()`) — pendant
       d'`offenseBlocks`. Trois temps, dans l'ordre où le MJ s'en sert :
-        1. ce que le PNJ DONNE À JOUER (`_exchangePlay`) : l'attitude en
-           phrase, les indications de jeu, ce qu'il veut ;
+        1. ce que le PNJ DONNE À JOUER (`_portraitHtml`, puis `Parler`) :
+           l'attitude, l'apparence, ce qu'il a en tête ;
         2. les jets sociaux de SON livre (`_exchangeRolls`), décrits par
            `socialBlock(pnj)` du module d'édition — aucune branche ici ;
         3. toutes ses compétences, les sociales en tête.
@@ -961,7 +961,7 @@ export const CardRenderer = {
       (a, b) => isSocial(b) - isSocial(a) || (a.name || "").localeCompare(b.name || "", "fr"),
     );
     return (
-      this._exchangePlay(pnj) +
+      this._portraitHtml(pnj) +
       (deps.Parler ? deps.Parler.html(pnj) : "") +
       this._flavorLists(pnj) +
       this._exchangeRolls(pnj, social) +
@@ -978,24 +978,34 @@ export const CardRenderer = {
     return (f && (f.attitude || f.style || f.motivation)) || (pnj && pnj.keywords && pnj.keywords[0]) || "";
   },
 
-  /** L'incarnation mise en forme pour être JOUÉE, pas consultée : l'attitude
-      est la phrase qu'on lit d'abord (c'est elle qui donne le ton de la
-      voix), âge · signe · style · manie sont des indications de jeu, la
-      motivation dit ce qu'il cherche dans l'échange. Mêmes champs que la zone
-      Incarnation de la carte (`pnj.flavor`, js/rules/flavor.js), autre
-      hiérarchie. Sans attitude, la première indication en tient lieu. Ce qu'il
-      veut, craint et cache suit, dans le bloc `Parler`. */
-  _exchangePlay(pnj) {
+  /** Comment il se tient, puis ce qu'on voit de lui : la même forme sur la carte,
+      dans la scène et sur un contact. L'attitude se lit d'abord, elle donne le
+      ton de la voix ; « Apparence » réunit âge, signe et style. Ce qu'il a en
+      tête (Veut, Craint, Cache…) suit, dans le bloc `Parler`. Les textes ne
+      changent pas : la majuscule est au CSS, chaque fragment reste modifiable
+      à part sur un contact (`editable`, `data-contact-flavor`). */
+  _portraitHtml(pnj, { editable = false, veut = false } = {}) {
     const f = pnj.flavor;
     if (!f) return "";
-    const cues = [f.age != null ? `${f.age} ans` : null, f.signe, f.style, f.manie].filter(Boolean);
-    const lead = f.attitude || cues.shift() || "";
-    if (!lead) return "";
-    const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
-    return `<div class="stack stack--tight exchange-play">
-      <p class="exchange-lead">${this._esc(cap(lead))}</p>
-      ${cues.length ? `<ul class="exchange-cues">${cues.map((c) => `<li>${this._esc(cap(c))}</li>`).join("")}</ul>` : ""}
-    </div>`;
+    const mot = (champ, v) =>
+      editable
+        ? `<span class="flavor-val" contenteditable="true" spellcheck="false" data-contact-flavor="${champ}">${this._esc(String(v))}</span>`
+        : this._esc(String(v));
+    const ligne = (cle, v) => (v ? `<div class="parler-ligne"><span class="parler-cle">${cle}</span><span class="portrait-val">${v}</span></div>` : "");
+    const apparence = [["age", f.age != null ? `${f.age} ans` : ""], ["signe", f.signe], ["style", f.style]]
+      .filter(([, v]) => v)
+      .map(([k, v]) => mot(k, v))
+      .join(", ");
+    const corps =
+      (f.attitude ? `<p class="portrait-tete">${mot("attitude", f.attitude)}</p>` : "") +
+      ligne("Apparence", apparence) +
+      ligne("Manie", f.manie && mot("manie", f.manie)) +
+      (veut ? ligne(pnj.isPC ? "Motivation" : "Veut", f.motivation && this._esc(f.motivation)) : "");
+    if (!corps) return "";
+    const relance = editable
+      ? `<button type="button" class="parler-relancer portrait-relancer" title="Relancer le portrait" aria-label="Relancer le portrait" data-action="contact-reroll-flavor" data-id="${this._esc(pnj.id)}">⟳</button>`
+      : "";
+    return `<div class="parler portrait">${relance}${corps}</div>`;
   },
 
   /** Jets sociaux d'attributs (Sang-froid, Jauger les intentions… selon le
@@ -1376,40 +1386,12 @@ export const CardRenderer = {
      neutres (`pnj.keywords`/`behaviors`/`quotes`), aucune branche d'édition,
      zone déjà présente aux 4 éditions (I6). Vide sur un PNJ (champs absents),
      comme avant.
-     CO-b (carte Contact) : `deps.editable` (D-edit-A) rend chaque ligne
-     éditable en ligne (`data-contact-flavor`) + ajoute le bouton ⟳ (relance
-     tout le portrait, ex-`ContactRenderer._portrait`). Sortie PNJ inchangée
-     octet pour octet quand `editable` est faux (défaut). */
+     CO-b (carte Contact) : `deps.editable` (D-edit-A) rend chaque fragment du
+     portrait éditable en ligne et ajoute ⟳ (relance tout le portrait). */
   _flavorBody(pnj, deps = CardRenderer.liveDeps()) {
-    const f = pnj.flavor;
-    const editable = !!(deps && deps.editable);
     // « Veut », c'est la motivation : le bloc `Parler` la porte quand il est là.
     const parler = deps && deps.Parler ? deps.Parler.html(pnj) : "";
-    const defs = f
-      ? [
-          ["age", "Âge", f.age != null ? `${f.age} ans` : null],
-          ["signe", "Signe distinctif", f.signe],
-          ["style", "Style", f.style],
-          ["attitude", "Attitude", f.attitude],
-          ["manie", "Manie", f.manie],
-          ["motivation", "Motivation", parler ? "" : f.motivation],
-        ].filter(([, , v]) => v)
-      : [];
-    const rows = defs
-      .map(([field, k, v]) =>
-        editable
-          ? `<div class="cluster flavor-row"><span class="flavor-key">${k}</span><span class="flavor-val" contenteditable="true" spellcheck="false" data-contact-flavor="${field}">${this._esc(String(v))}</span></div>`
-          : `<div class="cluster flavor-row"><span class="flavor-key">${k}</span><span class="flavor-val">${this._esc(String(v))}</span></div>`,
-      )
-      .join("");
-    const reroll =
-      editable && rows
-        ? `<button type="button" class="btn-icon-tiny" title="Relancer le portrait" data-action="contact-reroll-flavor" data-id="${this._esc(pnj.id)}">⟳</button>`
-        : "";
-    let html = rows
-      ? `<div class="card-section flavor-section">${reroll ? `<div class="card-section-label">Portrait${reroll}</div>` : ""}${rows}</div>`
-      : "";
-    return html + parler + this._flavorLists(pnj);
+    return this._portraitHtml(pnj, { editable: !!(deps && deps.editable), veut: !parler }) + parler + this._flavorLists(pnj);
   },
 
   /** Mots-clés, comportements et répliques (champs neutres d'un PJ, PJ-b) —
@@ -1436,7 +1418,7 @@ export const CardRenderer = {
     const html = this._flavorBody(pnj, deps);
     if (!html) return "";
     const f = pnj.flavor;
-    const summary = (f && (f.style || f.attitude || f.motivation)) || (pnj.keywords && pnj.keywords[0]) || "";
+    const summary = this.attitudeLine(pnj);
     return this._zoneShell(pnj, "incarnation", html, summary);
   },
 

@@ -624,6 +624,47 @@ textarea.graph-edge-label-input {
   overflow-wrap: anywhere;
   cursor: pointer;
 }
+/* Qui le sait déjà : une personne, trois états, l'un sous l'autre si c'est étroit. */
+.graph-qui {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+.graph-qui-nom {
+  color: var(--text);
+}
+.graph-qui-nom small {
+  color: var(--text-dim);
+}
+.graph-qui-choix {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1.2fr;
+  gap: var(--sp-1);
+}
+.graph-qui-choix .graph-dir-btn {
+  min-height: 44px;
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.graph-qui input {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-ui);
+  border-radius: var(--radius-sm);
+  background: var(--bg-mid);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-base);
+}
+@container (max-width: 20rem) {
+  .graph-qui-choix {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .graph-ligne:hover {
   background: var(--bg-raised);
 }

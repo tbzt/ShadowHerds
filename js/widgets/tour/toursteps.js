@@ -939,6 +939,12 @@ export const TourSteps = {
       body: "Supprimer un run s'annule. Deux onglets se tiennent à jour. Une fusion vous montre chaque fiche changée des deux côtés, et copier une campagne emporte ses trames et ses notes.",
       try: "dupliquez une campagne depuis son menu ⋯, regardez ses trames, puis touchez « Annuler ».",
     },
+    {
+      id: "wn-qui-sait-quoi", anchor: "nav-play", tours: ["whatsnew"], since: "1.253.0", fallback: "center",
+      title: "Qui sait quoi",
+      body: "Notez dans une trame ce qui est vrai, ce qui se dit et qui le sait. En scène, chacun cache ce qu'il sait vraiment, et « C'est dit » retient qui l'a entendu.",
+      try: "ouvrez un fait dans une trame, touchez « Sait » pour quelqu'un, puis parlez-lui en scène.",
+    },
   ],
 };
 

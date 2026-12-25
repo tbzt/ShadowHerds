@@ -785,11 +785,11 @@ export const Play = {
       if (trame && (trame.clocks || []).length)
         drawers.push(this._drawerHtml("Horloges", this._pressionSummary(trame), TrameBlocs.horlogesHtml(trame, { bare: true }), true));
       // Indices de la scène courante (+ flottants) — aide-mémoire d'enquête + coche « révélé ».
-      const sceneClues = trame ? TrameBlocs.indices(trame) : [];
-      if (sceneClues.length)
+      const secrets = trame ? TrameBlocs.secrets(trame) : [];
+      if (secrets.length)
         // Ouvert par défaut (comme Horloges) : le re-render de l'abonnement, après
         // une coche « révélé », ne replie pas le tiroir en cours d'usage.
-        drawers.push(this._drawerHtml("Indices", TrameBlocs.indicesResume(trame, sceneClues), TrameBlocs.indicesHtml(trame, sceneClues), true));
+        drawers.push(this._drawerHtml("Indices", TrameBlocs.indicesResume(trame, TrameBlocs.indices(trame)), TrameBlocs.indicesHtml(trame, secrets), true));
       if (trame && (trame.fronts || []).length) {
         // Lot C — coachmark « C'est quoi un Front ? » PROACTIF une fois.
         const teach = !this._frontCoachSeen();

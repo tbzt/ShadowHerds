@@ -67,7 +67,7 @@ export const Collection = {
         this.data.all = Storage.get(config.storageKeys.all, []);
       },
       save() {
-        Storage.set(config.storageKeys.all, this.data.all);
+        return Storage.set(config.storageKeys.all, this.data.all);
       },
 
       /* ---- Suppression générique (cascade sur les entités liées) ---- */

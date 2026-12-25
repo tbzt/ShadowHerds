@@ -45,6 +45,7 @@
    aux 4 livres ; Storage gère le namespacing par édition. Feuille : dépend
    de Storage seul. Voir PLANS/architecture-graphe-scenaristique.md § S0.
    ============================================================ */
+import { RelationsStore } from "./relationsstore.js";
 import { Storage } from "./storage.js";
 
 export const ScenarioStore = {
@@ -158,12 +159,12 @@ export const ScenarioStore = {
   },
   /** Une trame neuve pour un autre run, jamais jouée. Tout ce qu'elle possède
       (étapes, indices, horloges…) change d'id, renvois compris ; les fiches et
-      les factions, qu'elle cite seulement, gardent le leur. */
-  copier(id, runId) {
+      les factions, qu'elle cite seulement, gardent le leur. `neufs` reçoit la
+      correspondance ancien id → nouvel id. */
+  copier(id, runId, neufs = new Map()) {
     const src = this.get(id);
     if (!src) return null;
     const sc = structuredClone({ ...src, runtime: null, runId });
-    const neufs = new Map();
     const recenser = (v) => {
       if (Array.isArray(v)) return v.forEach(recenser);
       if (!v || typeof v !== "object") return;
@@ -189,12 +190,18 @@ export const ScenarioStore = {
     return this._scenarios.find((s) => s && s.runId === runId) || null;
   },
   remove(id) {
-    const before = this._scenarios.length;
-    this._scenarios = this._scenarios.filter((s) => s && s.id !== id);
-    if (this._scenarios.length === before) return false;
+    const sc = this.get(id);
+    if (!sc) return false;
+    this._scenarios = this._scenarios.filter((s) => s && s !== sc);
     this.save();
+    this._oublier(sc.infoNodes); // plus de fait, plus personne ne le sait
     this._emit({ scenarioId: id, kind: "scenario", op: "remove", id });
     return true;
+  },
+
+  /** Rend les arêtes « qui le sait » de ces faits, retirées. */
+  _oublier(faits) {
+    return RelationsStore.purgeEntities((faits || []).map((f) => f.id));
   },
 
   /* ============================================================
@@ -328,6 +335,8 @@ export const ScenarioStore = {
 
   /** Ajoute un FAIT (InfoNode). `role` progression (révélation garantie GUMSHOE)
       vs enrichissement (≥3 pistes) ; `when` = rang dans le passé reconstruit ;
+      `dit` (facultatif) = la version publique, ce que croient ceux qui n'ont
+      rien appris ; qui le sait vit dans `Savoir`, pas ici ;
       `x,y` = position sur le canvas (layout auteur, persistée au drag). */
   addInfoNode(scId, { fact = "", role = "enrichissement", when = null, x = 0, y = 0 } = {}) {
     const sc = this.get(scId);
@@ -366,11 +375,13 @@ export const ScenarioStore = {
     const removedClues = sc.clues.filter((c) => c && c.toInfoNode === infoId);
     if (removedClues.length) sc.clues = sc.clues.filter((c) => c && c.toInfoNode !== infoId);
     this.save();
+    const liens = this._oublier([node]);
     this._emit({ scenarioId: scId, kind: "infoNode", op: "remove", id: infoId });
-    return { node, removedClues };
+    return { node, removedClues, liens };
   },
 
-  /** Ajoute un INDICE (Clue) vers un fait existant. `anchorSceneNodes` VIDE =
+  /** Ajoute un INDICE (Clue) vers un fait existant. `viaContactIds` = qui
+      le donne (PNJ ou contact) : son « C'est dit » le coche. `anchorSceneNodes` VIDE =
       indice flottant (Sly Flourish) ; sinon ancré (Alexander). `gated` = derrière
       un jet/condition (non garanti) ; défaut faux (révélation garantie GUMSHOE). */
   addClue(scId, { toInfoNode, anchorSceneNodes = [], viaContactIds = [], description = "", gated = false } = {}) {

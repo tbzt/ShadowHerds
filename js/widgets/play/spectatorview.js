@@ -63,6 +63,7 @@ export const SpectatorView = {
     // Pool du générateur (PNJ pas encore sauvegardé) : relu sans le rendu
     // DOM de Gen.restorePool() (réservé au boot, dupliquerait les cartes).
     Gen.pool = Storage.get(Gen._POOL_KEY, Gen.pool);
+    Gen.raccorder();
     Encounter.load();
   },
 

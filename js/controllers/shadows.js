@@ -94,7 +94,7 @@ export const Shadows = Object.assign(
       // nulle part d'obligatoire. Plus d'écriture d'appartenance de dossier à la
       // génération — le casting se fait par CONVOCATION (Dossiers.convoke), le
       // rangement par TAGS/Factions.
-      this.save();
+      if (this.save()) Gen._savePool(); // écrite ici, elle quitte la réserve
       this.render();
       // Pont « Créer → Retrouver » (VIS-2) : nommer la destination en toutes
       // lettres (le mot de nav « Ombres portées », jamais « les Ombres ») et

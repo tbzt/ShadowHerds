@@ -43,7 +43,10 @@ const LECTEURS = {
   scenarios: () => ScenarioStore.load(),
   gen_runs: () => RunGen.relister(),
   gen_pool: () => Gen.restorePool(),
-  shadows_all: () => relire(Shadows),
+  shadows_all: () => {
+    relire(Shadows);
+    Gen.raccorder();
+  },
   characters_all: () => relire(Characters),
   contacts_all: () => relire(ContactsBook),
   servers_all: () => relire(Servers),

@@ -52,6 +52,14 @@ export const Leviers = {
     }
     return t;
   },
+  /** Cette ligne sort-elle du chapeau ? Une phrase écrite à la main, jamais. */
+  estTiree(pnj, key) {
+    this._connues ||= {};
+    this._connues[key] ||= new Set(
+      Object.values(this._phrases[key] || {}).flat().flatMap((p) => ["M", "F", "NB"].map((g) => Flavor._gendered(p, g))),
+    );
+    return this._connues[key].has(this.lire(pnj, key));
+  },
   ontEteTires(pnj) {
     return !!pnj.leviers;
   },

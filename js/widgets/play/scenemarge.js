@@ -173,13 +173,9 @@ export const SceneMarge = {
   _blocs() {
     const run = this._dossierId ? Dossiers.runOf(this._dossierId) : null;
     const sc = run ? ScenarioStore.byRun(run) : null;
-    const indices = sc ? TrameBlocs.indices(sc) : [];
+    const secrets = sc ? TrameBlocs.secrets(sc) : [];
     this._poser("situation", "Situation", sc ? this._situationHtml(sc) : "");
-    this._poser(
-      "indices",
-      `Indices <span class="mj-compte">${indices.filter(({ c }) => ScenarioStore.isClueRevealed(sc, c.id)).length}/${indices.length}</span>`,
-      indices.length ? TrameBlocs.indicesHtml(sc, indices) : "",
-    );
+    this._poser("indices", secrets.length > 1 ? "Les secrets" : "Le secret", secrets.length ? TrameBlocs.indicesHtml(sc, secrets) : "");
     this._poser("horloges", "Horloges", sc ? TrameBlocs.horlogesHtml(sc, { bare: true }) : "");
     // Repliés : on les ouvre quand le danger bouge, pas à chaque tour.
     const deplies = document.querySelector("#mj-fronts details")?.open;
@@ -202,11 +198,11 @@ export const SceneMarge = {
     if (this._ecrit[cle] === html) return;
     this._ecrit[cle] = html;
     const f = document.activeElement;
-    const { action, clue, clock, danger, delta } = (box.contains(f) && f.dataset) || {};
+    const { action, clue, clock, danger, delta, fait } = (box.contains(f) && f.dataset) || {};
     box.innerHTML = html;
     if (!action) return;
     const jumeau = [...box.querySelectorAll(`[data-action="${action}"]`)].find(
-      (b) => b.dataset.clue === clue && b.dataset.clock === clock && b.dataset.danger === danger && b.dataset.delta === delta,
+      (b) => b.dataset.clue === clue && b.dataset.clock === clock && b.dataset.danger === danger && b.dataset.delta === delta && b.dataset.fait === fait,
     );
     (jumeau || box.querySelector("button, summary"))?.focus();
   },

@@ -106,7 +106,7 @@ export const GraphProjections = {
       voisins estompés. */
   buildRelationGraph({ focusId = null, memberIds = null, halo = false, racine = null, portee = null, aussi = [] } = {}) {
     const store = typeof RelationsStore !== "undefined" ? RelationsStore : null;
-    const edges = (store ? store.all() : []).filter((e) => e && e.from && e.to && e.type !== "avis"); // un avis se lit sur la fiche
+    const edges = (store ? store.all() : []).filter((e) => e && e.from && e.to && !["avis", "sait"].includes(e.type)); // cela se lit sur la fiche
 
     // Grillé ou redevable : posé au débrief, d'une CAMPAGNE vers un contact.
     // La campagne n'est pas un nœud, donc l'arête ne se voit pas : le contact

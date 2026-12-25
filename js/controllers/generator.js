@@ -30,7 +30,7 @@ import { ProfCategories } from "../widgets/kit/profcategories.js";
 import { SingleSelect } from "../widgets/kit/singleselect.js";
 import { Spirits } from "../catalogs/spirits.js";
 import { Storage } from "../core/storage.js";
-import { Utils } from "../core/utils.js";
+import { Utils, toast } from "../core/utils.js";
 
 export const Gen = {
   /** PNJ générés non encore sauvegardés (zone de génération) */
@@ -69,8 +69,35 @@ export const Gen = {
      restauration les remet tous dans l'onglet individuel. */
   _POOL_KEY: "gen_pool",
 
+  /** Une fiche rangée dans Ombres portées n'est écrite que là-bas : deux
+      copies stockées finiraient par se contredire. */
   _savePool() {
-    Storage.set(this._POOL_KEY, this.pool);
+    Storage.set(this._POOL_KEY, this.pool.filter((p) => !this._estRange(p)));
+  },
+  /** Avant 1.253, une fiche rangée restait AUSSI ici, et la modifier après un
+      rechargement ne changeait que cette copie-ci. Celle-ci l'emporte donc ;
+      si elles diffèrent, l'autre est gardée à côté : rien ne dit laquelle le
+      meneur veut. */
+  _reunir(doubles) {
+    let gardees = 0;
+    for (const p of doubles) {
+      const i = Shadows.data.all.findIndex((x) => x.id === p.id);
+      const la = Shadows.data.all[i];
+      const cles = new Set([...Object.keys(p), ...Object.keys(la)].filter((k) => !k.startsWith("_")));
+      if (![...cles].some((k) => JSON.stringify(p[k]) !== JSON.stringify(la[k]))) continue;
+      Shadows.data.all[i] = p;
+      Shadows.data.all.push({ ...la, id: Utils.uid(), name: `${la.name} (autre version)` });
+      gardees++;
+    }
+    if (!gardees) return;
+    Shadows.save();
+    toast(`${gardees > 1 ? `${gardees} PNJ existaient` : "Un PNJ existait"} en deux versions : les deux sont dans Ombres portées.`, null, 8000);
+  },
+  /** Après une relecture d'Ombres portées : le tirage reprend SES objets, pas
+      ceux d'avant. Une personne = un objet, où qu'on la regarde. */
+  raccorder() {
+    const par = new Map(Shadows.data.all.map((p) => [p.id, p]));
+    this.pool = this.pool.map((p) => par.get(p.id) || p);
   },
 
   /** Recharge le pool de l'édition COURANTE, et lui seul.
@@ -105,8 +132,9 @@ export const Gen = {
       });
     }
 
-    this.pool = propres;
-    if (etrangeres) this._savePool(); // solde la clé contaminée
+    this._reunir(propres.filter((p) => this._estRange(p)));
+    this.pool = propres.filter((p) => !this._estRange(p));
+    if (this.pool.length !== saved.length) this._savePool(); // solde la clé
     this._afficher();
   },
 

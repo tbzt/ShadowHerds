@@ -796,6 +796,13 @@ une colonne de contenu (248 px) où l'on agit. Situation, indices, horloges, fro
 
 - **Un seul bloc (`.parler`)** pour la scène sociale et la face « Incarner » : les quatre
   lignes, l'avis, « Déjà vu ». Il se lit dans la voix de la fiction.
+- **Le portrait (`.portrait`) précède `.parler` et partage sa grille** : l'attitude en tête, puis
+  « Apparence » et « Manie ». Fiche, scène, bibliothèque et contact lisent les mêmes lignes ; aucune
+  autre présentation d'un PNJ ne s'ajoute à côté.
+- **Un écart de savoir (`.is-ecart`) prend l'accent**, en toutes lettres : « L'équipe croit encore
+  que… ». Rien de noté ne s'affiche pas ; on n'écrit jamais « ignore ».
+- **Une question ouverte (`.dire`) porte le seul bouton plein** de la scène ; elle se déplie sous la
+  ligne touchée et dit qui saura avant qu'on note.
 - **L'avis mesure sa place, pas l'écran** : cinq boutons s'ils tiennent, sinon une ligne
   qui s'ouvre en liste verticale (requête de conteneur).
 - **Un nombre n'apparaît que si le livre le donne** (`avisMod`). Zéro ne s'affiche pas.

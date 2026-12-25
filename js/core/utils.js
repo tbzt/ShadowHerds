@@ -1766,6 +1766,8 @@ export const Utils = {
       return { alias, given, family, civil, full };
     }
     const parts = full.trim().split(/\s+/).filter(Boolean);
+    // Un numéro ou « (copie) » n'est pas un nom : « Garde 2 » ne se lit pas « 2 ».
+    while (parts.length > 1 && /^(?:#?\d+|\(.*\))$/.test(parts.at(-1))) parts.push(parts.splice(-2).join(" "));
     const family = parts.length ? parts[parts.length - 1] : "";
     const given = parts.length > 1 ? parts.slice(0, -1).join(" ") : "";
     return { alias: "", given, family, civil: full, full };

@@ -8,6 +8,8 @@
    Les actions gardent le préfixe `play-` : même geste, même nom partout.
    ============================================================ */
 import { ScenarioStore } from "../../core/scenariostore.js";
+import { Savoir } from "../../rules/savoir.js";
+import { Dossiers } from "../journal/dossiers.js";
 
 export const TrameBlocs = {
   /** Vrai pendant un geste qui peint le DOM en place : les abonnés de
@@ -76,36 +78,59 @@ export const TrameBlocs = {
     const rev = list.reduce((n, { c }) => n + (ScenarioStore.isClueRevealed(sc, c.id) ? 1 : 0), 0);
     return `${list.length} · révélés ${rev}/${list.length}`;
   },
-  /** Chaque indice : le FAIT visé (glyphe de rôle), badges (jet / flottant /
-      via-contact), sa description, et une coche « révélé » (délégation). */
-  indicesHtml(sc, list) {
-    const esc = CardRenderer._esc;
-    const factOf = (id) => (sc.infoNodes || []).find((n) => n.id === id) || null;
-    const rows = list
-      .map(({ c, floating }) => {
-        const fact = factOf(c.toInfoNode);
-        const factText = fact ? fact.fact || "(fait sans texte)" : "(fait supprimé)";
-        const glyph = fact && fact.role === "progression" ? "◆" : "◇";
-        const revealed = ScenarioStore.isClueRevealed(sc, c.id);
-        const badges =
-          (c.gated ? `<span class="play-clue-gate" title="Derrière un jet — non garanti">jet</span>` : "") +
-          (floating ? `<span class="play-clue-gate is-floating" title="Flottant — révélable n'importe où">flottant</span>` : "");
-        const via = (c.viaContactIds || [])
-          .map((id) => (typeof PnjLookup !== "undefined" && PnjLookup.locate(id) ? PnjLookup.locate(id).name : ""))
-          .filter(Boolean)
-          .join(", ");
-        return `<div class="cluster play-clue${revealed ? " revealed" : ""}">
-          <button type="button" class="play-clue-check" data-action="play-clue-reveal" data-scenario="${sc.id}" data-clue="${c.id}" aria-pressed="${revealed}" title="${revealed ? "Marquer non révélé" : "Marquer révélé"}"><span aria-hidden="true">${revealed ? "✓" : "○"}</span></button>
-          <span class="stack play-clue-body">
-            <span class="play-clue-fact"><span class="play-clue-mark" aria-hidden="true">${glyph}</span> ${esc(factText)}${badges}${revealed ? ` <span class="tampon tampon-petit">Révélé</span>` : ""}</span>
-            ${c.description ? `<span class="play-clue-desc">${esc(c.description)}</span>` : ""}
-            ${via ? `<span class="play-clue-via">via ${esc(via)}</span>` : ""}
-          </span>
-          <button type="button" class="play-clue-piece" data-action="piece-ouvrir" data-genre="indice" data-scenario="${sc.id}" data-id="${c.id}" data-clue="${c.id}" title="Préparer un document à donner aux joueurs">▤ Document</button>
-        </div>`;
+  /** Les secrets à portée de main, chacun avec SES indices d'ici :
+      `[{ fait, ici: [{ c, floating }], trouves, total }]`. Un fait y est dès
+      qu'un indice y mène ou que quelqu'un le sait ; `fait` null = indices dont
+      le fait a été supprimé. */
+  secrets(sc) {
+    const ici = this.indices(sc);
+    const clues = sc.clues || [];
+    const faits = sc.infoNodes || [];
+    const out = faits
+      .map((fait) => {
+        const siens = clues.filter((c) => c.toInfoNode === fait.id);
+        return {
+          fait,
+          ici: ici.filter(({ c }) => c.toInfoNode === fait.id),
+          trouves: siens.filter((c) => ScenarioStore.isClueRevealed(sc, c.id)).length,
+          total: siens.length,
+        };
       })
-      .join("");
-    return `<div class="stack stack--tight play-clues">${rows}</div>`;
+      .filter((x) => x.ici.length || Savoir.deFait(x.fait.id).length);
+    const perdus = ici.filter(({ c }) => !faits.some((f) => f.id === c.toInfoNode));
+    if (perdus.length) out.push({ fait: null, ici: perdus, trouves: perdus.filter(({ c }) => ScenarioStore.isClueRevealed(sc, c.id)).length, total: perdus.length });
+    return out;
+  },
+  /** Le secret écrit UNE fois, ce qui se dit, si l'équipe le sait, puis ses
+      indices. Trouver un indice n'est pas comprendre : seul le meneur le dit. */
+  indicesHtml(sc, secrets = this.secrets(sc)) {
+    const esc = CardRenderer._esc;
+    const portee = sc.runId ? Dossiers.descendantIds(Dossiers.rootOf(sc.runId)) : null;
+    const nom = (id) => (typeof PnjLookup !== "undefined" && PnjLookup.locate(id) ? PnjLookup.locate(id).name : "");
+    return `<div class="stack play-secrets">${secrets
+      .map(({ fait, ici, trouves, total }) => {
+        const su = fait && portee && Savoir.equipe(portee, fait.id);
+        const tete = fait
+          ? `<p class="play-secret-fait"><span class="play-clue-mark" aria-hidden="true">${fait.role === "progression" ? "◆" : "◇"}</span> ${esc(fait.fact || "(fait sans texte)")}</p>
+            ${fait.dit ? `<p class="play-secret-dit">On raconte : ${esc(fait.dit)}</p>` : ""}
+            ${su ? `<span class="tampon tampon-petit">L'équipe sait</span>` : portee && fait.fact ? `<button type="button" class="btn-secondary btn-small play-secret-geste" data-action="dire-compris" data-scenario="${sc.id}" data-fait="${esc(fait.id)}">L'équipe a compris</button>` : ""}`
+          : "";
+        const compte = total ? `<p class="play-secret-compte">${trouves} indice${trouves > 1 ? "s" : ""} sur ${total}</p>` : "";
+        return `<div class="play-secret">${tete}${compte}${ici.map((x) => this._indiceHtml(sc, x, nom)).join("")}</div>`;
+      })
+      .join("")}</div>`;
+  },
+  _indiceHtml(sc, { c, floating }, nom) {
+    const esc = CardRenderer._esc;
+    const revealed = ScenarioStore.isClueRevealed(sc, c.id);
+    const badges =
+      (c.gated ? `<span class="play-clue-gate" title="Derrière un jet — non garanti">jet</span>` : "") +
+      (floating ? `<span class="play-clue-gate is-floating" title="Flottant — révélable n'importe où">flottant</span>` : "");
+    const via = (c.viaContactIds || []).map(nom).filter(Boolean).join(", ");
+    return `<div class="cluster play-clue${revealed ? " revealed" : ""}">
+      <button type="button" class="play-clue-check" data-action="play-clue-reveal" data-scenario="${sc.id}" data-clue="${c.id}" aria-pressed="${revealed}" title="${revealed ? "Marquer non révélé" : "Marquer révélé"}"><span aria-hidden="true">${revealed ? "✓" : "○"}</span><span>${esc(c.description || "Indice à décrire")}${badges}${via ? `<span class="play-clue-via">par ${esc(via)}</span>` : ""}</span></button>
+      <button type="button" class="play-clue-piece" data-action="piece-ouvrir" data-genre="indice" data-scenario="${sc.id}" data-id="${c.id}" data-clue="${c.id}" title="Préparer un document à donner aux joueurs">▤ Document</button>
+    </div>`;
   },
 
   /** S5a — la PRESSION en cockpit : chaque horloge de la trame, remplissable en

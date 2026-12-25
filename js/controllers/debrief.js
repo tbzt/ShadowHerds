@@ -37,11 +37,13 @@ import { FocusTrap } from "../widgets/kit/focustrap.js";
 import { Notebooks } from "../rules/notebooks.js";
 import { Avis } from "../rules/avis.js";
 import { Bilan } from "../rules/bilan.js";
+import { Savoir } from "../rules/savoir.js";
 import { ChronicleStore } from "../core/chroniclestore.js";
 import { EncounterStore } from "../core/encounterstore.js";
 import { RelationsStore } from "../core/relationsstore.js";
 import { ScenarioStore } from "../core/scenariostore.js";
 import { UI } from "../widgets/kit/ui.js";
+import { Dire } from "./dire.js";
 import { Encounter } from "./encounter.js";
 import { Parler } from "./parler.js";
 import { PnjLookup } from "./pnjlookup.js";
@@ -184,6 +186,10 @@ export const Debrief = {
     const lignes = [
       ...b.gens.map((g) => [Bilan.phrase(g), Bilan.ou(g)].filter(Boolean).join(", ")),
       ...b.avis.map((f) => [Bilan.phrase({ ...f, kind: "avis" }), f.scene].filter(Boolean).join(", ")),
+      ...Dire.deRun(runId).flatMap((x) => [
+        x.equipe && [Dire.phraseEquipe(x), Dire.source(x.equipe)].join(". "),
+        ...x.factions.filter((f) => f.sait).map((f) => `${f.nom} sait ${Savoir.que(x.fait.fact)}`),
+      ].filter(Boolean)),
       ...b.horloges.map((h) => `${h.nom} : horloge à ${h.n} sur ${h.max}`),
       ...(trouves.length ? [`${trouves.length} indice${trouves.length > 1 ? "s" : ""} trouvé${trouves.length > 1 ? "s" : ""} sur ${total}`] : []),
     ];
@@ -375,6 +381,7 @@ export const Debrief = {
         <span class="debrief-sub">Rien ne s'applique avant votre validation.</span>
       </div>
       ${this._joueHtml(runId)}
+      ${this._suHtml(runId)}
       ${gens.length
         ? `${teamHtml}
       <div class="debrief-section-title">Paie &amp; progression <span class="debrief-team-count">pour chacun</span></div>
@@ -387,6 +394,31 @@ export const Debrief = {
       ${this._beatsHtml(runId)}
       <p class="debrief-hint">Contact grillé ou gagné, corpo fâchée, faveur due… — ce texte rejoint le carnet du run, daté.</p>
       <textarea class="debrief-notes" data-debrief="notes" rows="5" placeholder="Ex. « Le fixer Hachette est grillé ; la decker Ø-Mercy nous doit une faveur ; Ares a ouvert un dossier sur l'équipe. »"></textarea>`;
+  },
+
+  /** Ce qui s'est su : relu, jamais deviné. Une faction n'apprend que si l'un
+      des siens a entendu ET que le meneur le dit. */
+  _suHtml(runId) {
+    const esc = CardRenderer._esc;
+    const su = Dire.deRun(runId);
+    if (!su.length) return "";
+    const ligne = (texte, detail, geste = "") =>
+      `<div class="debrief-fait"><span class="debrief-fait-corps"><span class="debrief-row-label">${esc(texte)}</span>${detail ? `<span class="debrief-fait-ou">${esc(detail)}</span>` : ""}</span>${geste}</div>`;
+    const lignes = su.flatMap((x) => [
+      x.equipe
+        ? ligne(`${Dire.phraseEquipe(x)}.`, Dire.source(x.equipe))
+        : ligne(`${Dire.enumerer(x.entendu, false).texte} ${x.entendu.length > 1 ? "savent" : "sait"} ${Savoir.que(x.fait.fact)}.`, "L'équipe n'était pas là"),
+      ...x.factions.map((f) =>
+        ligne(
+          `${f.nom} l'apprend ?`,
+          `${Dire.enumerer(f.siens, false).texte} ${f.siens.length > 1 ? "l'ont" : "l'a"} entendu`,
+          `<span class="debrief-choix" role="group" aria-label="${esc(f.nom)} l'apprend ?" data-debrief-su="${esc(f.cle)}" data-fait="${esc(x.fait.id)}">${[["1", "Oui"], ["", "Non"]]
+            .map(([v, l]) => `<button type="button" class="debrief-choix-btn" data-valeur="${v}" aria-pressed="${f.sait ? v === "1" : false}">${l}</button>`)
+            .join("")}</span>`,
+        ),
+      ),
+    ]);
+    return `<div class="debrief-section-title">Ce qui s'est su</div><div class="debrief-faits">${lignes.join("")}</div>`;
   },
 
   /** Racine de campagne d'un run (remontée `parentId`) — la portée des arêtes
@@ -493,6 +525,17 @@ export const Debrief = {
       if ((avant === el.dataset.n) === !!apres) continue;
       ChronicleStore.regler(camp, cle, apres);
       defaire.push(() => ChronicleStore.regler(camp, cle, avant));
+      sorts++;
+    }
+
+    for (const el of overlay.querySelectorAll("[data-debrief-su]")) {
+      const { debriefSu: cle, fait } = el.dataset;
+      const avant = Savoir.lire(cle, fait);
+      const oui = this._choisi(el) === "1";
+      if (oui === Savoir.sait(cle, fait)) continue;
+      if (oui) Savoir.apprendre(cle, fait, { ou: Dossiers.nameOf(runId) || "" });
+      else Savoir.remettre(cle, fait, null);
+      defaire.push(() => Savoir.remettre(cle, fait, avant));
       sorts++;
     }
 

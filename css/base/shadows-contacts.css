@@ -883,40 +883,63 @@
   color: var(--warning, #e0a72e);
 }
 
-/* Indices au cockpit (calque d'enquête ◇ à la table) — un fait cochable « révélé ». */
-
+/* Le secret, écrit une fois, puis ses indices : chaque ligne entière se coche. */
+.play-secrets {
+  gap: var(--sp-4);
+}
+.play-secret p {
+  margin: 0 0 var(--sp-1);
+  padding: 0;
+}
+.play-secret-fait {
+  font-size: var(--fs-base);
+  color: var(--text);
+}
+.play-secret-dit,
+.play-secret-compte {
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.play-secret .play-secret-compte {
+  margin-top: var(--sp-2);
+}
+.play-secret-geste {
+  min-height: 44px;
+}
+.play-clue-mark {
+  color: var(--text-dim);
+}
 .play-clue {
-  align-items: flex-start;
   flex-wrap: nowrap;
+  gap: var(--sp-2);
+  border-bottom: 1px solid var(--border);
 }
 .play-clue-check {
-  flex: 0 0 auto;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  /* D9 — voile translucide, PAS une surface (cf. `.gsc-chip`) : la case se
-     pose sur le fond du tiroir sans l'occulter. `var(--surface-1, …)` était
-     une erreur de nommage — le token n'a jamais existé. Littérale assumée. */
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-dim);
-  cursor: pointer;
-  line-height: 1;
-  font-size: 0.85rem;
-  transition: color var(--dur-base), border-color var(--dur-base);
-}
-.play-clue-check[aria-pressed="true"] {
-  color: var(--accent-matrix, #2fbf74);
-  border-color: var(--accent-matrix, #2fbf74);
-}
-.play-clue-body {
-  gap: var(--sp-1);
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  align-items: center;
+  flex: 1 1 0;
   min-width: 0;
+  min-height: 44px;
+  padding: var(--sp-1) 0;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.play-clue-check:hover,
+.play-clue-check[aria-pressed="true"] {
+  color: var(--text);
+}
+.play-clue-check[aria-pressed="true"] > :first-child {
+  color: var(--success);
 }
 .play-clue-piece {
   flex: 0 0 auto;
-  margin-left: auto;
-  min-height: 24px;
+  min-height: 44px;
   padding: 0 var(--sp-1);
   border: 0;
   background: none;
@@ -927,43 +950,22 @@
 .play-clue-piece:hover {
   color: var(--text);
 }
-@media (pointer: coarse) {
-  .play-clue-piece {
-    min-height: 44px;
-  }
-}
-.play-clue-fact {
-  font-size: var(--fs-base);
-  color: var(--text-dim);
-}
-.play-clue.revealed .play-clue-fact {
-  color: var(--text);
-}
-.play-clue-mark {
-  color: var(--accent, #35e0e6);
-  margin-right: 3px;
-}
 .play-clue-gate {
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: var(--fs-xs);
-  color: var(--warning, #e0a72e);
+  margin-left: var(--sp-1);
+  padding: 0 var(--sp-1);
   border: 1px solid currentColor;
   border-radius: var(--radius-sm);
-  padding: 0 4px;
-  margin-left: 6px;
-  vertical-align: middle;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--warning);
 }
 .play-clue-gate.is-floating {
-  color: var(--text-faint, var(--text-dim));
-}
-.play-clue-desc {
-  font-size: var(--fs-sm);
   color: var(--text-dim);
 }
 .play-clue-via {
-  font-family: var(--font-mono, ui-monospace, monospace);
+  display: block;
   font-size: var(--fs-xs);
-  color: var(--text-faint, var(--text-dim));
+  color: var(--text-dim);
 }
 
 /* ============================================================

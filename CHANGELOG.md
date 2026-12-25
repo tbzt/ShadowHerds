@@ -10,6 +10,33 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.253.0] — 2026-12-25
+
+### Ajouté
+
+- **Qui sait quoi.** Dans une trame, un fait porte « Ce qui est vrai », « Ce qui se dit » et « Qui le
+  sait déjà ? ». En scène, chacun cache ce qu'il sait vraiment, et une ligne dit ce que l'équipe
+  croit encore.
+- **« C'est dit ».** Un geste sur la ligne « Cache » note qui l'a entendu : tous les présents,
+  l'équipe seulement, ou au choix. L'indice que cette personne donne se coche avec. ↶ défait tout.
+- **« L'équipe a compris »**, quand la table devine sans que personne ne parle.
+- **« Ce qui s'est su » au débrief** : ce que l'équipe a appris, de qui et où. Si l'un des siens a
+  entendu, une faction peut l'apprendre aussi : c'est vous qui répondez.
+- « Qui le donne ? » sur un indice.
+
+### Modifié
+
+- **Une seule façon de décrire un PNJ**, partout : son attitude, son apparence, sa manie, puis ce
+  qu'il veut, craint, cache et ce qui le ferait céder. Un contact se lit de la même manière.
+- La marge MJ montre le secret une fois, puis ses indices.
+- « Garde 2 » s'affiche « Garde 2 », plus « 2 ».
+
+### Corrigé
+
+- Un PNJ gardé puis modifié après un rechargement perdait ses changements dans Ombres portées. Si
+  deux versions existaient déjà, les deux sont gardées. Un PNJ gardé ne reste plus dans « Derniers
+  tirages » après un rechargement.
+
 ## [1.252.0] — 2026-12-25
 
 ### Ajouté

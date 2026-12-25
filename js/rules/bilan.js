@@ -86,6 +86,8 @@ export const Bilan = {
         return `Présage : ${f.nom}`;
       case "avis":
         return `${f.nom} : ${this.avis(f)}`;
+      case "savoir":
+        return `${f.equipe ? "L'équipe" : "Des présents"} ${f.equipe ? "sait" : "savent"} ${f.nom}${f.par ? `, dit par ${f.par}` : ""}`;
       case "etape":
         return `Étape : ${f.nom}`;
     }

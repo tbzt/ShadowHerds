@@ -15,18 +15,20 @@
    La photo lit la scène, les fiches de ses combattants et la partie jouée de
    la trame. Elle ignore les dés, les notes qu'on tape et le regard (focus).
    Clés : s:champ, c:id:champ, e:id:champ, a:id (avis),
-   t:champ, ordre, d:id (dérivé).
+   t:champ, k:qui:fait (qui le sait), ordre, d:id (dérivé).
    ============================================================ */
 import { Gestes } from "../core/gestes.js";
 import { ScenarioStore } from "../core/scenariostore.js";
 import { Avis } from "../rules/avis.js";
 import { Bilan } from "../rules/bilan.js";
+import { Savoir } from "../rules/savoir.js";
 import { CardRenderer } from "../widgets/card/cardrenderer.js";
 import { Dossiers } from "../widgets/journal/dossiers.js";
 import { ListSheet } from "../widgets/kit/listsheet.js";
 import { UI } from "../widgets/kit/ui.js";
 import { EncounterRenderer } from "../widgets/play/encounterrenderer.js";
 import { SceneMarge } from "../widgets/play/scenemarge.js";
+import { Dire } from "./dire.js";
 import { Encounter } from "./encounter.js";
 import { Parler } from "./parler.js";
 import { PnjLookup } from "./pnjlookup.js";
@@ -82,6 +84,7 @@ export const SceneFil = {
     }
     const sc = this._trame();
     for (const [k, v] of Object.entries((sc && sc.runtime) || {})) m.set(`t:${k}`, Gestes.figer(v));
+    for (const n of (sc && sc.infoNodes) || []) for (const e of Savoir.deFait(n.id)) m.set(`k:${e.from}:${n.id}`, Gestes.figer(e));
     return m;
   },
 
@@ -162,6 +165,8 @@ export const SceneFil = {
       const id = chute[0][0].slice(2);
       return a(`c:${id}:fui`) ? `${this._nom(id)} a fui` : `${this._nom(id)}, hors de combat`;
     }
+    const su = this._appris(ecart);
+    if (su) return su.par ? `secret dit par ${su.par}` : "l'équipe a compris";
     const avis = [...ecart.keys()].find((k) => k.startsWith("a:"));
     if (avis) return `avis de ${this._nom(avis.slice(2))}`;
     const tient = [...ecart.keys()].find((k) => /^c:.*:delayed$/.test(k));
@@ -193,6 +198,19 @@ export const SceneFil = {
       return `${this._nom(id)}, ${init ? "initiative" : a(`e:${id}:statuses`) ? "état" : "action"}`;
     }
     return init ? "initiative" : "dernier geste";
+  },
+  /** Le secret sorti dans ce geste : `{ fait, par, equipe }`, ou null. Ce que
+      sait l'équipe d'abord ; sinon ce qu'un présent vient d'entendre. */
+  _appris(ecart) {
+    const l = [...ecart].filter(([k, [, y]]) => k.startsWith("k:") && y).map(([, [x, y]]) => [Gestes.rendre(x), Gestes.rendre(y)]);
+    const [, e] = l.find(([, y]) => y.temoins) || l.find(([x, y]) => y.joue && !(x && x.joue)) || [];
+    return e && e.joue ? { fait: e.to, par: e.temoins && e.temoins.length ? this._derniereVoix(ecart, e) : e.par, equipe: !!e.temoins } : null;
+  },
+  /** Réentendu d'un autre : l'arête garde sa première source, le geste a la sienne. */
+  _derniereVoix(ecart, e) {
+    const avant = Gestes.rendre((ecart.get(`k:${e.from}:${e.to}`) || [])[0]);
+    const neuf = avant && (e.temoins || []).find((t) => !(avant.temoins || []).includes(t));
+    return neuf ? Dire.nomCourt(PnjLookup.find(neuf)) : e.par;
   },
   _nomPhoto(id, ...photos) {
     for (const m of photos) for (const k of [`e:${id}:name`, `c:${id}:name`]) if (m.get(k)) return m.get(k);
@@ -243,6 +261,10 @@ export const SceneFil = {
         else if (av && !ap) bouge = par.delete(`indice:${c.id}`) || bouge;
       }
     }
+    // Après l'indice qu'il a donné : c'est le secret qu'on relit d'abord.
+    const su = this._appris(ecart);
+    const fait = su && sc && sc.infoNodes.find((n) => n.id === su.fait);
+    if (fait) poser(`savoir:${fait.id}`, { kind: "savoir", id: fait.id, nom: Savoir.que(fait.fact), par: su.par, equipe: su.equipe });
     if (sc && ecart.has("t:clockFills")) {
       const [x, y] = lu("t:clockFills");
       for (const c of sc.clocks || []) {
@@ -329,11 +351,18 @@ export const SceneFil = {
     for (const id of revenus) par.set(id, {});
     const fiches = new Set();
     const trame = {};
+    const sus = new Set();
     for (const [k, [avant]] of ecart) {
       const champ = k.slice(k.lastIndexOf(":") + 1);
       const id = k.slice(2, k.lastIndexOf(":"));
       if (k.startsWith("s:")) poser(st, champ, avant);
       else if (k.startsWith("t:")) trame[champ] = Gestes.rendre(avant);
+      else if (k.startsWith("k:")) {
+        Savoir.remettre(id, champ, Gestes.rendre(avant) || null);
+        sus.add(champ);
+        const p = PnjLookup.find(id);
+        if (p) for (const f of Parler._fiches(p)) UI.refreshEntityCard(f);
+      }
       else if (k.startsWith("a:")) {
         const pnj = PnjLookup.find(champ);
         if (!pnj || ecart.has(`e:${champ}:id`)) continue;
@@ -356,6 +385,7 @@ export const SceneFil = {
       if (pnj) CardRenderer.refresh(pnj);
     }
     if (Object.keys(trame).length) ScenarioStore.remettreRuntime(this._trame().id, trame);
+    for (const fait of sus) Dire.rafraichir(fait);
   },
 
   /* ---- Le bouton ---- */

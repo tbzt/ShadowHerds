@@ -202,6 +202,7 @@ ECHELLE = {"--fs-xs", "--fs-sm", "--fs-base", "--fs-md",
 # L'accent signale ce qu'on peut TOUCHER et ce qui est VIVANT (§ 2). Les rares
 # emplois au repos sont ici, chacun avec sa raison ; tout autre sort en erreur.
 ACCENT_ADMIS = {
+    ".encounter-nrow-savoir": "état : en sait plus que l'équipe",
     ".tampon": "état définitif (clos, mort)",
     ".vehicle-owner-link": "clic",
     ".cyberdeck-more[open] > .cyberdeck-more-summary": "ouvert",
@@ -232,7 +233,8 @@ ACCENT_ADMIS = {
     "35%": "animation du dé",
 }
 # Les deux seules capitales de l'app : son nom, et l'écran d'accueil (§ 4.2).
-CAPITALES_ADMISES = {".topbar-logo", ".edition-title"}
+# `::first-letter` : une majuscule de début de phrase, pas des capitales.
+CAPITALES_ADMISES = {".topbar-logo", ".edition-title", ".portrait-tete::first-letter"}
 
 
 def mesure_hierarchie():

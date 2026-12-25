@@ -9,6 +9,7 @@
    (`choix` : Set des écarts où l'autre version l'emporte). Sans choix, celle
    d'ici reste.
    ============================================================ */
+import { Savoir } from "./savoir.js";
 
 const LISTES = {
   characters_all: "PJ",
@@ -38,6 +39,7 @@ const CHAMPS = {
   runtime: "avancée de la partie", sceneNodes: "étapes", clues: "indices", infoNodes: "indices", clocks: "horloges", fronts: "fronts",
   closedAt: "clos ou ouvert", parentId: "rangement", but: "but", etapes: "étapes", fait: "avancée", avis: "avis", destin: "sort",
   combatants: "présents", round: "round", faits: "faits marquants",
+  cache: "ce qu'il cache",
 };
 
 /** Le même contenu donne le même texte, quel que soit l'ordre des champs. */
@@ -54,6 +56,9 @@ const cleDe = (x) => (x && typeof x === "object" ? JSON.stringify(x) : x);
 const union = (a, b) => [...new Map([...(a || []), ...(b || [])].map((x) => [cleDe(x), x])).values()];
 /** Deux appareils ont pu créer le même lien, chacun avec son id. */
 const memeLien = (a, b) => a.from === b.from && a.to === b.to && a.type === b.type;
+/** Deux « qui le sait » se réunissent d'eux-mêmes, sauf deux secrets rédigés
+    autrement : cela, le meneur tranche. */
+const estSavoir = (x) => x.type === Savoir.TYPE;
 
 export const Fusion = {
   /** `[{ cle, id, sorte, nom, diffs: [mot] }]` : ce que les deux ont changé. */
@@ -67,6 +72,7 @@ export const Fusion = {
         if (!x || x.kind === "regle") continue; // « Réglé » n'a rien à lire
         const y = parId.get(x.id) || (cle === "entity_relations" && la.find((z) => z && memeLien(x, z)));
         if (!y) continue;
+        if (estSavoir(x) && (!x.cache || !y.cache || x.cache === y.cache)) continue;
         const tus = [...(UNIS[cle] || []), ...(cle === "entity_relations" ? ["id"] : [])];
         const [a, b] = [sans(y, tus), sans(x, tus)];
         if (texte(a) === texte(b)) continue;
@@ -125,7 +131,9 @@ export const Fusion = {
           continue;
         }
         const y = l[i];
-        const garde = prend(cle, y.id) ? { ...x, id: y.id } : { ...y };
+        const autreGagne = prend(cle, y.id);
+        let garde = autreGagne ? { ...x, id: y.id } : { ...y };
+        if (cle === "entity_relations" && estSavoir(x)) garde = Savoir.unir(garde, autreGagne ? y : x);
         for (const c of UNIS[cle] || []) if (x[c] || y[c]) garde[c] = union(y[c], x[c]);
         l[i] = garde;
       }
