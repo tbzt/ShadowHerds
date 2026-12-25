@@ -18,6 +18,7 @@ import { ListSheet } from "./widgets/kit/listsheet.js";
 import { Nudge } from "./widgets/tour/nudge.js";
 import { Install } from "./controllers/install.js";
 import { Offline } from "./controllers/offline.js";
+import { Onglets } from "./controllers/onglets.js";
 import { Storage } from "./core/storage.js";
 
 export const App = {
@@ -25,7 +26,7 @@ export const App = {
       Storage (qui versionne les données) : celui-ci versionne la RELEASE.
       Lisible en console pour le support ; future base de la révision « Quoi
       de neuf » (chantier V9). Voir CONTRIBUTING.md § Versionner les schémas. */
-  VERSION: "1.251.0",
+  VERSION: "1.252.0",
 
   edition: "none",
   editionModule: null,
@@ -100,6 +101,15 @@ export const App = {
       // Rouvre le budget « 1 conseil neuf par scène ». L'écran des joueurs n'en
       // est plus un : il recouvrait la scène, il vit dans son menu ⋯.
       if (next) Nudge.enterScene();
+    },
+
+    /** Un autre onglet a changé de scène : elle est commune, le dossier en focus
+        ne l'est pas. N'écrit rien (cf. `Onglets`). */
+    suivreScene() {
+      const id = (Storage.get(this._KEY, {}) || {}).scene;
+      this.scene = Dossiers.has(id) ? id : null;
+      Encounter.activeDossierId = this.scene;
+      this.render();
     },
 
     /** Fil d'Ariane : chaîne d'échelles de la racine au dossier en focus,
@@ -724,6 +734,7 @@ const SHORTCUT_PANELS = {
    ============================================================ */
 document.addEventListener("DOMContentLoaded", () => {
   Storage.runMigrations();
+  Onglets.init(); // un autre onglet a écrit : relire ici
   Sync.init(); // branche l'écoute des écritures (push auto si activé)
   // Utils (couche 1) ne référence jamais App directement — c'est App
   // qui lui injecte le résolveur, une seule fois au démarrage.

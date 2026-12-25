@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.251.0";
-const EMPREINTE = "e5ad676929d587d8";
+const APP = "1.252.0";
+const EMPREINTE = "6317edadfe4d6d03";
 const FICHIERS = [
   "assets/app/icone-192.png",
   "assets/app/icone-512.png",
@@ -98,6 +98,7 @@ const FICHIERS = [
   "js/catalogs/spirits.js",
   "js/catalogs/sprites.js",
   "js/catalogs/vehicles.js",
+  "js/controllers/arbre.js",
   "js/controllers/backup.js",
   "js/controllers/characters.js",
   "js/controllers/chargen.js",
@@ -118,6 +119,7 @@ const FICHIERS = [
   "js/controllers/install.js",
   "js/controllers/intrusion.js",
   "js/controllers/offline.js",
+  "js/controllers/onglets.js",
   "js/controllers/parler.js",
   "js/controllers/passage.js",
   "js/controllers/pieces.js",
@@ -205,6 +207,7 @@ const FICHIERS = [
   "js/rules/flavor.js",
   "js/rules/formule.js",
   "js/rules/foundationgen.js",
+  "js/rules/fusion.js",
   "js/rules/implants.js",
   "js/rules/infected.js",
   "js/rules/itemresolver.js",
@@ -283,6 +286,7 @@ const FICHIERS = [
   "js/widgets/kit/dialog.js",
   "js/widgets/kit/factionpicker.js",
   "js/widgets/kit/focustrap.js",
+  "js/widgets/kit/fusionchoix.js",
   "js/widgets/kit/listsheet.js",
   "js/widgets/kit/multiselect.js",
   "js/widgets/kit/profcategories.js",

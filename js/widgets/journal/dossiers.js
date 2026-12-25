@@ -242,11 +242,15 @@ export const Dossiers = {
       sont abandonnés). **Les Actifs ne sont PAS dupliqués** — le re-pointage de
       l'appartenance (keyée par id) est fait par l'appelant via `idMap`. L'état de
       jeu (Encounter) n'est jamais copié : la partie repart vierge.
+      `sauf` : nœuds à ne pas copier (des feuilles) ; `convoque(id)` : cette
+      entité suit-elle la copie ? Les deux se décident chez l'appelant.
       Renvoie `{ rootId, idMap }` (idMap : ancien id → nouvel id). */
-  duplicateSubtree(rootId, { newName } = {}) {
+  duplicateSubtree(rootId, { newName, sauf = new Set(), convoque = () => true } = {}) {
     const root = this.get(rootId);
     if (!root) return null;
-    const ids = [...this.descendantIds(rootId)]; // racine + descendants
+    // racine + descendants, dans l'ordre de l'arbre : les runs gardent leur rang
+    const dans = this.descendantIds(rootId);
+    const ids = this._tree.map((d) => d.id).filter((id) => dans.has(id) && !sauf.has(id));
     const idMap = {};
     for (const oldId of ids) idMap[oldId] = Utils.uid();
     const clones = ids.map((oldId) => {
@@ -271,7 +275,7 @@ export const Dossiers = {
       // Factions convoqués ne bougent pas : c'est une prépa parallèle qui pointe
       // le même Monde.
       if (Array.isArray(src.convokes))
-        copy.convokes = src.convokes.map((c) => ({ ...c }));
+        copy.convokes = src.convokes.filter((c) => c && (c.ref !== "entity" || convoque(c.id))).map((c) => ({ ...c }));
       return copy;
     });
     const newRoot = clones.find((c) => c.id === idMap[rootId]);
@@ -391,14 +395,41 @@ export const Dossiers = {
     return true;
   },
 
+  /** Ce que `remove(id)` va emporter : les nœuds à leur rang, et les
+      enchaînements des autres nœuds qui y menaient. À rendre à `remettre`. */
+  photo(id) {
+    const partent = this.descendantIds(id);
+    return {
+      noeuds: this._tree.map((noeud, rang) => ({ noeud, rang })).filter(({ noeud }) => partent.has(noeud.id)),
+      suites: this._tree
+        .filter((d) => !partent.has(d.id) && (d.next || []).some((n) => partent.has(n)))
+        .map((d) => ({ id: d.id, next: [...d.next], nextKind: { ...d.nextKind } })),
+    };
+  },
+  remettre({ noeuds, suites }) {
+    for (const { noeud, rang } of noeuds)
+      if (!this.has(noeud.id)) this._tree.splice(Math.min(rang, this._tree.length), 0, noeud);
+    // Le parent a pu partir entre-temps : à la racine plutôt qu'introuvable.
+    for (const { noeud } of noeuds) if (noeud.parentId && !this.has(noeud.parentId)) noeud.parentId = null;
+    for (const { id, next, nextKind } of suites) {
+      const d = this.get(id);
+      if (!d) continue;
+      d.next = [...new Set([...next.filter((n) => this.has(n)), ...(d.next || [])])];
+      if (Object.keys(nextKind).length) d.nextKind = { ...nextKind, ...d.nextKind };
+    }
+    this.save();
+  },
+
   /** Supprime un nœud ET tous ses descendants. Renvoie l'ensemble des ids
       retirés pour que l'appelant purge l'appartenance côté collections. */
   remove(id) {
     const doomed = this.descendantIds(id);
     this._tree = this._tree.filter((d) => !doomed.has(d.id));
     // Intégrité VIS-16 : purge les arêtes de succession pointant vers un nœud retiré.
-    for (const d of this._tree)
+    for (const d of this._tree) {
       if (Array.isArray(d.next)) d.next = d.next.filter((n) => !doomed.has(n));
+      for (const n of Object.keys(d.nextKind || {})) if (doomed.has(n)) delete d.nextKind[n];
+    }
     this.save();
     return doomed;
   },

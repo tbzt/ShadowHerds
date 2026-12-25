@@ -71,6 +71,18 @@ export const PlaceStore = {
     Storage.set(this._key, l.filter((x) => x !== lieu));
     return lieu;
   },
+  /** La campagne a disparu, pas le lieu. Rend de quoi le relier. */
+  delier(ids) {
+    const l = this.tous();
+    const pris = l.filter((x) => ids.has(x.campaignId)).map((x) => ({ id: x.id, campaignId: x.campaignId }));
+    if (pris.length) Storage.set(this._key, l.map((x) => (ids.has(x.campaignId) ? { ...x, campaignId: "" } : x)));
+    return pris;
+  },
+  relier(pris) {
+    if (!pris.length) return;
+    const ou = new Map(pris.map((p) => [p.id, p.campaignId]));
+    Storage.set(this._key, this.tous().map((x) => (ou.has(x.id) && !x.campaignId ? { ...x, campaignId: ou.get(x.id) } : x)));
+  },
   remettre(lieu) {
     const l = this.tous();
     if (lieu && !l.some((x) => x.id === lieu.id)) Storage.set(this._key, [...l, lieu]);

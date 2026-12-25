@@ -158,6 +158,11 @@ export const DiceLog = {
     if (btn) btn.addEventListener("click", () => this.toggle());
   },
 
+  /** Un autre onglet a lancé des dés : le journal est commun. */
+  relire() {
+    this.history = Storage.getGlobal("diceLog", []);
+    this.refresh();
+  },
   isOpen() {
     return !!this._open;
   },

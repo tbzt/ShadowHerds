@@ -56,13 +56,27 @@ export const ProjetStore = {
   },
 
   /** Suppression de dossiers (`ids` = Set) : les projets d'une campagne partent
-      avec elle ; un projet dont le run est supprimé peut en faire un autre. */
+      avec elle ; un projet dont le run est supprimé peut en faire un autre.
+      Rend les projets touchés, tels qu'ils étaient. */
   purger(ids) {
     const l = this._tout();
     const reste = l
       .filter((x) => !ids.has(x.campaignId))
       .map((x) => (ids.has(x.runId) ? { ...x, runId: undefined } : x));
     if (JSON.stringify(reste) !== JSON.stringify(l)) Storage.set(this._key, reste);
+    return l.filter((x) => ids.has(x.campaignId) || ids.has(x.runId));
+  },
+  /** Annulation d'une purge. Un projet encore là a pu avancer : il ne
+      retrouve que son run. */
+  remettre(avant) {
+    if (!avant.length) return;
+    const l = this._tout();
+    for (const p of avant) {
+      const la = l.find((x) => x.id === p.id);
+      if (!la) l.push(p);
+      else if (!la.runId) la.runId = p.runId;
+    }
+    Storage.set(this._key, l);
   },
 };
 

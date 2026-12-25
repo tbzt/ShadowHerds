@@ -56,6 +56,7 @@ export const Sync = {
   _inited: false,
   _pushTimer: null,
   _pollTimer: null,
+  _arbitrage: false, // le meneur est en train de trancher un conflit
   _pullInFlight: false, // garde de réentrance (focus + visibilitychange + poll)
 
   /* ---------- Config (globale, par appareil) ---------- */
@@ -135,7 +136,7 @@ export const Sync = {
     const maybePull = () => {
       if (document.visibilityState !== "visible") return;
       if (this.cfg().provider === "none") return;
-      if (this._pullInFlight) return;
+      if (this._pullInFlight || this._arbitrage) return; // la question est déjà posée
       this.pullOnLoad();
     };
     document.addEventListener("visibilitychange", maybePull);
@@ -236,7 +237,7 @@ export const Sync = {
     if (!prov || !prov.isConfigured(c)) return;
     const pkg = Backup.build();
     const hash = this._hash(pkg);
-    if (!force && hash === c.lastHash) return; // rien de neuf à envoyer
+    if (!force && (hash === c.lastHash || this._arbitrage)) return; // rien de neuf à envoyer
     this._setState("pushing");
     this._refreshSettings(); // D8 (leg « chargement ») — même correctif que pullOnLoad
     try {
@@ -320,32 +321,34 @@ export const Sync = {
     // d'« Annuler », d'Échap et du clic hors dialogue un écrasement de la
     // sauvegarde en ligne. Fermer le dialogue laisse maintenant le conflit en
     // l'état (visible dans Paramètres › Sauvegarde) — rien n'est envoyé.
+    this._arbitrage = true;
     const choice = await Dialog.choose({
       title: "Synchronisation — versions divergentes",
       message:
         "Vos fiches ont changé sur cet appareil et dans votre sauvegarde en ligne depuis la dernière synchro. " +
-        "« Fusionner » réunit les deux sans rien perdre ; sinon, choisissez la version à garder.",
+        "« Fusionner » réunit les deux et vous montre ce qui diffère ; sinon, choisissez la version à garder.",
       options: [
         { value: "merge", label: "Fusionner", primary: true },
         { value: "local", label: "Garder cet appareil", danger: true },
         { value: "remote", label: "Garder la version en ligne", danger: true },
       ],
     });
-    if (!choice) {
-      this._refreshSettings();
-      return;
-    }
+    if (!choice) return this._laisserConflit();
     // Aligner la révision de base sur le distant pour que le push qui suit ne
     // rebute pas sur le même conflit.
-    this._saveCfg({ lastRevision: remoteRevision });
+    // Après la fusion seulement : fermer la liste des différences n'engage rien.
     if (choice !== "local") {
       this._applying = true;
       try {
-        Backup.apply(remotePkg, choice === "remote" ? "replace" : "merge", { silent: true });
+        if (choice === "remote") Backup.apply(remotePkg, "replace", { silent: true });
+        else if (!(await Backup.fusionner(remotePkg, { silent: true }))) return this._laisserConflit();
       } finally {
         this._applying = false;
+        this._arbitrage = false;
       }
     }
+    this._arbitrage = false;
+    this._saveCfg({ lastRevision: remoteRevision });
     if (choice === "remote") {
       // Le local EST le distant désormais : rien à pousser.
       this._saveCfg({ lastHash: this._hash(Backup.build()), lastAt: new Date().toISOString() });
@@ -357,6 +360,11 @@ export const Sync = {
     await this._doPush(true);
     if (this._state === "idle")
       toast(choice === "merge" ? "Versions fusionnées et synchronisées." : "Votre version a été envoyée en ligne.");
+  },
+
+  _laisserConflit() {
+    this._arbitrage = false;
+    this._refreshSettings();
   },
 
   /* ---------- Utilitaires ---------- */

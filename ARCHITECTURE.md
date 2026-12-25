@@ -255,6 +255,8 @@ rendu**. Il ne génère rien lui-même et ne dessine pas de HTML directement.
 | `play.js` | `Play` | Panneau « Jouer » : projette la colonne Campagne › Run › Scène. Ne crée aucune donnée. |
 | `encounter.js` | `Encounter` | Tracker de combat (initiative, tours, rounds). Ne stocke que des `pnjId`, résolus via `PnjLookup`. |
 | `passage.js` · `suite.js` (rules) | `Passage` · `Suite` | De l'étape prévue à la scène jouée : seul endroit qui range, crée, peuple et annule. `Suite` calcule les étapes possibles, sans écrire. Boutons `data-action="suite-…"`, délégués au document. |
+| `arbre.js` | `Arbre` | Supprimer (annulable) et copier un dossier avec tout ce qui le désigne. Aucune donnée à lui : chaque magasin retire et remet sa part (`purger`/`remettre`, `delier`/`relier`). **Un magasin neuf qui retient un id de dossier s'ajoute ici.** |
+| `onglets.js` | `Onglets` | Un autre onglet a écrit : relit ce qu'il a touché, sans jamais écrire. **Une clé gardée en mémoire par un module a sa ligne dans `LECTEURS`.** |
 | `parler.js` · `avis.js`, `leviers.js` (rules) | `Parler` · `Avis`, `Leviers` | À qui on parle. `Parler` sait dans quelle campagne on est, dessine le bloc et porte ses gestes (`data-action="parler-…"`). `Avis` lit et écrit l'arête `avis` de `RelationsStore` ; `Leviers` tire les phrases. Un contact et le PNJ qu'il a déployé partagent un avis. |
 | `scenefil.js` | `SceneFil` | Observe la scène après chaque rendu : l'écart avant/après est un geste (↶, pile `Gestes` en mémoire), certains écarts sont des faits (`state.faits`). Un geste nouveau est couvert sans rien écrire ici. |
 | `intrusion.js` | `Intrusion` | État vivant d'une intrusion matricielle (scène-scopée dans `Encounter.state.matrix`). |
@@ -264,6 +266,7 @@ rendu**. Il ne génère rien lui-même et ne dessine pas de HTML directement.
 | `portrait.js` | `Portrait` | Génération de portraits IA à la demande (Pollinations, opt-in, agnostique). |
 | `settings.js` | `Settings` | Paramètres par édition, via `Storage`. |
 | `backup.js` | `Backup` | Export / import global (toutes éditions) dans un JSON. |
+| `fusion.js` (rules) · `fusionchoix.js` (widgets/kit) | `Fusion` · `FusionChoix` | Réunir deux versions : `ecarts` nomme ce qui diffère, le meneur tranche, `unir` rend les clés à écrire. Pur, sans écriture. Porte d'entrée : `Backup.fusionner`. |
 | `sync.js` | `Sync` | Sauvegarde synchronisée sur stockage utilisateur (Gist / WebDAV). Réutilise `Backup`. |
 | `gestes.js` (core) · `bilan.js` (rules) | `Gestes` · `Bilan` | Pile d'annulation qui ne connaît rien au jeu ; lecture des faits d'un run pour le débrief, et sorts possibles d'un adversaire. |
 | `chroniclestore.js` (core) · `campaignview.js` (rules) · `campaignpage.js` (widgets/play) | `ChronicleStore` · `CampaignView` · `CampaignPage` | Page de campagne : événements et « réglé » (seule donnée détenue, relue à chaque accès) ; réunion des faits, sans écriture ; affichage et gestes. |

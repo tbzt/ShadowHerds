@@ -142,3 +142,34 @@
 .backup-back:hover {
   color: var(--accent);
 }
+
+/* ---- Fusion : ce qui a changé des deux côtés (fusionchoix.js) ----
+   Les lignes et les paires de boutons sont celles du débrief. */
+.fusion-modal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.fusion-modal .modal-header,
+.fusion-modal .modal-footer {
+  flex: none;
+}
+.fusion-modal .modal-close {
+  width: 44px;
+  height: 44px;
+}
+.fusion-modal .modal-footer button {
+  min-height: 44px;
+}
+.fusion-corps {
+  min-height: 0;
+  overflow-y: auto;
+}
+.fusion-aide {
+  margin: 0 0 var(--sp-2);
+  color: var(--text-dim);
+}
+.fusion-tout {
+  border-top: 1px solid var(--border-ui);
+  border-bottom-color: var(--border-ui);
+}

@@ -143,6 +143,46 @@ export const ScenarioStore = {
     this._emit({ scenarioId: id, kind: "scenario", op: "update", id });
     return true;
   },
+  /** Le run a disparu, pas la trame : elle reste dans l'atelier. Rend de quoi
+      la relier (`relier`), pour l'annulation. */
+  delier(ids) {
+    const l = this._scenarios.filter((s) => s && ids.has(s.runId)).map((s) => ({ id: s.id, runId: s.runId }));
+    for (const { id } of l) this.setRunId(id, null);
+    return l;
+  },
+  relier(l) {
+    for (const { id, runId } of l) {
+      const sc = this.get(id);
+      if (sc && !sc.runId && !this.byRun(runId)) this.setRunId(id, runId);
+    }
+  },
+  /** Une trame neuve pour un autre run, jamais jouée. Tout ce qu'elle possède
+      (étapes, indices, horloges…) change d'id, renvois compris ; les fiches et
+      les factions, qu'elle cite seulement, gardent le leur. */
+  copier(id, runId) {
+    const src = this.get(id);
+    if (!src) return null;
+    const sc = structuredClone({ ...src, runtime: null, runId });
+    const neufs = new Map();
+    const recenser = (v) => {
+      if (Array.isArray(v)) return v.forEach(recenser);
+      if (!v || typeof v !== "object") return;
+      if (typeof v.id === "string") neufs.set(v.id, this._uid(v.id.match(/^[a-z]{0,2}/)[0]));
+      Object.values(v).forEach(recenser);
+    };
+    recenser(sc);
+    const renommer = (v) => {
+      if (typeof v === "string") return neufs.get(v) || v;
+      if (Array.isArray(v)) return v.map(renommer);
+      if (!v || typeof v !== "object") return v;
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [neufs.get(k) || k, renommer(x)]));
+    };
+    const copie = renommer(sc);
+    this._scenarios.push(copie);
+    this.save();
+    this._emit({ scenarioId: copie.id, kind: "scenario", op: "add", id: copie.id });
+    return copie;
+  },
   /** La trame liée à un run (la première ; une trame par run par convention). */
   byRun(runId) {
     if (!runId) return null;

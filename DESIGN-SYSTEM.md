@@ -902,6 +902,11 @@ de la scène et ne la ferment jamais, Échap compris. Rien ne flotte sur une sc�
 attend qu'on en sorte. À l'écran, un seul mot, « Casting » : le run dit qui peut apparaître, l'étape
 qui est attendu.
 
+**Rien ne se perd (1.252.0).** Une suppression dit ce qui part et ce qu'on garde, avec les vrais
+nombres, puis offre « Annuler » dix secondes. Une version n'est jamais écartée sans avoir été nommée :
+une ligne par élément, deux boutons, « Celle d'ici » choisie d'avance (lignes et boutons du débrief).
+Fermer cette liste n'écrit rien.
+
 ### 5.2 Pile et grappe
 
 Deux mises en page couvrent la quasi-totalité des besoins. Les nommer évite

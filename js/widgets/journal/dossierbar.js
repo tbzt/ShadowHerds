@@ -22,10 +22,7 @@
 import { CardRenderer } from "../card/cardrenderer.js";
 import { Dialog } from "../kit/dialog.js";
 import { DiceLog } from "../dice/dicelog.js";
-import { ChronicleStore } from "../../core/chroniclestore.js";
-import { ProjetStore } from "../../core/projetstore.js";
 import { EncounterStore } from "../../core/encounterstore.js";
-import { RelationsStore } from "../../core/relationsstore.js";
 import { Dossiers } from "./dossiers.js";
 
 export const DossierBar = {
@@ -461,71 +458,8 @@ export const DossierBar = {
     );
   },
 
-  removeDossier(id) {
-    const d = Dossiers.get(id);
-    if (!d) return;
-    const isParent = Dossiers.children(id).length > 0;
-    // VIS-16 Failsafe (CODIR 2026-07-31, décision 3) : la suppression emporte
-    // les rencontres RANGÉES du sous-arbre. On les compte AVANT pour que la
-    // confirmation dise ce qui part — supprimer un run cascade sur ses scènes,
-    // et le MJ ne doit pas l'apprendre après coup.
-    const doomed = Dossiers.descendantIds(id);
-    const stashed = EncounterStore.countIn(doomed);
-    const evts = ChronicleStore.compter(doomed);
-    const msg =
-      (isParent
-        ? `Supprimer « ${d.name} » et ses sous-groupes ? (Le contenu reste dans la bibliothèque.)`
-        : `Supprimer « ${d.name} » ? (Le contenu reste dans la bibliothèque.)`) +
-      (stashed
-        ? stashed > 1
-          ? `\n\n⚠ ${stashed} scènes rangées seront également supprimées.`
-          : `\n\n⚠ 1 scène rangée sera également supprimée.`
-        : "") +
-      (evts
-        ? evts > 1
-          ? `\n\n⚠ ${evts} événements de la chronologie seront également supprimés.`
-          : `\n\n⚠ 1 événement de la chronologie sera également supprimé.`
-        : "");
-    Dialog.confirm({
-      title: "Supprimer le dossier",
-      message: msg,
-      confirmLabel: "Supprimer",
-      danger: true,
-    }).then((ok) => {
-      if (!ok) return;
-      // A4-bis.3b : supprimer un dossier ne touche plus aucune appartenance de
-      // collection (retirée) — seul le nœud Dossiers part ; ses `convokes`
-      // s'en vont avec lui. Le contenu du Monde reste intact.
-      // La purge du stash, elle, est SILENCIEUSE (le MJ vient de la confirmer).
-      EncounterStore.purge(doomed);
-      const evenements = ChronicleStore.purger(doomed);
-      ProjetStore.purger(doomed);
-      // Contacts grillés et faveurs partent d'une campagne ; un événement a ses liens.
-      RelationsStore.purgeEntities(new Set([...doomed, ...evenements]));
-      Dossiers.remove(id);
-      if (!Dossiers.has(this.current)) this.current = "all";
-      this._applyCurrent();
-      this.render();
-      this._notify();
-    });
-  },
-
-  /** VIS-16 étape 5 — duplique une campagne pour une autre équipe : copie la
-      structure (Dossiers.duplicateSubtree). Le casting PAR RÉFÉRENCE (`convokes`)
-      est recopié sur les nouveaux nœuds par `duplicateSubtree` (A4/§5.4) — les
-      Factions ne bougent pas, les acteurs non plus. A4-bis.3b : plus aucune
-      appartenance de groupe à re-pointer. Aucun état de jeu (Encounter) copié :
-      la partie repart vierge. */
-  duplicateDossier(id) {
-    const node = Dossiers.get(id);
-    if (!node || node.kind !== "campaign") return;
-    const res = Dossiers.duplicateSubtree(id);
-    if (!res) return;
-    this.render();
-    this._notify();
-    toast(`« ${node.name} » dupliqué — nouvelle partie, prépa copiée.`);
-  },
-
+  // Supprimer et copier touchent la scène, les trames, les topos et les carnets :
+  // c'est `Arbre` (contrôleur) qui les ordonne ; global, même raison que Passage.
   _wire() {
     if (this._wired) return;
     this._wired = true;
@@ -549,10 +483,10 @@ export const DossierBar = {
           this.renameDossier(el.dataset.dossier);
           break;
         case "remove-dossier":
-          this.removeDossier(el.dataset.dossier);
+          Arbre.supprimer(el.dataset.dossier);
           break;
         case "duplicate-dossier":
-          this.duplicateDossier(el.dataset.dossier);
+          Arbre.copier(el.dataset.dossier);
           break;
         case "set-kind":
           this.setDossierKind(el.dataset.dossier, el.dataset.kind || null);

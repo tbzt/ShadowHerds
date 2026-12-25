@@ -45,7 +45,7 @@ export const SceneMarge = {
     document.getElementById("encounter-mj-btn").addEventListener("click", () => this.basculer());
     window.addEventListener("resize", () => this._forme());
     this._note().addEventListener("input", (e) => Notebooks.set(this._dossierId, e.target.value));
-    Notebooks.subscribe(() => this._relireNote());
+    Notebooks.subscribe(() => this.relireNote());
     ScenarioStore.subscribe(() => {
       if (!TrameBlocs.enCours) this._blocs();
     });
@@ -55,7 +55,7 @@ export const SceneMarge = {
   render(dossierId, faits) {
     this._dossierId = dossierId || null;
     this.faits(faits);
-    this._relireNote();
+    this.relireNote();
     this._blocs();
     this._forme();
   },
@@ -133,7 +133,7 @@ export const SceneMarge = {
   /** Relit le carnet de la scène ouverte (scène libre : le carnet général).
       Écrit à chaque frappe, il a déjà la valeur du champ qu'on remplit : le
       curseur ne bouge donc que si la scène a changé. */
-  _relireNote() {
+  relireNote() {
     const ta = this._note();
     if (!ta) return;
     Notebooks.seedFromLegacyIfEmpty(this._dossierId);

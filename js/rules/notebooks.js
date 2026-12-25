@@ -47,6 +47,20 @@ export const Notebooks = {
     for (const cb of this._observers) cb();
   },
 
+  /** Retire des carnets et les REND, pour l'annulation. */
+  retirer(ids) {
+    const data = this.load();
+    const pris = Object.entries(data.entries).filter(([id]) => ids.has(id));
+    if (!pris.length) return pris;
+    for (const [id] of pris) delete data.entries[id];
+    Storage.set(this._KEY, data);
+    for (const cb of this._observers) cb();
+    return pris;
+  },
+  remettre(pris) {
+    for (const [id, doc] of pris) if (!this.get(id)) this.set(id, doc);
+  },
+
   /* Le débrief est une section titrée du carnet. Écriture et lecture vivent
      ici, côte à côte : c'est le seul titre que l'app relise, et seulement pour
      le montrer (page de campagne). */

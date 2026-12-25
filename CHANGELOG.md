@@ -10,6 +10,30 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.252.0] — 2026-12-25
+
+### Ajouté
+
+- **Supprimer s'annule.** Un run, une scène ou une campagne supprimés reviennent d'un geste pendant
+  dix secondes : scènes, notes, chronologie, liens et scène en cours.
+- **La fusion montre ce qui diffère.** À l'import comme à la synchronisation, chaque fiche, trame ou
+  scène changée des deux côtés est nommée : « Celle d'ici » ou « L'autre ». Fermer n'écrit rien.
+- **Copier une campagne copie sa préparation** : trames jamais jouées, topos, notes. L'équipe, les
+  scènes jouées et les débriefs restent à la première table ; les PNJ sont les mêmes fiches.
+
+### Modifié
+
+- La confirmation d'une suppression dit ce qui part et ce que vous gardez.
+- Une trame et un topos dont le run est supprimé restent disponibles, déliés.
+- Deux carnets différents sont gardés l'un sous l'autre à la fusion.
+
+### Corrigé
+
+- Deux onglets ouverts ne s'effacent plus l'un l'autre : chacun relit ce que l'autre enregistre.
+- La scène d'un run supprimé ne continue plus sans lui.
+- La copie d'une campagne emportait l'équipe.
+- Un avis donné sur deux appareils ne se dédouble plus à la fusion.
+
 ## [1.251.0] — 2026-12-25
 
 ### Ajouté

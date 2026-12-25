@@ -933,6 +933,12 @@ export const TourSteps = {
       body: "Une scène sociale montre à qui on parle et ce que chacun veut ; les chiffres reviennent avec le combat. Dés, journal, recherche et fronts s'ouvrent sans la fermer.",
       try: "ouvrez une scène sociale, touchez un nom, puis lancez des dés depuis l'en-tête.",
     },
+    {
+      id: "wn-rien-perdu", anchor: "nav-play", tours: ["whatsnew"], since: "1.252.0", fallback: "center",
+      title: "Rien ne se perd",
+      body: "Supprimer un run s'annule. Deux onglets se tiennent à jour. Une fusion vous montre chaque fiche changée des deux côtés, et copier une campagne emporte ses trames et ses notes.",
+      try: "dupliquez une campagne depuis son menu ⋯, regardez ses trames, puis touchez « Annuler ».",
+    },
   ],
 };
 

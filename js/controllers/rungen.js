@@ -100,11 +100,61 @@ export const RunGen = {
   },
   retirerRun(id) {
     const reste = Storage.get(this._RUNS_KEY, []).filter((r) => r.dossierId !== id);
-    Storage.set(this._RUNS_KEY, reste);
-    this._runs = reste;
-    if (Dossiers.runOf(DossierBar.current) === id) DossierBar.select((Dossiers.get(id) || {}).parentId || "all");
-    Dossiers.remove(id);
+    this._remplacer(reste);
+    Arbre.effacer(id);
     DossierBar.render();
+  },
+
+  /** Le run a disparu, pas le topos. Le nom part aussi : il suffirait à le
+      rattacher à un autre run du même nom. Rend de quoi le relier. */
+  delier(ids) {
+    const l = Storage.get(this._RUNS_KEY, []);
+    const pris = [];
+    for (const t of l)
+      if (ids.has(t.dossierId)) {
+        pris.push({ id: t.id, dossierId: t.dossierId, dossierName: t.dossierName });
+        delete t.dossierId;
+        delete t.dossierName;
+      }
+    if (pris.length) this._remplacer(l);
+    return pris;
+  },
+  relier(pris) {
+    if (!pris.length) return;
+    const l = Storage.get(this._RUNS_KEY, []);
+    for (const { id, ...lien } of pris) {
+      const t = l.find((x) => x.id === id);
+      if (t && !t.dossierId) Object.assign(t, lien);
+    }
+    this._remplacer(l);
+  },
+  /** Copie les topos de runs copiés (`idMap` : ancien run → nouveau). */
+  copier(idMap) {
+    const l = Storage.get(this._RUNS_KEY, []);
+    const neufs = l
+      .filter((t) => idMap[t.dossierId])
+      .map((t) => {
+        const dossierId = idMap[t.dossierId];
+        return { ...structuredClone(t), id: Utils.uid(), dossierId, dossierName: Dossiers.nameOf(dossierId) };
+      });
+    if (neufs.length) this._remplacer([...neufs, ...l]);
+    return neufs.map((t) => t.id);
+  },
+  oublier(ids) {
+    const l = Storage.get(this._RUNS_KEY, []);
+    this._remplacer(l.filter((t) => !ids.includes(t.id)));
+  },
+  _remplacer(l) {
+    Storage.set(this._RUNS_KEY, l);
+    this.relister();
+  },
+  /** Le panneau Topos, s'il est monté, montre ce qui est enregistré. */
+  relister() {
+    this._runs = Storage.get(this._RUNS_KEY, []);
+    const liste = document.getElementById("run-list");
+    if (!liste) return;
+    liste.innerHTML = "";
+    for (const run of this._runs) this._renderCard(run, false);
   },
 
   initPanel() {

@@ -68,6 +68,20 @@ export const FactionStore = {
     this.save();
     return f;
   },
+  /** La campagne a disparu, pas la faction. Rend de quoi la relier. */
+  delier(ids) {
+    const pris = this._factions.filter((f) => f && ids.has(f.campagne)).map((f) => ({ id: f.id, campagne: f.campagne }));
+    for (const { id } of pris) delete this.get(id).campagne;
+    if (pris.length) this.save();
+    return pris;
+  },
+  relier(pris) {
+    for (const { id, campagne } of pris) {
+      const f = this.get(id);
+      if (f && !f.campagne) f.campagne = campagne;
+    }
+    if (pris.length) this.save();
+  },
   /** Insère ou met à jour une faction (par id si présent). Renvoie la faction. */
   upsert(faction) {
     if (!faction) return null;

@@ -32,6 +32,30 @@ export const Storage = {
     }
   },
 
+  /** Un AUTRE onglet a écrit (l'événement natif `storage` ne se déclenche jamais
+      dans celui qui écrit). Rend la clé courte et l'édition ("global" pour les
+      préférences communes) ; `null` = tout a été vidé. */
+  ecouterAilleurs(cb) {
+    window.addEventListener("storage", (e) => {
+      if (e.key === null) return cb(null, null);
+      const m = e.key.match(/^sr_pnj_v2_([^_]+)_(.+)$/);
+      if (m) cb(m[2], m[1]);
+    });
+  },
+
+  /** Une marque courte par clé de l'édition, pour voir au retour sur l'onglet
+      si quelque chose a changé sans qu'on ait été prévenu. */
+  empreintes(edition = this._edition) {
+    const out = new Map();
+    for (const key of this.getKeysForEdition(edition)) {
+      const t = localStorage.getItem(this._keyForEdition(edition, key)) || "";
+      let h = t.length;
+      for (let i = 0; i < t.length; i++) h = (Math.imul(h, 31) + t.charCodeAt(i)) | 0;
+      out.set(key, h);
+    }
+    return out;
+  },
+
   /* ---- D8 (leg « erreur ») ----
      Mesuré : 40 sites appellent set()/setForEdition()/setGlobal() dans
      tout le projet, AUCUN ne vérifie le booléen renvoyé — un échec
