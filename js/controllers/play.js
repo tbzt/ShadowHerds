@@ -21,6 +21,7 @@ import { DossierBar } from "../widgets/journal/dossierbar.js";
 import { EncounterStore } from "../core/encounterstore.js";
 import { Dossiers } from "../widgets/journal/dossiers.js";
 import { Encounter } from "./encounter.js";
+import { Passage } from "./passage.js";
 import { PnjLookup } from "./pnjlookup.js";
 import { RunGen } from "./rungen.js";
 import { TrameBlocs } from "../widgets/play/trameblocs.js";
@@ -54,21 +55,9 @@ export const Play = {
       if (CampaignPage.geste(el, () => this.render())) return;
       switch (el.dataset.action) {
         case "play-resume":
-          // Rouvre la scène de ce run (restaure + focus + tracker) — un seul
-          // geste, réutilise la mécanique de la barre de dossiers (R4).
-          // `Encounter.restore` est un passage idempotent (ne relit pas le
-          // stash d'une scène vivante, range l'autre rencontre en cours,
-          // demande avant d'écraser une scène sans run) : ce bouton n'est
-          // plus jamais destructeur. Async : l'embarquement du casting
-          // n'a de sens qu'APRÈS l'ouverture effective (et pas du tout si
-          // le MJ a renoncé).
-          // D2 (CODIR 2026-09-03) : une scène qui s'ouvre VIDE avec un casting
-          // convoqué propose de l'embarquer — le bouton principal de Jouer
-          // rendait un « Aucun combattant » à côté de six personnages prêts.
-          DossierBar.openRencontre(id).then((ok) => {
-            if (!ok) return;
-            this._embarkCasting(id).then(() => this.render());
-          });
+          // Rouvrir, ou lancer : `Passage` choisit la première étape si le run a
+          // une trame, et rien n'est jamais écrasé (`Encounter.restore`).
+          Passage.lancer(id);
           break;
         case "play-return":
           // Revenir au suivi d'une scène VIVANTE : ouvrir, jamais restaurer.
@@ -313,46 +302,6 @@ export const Play = {
         // global `show-panel` (app.js) — rien à intercepter ici.
       }
     });
-  },
-
-  /** D2 — au lancement d'une scène VIDE, propose d'embarquer le casting
-      convoqué (direct + hérité de la campagne, factions dépliées). Mêmes
-      règles que les puces du Briefing : PNJ et PJ → en scène (`Encounter.add`),
-      serveur → en jeu (`Encounter.linkServer`) s'il est le seul, contact →
-      rien. Un seul choix (tout / rien) : le panneau « Ajouter » du tracker
-      reste là pour trier finement. Silence total si la scène a déjà du monde
-      ou si rien n'est convoqué — on n'interrompt que quand ça change quelque
-      chose. Le choix ajoute sans toast par entité (le dialogue a déjà dit ce
-      qu'il faisait). */
-  async _embarkCasting(runId) {
-    if (!runId || !Encounter.state || Encounter.state.combatants.length) return;
-    const ids = DossierBar.convenedIds(runId, { includeAncestors: true });
-    const fighters = [];
-    const servers = [];
-    for (const id of ids) {
-      const loc = PnjLookup.locate(id);
-      if (!loc) continue;
-      if (loc.type === "pnj" || loc.type === "pj") fighters.push({ id, name: loc.name });
-      else if (loc.type === "server") servers.push({ id, name: loc.name });
-    }
-    const server = servers.length === 1 && !Encounter.state.serverId ? servers[0] : null;
-    if (!fighters.length && !server) return;
-    const who = fighters.map((f) => Utils.parseName(f.name).alias || f.name).join(", ");
-    const parts = [];
-    if (fighters.length)
-      parts.push(`${fighters.length} convoqué${fighters.length > 1 ? "s" : ""} à envoyer en scène : ${who}.`);
-    if (server) parts.push(`Le serveur « ${server.name} » sera mis en jeu (Matrice).`);
-    const choice = await Dialog.choose({
-      title: "Embarquer le casting ?",
-      message: parts.join(" "),
-      options: [
-        { label: fighters.length ? "Tous en scène" : "Mettre en jeu", value: "all", primary: true },
-        { label: "Scène vide", value: "none" },
-      ],
-    });
-    if (choice !== "all") return;
-    if (fighters.length) Encounter.addMany(fighters.map((f) => f.id));
-    if (server) await Encounter.linkServer(server.id);
   },
 
   /** Re-rend LE CASTING (blocs `[data-cast]` : celui du run et le pli de chaque
@@ -724,14 +673,17 @@ export const Play = {
     </section>`;
   },
 
-  /** Convoqués PAS ENCORE entrés dans la scène vivante, avec leur geste (⚔ / ⚡︎)
+  /** Attendus à l'étape ou convoqués, PAS ENCORE entrés dans la scène vivante, avec leur geste (⚔ / ⚡︎)
       à découvert : en pleine partie, faire entrer quelqu'un reste à un tap.
       Partout ailleurs ces gestes sont repliés. Au-delà de 15, le reste aussi. */
   _entrantsHtml({ id, status }) {
     if (status !== "live") return "";
     const inScene = new Set(((Encounter.state && Encounter.state.combatants) || []).map((c) => c.pnjId));
     const inMatrix = new Set(Encounter.activeMatrixServerIds());
-    const puces = DossierBar.convenedIds(id, { includeAncestors: true })
+    const trame = ScenarioStore.byRun(Dossiers.runOf(id));
+    const etape = trame && trame.runtime && trame.sceneNodes.find((n) => n.id === trame.runtime.currentSceneId);
+    const attendus = [...new Set([...((etape && etape.castIds) || []), ...DossierBar.convenedIds(id, { includeAncestors: true })])];
+    const puces = attendus
       .filter((x) => {
         const loc = PnjLookup.locate(x);
         if (!loc || loc.type === "contact") return false;
@@ -847,14 +799,10 @@ export const Play = {
     const curId = sc.runtime && sc.runtime.currentSceneId;
     const cur = curId && sc.sceneNodes.find((n) => n.id === curId);
     if (!cur) {
-      const start = sc.sceneNodes.find((n) => n.type === "accroche") || sc.sceneNodes[0];
-      const body = start
-        ? `<button class="btn-secondary btn-small" data-action="play-trame-goto" data-scenario="${sc.id}" data-node="${start.id}">▶ Commencer : ${esc(start.title || "(sans titre)")}</button>`
-        : `<span class="play-trame-note">Trame sans étape — ouvrez l'atelier pour en poser.</span>`;
-      return `<div class="play-trame">${head}<div class="cluster play-trame-body">${body}</div></div>`;
+      const note = sc.sceneNodes.length ? "" : `<div class="cluster play-trame-body"><span class="play-trame-note">Trame sans étape — ouvrez l'atelier pour en poser.</span></div>`;
+      return `<div class="play-trame">${head}${note}${TrameBlocs.horlogesHtml(sc)}${this._frontsHtml(sc)}</div>`;
     }
     const g = TrameBlocs.GLYPH[cur.type] || "●";
-    const suites = TrameBlocs.sorties(sc, cur);
     const castChips = (cur.castIds || [])
       .map((cid) => {
         const loc = typeof PnjLookup !== "undefined" ? PnjLookup.locate(cid) : null;
@@ -865,7 +813,7 @@ export const Play = {
     const castRow = `<div class="cluster play-trame-cast">
       ${castChips}
       <button class="play-trame-cast-add" data-action="play-trame-cast" data-scenario="${sc.id}" data-node="${cur.id}" title="Caster cette étape">＋ Cast</button>
-      ${hasCast ? `<button class="play-trame-toscene" data-action="play-trame-toscene" data-scenario="${sc.id}" data-node="${cur.id}" title="Ajouter ce cast à la scène en cours (combat)">Envoyer en scène</button>` : ""}
+      ${hasCast && Encounter.sceneStatus(run.id) === "live" ? `<button class="play-trame-toscene" data-action="play-trame-toscene" data-scenario="${sc.id}" data-node="${cur.id}" title="Ajouter ce cast à la scène en cours (combat)">Envoyer en scène</button>` : ""}
     </div>`;
     return `<div class="play-trame">${head}
       <div class="cluster play-trame-current" data-t="${cur.type}">
@@ -876,14 +824,13 @@ export const Play = {
       ${cur.body ? `<p class="play-trame-cur-body">${esc(cur.body)}</p>` : ""}
       ${cur.bang ? `<p class="play-trame-bang" data-arrow="${cur.arrow || ""}"><span class="play-trame-bang-arrow" aria-hidden="true">${cur.arrow === "hope" ? "↑" : cur.arrow === "fear" ? "↓" : "◆"}</span> ${esc(cur.bang)}</p>` : ""}
       ${castRow}
-      <div class="cluster play-trame-exits">${suites.html}</div>
       ${TrameBlocs.horlogesHtml(sc)}
       ${this._frontsHtml(sc)}
     </div>`;
   },
 
   /** À CHAUD — la bande trame COMPACTE : fil PARCOURU (passé, linéaire) + étape
-      courante + « La suite » (les sorties, en disclosure `<details>`) + le moment
+      courante + « Et ensuite ? » (la feuille de `Passage`) + le moment
       clé en vedette. Glanceable : le roster reste la star, juste dessous. */
   _trameBarHtml(run, sc) {
     if (!sc) return "";
@@ -895,20 +842,12 @@ export const Play = {
     </div>`;
     const curId = sc.runtime && sc.runtime.currentSceneId;
     const cur = curId && sc.sceneNodes.find((n) => n.id === curId);
-    if (!cur) {
-      const start = sc.sceneNodes.find((n) => n.type === "accroche") || sc.sceneNodes[0];
-      return `<div class="play-trame">${head}<div class="cluster play-trame-body">${
-        start
-          ? `<button class="btn-secondary btn-small" data-action="play-trame-goto" data-scenario="${sc.id}" data-node="${start.id}">▶ Commencer : ${esc(start.title || "(sans titre)")}</button>`
-          : `<span class="play-trame-note">Trame sans étape.</span>`
-      }</div></div>`;
-    }
+    if (!cur)
+      return `<div class="play-trame">${head}<div class="cluster play-trame-body">${TrameBlocs.ensuite(sc) || `<span class="play-trame-note">Trame sans étape.</span>`}</div></div>`;
     const g = TrameBlocs.GLYPH[cur.type] || "●";
     const tint = TrameBlocs.TINT[cur.type];
     const tintBar = tint ? ` style="--tint:var(${tint})"` : "";
     const tintG = tint ? ` style="color:var(${tint})"` : "";
-    const suites = TrameBlocs.sorties(sc, cur);
-    const suite = `<details class="play-suite"><summary>La suite${suites.n ? ` <span class="play-suite-n">${suites.n}</span>` : ""}</summary><div class="cluster play-trame-exits">${suites.html}</div></details>`;
     const bang = cur.bang
       ? `<p class="play-trame-bang" data-arrow="${cur.arrow || ""}"><span class="play-trame-bang-arrow" aria-hidden="true">${cur.arrow === "hope" ? "↑" : cur.arrow === "fear" ? "↓" : "◆"}</span> ${esc(cur.bang)}</p>`
       : "";
@@ -917,7 +856,7 @@ export const Play = {
         ${TrameBlocs.retour(sc)}${this._trailHtml(sc)}
         <span class="play-trame-cur-glyph" aria-hidden="true"${tintG}>${g}</span>
         <span class="play-trame-cur-title">${esc(cur.title || "(sans titre)")}</span>
-        ${suite}
+        ${TrameBlocs.ensuite(sc)}
       </div>
       ${cur.body ? `<p class="play-trame-cur-body">${esc(cur.body)}</p>` : ""}
       ${bang}
@@ -926,7 +865,7 @@ export const Play = {
 
   /** Le fil PARCOURU (runtime `ScenarioStore.visited`) rendu en glyphes de type —
       linéaire par construction : le passé effectivement joué, pas le plan (qui
-      est un graphe branché ; l'avenir vit dans « La suite »). */
+      est un graphe branché ; l'avenir vit dans « Et ensuite ? »). */
   _trailHtml(sc) {
     const path = ScenarioStore.visited(sc);
     if (!path || path.length < 2) return "";
@@ -1528,17 +1467,32 @@ export const Play = {
   /** VIS-16 étape 2 — les SCÈNES d'un run, une ligne chacune : sa cote, son nom,
       où elle en est, l'écart de son casting. La scène visée (`Encounter.sceneTarget`) porte
       l'action pleine de l'écran. Un run sans scène, ou dont la rencontre se joue
-      à son propre niveau, a sa ligne à lui. Tout est projeté ou délégué. */
+      à son propre niveau, a sa ligne à lui. Dessous, les étapes de la trame
+      qu'on peut jouer ; le reste de la trame est replié. Tout est projeté. */
   _scenesHtml(run, cible) {
+    const { trame, ouvertes, reste } = Passage.suite(run.id);
+    const suites = ouvertes.filter((o) => !o.scene); // une étape jouée EST sa scène
+    // Une seule action pleine : la scène du run (préparée à la main comprise),
+    // sinon l'étape suivante.
+    const etapeDAbord = cible.id === run.id && cible.status === "none" && suites.length > 0;
+    const caste = (noeud) =>
+      `<button type="button" class="btn-secondary btn-small" data-action="play-trame-cast" data-scenario="${trame.id}" data-node="${noeud.id}" title="Choisir qui attend à cette étape">＋ Casting</button>`;
+    const ici = cible.status === "live";
+    const lignes = suites
+      .map((o, i) => Passage.ligneHtml(run.id, trame, o, { ici, premiere: etapeDAbord && !i, plus: caste(o.noeud) }))
+      .join("");
     const scenes = Dossiers.scenesOf(run.id);
-    const auRun = cible.id === run.id ? this._sceneRowHtml(run, cible, run.id) : "";
+    const rangee = (n) => this._sceneRowHtml(n, cible, run.id, !etapeDAbord);
+    const auRun = cible.id === run.id && !etapeDAbord ? rangee(run) : "";
     return `<div class="play-scenes">
       <h2 class="play-bloc-t">Scènes</h2>
-      ${auRun}${scenes.map((s) => this._sceneRowHtml(s, cible, run.id)).join("")}
+      ${auRun}${scenes.map(rangee).join("")}
+      ${lignes ? `<h3 class="suite-titre">${trame.runtime && trame.runtime.currentSceneId ? "Et ensuite ?" : "Pour commencer"}</h3>${lignes}` : ""}
+      ${Passage.resteHtml(run.id, trame, reste, { ici, plus: caste })}
       <button class="btn-secondary btn-small" data-action="play-add-scene" data-dossier="${run.id}" title="Ajouter une scène à ce run">＋ Nouvelle scène</button>
     </div>`;
   },
-  _sceneRowHtml(node, cible, runId) {
+  _sceneRowHtml(node, cible, runId, pleine = true) {
     const esc = CardRenderer._esc;
     const id = node.id;
     const visee = id === cible.id;
@@ -1556,7 +1510,7 @@ export const Play = {
         ${cote ? `<span class="play-scene-cote" title="${esc(cote.title)}">${esc(cote.text.split(" · ").pop())}</span>` : ""}
         <span class="play-scene-name">${auRun ? "Scène du run" : nom}</span>
         <span class="cluster play-scene-tools">
-          ${this._sceneActions({ id, status }, { primary: visee, closeId: visee ? runId : id })}
+          ${this._sceneActions({ id, status }, { primary: visee && pleine, closeId: visee ? runId : id })}
           ${auRun ? "" : `<button class="btn-icon-tiny" data-action="play-scene-map" data-id="${id}" title="Plan de lieu de « ${nom} »" aria-label="Plan de lieu">▦</button><button class="btn-icon-tiny" data-action="play-notes" data-dossier="${id}" title="Carnet de « ${nom} »" aria-label="Carnet">✎</button>`}
         </span>
       </div>

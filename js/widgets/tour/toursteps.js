@@ -897,6 +897,12 @@ export const TourSteps = {
       body: "Dans une scène, ↶ annule le dernier geste, vingt fois de suite. La scène retient qui est tombé, qui a fui, les indices et les horloges, et le débrief arrive rempli : il ne reste qu'à décider du sort de chacun.",
       try: "mettez un garde hors de combat, annulez, recommencez, puis ouvrez le débrief du run.",
     },
+    {
+      id: "wn-etapes", anchor: "nav-play", tours: ["whatsnew"], since: "1.246.0", fallback: "center",
+      title: "L'étape prévue devient la scène jouée",
+      body: "« Jouer cette étape » ouvre une scène à son nom, avec son casting et les PJ déjà en place. « Et ensuite ? » mène à la suivante : les PJ suivent, l'ancienne scène est rangée.",
+      try: "ouvrez un run qui a une trame, puis touchez « Jouer cette étape ».",
+    },
   ],
 };
 

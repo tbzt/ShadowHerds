@@ -88,6 +88,18 @@ export const EncounterStore = {
     Storage.set(this._STASH_KEY, map);
   },
 
+  /** Le rangement tel quel (date comprise), pour le remettre à l'annulation. */
+  bundleBrut(dossierId) {
+    return structuredClone((dossierId && this._map()[dossierId]) || null);
+  },
+  remettreBundle(dossierId, brut) {
+    if (!dossierId) return;
+    if (!brut) return void this.purge([dossierId]);
+    const map = this._map();
+    map[dossierId] = structuredClone(brut);
+    Storage.set(this._STASH_KEY, map);
+  },
+
   /** Affordance UI (R4) : un dossier a-t-il une rencontre rangée ? */
   has(dossierId) {
     if (!dossierId) return false;
@@ -131,6 +143,7 @@ export const EncounterStore = {
       count: (bundle.combatants || []).length,
       round: bundle.round || 1,
       rangeeLe: bundle.rangeeLe || 0,
+      etapes: bundle.etapes || [],
     };
   },
 };

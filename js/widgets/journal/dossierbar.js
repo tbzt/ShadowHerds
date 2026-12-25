@@ -556,7 +556,7 @@ export const DossierBar = {
           this.setDossierKind(el.dataset.dossier, el.dataset.kind || null);
           break;
         case "open-rencontre":
-          this.openRencontre(el.dataset.dossier);
+          Passage.lancer(el.dataset.dossier);
           break;
         case "close-rencontre":
           this.closeRencontre(el.dataset.dossier);
@@ -582,16 +582,20 @@ export const DossierBar = {
   },
 
   /** Fermer la rencontre : snapshot (R1) + retrait du contexte actif. Sur un
-      run, offre le débrief (VIS-7) au moment naturel — proposé, jamais imposé
-      (toastAction, socle VIS-2 ; Debrief lu en global pour éviter un cycle
+      run, offre la suite de la trame, sinon le débrief (VIS-7) — proposés, jamais
+      imposés (toastAction, socle VIS-2 ; Passage et Debrief lu en global pour éviter un cycle
       d'import dossierbar ↔ debrief). */
   closeRencontre(dossierId) {
     if (!dossierId) return;
+    const rangee = Encounter.sceneStatus(dossierId) === "live" ? Encounter.activeDossierId : dossierId;
     Encounter.stash(dossierId);
     if (DiceLog._filter === DiceLog._ENCOUNTER_FILTER) DiceLog._filter = "all";
     Encounter.close();
     this.render();
-    const name = Dossiers.nameOf(dossierId) || "?";
+    const runId = Dossiers.runOf(dossierId);
+    // La scène rangée, pas le run : c'est elle que le MJ vient de quitter.
+    const name = Dossiers.nameOf(rangee) || "?";
+    if (runId && typeof Passage !== "undefined" && Passage.apresRangement(runId, name)) return;
     if (Dossiers.kindOf(dossierId) === "run" && typeof Debrief !== "undefined") {
       toastAction(`Scène « ${name} » rangée.`, "Débriefer", () =>
         Debrief.open(dossierId),

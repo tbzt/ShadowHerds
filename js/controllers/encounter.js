@@ -401,9 +401,10 @@ export const Encounter = {
     });
     if (!ok) return;
     // Les combattants s'en vont, pas ce qu'ils ont vécu : le débrief le relira.
-    const { faits } = this.state;
+    const { faits, etapes } = this.state;
     this.state = this._empty();
     if (faits) this.state.faits = faits;
+    if (etapes) this.state.etapes = etapes;
     this._commit();
   },
 
@@ -515,6 +516,47 @@ export const Encounter = {
     EncounterRenderer.resetActiveCard();
     this._commit();
     return true;
+  },
+
+  /* ---- Passer d'une étape à l'autre (gestes : `Passage`) ---- */
+  /** Les étapes de trame jouées dans cette scène (`state.etapes`, additif). */
+  etapesDe(id) {
+    if (!id) return [];
+    return (this.activeDossierId === id ? this.state.etapes : EncounterStore.summary(id)?.etapes) || [];
+  },
+  _noterEtape(noeudId) {
+    const l = this.state.etapes || [];
+    if (noeudId && !l.includes(noeudId)) this.state.etapes = [...l, noeudId];
+  },
+  jouerEtape(noeudId) {
+    this._noterEtape(noeudId);
+    this._commit();
+  },
+  /** Vaut aussi pour un combattant d'une scène rangée. */
+  estPJ({ kind, pnjId }) {
+    return this._isPJ({ kind, pnjId, pnj: PnjLookup.find(pnjId) });
+  },
+  /** Fait entrer d'un bloc, sans message : `Passage` a le sien. Un PJ arrive
+      frais (ni initiative, ni tour joué) ; ses blessures sont sur sa fiche. */
+  accueillir(gens, noeudId = null) {
+    for (const { pnjId, kind, name, hue } of gens) {
+      if (!pnjId || this._find(pnjId)) continue;
+      const c = { pnjId, init: this._initFor(pnjId), hasActed: false, note: "" };
+      if (kind) c.kind = kind;
+      if (name) c.name = name;
+      if (hue != null) c.hue = hue;
+      this.state.combatants.push(c);
+    }
+    this._noterEtape(noeudId);
+    this._commit();
+  },
+  /** Remet une scène vivante telle qu'elle était (« Annuler » d'un passage). */
+  reprendre(dossierId, etat) {
+    this.state = etat;
+    this.activeDossierId = dossierId;
+    if (typeof App !== "undefined" && App.context) App.context.setScene(dossierId);
+    EncounterRenderer.resetActiveCard();
+    this._commit();
   },
 
   /* ---- Initiative ---- */
@@ -1392,8 +1434,7 @@ export const Encounter = {
       sur la seule question qui reste vraie : est-il dans le pool des
       jouables ? */
   isPlayerCharacter(pnjId) {
-    const c = this._find(pnjId);
-    return this._isPJ({ kind: c && c.kind, pnj: PnjLookup.find(pnjId), pnjId });
+    return this.estPJ({ kind: this._find(pnjId)?.kind, pnjId });
   },
 
   chaseRoleFor(pnjId) {

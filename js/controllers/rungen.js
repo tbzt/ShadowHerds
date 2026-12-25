@@ -18,6 +18,7 @@ import { ScenarioTemplates } from "../widgets/graph/scenariotemplates.js";
 import { MapGen } from "../rules/mapgen.js";
 import { TrameGen } from "../rules/tramegen.js";
 import { Storage } from "../core/storage.js";
+import { Passage } from "./passage.js";
 import { ToposCatalog } from "../rules/toposcatalog.js";
 import { WorldState } from "../rules/worldstate.js";
 import { Utils } from "../core/utils.js";
@@ -135,7 +136,7 @@ export const RunGen = {
         // run (même dossierId, mêmes méthodes — aucune logique dupliquée).
         case "open-rencontre": {
           const cardId = actionEl.closest(".run-card")?.dataset.id;
-          DossierBar.openRencontre(actionEl.dataset.dossier).then(() => this._refreshCard(cardId));
+          Passage.lancer(actionEl.dataset.dossier).then(() => this._refreshCard(cardId));
           break;
         }
         case "close-rencontre":

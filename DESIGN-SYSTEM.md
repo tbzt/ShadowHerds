@@ -792,6 +792,14 @@ dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
   `TrameBlocs`, partagé avec Jouer.
 - **Elle est au MJ.** L'écran joueurs n'en lit rien.
 
+### 5.1 quinquies Une étape est prévue, une scène est jouée (1.246.0)
+
+- **Une seule liste** : ce qui s'est joué, puis ce qui peut l'être, puis le reste replié.
+  Une étape jouée n'y est plus, sa scène la remplace.
+- **« Et ensuite ? » est la seule porte vers l'étape suivante**, avec les mêmes lignes
+  partout (`Passage.ligneHtml`). Elle propose, une croix la ferme.
+- **L'app n'entre personne dans une scène en cours** sans un geste du MJ.
+
 ### 5.1 quater L'outil se joue, le document se lit (1.245.0)
 
 - **Ce qui se manipule reste sombre et net** ; ce qui garde trace se lit sur une page

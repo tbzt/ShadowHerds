@@ -20,9 +20,6 @@ export const TrameBlocs = {
   geste(el, refaire) {
     const { action, scenario, node, clock, clue, delta } = el.dataset;
     switch (action) {
-      case "play-trame-goto":
-        if (scenario && node) ScenarioStore.patchRuntime(scenario, { currentSceneId: node });
-        return true;
       case "play-trame-back":
         // Dépile le fil : un 2ᵉ patchRuntime ré-empilerait.
         if (scenario) ScenarioStore.stepBack(scenario);
@@ -39,25 +36,11 @@ export const TrameBlocs = {
     return false;
   },
 
-  /** Les sorties de l'étape : `{ n, html }`. Une sortie FERMÉE par une horloge
-      disparaît des choix (runtime). */
-  sorties(sc, cur) {
-    const esc = CardRenderer._esc;
-    const closed = new Set((sc.runtime && sc.runtime.closedEdgeIds) || []);
-    const exits = sc.sceneEdges.filter((e) => e.from === cur.id && !closed.has(e.id));
-    const html = exits
-      .map((e) => {
-        const to = sc.sceneNodes.find((n) => n.id === e.to);
-        const lbl = to ? to.title || "(sans titre)" : "?";
-        const hint = e.isEscapeHatch ? " ⚑" : e.gateway === "parallel" ? " ∥" : e.gateway === "exclusive" ? " ⋔" : "";
-        const cls = e.isEscapeHatch ? "play-trame-exit is-hatch" : "play-trame-exit";
-        return `<button class="${cls}" data-action="play-trame-goto" data-scenario="${sc.id}" data-node="${e.to}" title="${e.label ? esc(e.label) : "Aller à cette étape"}">→ ${esc(lbl)}${hint}</button>`;
-      })
-      .join("");
-    return {
-      n: exits.length,
-      html: html || `<span class="play-trame-note">Fin de la trame (aucune suite).</span>`,
-    };
+  /** La porte vers l'étape suivante. Le geste est à `Passage` (suite-…). */
+  ensuite(sc) {
+    if (!sc.sceneNodes.length || !sc.runId) return "";
+    const debut = !(sc.runtime && sc.runtime.currentSceneId);
+    return `<button class="btn-secondary btn-small" data-action="suite-ouvrir" data-run="${sc.runId}">${debut ? "▶ Commencer la trame" : "Et ensuite ?"}</button>`;
   },
 
   GLYPH: {

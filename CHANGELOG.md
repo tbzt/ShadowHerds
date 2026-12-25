@@ -10,6 +10,26 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.246.0] — 2026-12-25
+
+### Ajouté
+
+- **« Jouer cette étape »** ouvre une scène au nom de l'étape de la trame, avec son casting et
+  les PJ déjà en place. « Annuler » remet tout comme avant. Un mort ou un arrêté prévu à
+  l'étape n'entre pas : le message le nomme.
+- **« Et ensuite ? »** propose les étapes possibles, dans la scène et quand on la range : qui y
+  attend, combien d'indices à trouver. On joue l'étape (la scène en cours est rangée, les PJ
+  suivent), on **continue ici** sans changer de scène, ou on part en **scène libre**.
+- Rejouer une étape rouvre sa scène telle qu'on l'avait laissée.
+
+### Modifié
+
+- **Une seule liste dans Jouer** : les scènes du run, puis les étapes possibles, puis le reste
+  de la trame, replié. Les scènes déjà créées gardent leur nom et leur place.
+- « Lancer la scène » sur un run jamais joué commence par la première étape de sa trame.
+- Fermer une scène propose la suite de la trame ; le débrief y est à côté.
+- « Pas encore en scène » compte aussi ceux qui attendent à l'étape en cours.
+
 ## [1.245.0] — 2026-12-25
 
 ### Ajouté

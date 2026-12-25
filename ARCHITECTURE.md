@@ -253,6 +253,7 @@ rendu**. Il ne génère rien lui-même et ne dessine pas de HTML directement.
 | `hub.js` | `Hub` | « Ombres portées » : vue transverse par dossier des trois collections. Consultation seule. |
 | `play.js` | `Play` | Panneau « Jouer » : projette la colonne Campagne › Run › Scène. Ne crée aucune donnée. |
 | `encounter.js` | `Encounter` | Tracker de combat (initiative, tours, rounds). Ne stocke que des `pnjId`, résolus via `PnjLookup`. |
+| `passage.js` · `suite.js` (rules) | `Passage` · `Suite` | De l'étape prévue à la scène jouée : seul endroit qui range, crée, peuple et annule. `Suite` calcule les étapes possibles, sans écrire. Boutons `data-action="suite-…"`, délégués au document. |
 | `scenefil.js` | `SceneFil` | Observe la scène après chaque rendu : l'écart avant/après est un geste (↶, pile `Gestes` en mémoire), certains écarts sont des faits (`state.faits`). Un geste nouveau est couvert sans rien écrire ici. |
 | `intrusion.js` | `Intrusion` | État vivant d'une intrusion matricielle (scène-scopée dans `Encounter.state.matrix`). |
 | `deckrun.js` | `DeckRun` | Ciblage vivant du decker (miroir d'Intrusion, état sur `pnj.cyberdeck.run`). |
@@ -422,7 +423,7 @@ ci-dessus, qui versionnent le `localStorage` — ceux-ci versionnent le
   `contacts_all`/`servers_all`/`entity_relations`/`entity_factions`/
   `dossiers`/`encounter_by_dossier`/`notebooks`/`gen_runs`/`scenarios`/
   `campaign_events`/`places`/`encounter_current`. Champs additifs de la 1.245.0, sans
-  migration : `faits[]` (dans la scène), `pnj.destin` (sort posé au débrief),
+  migration : `faits[]` (dans la scène), `etapes[]` (idem, 1.246.0 : étapes de trame jouées là), `pnj.destin` (sort posé au débrief),
   `faction.campagne` (racine pour laquelle elle est née).
 
 **Ce qui n'est jamais dans le paquet, vérifié par inventaire des clés

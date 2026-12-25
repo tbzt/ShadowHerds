@@ -201,23 +201,17 @@ export const SceneMarge = {
     (jumeau || box.querySelector("button, summary"))?.focus();
   },
 
-  /** L'étape de trame courante, et de quoi en changer (« La suite », repliée). */
+  /** L'étape de trame courante, et de quoi en changer (« Et ensuite ? »). */
   _situationHtml(sc) {
     const esc = CardRenderer._esc;
     const curId = sc.runtime && sc.runtime.currentSceneId;
     const cur = curId && sc.sceneNodes.find((n) => n.id === curId);
-    if (!cur) {
-      const start = sc.sceneNodes.find((n) => n.type === "accroche") || sc.sceneNodes[0];
-      return start
-        ? `<button class="btn-secondary btn-small" data-action="play-trame-goto" data-scenario="${sc.id}" data-node="${start.id}">▶ Commencer : ${esc(start.title || "(sans titre)")}</button>`
-        : "";
-    }
+    if (!cur) return TrameBlocs.ensuite(sc);
     const tint = TrameBlocs.TINT[cur.type];
-    const suites = TrameBlocs.sorties(sc, cur);
     return `<p class="mj-etape"><span aria-hidden="true"${tint ? ` style="color:var(${tint})"` : ""}>${TrameBlocs.GLYPH[cur.type] || "●"}</span> ${esc(cur.title || "(sans titre)")}</p>
       ${cur.body ? `<p>${esc(cur.body)}</p>` : ""}
       ${cur.bang ? `<p class="mj-bang">${esc(cur.bang)}</p>` : ""}
-      <div class="cluster mj-suite">${TrameBlocs.retour(sc)}<details class="play-pli"><summary>La suite${suites.n ? ` <span class="mj-compte">${suites.n}</span>` : ""}</summary><div class="cluster play-trame-exits">${suites.html}</div></details></div>`;
+      <div class="cluster mj-suite">${TrameBlocs.retour(sc)}${TrameBlocs.ensuite(sc)}</div>`;
   },
 };
 

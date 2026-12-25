@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.245.0";
-const EMPREINTE = "eb653b245cdc226b";
+const APP = "1.246.0";
+const EMPREINTE = "aac1628da3d741c5";
 const FICHIERS = [
   "assets/app/icone-192.png",
   "assets/app/icone-512.png",
@@ -116,6 +116,7 @@ const FICHIERS = [
   "js/controllers/install.js",
   "js/controllers/intrusion.js",
   "js/controllers/offline.js",
+  "js/controllers/passage.js",
   "js/controllers/play.js",
   "js/controllers/pnjlookup.js",
   "js/controllers/portrait.js",
@@ -216,6 +217,7 @@ const FICHIERS = [
   "js/rules/skillcatalog.js",
   "js/rules/skilleffects.js",
   "js/rules/statuses.js",
+  "js/rules/suite.js",
   "js/rules/topologygen.js",
   "js/rules/toposcatalog.js",
   "js/rules/tramegen.js",
