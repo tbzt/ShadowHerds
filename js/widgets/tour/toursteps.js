@@ -915,6 +915,12 @@ export const TourSteps = {
       body: "Entre deux séances, chaque faction croisée peut avancer son projet, reculer ou faire autre chose : c'est vous qui choisissez. Un projet qui aboutit devient un run.",
       try: "ouvrez la page d'une campagne, touchez « ⚑ Factions » et tirez un projet.",
     },
+    {
+      id: "wn-pieces", anchor: "nav-play", tours: ["whatsnew"], since: "1.249.0", fallback: "center",
+      title: "Des pièces à donner aux joueurs",
+      body: "Un indice, un lieu ou un PNJ devient une photo, un message ou un avis de recherche. Vous choisissez ce qui est ouvert, puis vous montrez, imprimez ou enregistrez.",
+      try: "sur un indice, touchez « ▤ Pièce », ouvrez un champ, puis « Montrer ».",
+    },
   ],
 };
 

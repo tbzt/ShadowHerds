@@ -10,9 +10,12 @@
    moniteur (échelle/seuils) vit dans le descripteur `conditionMonitor.gauge` ;
    `CardRenderer.gaugeBoxes` la dessine — ici on ne branche jamais sur l'édition.
    ============================================================ */
+import { EcranJoueurs } from "../../core/ecranjoueurs.js";
 import { Chase } from "../../rules/chase.js";
+import { Piece } from "../../rules/piece.js";
 import { Storage } from "../../core/storage.js";
 import { Utils } from "../../core/utils.js";
+import { PageJoueurs } from "./pagejoueurs.js";
 
 export const SpectatorView = {
   _active: false,
@@ -66,6 +69,7 @@ export const SpectatorView = {
   render() {
     const zone = document.getElementById("spectator-zone");
     if (!zone) return;
+    if (this._piece(zone)) return;
     const state = Encounter.state;
     if (!state || !state.combatants.length) {
       zone.innerHTML = `<p class="spectator-empty">Aucun combat en cours.</p>`;
@@ -81,6 +85,35 @@ export const SpectatorView = {
     const activeId = this._activeId(rows, state);
     const list = rows.map((r) => this._row(r, r.pnjId === activeId)).join("");
     zone.innerHTML = header + this._chase(state, rows) + `<div class="stack spectator-list">${list}</div>`;
+  },
+
+  /** La pièce que le MJ montre prend tout l'écran jusqu'à ce qu'il la retire :
+      à côté du combat, elle serait illisible de loin. Redessinée seulement si
+      elle change, sinon elle clignoterait à chaque case cochée. */
+  _piece(zone) {
+    const m = EcranJoueurs.lire();
+    if (!m) {
+      this._montree = "";
+      return false;
+    }
+    const sceau = JSON.stringify(m);
+    if (sceau === this._montree && zone.querySelector(".spectator-piece")) return true;
+    this._montree = sceau;
+    const ed = App.editionModule;
+    this._feuille ||= PageJoueurs.feuille(ed.briefingFontes, ["briefing", "piece"]);
+    this._feuille.then((css) => {
+      if (this._montree !== sceau) return; // retirée ou remplacée entre-temps
+      let cadre = zone.querySelector(".spectator-piece");
+      if (!cadre) {
+        zone.innerHTML = `<iframe class="spectator-piece" title="Pièce montrée par le MJ" sandbox=""></iframe>`;
+        cadre = zone.firstElementChild;
+      }
+      cadre.srcdoc = Piece.page(m.vue, { edition: ed.id, css, ecran: true });
+    }).catch((e) => {
+      this._feuille = null; // nouvel essai au prochain changement
+      Debug.warn("spectator", "pièce non affichée", e);
+    });
+    return true;
   },
 
   /** ⇉ La piste, projetée en LECTURE SEULE — les positions, rien d'autre.

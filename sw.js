@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.248.0";
-const EMPREINTE = "fd2098001befdb1c";
+const APP = "1.249.0";
+const EMPREINTE = "11f53cf2b1591d6e";
 const FICHIERS = [
   "assets/app/icone-192.png",
   "assets/app/icone-512.png",
@@ -85,6 +85,7 @@ const FICHIERS = [
   "css/base/tour.css",
   "css/briefing.css",
   "css/fonts.css",
+  "css/piece.css",
   "css/print.css",
   "css/theme-anarchy.css",
   "css/theme-anarchy1.css",
@@ -119,6 +120,7 @@ const FICHIERS = [
   "js/controllers/offline.js",
   "js/controllers/parler.js",
   "js/controllers/passage.js",
+  "js/controllers/pieces.js",
   "js/controllers/play.js",
   "js/controllers/pnjlookup.js",
   "js/controllers/portrait.js",
@@ -133,9 +135,11 @@ const FICHIERS = [
   "js/controllers/sync.js",
   "js/core/chroniclestore.js",
   "js/core/debug.js",
+  "js/core/ecranjoueurs.js",
   "js/core/encounterstore.js",
   "js/core/factionstore.js",
   "js/core/gestes.js",
+  "js/core/image.js",
   "js/core/placestore.js",
   "js/core/projetstore.js",
   "js/core/relationsstore.js",
@@ -215,6 +219,7 @@ const FICHIERS = [
   "js/rules/movement.js",
   "js/rules/notebooks.js",
   "js/rules/paradigmlens.js",
+  "js/rules/piece.js",
   "js/rules/placeview.js",
   "js/rules/pollinations.js",
   "js/rules/prixcatalogue.js",
@@ -294,6 +299,8 @@ const FICHIERS = [
   "js/widgets/play/contactedit.js",
   "js/widgets/play/encounterrenderer.js",
   "js/widgets/play/foundationview.js",
+  "js/widgets/play/pagejoueurs.js",
+  "js/widgets/play/piecepanel.js",
   "js/widgets/play/runrenderer.js",
   "js/widgets/play/scenemarge.js",
   "js/widgets/play/serverrenderer.js",

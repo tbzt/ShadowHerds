@@ -14,9 +14,7 @@
 import { Briefing } from "../../rules/briefing.js";
 import { CardRenderer } from "../card/cardrenderer.js";
 import { FocusTrap } from "../kit/focustrap.js";
-
-const A4_LARGEUR = 794; // 210 mm à 96 ppp
-const A4_HAUTEUR = 1123; // 297 mm
+import { PageJoueurs } from "./pagejoueurs.js";
 
 export const BriefingPanel = {
   _el: null,
@@ -41,12 +39,7 @@ export const BriefingPanel = {
         </div>
         <div class="brief-corps">
           <div class="brief-reglages" data-brief="reglages"></div>
-          <div class="brief-apercu">
-            <p class="brief-alerte" data-brief="alerte" role="status" hidden></p>
-            <div class="brief-feuille" data-brief="feuille">
-              <iframe title="Aperçu du briefing" sandbox="allow-same-origin allow-modals" tabindex="-1"></iframe>
-            </div>
-          </div>
+          ${PageJoueurs.apercuHtml("Aperçu du briefing")}
         </div>
         <div class="cluster cluster--end modal-footer">
           <button class="btn-secondary" data-action="brief-save">Enregistrer</button>
@@ -108,7 +101,7 @@ export const BriefingPanel = {
     this._releaseTrap = FocusTrap.activate(el.querySelector(".modal"));
     el.querySelector(".modal-close").focus();
     try {
-      const css = await this._feuille(d.fontes);
+      const css = await PageJoueurs.feuille(d.fontes);
       if (this._d !== d) return; // refermé ou rouvert pendant la lecture
       this._css = css;
       this._apercu();
@@ -116,47 +109,6 @@ export const BriefingPanel = {
       Debug.warn("briefing", "feuille illisible", e);
       toast("La page du briefing n'a pas pu être préparée.", "error");
     }
-  },
-
-  /** Feuille de style complète du fichier : `css/briefing.css` + les
-      `@font-face` utiles de `css/fonts.css`, fontes embarquées. Une fonte
-      absente n'empêche rien : la page retombe sur celle du système. */
-  async _feuille(fontes) {
-    const texte = async (url) => {
-      const r = await fetch(url);
-      if (!r.ok) throw new Error(`${url} : ${r.status}`);
-      return r.text();
-    };
-    const [style, faces] = await Promise.all([texte("css/briefing.css"), texte("css/fonts.css")]);
-    const blocs = faces.match(/@font-face\s*{[^}]*}/g) || [];
-    const embarquees = await Promise.all(
-      fontes.map(async (nom) => {
-        const bloc = blocs.find((b) => b.includes(`/${nom}.woff2`));
-        if (!bloc) return "";
-        try {
-          const r = await fetch(`assets/fonts/${nom}.woff2`);
-          if (!r.ok) return "";
-          return bloc.replace(/url\([^)]*\)/, `url(${await this._data(await r.blob())})`);
-        } catch {
-          return "";
-        }
-      }),
-    );
-    return embarquees.join("\n") + style.replace(/\/\*[\s\S]*?\*\//g, "");
-  },
-  _data(blob) {
-    return new Promise((ok, ko) => {
-      const l = new FileReader();
-      l.onload = () => ok(l.result.replace(/^data:[^;]*/, "data:font/woff2"));
-      l.onerror = ko;
-      l.readAsDataURL(blob);
-    });
-  },
-
-  _choix(action, attrs, on, [oui, non] = ["Joueurs", "MJ"], nom = "") {
-    const b = (v, t) =>
-      `<button type="button" class="chip${v === on ? " is-active" : ""}" data-action="${action}" ${attrs} data-on="${v ? 1 : 0}" aria-pressed="${v === on}">${t}</button>`;
-    return `<div class="brief-choix" role="group" aria-label="${CardRenderer._esc(nom)}">${b(true, oui)}${b(false, non)}</div>`;
   },
 
   _renderReglages() {
@@ -168,12 +120,12 @@ export const BriefingPanel = {
         valeur ? `<span class="${ouvert ? "brief-valeur" : "brief-valeur cav"}">${esc(valeur)}</span>` : ""
       }</div>${choix}</div>`;
     const champs = Briefing.lignes(topos, contexte)
-      .map((l) => ligne(l.nom, l.valeur, this._choix("brief-champ", `data-cle="${l.cle}"`, l.ouvert, undefined, l.nom), l.ouvert))
+      .map((l) => ligne(l.nom, l.valeur, PageJoueurs.choix("brief-champ", `data-cle="${l.cle}"`, l.ouvert, undefined, l.nom), l.ouvert))
       .join("");
     const noms = gens
       .map((g) => {
         const on = r.gens.includes(g.id);
-        return ligne(g.nom, "", this._choix("brief-gens", `data-cle="${esc(g.id)}"`, on, undefined, g.nom), on);
+        return ligne(g.nom, "", PageJoueurs.choix("brief-gens", `data-cle="${esc(g.id)}"`, on, undefined, g.nom), on);
       })
       .join("");
     this._el.querySelector('[data-brief="reglages"]').innerHTML = `
@@ -181,7 +133,7 @@ export const BriefingPanel = {
       <label class="dialog-label" for="brief-mot">Mot aux joueurs</label>
       <textarea id="brief-mot" class="dialog-input" rows="3" placeholder="Un intermédiaire vous propose…">${esc(r.mot)}</textarea>
       ${champs}
-      ${ligne("Montrer les barres", "", this._choix("brief-barres", "", r.barres, ["Oui", "Non"], "Montrer les barres"), true)}
+      ${ligne("Montrer les barres", "", PageJoueurs.choix("brief-barres", "", r.barres, ["Oui", "Non"], "Montrer les barres"), true)}
       ${noms ? `<h3 class="brief-t">Qui on y croise</h3>${noms}` : ""}`;
   },
 
@@ -232,53 +184,25 @@ export const BriefingPanel = {
       this._el.querySelector(`[data-action="${a}"]`).disabled = rien;
   },
 
-  /** Met la feuille à l'échelle de sa colonne et dit si elle déborde d'une page. */
+  /** Met la feuille à l'échelle et dit si elle est vide ou déborde. */
   _mesurer() {
-    const page = this._cadre.contentDocument?.querySelector(".b-page");
-    const place = this._el.querySelector(".brief-apercu").clientWidth;
-    if (!page || !place) return;
-    const h = page.scrollHeight;
-    const k = Math.min(1, place / A4_LARGEUR);
-    this._cadre.style.height = `${h}px`;
-    this._cadre.style.transform = `scale(${k})`;
-    const feuille = this._el.querySelector('[data-brief="feuille"]');
-    feuille.style.width = `${A4_LARGEUR * k}px`;
-    feuille.style.height = `${h * k}px`;
+    const deborde = PageJoueurs.mesurer(this._el);
+    if (deborde === null) return;
     const alerte = this._el.querySelector('[data-brief="alerte"]');
     const vide = Briefing.vide(this._vue());
-    const deborde = h > A4_HAUTEUR + 1;
     alerte.hidden = !(vide || deborde);
     alerte.textContent = vide
       ? "Rien n'est ouvert aux joueurs pour l'instant."
       : deborde ? "Le briefing dépasse une page." : "";
   },
 
-  /** Imprime l'aperçu, remis à jour d'abord : une frappe toute fraîche dans le
-      mot aux joueurs ne doit pas manquer au papier. */
   _imprimer() {
     clearTimeout(this._minuteur);
-    this._cadre.addEventListener(
-      "load",
-      async () => {
-        await this._cadre.contentDocument.fonts?.ready;
-        this._cadre.contentWindow.focus();
-        this._cadre.contentWindow.print();
-      },
-      { once: true },
-    );
-    this._apercu();
+    PageJoueurs.imprimer(this._cadre, () => this._apercu());
   },
-
   _enregistrer() {
     const vue = this._vue();
-    const url = URL.createObjectURL(new Blob([this._page(vue)], { type: "text/html" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = Briefing.nomFichier(vue);
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    PageJoueurs.enregistrer(this._page(vue), Briefing.nomFichier(vue));
     toast("✓ Briefing enregistré.");
   },
 

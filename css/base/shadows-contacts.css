@@ -912,6 +912,25 @@
   gap: var(--sp-1);
   min-width: 0;
 }
+.play-clue-piece {
+  flex: 0 0 auto;
+  margin-left: auto;
+  min-height: 24px;
+  padding: 0 var(--sp-1);
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.play-clue-piece:hover {
+  color: var(--text);
+}
+@media (pointer: coarse) {
+  .play-clue-piece {
+    min-height: 44px;
+  }
+}
 .play-clue-fact {
   font-size: var(--fs-base);
   color: var(--text-dim);

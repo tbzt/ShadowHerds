@@ -227,7 +227,7 @@
 }
 [data-edition="sr5"] .modal-header {
   clip-path: var(--hd-clip);
-  background: linear-gradient(180deg, var(--bg-header) 0%, transparent 100%);
+  background: linear-gradient(180deg, var(--bg-header) 0%, var(--bg-card) 100%);
 }
 [data-edition="sr5"] .modal-title {
   /* DA lot 1 : le titre nomme un contenant, pas le sujet — l'accent reste sur

@@ -153,6 +153,27 @@
 .te-ouvert {
   color: var(--text);
 }
+#piece-overlay .modal-footer {
+  flex-wrap: wrap;
+}
+/* Pièces à donner : le même panneau, avec un champ à remplir par ligne. */
+.piece-formes {
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-3);
+}
+.piece-champ .brief-ligne {
+  padding-bottom: 0;
+}
+.piece-champ .brief-valeur {
+  margin: 0 0 var(--sp-1);
+}
+.piece-champ [data-piece="image"] {
+  padding-bottom: var(--sp-3);
+}
+.piece-ecran {
+  margin: 0 auto 0 0;
+  font-size: var(--fs-sm);
+}
 /* La feuille est rendue à sa taille réelle, puis réduite à sa colonne. */
 .brief-feuille {
   position: relative;
@@ -171,7 +192,13 @@
   }
 }
 @media (pointer: coarse) {
-  .brief-choix > .chip {
-    min-height: var(--hit-cozy);
+  .brief-choix > .chip,
+  #piece-overlay input,
+  #piece-overlay .btn-small,
+  #piece-overlay .camp-lien {
+    min-height: 44px;
+  }
+  .piece-formes > .chip {
+    flex: 1 1 auto;
   }
 }

@@ -869,6 +869,18 @@ dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
 - **Une seule page** (`Briefing.page` + `css/briefing.css`) pour l'aperçu, l'impression et
   le fichier. Lisible en gris : l'édition se reconnaît à la forme de la barre et du filet.
 
+### Pièces à donner
+
+- **Même contrat que le briefing.** `Piece.vue()` ne recopie que l'ouvert ; l'écran joueurs, le papier
+  et le fichier ne reçoivent que cette vue. Le fait visé par un indice (`infoNodes[].fact`) n'est jamais
+  proposé.
+- **Jamais de lien.** Un portrait distant porte sa description dans son adresse : `Images.copier` en
+  fait une copie, et si le site refuse, la page montre un cadre vide.
+- **Montrer n'est pas révéler** : aucune sortie ne coche l'indice.
+- **Deux tons par simple style** (`css/piece.css`) : encre et papier de l'édition, plus un grain. Le
+  tampon ne dit qu'un état définitif, et seulement s'il est ouvert.
+- **`piece` se pose sur l'objet** (indice, lieu, fiche) : il suit sa sauvegarde, sa copie, sa suppression.
+
 ### 5.1 quinquies La page de campagne (1.240.0)
 
 - **Une page qu'on lit.** Trois réponses en un écran, un filet entre les lignes, ni cadre

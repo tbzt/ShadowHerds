@@ -1,0 +1,188 @@
+/* ============================================================
+   PIÈCE — la photo, le message, l'avis de recherche. S'ajoute à
+   briefing.css (page, barre, titres) dans la feuille AUTONOME de la pièce :
+   aucun jeton de l'app ici non plus.
+
+   `.p-…` = un élément, `.f-…` = la forme de la page.
+   Deux tons : l'encre remplace les noirs, le papier remplace les blancs. Un
+   simple style, donc rien à télécharger et rien à perdre hors ligne.
+   ============================================================ */
+body {
+  --encre: #1c1c1c;
+  --papier: #efece4;
+}
+[data-ed="sr5"] {
+  --encre: #3a0f0f;
+  --papier: #f1ebdf;
+}
+[data-ed="sr6"] {
+  --encre: #22113a;
+  --papier: #e9eef4;
+}
+[data-ed="anarchy1"] {
+  --encre: #0a2f52;
+  --papier: #f3eedd;
+}
+[data-ed="anarchy2"] {
+  --encre: #111;
+  --papier: #e6e2d6;
+}
+
+.p-photo {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 22px;
+  overflow: hidden;
+  background: var(--papier);
+  color: var(--encre);
+}
+.p-photo img,
+.p-photo svg {
+  display: block;
+  max-width: 100%;
+  max-height: 165mm;
+}
+.p-photo img {
+  min-width: 90mm;
+  filter: grayscale(1) contrast(1.15);
+}
+.p-photo svg {
+  width: 90mm;
+  padding: 6mm;
+  fill: currentcolor;
+}
+.p-photo:has(img)::before,
+.p-photo:has(img)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+/* Les noirs prennent la couleur de l'encre… */
+.p-photo:has(img)::before {
+  background: var(--encre);
+  mix-blend-mode: screen;
+}
+/* … les blancs celle du papier, avec le grain de reproduction. */
+.p-photo:has(img)::after {
+  background: radial-gradient(circle, rgb(0 0 0 / 22%) 0.6px, transparent 0.9px) 0 0 / 3px 3px var(--papier);
+  mix-blend-mode: multiply;
+}
+.f-avis .p-photo img,
+.f-avis .p-photo svg {
+  max-height: 105mm;
+}
+
+.p-nom {
+  margin: 0 0 18px;
+  font: 600 30px/1.2 var(--titre);
+}
+.p-corps,
+dd {
+  white-space: pre-line;
+}
+.p-photo ~ h1 {
+  margin-bottom: 12px;
+}
+.p-date {
+  color: #555;
+}
+.f-message .p-corps {
+  font-size: 18px;
+}
+.f-avis h1 {
+  text-align: center;
+  text-transform: uppercase;
+}
+.f-avis .p-nom {
+  text-align: center;
+}
+
+/* Un état définitif, et rien d'autre. Chaque livre a son geste. */
+.p-tampon {
+  width: fit-content;
+  margin: 0 auto 18px;
+  padding: 2px 14px;
+  border: 3px solid var(--livre);
+  color: var(--livre);
+  font: 600 24px/1.4 var(--titre);
+}
+.p-photo + .p-tampon {
+  position: relative;
+  z-index: 2;
+  margin-top: -52px;
+  background: #fff;
+}
+[data-ed="sr5"] .p-tampon {
+  border: 5px double var(--livre);
+  transform: rotate(-3deg);
+}
+[data-ed="sr6"] .p-tampon {
+  border-width: 0 0 0 8px;
+}
+[data-ed="anarchy1"] .p-tampon {
+  border: 0;
+  text-shadow: 2px 1px 0 #d9a92c;
+}
+[data-ed="anarchy2"] .p-tampon {
+  border: 0;
+  font-family: "Permanent Marker", cursive;
+  transform: rotate(-2deg);
+}
+[data-ed="anarchy2"] .p-nom {
+  font-family: "Permanent Marker", cursive;
+  font-weight: 400;
+}
+
+/* ---- Écran joueurs : lu de l'autre bout de la table ---- */
+[data-ecran] .b-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: min(94vw, 1500px);
+  min-height: 100vh;
+  padding: 3vmin;
+}
+[data-ecran] {
+  font-size: clamp(18px, 3.2vmin, 40px);
+}
+[data-ecran] h1 {
+  font-size: clamp(28px, 6vmin, 72px);
+}
+[data-ecran] .p-nom {
+  font-size: clamp(24px, 5vmin, 60px);
+}
+[data-ecran] .f-message .p-corps {
+  font-size: clamp(20px, 4vmin, 48px);
+}
+[data-ecran] dl > div {
+  grid-template-columns: 8em minmax(0, 1fr);
+}
+[data-ecran] .p-photo img,
+[data-ecran] .p-photo svg {
+  height: 62vh;
+  min-width: 0;
+  width: auto;
+}
+[data-ecran] .f-avis .p-photo img,
+[data-ecran] .f-avis .p-photo svg {
+  height: 40vh;
+}
+[data-ecran] .p-photo ~ h1 {
+  text-align: center;
+}
+[data-ecran] .f-photo .p-corps,
+[data-ecran] .f-photo .p-date {
+  text-align: center;
+}
+@media screen and (max-width: 600px) {
+  .p-photo img {
+    min-width: 0;
+  }
+  .p-photo svg {
+    width: 60vw;
+  }
+}

@@ -10,6 +10,20 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.249.0] — 2026-12-25
+
+### Ajouté
+
+- **Des pièces à donner aux joueurs.** Un indice, un lieu, un PNJ ou un contact devient une photo,
+  un message intercepté ou un avis de recherche, dans le style de l'édition. « ▤ Pièce » sur les
+  indices et les lieux, « Pièce pour les joueurs » dans le menu ⋯ des fiches.
+- **Tout est au MJ au départ** : chaque champ s'ouvre d'un bouton. Un champ fermé est absent de ce
+  qui sort, ou remplacé par une barre de longueur fixe.
+- **Montrer, imprimer ou enregistrer.** « Montrer » affiche la pièce en grand sur l'écran joueurs ;
+  « Retirer » y ramène le combat.
+- **Une image à vous** sur chaque pièce, à défaut du portrait. Elle est réduite, débarrassée de ses
+  informations cachées et rendue en deux tons. Sans image, un cadre vide.
+
 ## [1.248.0] — 2026-12-25
 
 ### Ajouté

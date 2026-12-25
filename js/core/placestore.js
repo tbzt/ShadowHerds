@@ -53,12 +53,13 @@ export const PlaceStore = {
     return lieu;
   },
   /** Un nom vide est ignoré : un lieu sans nom ne se retrouve plus. */
-  modifier(id, { nom, note }) {
+  modifier(id, { nom, note, piece }) {
     const l = this.tous();
     const lieu = l.find((x) => x.id === id);
     if (!lieu) return false;
     if (nom != null && String(nom).trim()) lieu.nom = String(nom).trim();
     if (note != null) lieu.note = String(note);
+    if (piece) lieu.piece = piece; // réglages de la pièce à donner (rules/piece.js)
     Storage.set(this._key, l);
     return true;
   },

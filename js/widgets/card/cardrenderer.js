@@ -467,6 +467,7 @@ export const CardRenderer = {
     if (this._portraitEnabled(pnj, deps)) {
       acts.push({ kind: "menu", label: "Portrait IA", attrs: `data-action="contact-generate-portrait" data-id="${id}"` });
     }
+    acts.push({ kind: "menu", label: "Pièce pour les joueurs", attrs: `data-action="piece-ouvrir" data-genre="fiche" data-id="${id}"` });
     acts.push({ kind: "menu", danger: true, label: "Supprimer", attrs: `data-action="contact-remove" data-id="${id}"` });
     return CardFooter.render(acts);
   },
@@ -2985,6 +2986,7 @@ export const CardRenderer = {
         acts.push({ kind: "menu", label: "Drain d'Essence…", attrs: `data-action="essence-drain" data-id="${id}"` });
     if (this._portraitEnabled(pnj, deps))
       acts.push({ kind: "menu", label: "Portrait IA", attrs: `data-action="generate-portrait" data-id="${id}"` });
+    acts.push({ kind: "menu", label: "Pièce pour les joueurs", attrs: `data-action="piece-ouvrir" data-genre="fiche" data-id="${id}"` });
     // Export Foundry : uniquement si l'édition l'expose. Lecture neutre du
     // module d'édition, jamais de branche `App.edition === …` (prohibition #1).
     if (App.getEditionModule(pnj.edition)?.foundryExport)
