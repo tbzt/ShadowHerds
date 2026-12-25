@@ -116,7 +116,8 @@ export const Parler = {
     this._rafraichir(pnj, cran && `[data-cran="${cran}"]`);
   },
   tirer(id) {
-    this._ecrire(id, (pnj) => ["craint", "cache", "cede"].map((k) => [k, Leviers.tirer(pnj, k)]), '[data-key="craint"]');
+    // Seulement ce qui manque : une phrase écrite reste.
+    this._ecrire(id, (pnj) => this.manque(this.lignes(pnj)).map(({ key }) => [key, Leviers.tirer(pnj, key)]), ".parler-relancer");
   },
   relancer(id, key) {
     this._ecrire(id, (pnj) => [[key, Leviers.tirer(pnj, key)]], `[data-key="${key}"]`);
@@ -168,10 +169,20 @@ export const Parler = {
       return [
         ...(remplace ? [] : [l]),
         ...caches.map((su) => ({ key: `fait:${su.fait.id}`, label, texte: su.lui.cache || Savoir.que(su.fait.fact), su })),
+        ...siens
+          .filter((x) => x.lui.etat === "croit" && x.lui.cache && !x.ecart)
+          .map((x) => ({ key: `fait:${x.fait.id}`, label: "Croit", texte: x.lui.cache })),
         ...sus.filter((x) => x.lui.joue).map((su) => ({ key: "sait", label: "Sait", texte: Savoir.que(su.fait.fact) + Dire.depuis(su.lui), su })),
         ...siens.filter((x) => x.ecart).map((x) => ({ key: "equipe", label: "L'équipe", texte: x.ecart })),
       ];
     });
+  },
+  /** Les leviers vides, à tirer. Qui a sa part du secret, ou croit ce qui se
+      dit, n'a pas besoin d'un autre secret. */
+  manque(lignes) {
+    return Leviers.LIGNES.filter(
+      ({ key }) => key !== "veut" && !lignes.some((l) => l.texte && (l.key === key || (key === "cache" && l.key.startsWith("fait:")))),
+    );
   },
   /** Ses lignes remplies, en lecture. */
   enBref(pnj) {
@@ -184,18 +195,17 @@ export const Parler = {
   },
   _lignesHtml(pnj) {
     const esc = Utils.escHtml;
-    const tires = Leviers.ontEteTires(pnj);
     const toutes = this.lignes(pnj);
     const enScene = !!(Encounter.state && Encounter._find(pnj.id));
     const lignes = toutes
-      .filter((l) => tires || (["veut", "equipe"].includes(l.key) ? l.texte : l.su))
+      .filter((l) => l.texte)
       .map(({ key, label, texte, su }) => {
         const lue = ["sait", "equipe"].includes(key);
         const val = lue
           ? `<span class="parler-lu">${esc(texte)}</span>`
           : `<span class="parler-val" contenteditable="true" spellcheck="false" role="textbox" aria-label="${label}" data-levier="${esc(key)}">${esc(texte)}</span>`;
         // Un secret ne se relance pas : à sa place, le geste qui le fait sortir.
-        const fin = su
+        const fin = !su && key.startsWith("fait:") ? "" : su
           ? enScene
             ? this._ditHtml(pnj, su)
             : ""
@@ -205,8 +215,8 @@ export const Parler = {
         return `<div class="parler-ligne${key === "equipe" ? " is-ecart" : ""}"><span class="parler-cle">${label}</span>${val}${fin}</div>${su && enScene ? Dire.questionHtml(pnj, su.fait.id) : ""}`;
       })
       .join("");
-    const manque = toutes.some((l) => l.key.startsWith("fait:")) ? "Craint, Cède si" : "Craint, Cache, Cède si";
-    return `${lignes}${tires ? "" : `<button type="button" class="btn-secondary btn-small parler-tirer" data-action="parler-tirer">＋ ${manque}</button>`}`;
+    const manque = this.manque(toutes).map((l) => l.label).join(", ");
+    return `${lignes}${!manque ? "" : `<button type="button" class="btn-secondary btn-small parler-tirer" data-action="parler-tirer">＋ ${manque}</button>`}`;
   },
   _ditHtml(pnj, su) {
     if (su.estTemoin && su.lui.joue) return ""; // il l'a appris avec elle

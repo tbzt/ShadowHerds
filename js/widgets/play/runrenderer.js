@@ -6,11 +6,14 @@
 import { CardRenderer } from "../card/cardrenderer.js";
 import { CardFooter } from "../card/cardfooter.js";
 import { Dossiers } from "../journal/dossiers.js";
+import { Affaire } from "../../rules/affaire.js";
+import { AffaireRenderer } from "./affairerenderer.js";
 
 export const RunRenderer = {
-  render(r) {
+  render(r, { ouvert = true } = {}) {
     const el = document.createElement("div");
     el.className = "run-card";
+    if (r.affaire) return this._affaire(el, r, ouvert);
     const obj2 = r.objectif2
       ? `<div class="run-field">
            <span class="run-field-label">Objectif secondaire</span>
@@ -87,14 +90,47 @@ export const RunRenderer = {
     return el;
   },
 
+  /** Un topos à double fond. Avec une trame, il se réduit au contrat. */
+  _affaire(el, r, ouvert) {
+    const trame = !!RunGen.trameDe(r);
+    el.classList.add("is-affaire");
+    el.classList.toggle("is-court", trame || !ouvert);
+    const esc = CardRenderer._esc;
+    const sous = [r.lieu, r.payment, r.difficulte && r.difficulte.toLowerCase()].filter(Boolean).join(", ");
+    el.innerHTML = `
+      <div class="run-card-frame">
+        <div class="cluster run-card-header">
+          <div class="run-type">${esc(r.type)}${sous ? `<p class="run-sous">${esc(sous)}</p>` : ""}</div>
+          ${this._stateBadge(r)}
+        </div>
+        <div class="run-card-body">${AffaireRenderer.html(r, { ouvert, trame })}</div>
+        ${this._footerHtml(r, { ouvert, trame })}
+      </div>`;
+    return el;
+  },
+  /** Le verbe principal d'une affaire est la trame ; « Une autre vérité »
+      n'existe que tant qu'elle n'est pas posée. */
+  _affaireActions(r, { ouvert = true, trame = false } = {}) {
+    if (!r.affaire) return [];
+    if (trame) return [{ kind: "primary", label: "Ouvrir la trame", attrs: `data-action="run-trame-ouvrir"` }];
+    return [
+      ...(r.dossierId && r.securityProfile ? [{ kind: "primary", label: "Générer la trame", attrs: `data-action="run-trame"` }] : []),
+      ...(!ouvert
+        ? [{ kind: "secondary", label: "Voir la vérité", attrs: `data-action="run-verite"` }]
+        : Affaire.aUneAutre(r)
+          ? [{ kind: "secondary", label: "Une autre vérité", attrs: `data-action="run-autre-verite"` }]
+          : []),
+    ];
+  },
+
   /** Pied unifié (CardFooter, D6). Promu en run (dossierId) : le badge ▸
       remplace le bouton de promotion, préfixé au pied comme le fait le
       socle Collection pour ★ (même geste, cf. doc de CardFooter). Pas de
       promotion : « ＋ Faire un run » devient le primaire. */
-  _footerHtml(r) {
+  _footerHtml(r, etat) {
     const promoted = r.dossierId || r.dossierName;
     const actions = promoted
-      ? this._footerActions(r)
+      ? this._footerActions(r, etat)
       : [
           {
             kind: "primary",
@@ -102,7 +138,7 @@ export const RunRenderer = {
             label: "Faire un run",
             attrs: `data-action="run-to-dossier" data-run-name="${CardRenderer._esc(r.type)}" title="Promouvoir ce topos en run canon"`,
           },
-          ...this._footerActions(r),
+          ...this._footerActions(r, etat),
         ];
     const footer = CardFooter.render(actions);
     if (!promoted) return footer;
@@ -116,8 +152,9 @@ export const RunRenderer = {
       (visibles), Trame/Plan/Ambiance dans le ⋯ (actions moins fréquentes),
       « Virer » dans le ⋯ en rouge — jamais un bouton destructeur nu dans le
       pied (loi D6, Fitts en négatif). Remplace l'ancien pied fait main. */
-  _footerActions(r) {
+  _footerActions(r, etat) {
     return [
+      ...this._affaireActions(r, etat),
       { kind: "secondary", label: "Éditer", attrs: `data-action="edit-run" title="Éditer ce topos"` },
       ...this._rencontreAction(r),
       ...this._trameAction(r),
@@ -156,7 +193,7 @@ export const RunRenderer = {
       trame jouable complète (scènes, horloges, front, faction + casting) liée au
       run. Un clic de plus si une trame existe déjà (proposée à l'ouverture). */
   _trameAction(r) {
-    if (!r.dossierId || !r.securityProfile) return [];
+    if (r.affaire || !r.dossierId || !r.securityProfile) return [];
     return [
       {
         kind: "menu",

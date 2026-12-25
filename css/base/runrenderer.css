@@ -202,3 +202,116 @@
     flex: 1 1 auto;
   }
 }
+
+/* ============================================================
+   AFFAIRE — contrat, vérité, gens (js/widgets/play/affairerenderer.js)
+   Deux colonnes quand la place existe, une sinon : la carte de topos et la
+   Commande de Jouer n'ont pas la même largeur, c'est l'hôte qui décide.
+   ============================================================ */
+.run-card.is-affaire {
+  width: min(100%, 1040px);
+}
+.run-card.is-affaire.is-court {
+  width: min(100%, 512px);
+}
+.run-sous {
+  margin: 2px 0 0;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.play-topos > .run-sous {
+  margin-bottom: var(--sp-4);
+}
+.play-duo > div > .play-topos {
+  margin-bottom: var(--sp-6);
+}
+.aff {
+  container-type: inline-size;
+}
+.aff h3 {
+  margin: 0 0 var(--sp-1);
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+}
+.aff p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.aff-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 0 var(--sp-6);
+  align-items: start;
+  line-height: 1.45;
+}
+.aff-cols.is-court {
+  grid-template-columns: minmax(0, 1fr);
+}
+.aff-bloc,
+.aff-dl,
+.aff-vrai {
+  margin: 0 0 var(--sp-4);
+}
+.aff-dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-sm);
+}
+.aff-dl dt,
+.aff .aff-dit,
+.aff .aff-note,
+.aff-metier {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+.aff-dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.aff-vrai {
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-mid);
+}
+.aff .aff-dit {
+  margin-top: var(--sp-2);
+}
+.aff-gens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.aff-gens > li {
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-sm);
+}
+.aff-gens b {
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+.aff-gens > li > span:not(.aff-metier) {
+  display: block;
+}
+@container (max-width: 720px) {
+  .aff-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (pointer: coarse) {
+  .run-card .card-action-btn,
+  .run-card .card-kebab,
+  .run-card .card-menu-item,
+  .play-prep-actions .btn-small,
+  #topos-edit-overlay :is(button, input) {
+    min-height: 44px;
+  }
+  .run-card .card-kebab,
+  #topos-edit-overlay .modal-close {
+    min-width: 44px;
+  }
+}

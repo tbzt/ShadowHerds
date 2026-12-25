@@ -25,6 +25,7 @@ const CHAMPS = [
   { cle: "titre", nom: "Titre du run" },
   { cle: "campagne", nom: "Campagne" },
   { cle: "type", nom: "Objectif", barre: true },
+  { cle: "contrat", nom: "Contrat", libelle: "Contrat", barre: true },
   { cle: "client", nom: "Client", libelle: "Client", barre: true },
   { cle: "lieu", nom: "Lieu", libelle: "Lieu", barre: true },
   { cle: "payment", nom: "Paie", libelle: "Paie", barre: true },

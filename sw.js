@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.253.0";
-const EMPREINTE = "53bcbb8e5d59e67c";
+const APP = "1.254.0";
+const EMPREINTE = "3d2afb067d7d2d17";
 const FICHIERS = [
   "assets/app/icone-192.png",
   "assets/app/icone-512.png",
@@ -188,6 +188,7 @@ const FICHIERS = [
   "js/rules/actor.js",
   "js/rules/actoreffects.js",
   "js/rules/advancement.js",
+  "js/rules/affaire.js",
   "js/rules/ammo.js",
   "js/rules/anarchyatouts.js",
   "js/rules/avis.js",
@@ -211,6 +212,7 @@ const FICHIERS = [
   "js/rules/fusion.js",
   "js/rules/implants.js",
   "js/rules/infected.js",
+  "js/rules/intrigues.js",
   "js/rules/itemresolver.js",
   "js/rules/leviers.js",
   "js/rules/loadoutengine.js",
@@ -299,6 +301,7 @@ const FICHIERS = [
   "js/widgets/kit/singleselect.js",
   "js/widgets/kit/tagpicker.js",
   "js/widgets/kit/ui.js",
+  "js/widgets/play/affairerenderer.js",
   "js/widgets/play/briefingpanel.js",
   "js/widgets/play/campaignpage.js",
   "js/widgets/play/chaserenderer.js",

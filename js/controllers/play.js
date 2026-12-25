@@ -12,6 +12,8 @@
    (si vivante/rangée), Focus (→ hub filtré), Voir le topos (prep).
    Délégation `data-action` (aucun onclick), neutre par édition.
    ============================================================ */
+import { Affaire } from "../rules/affaire.js";
+import { AffaireRenderer } from "../widgets/play/affairerenderer.js";
 import { BriefingPanel } from "../widgets/play/briefingpanel.js";
 import { CampaignView } from "../rules/campaignview.js";
 import { EntreSeances } from "./entreseances.js";
@@ -223,6 +225,9 @@ export const Play = {
           // VIS-8 étape 3 — éditer le topos SANS quitter Jouer. Délégué à
           // ToposEdit (propriétaire du formulaire de topos). `data-id` = topos.
           ToposEdit.open(el.dataset.id);
+          break;
+        case "play-autre-verite":
+          RunGen.autreVerite(el.dataset.id);
           break;
         case "play-briefing":
           this._ouvrirBriefing(el.dataset.id);
@@ -771,10 +776,13 @@ export const Play = {
     let body;
     if (tab === "prep") {
       // Les scènes d'abord (ce qu'on va jouer), la trame dessous ; ce qu'on
-      // consulte — commande, casting — à côté.
+      // consulte — commande, casting — à côté. Une affaire sans trame est
+      // elle-même ce qu'on prépare : elle prend la place large.
+      const commande = this._toposGlanceHtml(run.id);
+      const large = !trame && !!(RunGen.forDossier(run.id)[0] || {}).affaire;
       body = `<div class="play-duo">
-        <div>${this._scenesHtml(run, cible)}${this._trameHtml(run)}</div>
-        <aside>${this._toposGlanceHtml(run.id)}${this._castingHtml(run.id)}</aside>
+        <div>${large ? commande : ""}${this._scenesHtml(run, cible)}${this._trameHtml(run)}</div>
+        <aside>${large ? "" : commande}${this._castingHtml(run.id)}</aside>
       </div>`;
     } else if (tab === "close") {
       // Clôture : le bilan en plein.
@@ -1173,6 +1181,17 @@ export const Play = {
     // La commande : l'objectif (`t.type`) mène, le reste se lit en regard de son
     // libellé. Même topos projeté, zéro donnée neuve. Rien à dire → rien.
     const paie = [t.payment, t.difficulte].filter(Boolean).join(" · ");
+    if (t.affaire) {
+      const trame = this._runHasTrame(runId);
+      const sous = [t.lieu, t.payment, t.difficulte && t.difficulte.toLowerCase()].filter(Boolean).join(", ");
+      return `<section class="play-bloc play-topos">
+        <h2 class="play-bloc-t">Commande</h2>
+        <p class="play-brief-obj">${esc(t.type)}</p>
+        ${sous ? `<p class="run-sous">${esc(sous)}</p>` : ""}
+        ${AffaireRenderer.html(t, { trame })}
+        ${this._prepActionsHtml(t, runId)}
+      </section>`;
+    }
     const lignes = [["Client", t.client], ["Lieu", t.lieu], ["Paie", paie], ["Complication", t.complication], ["Projet", t.projet]]
       .filter(([, v]) => v)
       .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
@@ -1195,11 +1214,18 @@ export const Play = {
       `RunRenderer._planButtons` (site `planUtile` ; Ambiance opt-in IA via
       Settings ; vue directe si `planUrl` déjà généré, sinon génération). */
   _prepActionsHtml(t, runId) {
+    const affaire = t.affaire && !this._runHasTrame(runId);
     const btns = [
+      ...(affaire
+        ? [
+            ...(t.securityProfile ? [`<button class="btn-secondary btn-small" data-action="play-trame-generate" data-id="${t.id}">Générer la trame</button>`] : []),
+            ...(Affaire.aUneAutre(t) ? [`<button class="btn-secondary btn-small" data-action="play-autre-verite" data-id="${t.id}">Une autre vérité</button>`] : []),
+          ]
+        : []),
       `<button class="btn-secondary btn-small" data-action="play-topos-edit" data-id="${t.id}" title="Éditer le topos (objectif, complication, mandant, lieu, paie)">✎ Éditer</button>`,
       `<button class="btn-secondary btn-small" data-action="play-briefing" data-id="${t.id}" title="Choisir ce que les joueurs lisent, puis l'imprimer ou l'enregistrer">▤ Briefing</button>`,
     ];
-    if (t.securityProfile && !this._runHasTrame(runId))
+    if (!affaire && t.securityProfile && !this._runHasTrame(runId))
       btns.push(
         `<button class="btn-secondary btn-small" data-action="play-trame-generate" data-id="${t.id}" title="Générer une trame jouable (scènes, horloges, front, faction + casting) et la lier au run">◈ Générer la trame</button>`,
       );

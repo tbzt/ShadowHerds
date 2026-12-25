@@ -10,7 +10,7 @@
    jamais d'onclick inline.
 
    N'édite que les champs PLATS de l'amorce (objectif, mandant, lieu,
-   complication, bonus, paiement, difficulté) ; les clés structurées
+   complication, bonus, paiement, difficulté) et les textes d'une affaire ; les clés structurées
    (opposition, district, securityProfile…) restent celles de la
    génération. Conséquence assumée : un topos édité à la main garde le
    casting de sa génération d'origine, et un topos vierge n'en a pas.
@@ -101,7 +101,7 @@ export const ToposEdit = {
   _field(id, label, value, ouvert, textarea = false) {
     const esc = CardRenderer._esc;
     const control = textarea
-      ? `<textarea id="${id}" class="dialog-input" rows="2">${esc(value || "")}</textarea>`
+      ? `<textarea id="${id}" class="dialog-input" rows="${String(value || "").length > 120 ? 5 : 2}">${esc(value || "")}</textarea>`
       : `<input type="text" id="${id}" class="dialog-input" value="${esc(value || "")}" autocomplete="off">`;
     // Ouvert dans le briefing : on le dit AVANT que le MJ y écrive un secret.
     const lu = ouvert ? ` <span class="te-ouvert">lu par les joueurs</span>` : "";
@@ -111,12 +111,25 @@ export const ToposEdit = {
   _form(t) {
     const { ouverts } = Briefing.reglages(t);
     const lu = (cle) => ouverts.includes(cle);
+    const x = t.affaire;
+    const trame = !!RunGen.trameDe(t);
+    // Une affaire a un contrat et une vérité là où un topos simple a une
+    // complication. Avec une trame, la vérité ne se modifie que là-bas.
+    const fond = !x
+      ? this._field("te-complication", "Complication", t.complication, lu("complication"), true)
+      : this._field("te-contrat", "Contrat", t.contrat, lu("contrat"), true) +
+        (trame
+          ? `<p class="brief-note">La vérité, la question et les gens se modifient dans la trame.</p>`
+          : this._field("te-vrai", "La vérité", x.vrai, false, true) +
+            this._field("te-dit", "On raconte", x.dit, false) +
+            this._field("te-question", "La question", x.question, false, true) +
+            this._field("te-fonce", "S'ils foncent sans chercher", x.fonce, false, true));
     return `<div class="topos-form">
       ${this._field("te-type", "Objectif", t.type, lu("type"))}
       ${this._field("te-client", "Mandant", t.client, lu("client"))}
       ${this._field("te-lieu", "Lieu", t.lieu, lu("lieu"))}
-      ${this._field("te-complication", "Complication", t.complication, lu("complication"), true)}
-      ${this._field("te-objectif2", "Objectif secondaire", t.objectif2, lu("objectif2"))}
+      ${fond}
+      ${this._field("te-objectif2", x ? "Bonus" : "Objectif secondaire", t.objectif2, lu("objectif2"))}
       ${this._field("te-payment", "Paiement", t.payment, lu("payment"))}
       ${this._field("te-difficulte", "Difficulté", t.difficulte, lu("difficulte"))}
     </div>`;
@@ -129,11 +142,15 @@ export const ToposEdit = {
 
   _submit() {
     if (typeof RunGen === "undefined") return this._close();
+    const t = RunGen.trouver(this._runId);
+    if (!t) return this._close();
+    const lire = (cles) => Object.fromEntries(cles.filter((c) => this._el.querySelector(`#te-${c}`)).map((c) => [c, this._val(`#te-${c}`)]));
     RunGen.updateTopos(this._runId, {
+      ...lire(["contrat", "complication"]),
+      ...(t.affaire ? { affaire: { ...t.affaire, ...lire(["vrai", "dit", "question", "fonce"]) } } : {}),
       type: this._val("#te-type"),
       client: this._val("#te-client"),
       lieu: this._val("#te-lieu"),
-      complication: this._val("#te-complication"),
       objectif2: this._val("#te-objectif2"),
       payment: this._val("#te-payment"),
       difficulte: this._val("#te-difficulte"),

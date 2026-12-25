@@ -801,6 +801,10 @@ une colonne de contenu (248 px) où l'on agit. Situation, indices, horloges, fro
   autre présentation d'un PNJ ne s'ajoute à côté.
 - **Un écart de savoir (`.is-ecart`) prend l'accent**, en toutes lettres : « L'équipe croit encore
   que… ». Rien de noté ne s'affiche pas ; on n'écrit jamais « ignore ».
+- **Une ligne vide ne s'affiche pas** : « ＋ Craint, Cède si » nomme ce qui manque et ne tire que cela.
+- **Une affaire (`.aff`) se lit en deux colonnes ou une**, selon la largeur de l'hôte, pas de l'écran :
+  contrat, vérité sur fond, question à gauche ; les gens à droite. Dans une liste, seule la plus
+  récente est ouverte.
 - **Une question ouverte (`.dire`) porte le seul bouton plein** de la scène ; elle se déplie sous la
   ligne touchée et dit qui saura avant qu'on note.
 - **L'avis mesure sa place, pas l'écran** : cinq boutons s'ils tiennent, sinon une ligne

@@ -10,6 +10,34 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.254.0] — 2026-12-25
+
+### Ajouté
+
+- **L'affaire à double fond.** Un topos généré porte un contrat et sa vérité : pourquoi cette
+  mission existe, ce qui se raconte, quatre ou cinq personnes, la question à trancher, et ce qui
+  arrive si l'équipe fonce sans chercher. Vingt intrigues, au moins trois par type de mission ; une
+  campagne n'en répète pas tant qu'une autre convient. Le client ment une fois sur quatre.
+- **« Une autre vérité »** change l'histoire et garde le lieu, la paie, l'adversaire, le client et les
+  noms. « Annuler » rend la précédente.
+- **La trame suit l'affaire.** Six étapes ; quatre indices rangés à la leur, avec la personne qui les
+  donne ; la question au moment du choix ; le motif de l'adversaire. Les gens deviennent des PNJ,
+  avec ce qu'ils veulent, cachent ou croient, et ce qui les fait céder.
+- **Le contrat s'ouvre dans le briefing joueurs.** La vérité n'y est jamais proposée.
+- Une filature donne les journées de la personne à suivre.
+
+### Modifié
+
+- La complication et le second objectif disparaissent des nouveaux topos : l'intrigue les remplace.
+  Le bonus reste. Les topos et les trames existants ne changent pas.
+- Un contact qui apporte l'affaire n'en est plus le client.
+- Sur une fiche, une ligne vide ne s'affiche plus ; « ＋ Craint, Cède si » tire seulement ce qui
+  manque et garde ce que vous avez écrit.
+
+### Corrigé
+
+- Un topos ne se passe plus chez une faction quand l'adversaire en est une autre.
+
 ## [1.253.0] — 2026-12-25
 
 ### Ajouté

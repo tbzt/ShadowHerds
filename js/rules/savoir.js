@@ -114,9 +114,12 @@ export const Savoir = {
     return OUTILS.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
   },
   /** Un fait derrière un verbe : « Kessler a menti. » → « que Kessler a menti ».
-      Ce qui ne tient pas en une phrase se cite. */
+      Ce qui ne tient pas en une phrase se cite ; un long récit se dit par sa
+      première phrase, qui doit suffire (voir `Intrigues`). */
   que(fait) {
-    const t = String(fait || "").trim().replace(/[.\s]+$/, "");
+    let t = String(fait || "").trim();
+    if (t.length > 120) t = (t.match(/^.{12,}?[.!?…](?=\s+[«\p{Lu}])/u) || [t])[0];
+    t = t.replace(/[.\s]+$/, "");
     if (!t) return "";
     if (/[.!?…]\s|\n/.test(t) || /^(?:\S+ ){1,3}: /.test(t) || /[?!]$/.test(t)) return `« ${t} »`;
     const d = this.minuscule(t);

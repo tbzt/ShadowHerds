@@ -259,6 +259,7 @@ rendu**. Il ne génère rien lui-même et ne dessine pas de HTML directement.
 | `onglets.js` | `Onglets` | Un autre onglet a écrit : relit ce qu'il a touché, sans jamais écrire. **Une clé gardée en mémoire par un module a sa ligne dans `LECTEURS`.** |
 | `parler.js` · `avis.js`, `leviers.js` (rules) | `Parler` · `Avis`, `Leviers` | À qui on parle. `Parler` sait dans quelle campagne on est, dessine le bloc et porte ses gestes (`data-action="parler-…"`). `Avis` lit et écrit l'arête `avis` de `RelationsStore` ; `Leviers` tire les phrases. Un contact et le PNJ qu'il a déployé partagent un avis. |
 | `savoir.js` (rules) · `dire.js` | `Savoir` · `Dire` | Qui sait quoi. Une arête `sait` de `RelationsStore` va d'une personne, d'une faction ou de la campagne (l'équipe, en bloc) vers un **fait** de trame ; état `sait` ou `croit`, jamais « ignore ». `Dire` porte « C'est dit » (`data-action="dire-…"`), « L'équipe a compris » et la relecture du débrief. Le fait garde un seul texte, `infoNode.fact` ; `dit` est ce qu'on raconte. Une copie de campagne garde ce qui se savait avant de jouer. Jamais lu par l'écran joueurs, le briefing, l'impression ni Foundry. |
+| `intrigues.js`, `affaire.js` (rules) · `affairerenderer.js` | `INTRIGUES`, `Affaire` · `AffaireRenderer` | Le double fond d'un topos. `Intrigues` = les textes, sans lieu ni faction en dur ; `Affaire` choisit, nomme les gens, accorde, et range tout dans la trame. `RunGen` compose avec `ToposCatalog` et enregistre. Une fois la trame posée, elle seule montre et modifie la vérité (`RunGen.trameDe`, jamais stocké) ; la retirer la rend au topos. |
 | `scenefil.js` | `SceneFil` | Observe la scène après chaque rendu : l'écart avant/après est un geste (↶, pile `Gestes` en mémoire), certains écarts sont des faits (`state.faits`). Un geste nouveau est couvert sans rien écrire ici. |
 | `intrusion.js` | `Intrusion` | État vivant d'une intrusion matricielle (scène-scopée dans `Encounter.state.matrix`). |
 | `deckrun.js` | `DeckRun` | Ciblage vivant du decker (miroir d'Intrusion, état sur `pnj.cyberdeck.run`). |
@@ -434,7 +435,8 @@ ci-dessus, qui versionnent le `localStorage` — ceux-ci versionnent le
   `campaign_events`/`campaign_projects`/`places`/`encounter_current`. Champs additifs de la 1.245.0, sans
   migration : `faits[]` (dans la scène), `etapes[]` (idem, 1.246.0 : étapes de trame jouées là), `pnj.destin` (sort posé au débrief), `pnj.leviers` (1.247.0 : `craint`, `cache`, `cede`), arête `avis` dans `entity_relations` (idem),
   `faction.campagne` (racine pour laquelle elle est née), `topos.projet` / `factionId` / `factionNom`
-  (1.248.0 : run né du projet d'une faction).
+  (1.248.0 : run né du projet d'une faction), `topos.contrat` / `topos.affaire` (1.254.0 : forme en
+  tête de `js/rules/affaire.js`).
 
 **Ce qui n'est jamais dans le paquet, vérifié par inventaire des clés
 `Storage` par édition** :

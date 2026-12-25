@@ -945,6 +945,12 @@ export const TourSteps = {
       body: "Notez dans une trame ce qui est vrai, ce qui se dit et qui le sait. En scène, chacun cache ce qu'il sait vraiment, et « C'est dit » retient qui l'a entendu.",
       try: "ouvrez un fait dans une trame, touchez « Sait » pour quelqu'un, puis parlez-lui en scène.",
     },
+    {
+      id: "wn-double-fond", anchor: "nav-play", tours: ["whatsnew"], since: "1.254.0", fallback: "center",
+      title: "L'affaire à double fond",
+      body: "Un topos porte maintenant un contrat et ce qu'il cache : la vérité, des gens qui veulent chacun quelque chose, et une question à trancher. La trame range tout à sa place.",
+      try: "sur un run sans topos, touchez « Générer un topos », essayez « Une autre vérité », puis « Générer la trame ».",
+    },
   ],
 };
 

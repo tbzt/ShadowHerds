@@ -198,7 +198,8 @@ export const ToposCatalog = {
   },
 
   /* ---- DISTRICTS : menace (1-5, alimente la paie et le casting) et
-     sites {type, nom, planUtile}. `planUtile` pilote le bouton « Plan
+     sites {type, nom, planUtile, a?}. `a` = la faction chez qui l'on est :
+     personne d'autre n'y tient le terrain. `planUtile` pilote le bouton « Plan
      du lieu » (Lot 4). ---- */
   districts: [
     { key: "downtown", nom: "Downtown", menace: 5, sites: [
@@ -214,7 +215,7 @@ export const ToposCatalog = {
       { type: "commercial", nom: "le restaurant étoilé Ivory Anchor", planUtile: true },
     ] },
     { key: "auburn", nom: "Auburn", menace: 3, sites: [
-      { type: "industriel", nom: "l'usine Federated-Boeing", planUtile: true },
+      { type: "industriel", nom: "l'usine Federated-Boeing", a: "fedboeing", planUtile: true },
       { type: "corporatiste", nom: "l'arcologie Green River", planUtile: true },
       { type: "residentiel", nom: "la clinique de la seconde chance", planUtile: true },
     ] },
@@ -235,7 +236,7 @@ export const ToposCatalog = {
     ] },
     { key: "outremer", nom: "Outremer", menace: 4, sites: [
       { type: "residentiel", nom: "un manoir insulaire (Blake)", planUtile: true },
-      { type: "corporatiste", nom: "l'île-laboratoire Thesis (Ares)", planUtile: true },
+      { type: "corporatiste", nom: "l'île-laboratoire Thesis (Ares)", a: "ares", planUtile: true },
       { type: "naturel", nom: "une crique des îles du Sound", planUtile: false },
     ] },
     { key: "puyallup", nom: "Puyallup", menace: 2, sites: [
@@ -245,7 +246,7 @@ export const ToposCatalog = {
       { type: "naturel", nom: "un no man's land toxique", planUtile: false },
     ] },
     { key: "redmond", nom: "Redmond", menace: 2, sites: [
-      { type: "commercial", nom: "le Funhouse d'Urubia", planUtile: true },
+      { type: "commercial", nom: "le Funhouse d'Urubia", a: "urubia", planUtile: true },
       { type: "residentiel", nom: "le Body Mall (hôpital-squat)", planUtile: true },
       { type: "abandonne", nom: "une ruine de Redmond", planUtile: false },
       { type: "naturel", nom: "Glow City (zone irradiée)", planUtile: false },
@@ -388,7 +389,7 @@ export const ToposCatalog = {
     const opp = choisie || this._pickOpposition(mandant, facts);
     const lieu = voulu && this._lieuPour(opp, voulu.objectif);
     const district = lieu ? lieu.district : this._pickDistrict(opp);
-    const site = lieu ? lieu.site : Utils.rand(district.sites);
+    const site = lieu ? lieu.site : Utils.rand(this._sitesDe(district, opp));
     const objectif = lieu ? lieu.objectif : this._pickObjectif(site.type);
     const diff = Utils.rand(this.difficultes);
     // VIS-12 (P4) : une équipe très connue (réputation notable) tire des jobs un
@@ -457,26 +458,23 @@ export const ToposCatalog = {
     return { beatsEcho: `Le monde se souvient — ${what}${where}.` };
   },
 
-  /** Injection « contacts connus » (VIS-12 Phases 3a/3b). Renvoie soit un
-      `client` (biais Johnson, P3b), soit un `contactHook` (accroche, P3a), soit {}.
+  /** « Contacts connus » (VIS-12, P3) : { contactHook } ou {}.
       - **grillé** (stance burned) : exclu de tout — « ne rappelle plus ».
-      - **redevable** (favor) ou **fixer** : peut DEVENIR le mandant (~40 % quand un
-        tel contact existe) — le contact vous ramène le job (seul pick modifié, doux,
-        proposé). Sinon, une accroche « pourrait être impliqué » (aucun pick changé).
-      Un contact au hasard dans le vivier → varie d'un topos à l'autre. */
+      - **redevable** (favor) ou **fixer** : ~40 % du temps, il APPORTE l'affaire.
+        Il n'en est jamais le client : un client peut mentir, et le hasard ne
+        fait pas d'un contact un menteur.
+      - sinon, une accroche « pourrait être impliqué ». Aucun tirage ne change. */
   _contactInject(facts) {
     if (!facts || !Array.isArray(facts.contacts)) return {};
     const usable = facts.contacts.filter((c) => c.stance !== "burned");
     if (!usable.length) return {};
     const role = (c) => (c.relation ? ` (votre ${c.relation})` : "");
-    // P3b — le mandant devient un contact qui vous doit / un fixer.
     const isFixer = (c) => /fixer|johnson|interm|broker|employeur|passeur/i.test(c.relation || "");
-    const johnsonPool = usable.filter((c) => c.stance === "favor" || isFixer(c));
-    if (johnsonPool.length && Math.random() < 0.4) {
-      const c = Utils.rand(johnsonPool);
-      return { client: `${c.name}${role(c)}`, clientKnown: true };
+    const apporteurs = usable.filter((c) => c.stance === "favor" || isFixer(c));
+    if (apporteurs.length && Math.random() < 0.4) {
+      const c = Utils.rand(apporteurs);
+      return { contactHook: `${c.name}${role(c)} vous apporte l'affaire.` };
     }
-    // P3a — accroche « contact connu pourrait être impliqué ».
     const c = Utils.rand(usable);
     return { contactHook: `Contact connu : ${c.name}${role(c)} pourrait être impliqué.` };
   },
@@ -509,7 +507,7 @@ export const ToposCatalog = {
     if (!objectif) return null;
     const siens = this.districts.filter((d) => !opp.districts.length || opp.districts.includes(d.key));
     const l = siens.flatMap((district) =>
-      district.sites.filter((s) => objectif.sites.includes(s.type)).map((site) => ({ district, site, objectif })),
+      this._sitesDe(district, opp).filter((s) => objectif.sites.includes(s.type)).map((site) => ({ district, site, objectif })),
     );
     return l.length ? Utils.rand(l) : null;
   },
@@ -550,6 +548,10 @@ export const ToposCatalog = {
       if (r < 0) return items[i];
     }
     return items[items.length - 1];
+  },
+  /** Les sites d'un district où `opp` peut tenir le terrain. */
+  _sitesDe(district, opp) {
+    return district.sites.filter((s) => !s.a || s.a === opp.key);
   },
   /** Un district où l'opposition opère. */
   _pickDistrict(opp) {

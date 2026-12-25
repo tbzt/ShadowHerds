@@ -20,6 +20,9 @@ import { TrameGen } from "../rules/tramegen.js";
 import { Storage } from "../core/storage.js";
 import { Passage } from "./passage.js";
 import { ToposCatalog } from "../rules/toposcatalog.js";
+import { Affaire } from "../rules/affaire.js";
+import { Leviers } from "../rules/leviers.js";
+import { Savoir } from "../rules/savoir.js";
 import { WorldState } from "../rules/worldstate.js";
 import { Utils } from "../core/utils.js";
 
@@ -33,7 +36,61 @@ export const RunGen = {
   generate() {
     const scope = (typeof App !== "undefined" && App.context && App.context.dossier) || null;
     const repTracks = (App && App.editionModule && App.editionModule.reputationTracks) || [];
-    return { id: Utils.uid(), ...ToposCatalog.assemble(WorldState.factsFor(scope, { repTracks })) };
+    return this._doubler({ id: Utils.uid(), ...ToposCatalog.assemble(WorldState.factsFor(scope, { repTracks })) }, scope);
+  },
+
+  /* ---- L'affaire à double fond ---- */
+  /** Donne sa vérité à un topos neuf. Sans intrigue possible, il reste tel quel. */
+  _doubler(topos, scope) {
+    return { ...topos, ...Affaire.tirer(topos, { vues: this._vues(scope) }) };
+  },
+  /** Les intrigues déjà tirées dans cette campagne, et par les topos sans run. */
+  _vues(scope) {
+    const racine = scope && Dossiers.rootOf(scope);
+    return Storage.get(this._RUNS_KEY, [])
+      .filter((t) => t.affaire && (!t.dossierId || Dossiers.rootOf(t.dossierId) === racine))
+      .map((t) => t.affaire.intrigue);
+  },
+  /** La trame a reçu les textes de l'affaire : elle seule les montre. */
+  trameDe(run) {
+    return (run && run.dossierId && ScenarioStore.byRun(run.dossierId)) || null;
+  },
+  /** « Une autre vérité » : même lieu, même paie, mêmes gens. Annulable. */
+  autreVerite(id) {
+    const run = this.trouver(id);
+    if (!run || this.trameDe(run)) return;
+    const champs = Affaire.autre(run, this._vues(run.dossierId));
+    if (!champs) return;
+    const avant = structuredClone(Object.fromEntries(Object.keys(champs).map((k) => [k, run[k]])));
+    this.updateTopos(id, champs);
+    toastUndo(`Autre vérité : ${Savoir.minuscule(champs.affaire.titre)}.`, () => this.updateTopos(id, avant));
+  },
+  /** Les gens de l'affaire deviennent des PNJ, déjà nommés sur le topos : rôle
+      → id. Une trame refaite retrouve les mêmes ; ce que le MJ a écrit sur eux
+      reste, sauf si la vérité a changé. */
+  _creerGens(run) {
+    const ids = {};
+    for (const g of run.affaire.gens) {
+      let pnj = g.pnjId && Shadows.data.all.find((p) => p.id === g.pnjId);
+      if (!pnj) {
+        pnj = Gen.generateForRole(g.role === "A" || g.metier === "Runner" ? "combattant" : "social", { name: g.nom, gender: g.genre });
+        if (!pnj) continue;
+        if (g.role === "A") pnj.faction = run.opposition || null;
+        Shadows.savePNJ(pnj.id);
+        g.pnjId = pnj.id;
+        delete g.pose;
+      }
+      if (g.pose !== run.affaire.intrigue) {
+        pnj.archetype = g.metier;
+        Leviers.poser(pnj, "veut", g.veut);
+        Leviers.poser(pnj, "cede", g.cede);
+        g.pose = run.affaire.intrigue;
+        Shadows.save();
+      }
+      Dossiers.convoke(run.dossierId, "entity", pnj.id);
+      ids[g.role] = pnj.id;
+    }
+    return ids;
   },
 
   /** Génère un topos et le RATTACHE d'emblée à un run — le verbe que VIS-8
@@ -85,7 +142,10 @@ export const RunGen = {
       cle, nom: article, objectif: projet.objectif,
     });
     this._rattacher(
-      { id: Utils.uid(), ...topos, ...(topos.opposition ? {} : { factionId, factionNom: article }), projet: `${nom} : ${projet.but}` },
+      this._doubler(
+        { id: Utils.uid(), ...topos, ...(topos.opposition ? {} : { factionId, factionNom: article }), projet: `${nom} : ${projet.but}` },
+        campaignId,
+      ),
       dossier.id,
     );
     DossierBar.render();
@@ -154,6 +214,7 @@ export const RunGen = {
     const liste = document.getElementById("run-list");
     if (!liste) return;
     liste.innerHTML = "";
+    this._ouverts.clear();
     for (const run of this._runs) this._renderCard(run, false);
   },
 
@@ -215,6 +276,21 @@ export const RunGen = {
         case "run-to-dossier": {
           const card = actionEl.closest(".run-card");
           this.toDossier(card.dataset.id, actionEl.dataset.runName);
+          break;
+        }
+        case "run-autre-verite":
+          this.autreVerite(actionEl.closest(".run-card").dataset.id);
+          break;
+        case "run-verite": {
+          const { id } = actionEl.closest(".run-card").dataset;
+          this._ouverts.add(id);
+          this._refreshCard(id);
+          this._carte(id)?.querySelector(".pnj-card-footer button")?.focus({ preventScroll: true });
+          break;
+        }
+        case "run-trame-ouvrir": {
+          const trame = this.trameDe(this.trouver(actionEl.closest(".run-card").dataset.id));
+          if (trame) ScenarioGraph.open(trame.id);
           break;
         }
         case "run-trame": {
@@ -396,7 +472,8 @@ export const RunGen = {
     const mandant = { key: run.mandant || null, name: (ToposCatalog.factions[run.mandant] || {}).nom || "le commanditaire", type: ToposCatalog.typeOf(run.mandant) };
     const menace = ToposCatalog.districts.find((d) => d.key === run.district)?.menace || 3;
     const builtins = ScenarioTemplates.all().filter((t) => !ScenarioTemplates.isUser(t));
-    const template = Utils.rand(builtins.length ? builtins : ScenarioTemplates.all());
+    const affaire = run.affaire || null;
+    const template = affaire ? Affaire.MODELE : Utils.rand(builtins.length ? builtins : ScenarioTemplates.all());
     const system = (typeof App !== "undefined" && App.edition) || null;
     const spec = TrameGen.fromTopos({
       topos: run, template, opposition, mandant,
@@ -408,6 +485,8 @@ export const RunGen = {
       toast("Modèle de trame indisponible.", "warning");
       return;
     }
+
+    if (affaire) Affaire.poser(spec, run, Utils.rand(ToposCatalog.districtAmbiances[run.district] || [""]));
 
     // Pose — factions d'abord (les fronts les référencent par RÔLE), puis la
     // trame liée au run.
@@ -463,8 +542,11 @@ export const RunGen = {
     }
 
     // Calque d'indices : faits cachés (index→id) puis indices ancrés sur les scènes.
+    const gens = affaire ? this._creerGens(run) : {};
+    if (affaire) this._save();
     const infoIds = spec.infoNodes.map((n) => {
       const info = ScenarioStore.addInfoNode(sc.id, { fact: n.fact, role: n.role, when: n.when });
+      if (info && n.dit) ScenarioStore.updateInfoNode(sc.id, info.id, { dit: n.dit });
       return info ? info.id : null;
     });
     for (const cl of spec.clues) {
@@ -473,9 +555,17 @@ export const RunGen = {
       ScenarioStore.addClue(sc.id, {
         toInfoNode: toInfo,
         anchorSceneNodes: (cl.anchorScenes || []).map((i) => sceneIds[i]).filter(Boolean),
+        viaContactIds: [gens[cl.par]].filter(Boolean),
         description: cl.description, gated: cl.gated,
       });
     }
+    // Ce que chacun cache, ou croit, se lit sur sa fiche et dans la marge.
+    if (affaire)
+      for (const g of affaire.gens)
+        if (gens[g.role] && infoIds[0]) {
+          Savoir.noter(gens[g.role], infoIds[0], g.cache ? "sait" : "croit");
+          Savoir.nommer(gens[g.role], infoIds[0], g.cache || g.croit);
+        }
 
     // Fronts (faction résolue par rôle) + danger + présages ordonnés.
     for (const fr of spec.fronts) {
@@ -493,10 +583,12 @@ export const RunGen = {
     // rôle sur les scènes (le fixer en sociale, le decker au repérage, le muscle
     // au climax) ; les surnuméraires atterrissent au climax.
     const cast = this._generateCast(run);
-    if (oppFactionId) for (const c of cast) FactionStore.addMember(oppFactionId, c.id);
+    if (oppFactionId) for (const id of [...cast.map((c) => c.id), gens.A].filter(Boolean)) FactionStore.addMember(oppFactionId, id);
     const pools = { combat: [], tech: [], social: [] };
     for (const c of cast) (pools[this._ROLE_CLASS[c.role] || "combat"]).push(c.id);
     const sceneCast = {};
+    for (const [i, roles] of Object.entries(spec.gensParEtape || {}))
+      sceneCast[sceneIds[i]] = roles.map((r) => gens[r]).filter(Boolean);
     spec.scenes.forEach((s, i) => {
       const id = s.cast && pools[s.cast] && pools[s.cast].shift();
       if (id && sceneIds[i]) (sceneCast[sceneIds[i]] ||= []).push(id);
@@ -513,7 +605,7 @@ export const RunGen = {
     // croisé de l'opposition traîne dans la campagne, on PROPOSE de le ramener
     // (une némésis récurrente, ré-attachée par référence + versée en faction) ;
     // sinon, l'accès direct à la trame fraîche.
-    const head = `Trame « ${sc.title} » générée — ${[[spec.scenes.length, "scène"], [spec.clocks.length, "horloge"], [spec.fronts.length, "front"]].map(([n, m]) => `${n} ${m}${n > 1 ? "s" : ""}`).join(", ")}, ${cast.length} PNJ.`;
+    const head = `Trame « ${sc.title} » générée — ${[[spec.scenes.length, "scène"], [spec.clocks.length, "horloge"], [spec.fronts.length, "front"]].map(([n, m]) => `${n} ${m}${n > 1 ? "s" : ""}`).join(", ")}, ${cast.length + Object.keys(gens).length} PNJ.`;
     const faces =
       typeof WorldState !== "undefined"
         ? WorldState.recurringFacesFor(run.dossierId, run.opposition, run.dossierId)
@@ -536,15 +628,19 @@ export const RunGen = {
     }
   },
 
+  /** Les affaires dont la vérité est montrée dans la liste : la plus récente
+      d'office, les autres d'un geste. Vingt topos restent parcourables. */
+  _ouverts: new Set(),
+  _carte(id) {
+    return [...document.querySelectorAll("#run-list .run-card")].find((c) => c.dataset.id === id) || null;
+  },
   /** Ré-affiche une seule carte de run après mutation (évite un re-render
       complet de la liste). */
   _refreshCard(id) {
     const run = this._runs.find((r) => r.id === id);
-    const old = [...document.querySelectorAll("#run-list .run-card")].find(
-      (c) => c.dataset.id === id,
-    );
+    const old = this._carte(id);
     if (!run || !old) return;
-    const el = RunRenderer.render(run);
+    const el = RunRenderer.render(run, { ouvert: this._ouverts.has(id) });
     el.dataset.id = run.id;
     old.replaceWith(el);
   },
@@ -582,9 +678,10 @@ export const RunGen = {
   /** Rend une carte et la relie à son objet run par data-id (suppression +
       persistance). RunRenderer reste générique. */
   _renderCard(run, prepend) {
-    const el = RunRenderer.render(run);
-    el.dataset.id = run.id;
     const list = document.getElementById("run-list");
+    if (prepend || !list.children.length) this._ouverts.add(run.id);
+    const el = RunRenderer.render(run, { ouvert: this._ouverts.has(run.id) });
+    el.dataset.id = run.id;
     prepend ? list.prepend(el) : list.append(el);
   },
   _restore() {
@@ -604,6 +701,7 @@ export const RunGen = {
       if (touched) this._save();
       Storage.set(this._PURGE_KEY, true);
     }
+    this._ouverts.clear();
     // _runs est du plus récent au plus ancien : append les rend haut → bas.
     for (const run of this._runs) this._renderCard(run, false);
   },
@@ -639,8 +737,13 @@ export const RunGen = {
   updateTopos(id, fields) {
     const run = this.trouver(id);
     if (!run) return;
+    const contrat = run.contrat;
     Object.assign(run, fields);
     this._save();
+    // Le contrat ouvre aussi la trame : il la suit, sauf si le MJ y a réécrit.
+    const trame = contrat && run.contrat !== contrat && this.trameDe(run);
+    const accroche = trame && trame.sceneNodes.find((n) => n.body === contrat);
+    if (accroche) ScenarioStore.updateSceneNode(trame.id, accroche.id, { body: run.contrat });
     this._refreshCard(id);
     Play.render(); // « Éditer » existe aussi dans la Commande de Jouer
   },

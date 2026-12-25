@@ -785,17 +785,17 @@ export const Gen = {
       topos (RunGen._generateCast). Réutilise le moteur de cohérence role→archétype
       déjà en place (aucune table nouvelle). Le PNJ entre dans le pool (persisté)
       pour que Shadows.savePNJ(id) puisse le ranger. Retourne le PNJ, ou null. */
-  generateForRole(role, { proRating = "Aléatoire", tier = "Aléatoire" } = {}) {
+  generateForRole(role, { proRating = "Aléatoire", tier = "Aléatoire", name = "", gender = "Aléatoire" } = {}) {
     const ed = App.editionModule || this.edition;
     if (!ed) return null;
     const archetype =
       Coherence.pickArchetype(ed.id, this._strip(ed.formOptions.archetype), { role }) ||
       "Aléatoire";
     const pnj = ed.generate({
-      name: "",
+      name,
       originPool: "Aléatoire",
       meta: "Aléatoire",
-      gender: "Aléatoire",
+      gender,
       proRating,
       tier,
       archetype,
