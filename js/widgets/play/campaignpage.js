@@ -14,6 +14,7 @@ import { CardRenderer } from "../card/cardrenderer.js";
 import { GraphView } from "../graph/graphview.js";
 import { DossierBar } from "../journal/dossierbar.js";
 import { Dossiers } from "../journal/dossiers.js";
+import { Equipe } from "../journal/equipe.js";
 import { Mentions } from "../journal/mentions.js";
 
 const MAX = 5; // au-delà, le bloc se replie
@@ -27,6 +28,8 @@ export const CampaignPage = {
   html(campagne, reprise) {
     if (this._campagne !== campagne.id) this._vider();
     this._campagne = campagne.id;
+    this._enScene = campagne.enScene;
+    this._pj = campagne.pj;
     const f = (this._faits = CampaignView.faits(campagne));
     const esc = CardRenderer._esc;
     const clos = campagne.runs.filter((r) => r.closedAt).length;
@@ -38,6 +41,7 @@ export const CampaignPage = {
         <span class="cluster pch-tools"><button class="btn-secondary btn-small" data-action="play-seance" data-dossier="${esc(campagne.id)}" title="Leurs projets et leur avis sur l'équipe">⚑ Factions</button><button class="btn-secondary btn-small" data-action="camp-liens" title="Voir qui est lié à qui, et où">◈ Liens</button><button class="btn-secondary btn-small" data-action="play-notes" data-dossier="${esc(campagne.id)}" title="Ouvrir le carnet de la campagne">✎ Notes</button></span>
       </div>
       <section class="camp-ou" aria-label="Où en est-on">${reprise}${this._dernierHtml(f.dernier)}${this._seanceHtml(campagne.id, f.aRepondre)}</section>
+      ${this._equipeHtml(campagne)}
       <div class="camp-duo">
         ${this._blocHtml("hostiles", "Qui nous en veut", f.hostiles, "Personne pour l'instant.")}
         ${this._blocHtml("suspens", "En suspens", f.suspens, "Rien en suspens.")}
@@ -56,6 +60,37 @@ export const CampaignPage = {
   _seanceHtml(id, n) {
     if (!n) return "";
     return `<div class="cluster camp-seance"><p>${n > 1 ? `${n} factions ont` : "1 faction a"} une raison de bouger.</p><button class="btn-secondary btn-small" data-action="play-seance" data-dossier="${CardRenderer._esc(id)}">Entre deux séances</button></div>`;
+  },
+
+  /* ---- L'équipe ---- */
+  /** Une phrase, puis la liste au toucher : jamais une rangée de noms. */
+  _equipeHtml({ id, enScene, pj }) {
+    const esc = CardRenderer._esc;
+    const dedans = new Set(Equipe.ids(id));
+    const eux = pj.filter((p) => dedans.has(p.id));
+    const vus = Equipe.vus(id, enScene);
+    const aRattacher = eux.length ? [] : pj.filter((p) => vus.has(p.id));
+    const autres = Equipe.ailleurs(id);
+    const nouveau = `<button class="btn-secondary btn-small" data-action="play-pj-nouveau">＋ PJ</button>`;
+    const ligne = (p) => {
+      const la = dedans.has(p.id);
+      const fige = la && !Equipe.enPropre(p.id, id);
+      const dit = fige ? "par sa faction" : la ? "dans l'équipe" : vus.has(p.id) ? "déjà vu en scène" : autres.has(p.id) ? "dans une autre campagne" : "";
+      return `<li><button type="button" class="camp-pj" data-action="camp-pj" data-id="${esc(p.id)}" aria-pressed="${la}"${fige ? " disabled" : ""}><span class="camp-pj-coche" aria-hidden="true">${la ? "✓" : ""}</span><span class="camp-fait-nom">${esc(p.name)}</span><span class="camp-fait-pq">${dit}</span></button></li>`;
+    };
+    const noms = eux.map((p) => esc(p.name)).join(", ");
+    const vide = !eux.length
+      ? `<div class="cluster camp-equipe-vide">${aRattacher.length ? `<button class="btn-secondary btn-small" data-action="camp-pj-vus">Rattacher ${esc(this._et(aRattacher.map((p) => p.name)))}</button>` : nouveau}</div>`
+      : "";
+    return `<section class="camp-equipe" data-bloc="equipe" aria-label="L'équipe">
+      ${pj.length
+        ? `<details class="play-pli" data-pli="camp-equipe"><summary><span class="camp-equipe-qui"><b>L'équipe</b> ${noms || "personne pour l'instant"}</span> <span class="camp-equipe-mot">Modifier</span></summary><ul class="camp-liste">${pj.map(ligne).join("")}</ul>${eux.length || aRattacher.length ? nouveau : ""}</details>`
+        : `<p class="camp-equipe-qui"><b>L'équipe</b> personne pour l'instant</p>`}
+      ${vide}
+    </section>`;
+  },
+  _et(noms) {
+    return noms.join(", ").replace(/, ([^,]*)$/, " et $1");
   },
 
   /* ---- Les deux listes ---- */
@@ -160,6 +195,26 @@ export const CampaignPage = {
             for (const [c, t] of avant) ChronicleStore.regler(camp, c, t);
             refaire();
           });
+        break;
+      }
+      case "camp-pj":
+        if (!Equipe.quitter(id, camp)) Equipe.rejoindre(id, camp);
+        DossierBar.refresh();
+        refaire();
+        this._viser(`[data-action="camp-pj"][data-id="${id}"]`);
+        break;
+      case "camp-pj-vus": {
+        const vus = Equipe.vus(camp, this._enScene);
+        const eux = this._pj.filter((p) => vus.has(p.id));
+        for (const p of eux) Equipe.rejoindre(p.id, camp);
+        DossierBar.refresh();
+        refaire();
+        this._viser(".camp-equipe summary");
+        toastUndo(`${this._et(eux.map((p) => p.name))} dans l'équipe.`, () => {
+          for (const p of eux) Equipe.quitter(p.id, camp);
+          DossierBar.refresh();
+          refaire();
+        });
         break;
       }
       case "camp-evt-haut":

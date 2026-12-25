@@ -889,6 +889,12 @@ dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
 - **« Réglé » porte sur un état, pas sur un nom** : le fait revient s'il bouge.
 - **Une date de fiction est un texte.** On ne la trie pas : les flèches placent.
 
+**L'équipe et le run suivant (1.250.0).** L'équipe tient sur une ligne ; la liste s'ouvre au
+toucher, un PJ par rangée, la rangée entière est le bouton. « ＋ Préparer un run » n'est le bouton
+principal que s'il n'y a pas de scène à reprendre : un seul par page. Au débrief, les bénéficiaires
+sont des boutons enfoncés (`.debrief-payes`), un nom barré ne reçoit rien ; sans personne, les
+montants se grisent.
+
 ### 5.2 Pile et grappe
 
 Deux mises en page couvrent la quasi-totalité des besoins. Les nommer évite

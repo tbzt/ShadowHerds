@@ -921,6 +921,12 @@ export const TourSteps = {
       body: "Un indice, un lieu ou un PNJ devient une photo, un message ou un avis de recherche. Vous choisissez ce qui est ouvert, puis vous montrez, imprimez ou enregistrez.",
       try: "sur un indice, touchez « ▤ Document », ouvrez un champ, puis « Montrer ».",
     },
+    {
+      id: "wn-equipe", anchor: "nav-play", tours: ["whatsnew"], since: "1.250.0", fallback: "center",
+      title: "La campagne tient l'équipe",
+      body: "Un PJ créé dans une campagne en fait partie : il entre en scène avec les autres et reçoit sa part au débrief. La page de campagne prépare aussi vos runs, et le débrief ramène vos notes de scène.",
+      try: "ouvrez une campagne dans Jouer, touchez « Modifier » à côté de l'équipe, puis « ＋ Préparer un run ».",
+    },
   ],
 };
 

@@ -20,9 +20,8 @@
    La réputation est lue de `App.editionModule.reputationTracks` (neutre `[]`
    pour Anarchy → section vide, ZÉRO branche d'édition ; SR6 y loge « Pression »,
    décrite au livre comme accumulée en fin de séance — le débrief EST son foyer).
-   Équipe = PJ (`Characters`) rangés dans le run ET ses dossiers ancêtres
-   (campagne parente) : `memberIds` ne descend qu'aux sous-groupes, on remonte
-   la chaîne `parentId`.
+   Équipe = `Equipe`, la même qu'en scène et sur la page de campagne. Le MJ
+   nomme qui reçoit : aucun montant ne part sans bénéficiaire.
 
    Contrôleur-feuille : ne possède aucune donnée, orchestre des contrats
    existants et mute par le global `UI`. Aucun `onclick` : overlay propre,
@@ -30,8 +29,10 @@
    ============================================================ */
 import { CardRenderer } from "../widgets/card/cardrenderer.js";
 import { Campaign } from "../rules/campaign.js";
+import { CampaignPage } from "../widgets/play/campaignpage.js";
 import { DossierBar } from "../widgets/journal/dossierbar.js";
 import { Dossiers } from "../widgets/journal/dossiers.js";
+import { Equipe } from "../widgets/journal/equipe.js";
 import { FocusTrap } from "../widgets/kit/focustrap.js";
 import { Notebooks } from "../rules/notebooks.js";
 import { Avis } from "../rules/avis.js";
@@ -57,6 +58,8 @@ export const Debrief = {
     this._runId = runId;
     const overlay = this._ensure();
     overlay.querySelector('[data-debrief="body"]').innerHTML = this._bodyHtml(runId);
+    this._majPayes();
+    this._majGarder();
     overlay.classList.add("open");
     // D7 : piégé AVANT le déplacement du focus (même ordre que Dialog._open) —
     // le déclencheur mémorisé doit être le vrai bouton cliqué, pas un champ
@@ -80,6 +83,15 @@ export const Debrief = {
 
   /* ---- Dérivations (aucune donnée neuve) ---- */
 
+  /** Personne ne reçoit : les montants se grisent, rien ne peut partir. */
+  _majPayes() {
+    const tous = [...this._el.querySelectorAll("[data-debrief-paye]")];
+    if (!tous.length) return;
+    const n = tous.filter((b) => b.getAttribute("aria-pressed") === "true").length;
+    this._el.querySelector('[data-debrief="combien"]').textContent = n ? `${n} PJ sur ${tous.length}` : "personne";
+    for (const i of this._el.querySelectorAll("[data-debrief-track]")) i.disabled = !n;
+  },
+
   /** Pistes chiffrées proposées à TOUTE l'équipe : devises universelles
       (`Campaign.CORE`) + réputation de l'édition courante. Volontairement PAS
       les compteurs libres par PJ (personnels, pas des bascules de run). */
@@ -88,18 +100,97 @@ export const Debrief = {
     return [...Campaign.CORE, ...rep];
   },
 
-  /** Ids des PJ de l'équipe : membres `Characters` du run ET de ses dossiers
-      ancêtres (campagne parente). Délégué à l'accesseur unique `convenedIds`
-      (types PJ, remontée de lignée) — le rembobinage `parentId` fait main vit
-      désormais en un seul endroit (VIS-15 B4). */
-  _teamIds(runId) {
-    return DossierBar.convenedIds(runId, { types: ["pj"], includeAncestors: true });
+  /** Qui peut recevoir : l'équipe, et tout PJ vu en scène pendant ce run.
+      `vu` / `equipe` disent ce qu'on sait de chacun, le MJ tranche. */
+  _candidats(runId) {
+    const equipe = new Set(Equipe.ids(runId));
+    const vus = Equipe.vus(runId, Encounter.sceneStatus(runId) === "live" ? Encounter.state : null);
+    return (Characters.data.all || [])
+      .filter((c) => equipe.has(c.id) || vus.has(c.id))
+      .map((c) => ({ id: c.id, nom: c.name || "Sans nom", equipe: equipe.has(c.id), vu: vus.has(c.id) }));
   },
 
-  /** Fiches PJ de l'équipe, dans l'ordre stable de la collection. */
-  _team(runId) {
-    const ids = new Set(this._teamIds(runId));
-    return (Characters.data.all || []).filter((c) => ids.has(c.id));
+  /** Les notes prises pendant le run, dans l'ordre joué : le carnet du run, les
+      scènes rangées par date, la scène vivante, puis celles jamais jouées. */
+  _notes(runId) {
+    const quand = (id) => {
+      if (Encounter.activeDossierId === id) return Infinity;
+      const s = EncounterStore.summary(id);
+      return s ? new Date(s.rangeeLe || 0).getTime() || 0 : null;
+    };
+    const scenes = Dossiers.scenesOf(runId).map((s) => ({ id: s.id, nom: s.name, quand: quand(s.id) }));
+    const jouees = scenes.filter((s) => s.quand !== null).sort((a, b) => (a.quand === b.quand ? 0 : a.quand - b.quand));
+    return [{ id: runId, nom: "Notes du run" }, ...jouees, ...scenes.filter((s) => s.quand === null)]
+      .map((s) => ({ ...s, texte: Notebooks.notes(s.id).replace(/^#{1,6} /gm, "") }))
+      .filter((s) => s.texte);
+  },
+  /** Une note telle qu'elle entre dans le débrief, sous le nom de sa scène. */
+  _extrait(n) {
+    return `${n.nom} :${n.texte.includes("\n") ? "\n" : " "}${n.texte}`;
+  },
+  _notesHtml(runId) {
+    const esc = CardRenderer._esc;
+    const notes = this._notes(runId);
+    if (!notes.length) return "";
+    const tout = notes.length > 1 ? `<div class="cluster"><button type="button" class="btn-secondary btn-small" data-debrief-garder="tout">Tout garder</button></div>` : "";
+    return `<div class="debrief-section-title">Vos notes</div>
+      <div class="debrief-prises">${notes
+        .map(
+          (n) => `<div class="debrief-prise"><div class="cluster cluster--between"><span class="debrief-row-label">${esc(n.nom)}${n.quand === null ? ` <span class="debrief-fait-ou">pas jouée</span>` : ""}</span><button type="button" class="btn-secondary btn-small" data-debrief-garder="${esc(n.id)}"></button></div>${CampaignPage._texteHtml(n.texte, `debrief-${n.id}`)}</div>`,
+        )
+        .join("")}</div>${tout}`;
+  },
+  /** L'état d'un bouton « Garder » se lit dans le texte lui-même : corrigé ou
+      effacé à la main, il ne ment pas. */
+  _majGarder() {
+    const champ = this._el.querySelector('[data-debrief="notes"]');
+    const deja = Notebooks.debriefs(this._runId).map((d) => d.texte);
+    const notes = this._notes(this._runId);
+    let restent = 0;
+    for (const b of this._el.querySelectorAll("[data-debrief-garder]")) {
+      const n = notes.find((x) => x.id === b.dataset.debriefGarder);
+      if (!n) continue;
+      const x = this._extrait(n);
+      const la = champ.value.includes(x);
+      const avant = deja.some((d) => d.includes(x));
+      if (!la && !avant) restent++;
+      b.disabled = avant;
+      b.setAttribute("aria-pressed", String(la || avant));
+      b.setAttribute("aria-label", `${avant ? "Déjà au débrief" : la ? "Gardée" : "Garder"} : ${n.nom}`);
+      b.textContent = avant ? "Déjà au débrief" : la ? "✓ Gardée" : "Garder";
+    }
+    const tout = this._el.querySelector('[data-debrief-garder="tout"]');
+    if (tout) tout.disabled = !restent;
+  },
+  _garder(id) {
+    const champ = this._el.querySelector('[data-debrief="notes"]');
+    const deja = Notebooks.debriefs(this._runId).map((d) => d.texte);
+    for (const n of this._notes(this._runId)) {
+      if (id !== "tout" && n.id !== id) continue;
+      const x = this._extrait(n);
+      if (deja.some((d) => d.includes(x))) continue;
+      if (!champ.value.includes(x)) champ.value = [champ.value.trim(), x].filter(Boolean).join("\n\n");
+      else if (id !== "tout") champ.value = champ.value.replace(x, () => "").replace(/\n{3,}/g, "\n\n").trim();
+    }
+    this._majGarder();
+  },
+
+  /** Ce que le run a laissé, en lecture : l'onglet Clôture dit la même chose
+      que le débrief parce qu'il le lit au même endroit. "" si rien. */
+  resumeHtml(runId) {
+    const esc = CardRenderer._esc;
+    const b = this._bilan(runId);
+    const { trouves, total } = b.indices;
+    const lignes = [
+      ...b.gens.map((g) => [Bilan.phrase(g), Bilan.ou(g)].filter(Boolean).join(", ")),
+      ...b.avis.map((f) => [Bilan.phrase({ ...f, kind: "avis" }), f.scene].filter(Boolean).join(", ")),
+      ...b.horloges.map((h) => `${h.nom} : horloge à ${h.n} sur ${h.max}`),
+      ...(trouves.length ? [`${trouves.length} indice${trouves.length > 1 ? "s" : ""} trouvé${trouves.length > 1 ? "s" : ""} sur ${total}`] : []),
+    ];
+    const notes = this._notes(runId);
+    return `${lignes.length ? `<ul class="debrief-resume">${lignes.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}${notes
+      .map((n) => `<div class="debrief-prise"><span class="debrief-row-label">${esc(n.nom)}</span>${CampaignPage._texteHtml(n.texte, `cloture-${n.id}`)}</div>`)
+      .join("")}`;
   },
 
   /** Paie par runner pré-remplie depuis le topos rattaché (« 3 000¥ par
@@ -241,17 +332,24 @@ export const Debrief = {
   /* ---- Rendu ---- */
   _bodyHtml(runId) {
     const esc = CardRenderer._esc;
-    const team = this._team(runId);
+    const gens = this._candidats(runId);
     const runName = Dossiers.nameOf(runId) || "run";
     // Un run déjà clos a déjà payé : on ne propose pas la paie deux fois.
     const paie = Dossiers.isClosed(runId) ? 0 : this._defaultPaie(runId);
     const cote = Dossiers.coteOf(runId);
 
-    const teamHtml = team.length
-      ? `<div class="cluster debrief-team">${team
-          .map((c) => `<span class="debrief-chip">${esc(c.name || "Sans nom")}</span>`)
-          .join("")}</div>`
-      : `<p class="debrief-warn">Aucun PJ rangé dans ce run ni dans sa campagne — les bascules chiffrées seront ignorées. Rangez l'équipe dans le run pour les activer.</p>`;
+    // Si rien n'a été joué, « pas vu en scène » ne distinguerait personne.
+    const joue = gens.some((g) => g.vu);
+    const sansEquipe = !gens.some((g) => g.equipe);
+    const lieu = Equipe.lieu(runId);
+    const teamHtml = `<div class="debrief-section-title">Qui reçoit <span class="debrief-team-count" data-debrief="combien"></span></div>
+      <div class="debrief-choix debrief-payes" role="group" aria-label="Qui reçoit la paie et le karma">${gens
+        .map((g) => {
+          const dit = joue && !g.vu ? "pas vu en scène" : !sansEquipe && !g.equipe ? "hors de l'équipe" : "";
+          return `<button type="button" class="debrief-choix-btn" data-debrief-paye="${esc(g.id)}" aria-pressed="true">${esc(g.nom)}${dit ? ` <span class="debrief-paye-dit">${dit}</span>` : ""}</button>`;
+        })
+        .join("")}</div>
+      ${sansEquipe && lieu ? `<p class="debrief-hint">En validant, ils rejoignent l'équipe de « ${esc(Dossiers.nameOf(lieu))} ».</p>` : ""}`;
 
     // Une ligne par piste chiffrée (devises + réputation d'édition). Nuyens
     // pré-rempli de la paie du topos ; le reste à 0 (le MJ ratifie ce qui bouge).
@@ -277,10 +375,13 @@ export const Debrief = {
         <span class="debrief-sub">Rien ne s'applique avant votre validation.</span>
       </div>
       ${this._joueHtml(runId)}
-      ${teamHtml}
-      <div class="debrief-section-title">Paie &amp; progression${team.length ? ` <span class="debrief-team-count">× ${team.length} PJ</span>` : ""}</div>
-      <div class="stack stack--tight debrief-tracks">${rows}</div>
+      ${gens.length
+        ? `${teamHtml}
+      <div class="debrief-section-title">Paie &amp; progression <span class="debrief-team-count">pour chacun</span></div>
+      <div class="stack stack--tight debrief-tracks">${rows}</div>`
+        : `<p class="debrief-warn">Ni paie ni karma : aucun PJ dans l'équipe. Elle se compose sur la page de campagne.</p>`}
       ${repNote}
+      ${this._notesHtml(runId)}
       ${this._relationsHtml(runId)}
       <div class="debrief-section-title">Ce que le run a laissé</div>
       ${this._beatsHtml(runId)}
@@ -354,7 +455,7 @@ export const Debrief = {
     const runId = this._runId;
     if (!runId) return;
     const overlay = this._el;
-    const team = this._teamIds(runId);
+    const team = [...overlay.querySelectorAll('[data-debrief-paye][aria-pressed="true"]')].map((b) => b.dataset.debriefPaye);
     const runName = Dossiers.nameOf(runId) || "run";
     const reason = `Débrief · ${runName}`;
     const defaire = []; // de quoi retirer CE débrief, d'un bloc
@@ -394,6 +495,9 @@ export const Debrief = {
       defaire.push(() => ChronicleStore.regler(camp, cle, avant));
       sorts++;
     }
+
+    // Équipe jamais composée : ceux qu'on paie sont ceux qui ont joué, ils en sont.
+    const rattacher = Equipe.ids(runId).length ? [] : team;
 
     // 1. Bascules chiffrées → une écriture datée par PJ (team-wide). Solde
     //    dérivé, réversible depuis la carte. `UI` persiste et rafraîchit.
@@ -471,28 +575,24 @@ export const Debrief = {
         if (!Encounter.activeDossierId && !Encounter.state.combatants.length) return Encounter.restore(vivante);
       });
     }
+    if (wroteSomething)
+      for (const pjId of rattacher) {
+        const lieu = Equipe.rejoindre(pjId, runId);
+        if (lieu) defaire.push(() => Equipe.quitter(pjId, lieu));
+      }
     const closed = wroteSomething && !Dossiers.isClosed(runId) && Dossiers.closeRun(runId);
 
     this.hide();
 
     if (wroteSomething) {
-      // Clore est RÉVERSIBLE (on peut débriefer trop tôt) : la perche offre
-      // l'annulation tant qu'elle est à l'écran, sinon elle mène au carnet.
-      // Une seule action par toast — on ne pose pas deux verbes concurrents.
-      if (closed) {
-        toastUndo(`« ${runName} » est débriefé et clos.`, async () => {
-          Dossiers.closeRun(runId, false);
-          for (const f of defaire.reverse()) await f();
-          if (typeof Play !== "undefined") Play.render();
-          DossierBar.render();
-          toast(`Débrief retiré, « ${runName} » est rouvert.`);
-        }, 10000);
-      } else {
-        toastAction(`Débrief de « ${runName} » enregistré.`, "Voir le carnet", () => {
-          DossierBar.select(runId);
-          Notepad.open();
-        });
-      }
+      // Tout se défait d'un geste, y compris un second débrief sur un run clos.
+      toastUndo(closed ? `« ${runName} » est débriefé et clos.` : `Débrief de « ${runName} » enregistré.`, async () => {
+        if (closed) Dossiers.closeRun(runId, false);
+        for (const f of defaire.reverse()) await f();
+        if (typeof Play !== "undefined") Play.render();
+        DossierBar.refresh();
+        toast(closed ? `Débrief retiré, « ${runName} » est rouvert.` : "Débrief retiré.");
+      }, 10000);
       if (typeof Play !== "undefined") Play.render();
       DossierBar.render();
     } else {
@@ -522,9 +622,23 @@ export const Debrief = {
         </div>
       </div>`;
     document.body.appendChild(overlay);
+    overlay.addEventListener("input", (e) => {
+      if (e.target.matches('[data-debrief="notes"]')) this._majGarder();
+    });
     overlay.addEventListener("click", (e) => {
       if (e.target === overlay) {
         this.hide();
+        return;
+      }
+      const paye = e.target.closest("[data-debrief-paye]");
+      if (paye) {
+        paye.setAttribute("aria-pressed", String(paye.getAttribute("aria-pressed") !== "true"));
+        this._majPayes();
+        return;
+      }
+      const garder = e.target.closest("[data-debrief-garder]");
+      if (garder) {
+        this._garder(garder.dataset.debriefGarder);
         return;
       }
       const choix = e.target.closest(".debrief-choix-btn");

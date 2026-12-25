@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.249.0";
-const EMPREINTE = "40a7b51ffb102658";
+const APP = "1.250.0";
+const EMPREINTE = "37378ecfd1dce7ca";
 const FICHIERS = [
   "assets/app/icone-192.png",
   "assets/app/icone-512.png",
@@ -270,6 +270,7 @@ const FICHIERS = [
   "js/widgets/journal/dossierbar.js",
   "js/widgets/journal/dossiers.js",
   "js/widgets/journal/emoji.js",
+  "js/widgets/journal/equipe.js",
   "js/widgets/journal/markdown.js",
   "js/widgets/journal/mentions.js",
   "js/widgets/journal/notepad.js",

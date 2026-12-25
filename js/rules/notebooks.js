@@ -51,7 +51,12 @@ export const Notebooks = {
      ici, côte à côte : c'est le seul titre que l'app relise, et seulement pour
      le montrer (page de campagne). */
   _DEBRIEF: "## Débrief — ",
-  ajouterDebrief(dossierId, texte) {
+  /** Un titre gardé d'une note couperait la section : il descend d'un cran. */
+  enSection(texte) {
+    return texte.trim().replace(/^#{1,2} /gm, "### ");
+  },
+  ajouterDebrief(dossierId, brut) {
+    const texte = this.enSection(brut);
     const section = `${this._DEBRIEF}${new Date().toLocaleDateString("fr-FR")}\n\n${texte}`;
     const prev = this.get(dossierId);
     this.set(dossierId, prev ? `${prev}\n\n${section}` : section);
@@ -71,6 +76,17 @@ export const Notebooks = {
     }
     for (const d of out) d.texte = d.texte.trim();
     return out;
+  },
+
+  /** Le carnet sans ses débriefs : ce qui a été noté en préparant et en jouant. */
+  notes(dossierId) {
+    const out = [];
+    let dedans = false;
+    for (const ligne of this.get(dossierId).split("\n")) {
+      if (/^#{1,2} /.test(ligne)) dedans = ligne.startsWith(this._DEBRIEF);
+      if (!dedans) out.push(ligne);
+    }
+    return out.join("\n").trim();
   },
 
   /** Map dossierId→document, pour le scan Mentions (Palette/backlinks/tags)

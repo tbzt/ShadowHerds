@@ -108,6 +108,16 @@ export const Storage = {
     }
   },
 
+  /** Le texte tel qu'enregistré, sans le décoder : comparer deux textes coûte
+      mille fois moins que relire une grosse clé. `null` si absente. */
+  brut(key) {
+    try {
+      return localStorage.getItem(this._key(key));
+    } catch {
+      return null;
+    }
+  },
+
   set(key, value) {
     try {
       localStorage.setItem(this._key(key), JSON.stringify(value));

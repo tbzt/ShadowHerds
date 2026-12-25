@@ -18,6 +18,7 @@ import { Notebooks } from "../rules/notebooks.js";
 import { Suite } from "../rules/suite.js";
 import { DossierBar } from "../widgets/journal/dossierbar.js";
 import { Dossiers } from "../widgets/journal/dossiers.js";
+import { Equipe } from "../widgets/journal/equipe.js";
 import { GraphProjections } from "../widgets/graph/graphprojections.js";
 import { Dialog } from "../widgets/kit/dialog.js";
 import { ListSheet } from "../widgets/kit/listsheet.js";
@@ -96,7 +97,7 @@ export const Passage = {
     const etat = vivante ? Encounter.state : cible.status === "stashed" ? EncounterStore.readBundle(cible.id) : null;
     const pj = etat ? etat.combatants.filter((c) => Encounter.estPJ(c)) : [];
     if (pj.length) return pj;
-    return DossierBar.convenedIds(runId, { types: ["pj"], includeAncestors: true }).map((pnjId) => ({ pnjId }));
+    return Equipe.ids(runId).map((pnjId) => ({ pnjId }));
   },
 
   /* ---- Jouer ---- */

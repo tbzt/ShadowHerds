@@ -71,6 +71,8 @@ import { Coherence } from "../rules/coherence.js";
 import { Collection } from "../widgets/collection/collection.js";
 import { Contacts } from "./contacts.js";
 import { DossierBar } from "../widgets/journal/dossierbar.js";
+import { Dossiers } from "../widgets/journal/dossiers.js";
+import { Equipe } from "../widgets/journal/equipe.js";
 import { Flavor } from "../rules/flavor.js";
 import { Shadows } from "./shadows.js";
 import { Utils } from "../core/utils.js";
@@ -152,6 +154,8 @@ export const ContactsBook = Object.assign(_contactsCollection, {
         sur le bouton #btn-active-team (Characters._renderActiveTeamLabel). */
     teamLinkLabel() {
       if (typeof Characters === "undefined") return "★ L'équipe";
+      const lieu = Equipe.lieu(App.context.dossier);
+      if (lieu && Equipe.ids(App.context.dossier).length) return `★ Équipe : ${Dossiers.nameOf(lieu)}`;
       const node = Characters._activeTeamNode();
       return node ? `★ Équipe : ${node.name}` : "★ L'équipe (tous les PJ)";
     },

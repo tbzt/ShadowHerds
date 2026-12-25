@@ -10,6 +10,31 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.250.0] — 2026-12-25
+
+### Ajouté
+
+- **L'équipe d'une campagne.** Un PJ créé ou importé pendant qu'une campagne est ouverte en fait
+  partie. La page de campagne la montre sur une ligne ; « Modifier » ouvre la liste. Une campagne
+  d'avant cette version propose de rattacher les PJ déjà vus en scène.
+- **« Commencer une campagne »** dès le premier écran de Jouer, et **« ＋ Préparer un run »** sur
+  la page de campagne : page blanche, topos, ou projet abouti d'une faction.
+- **Vos notes de scène dans le débrief.** « Garder » les ajoute au texte, une par une ou toutes.
+- **Qui reçoit la paie et le karma** se choisit au débrief. Un PJ pas vu en scène est signalé.
+- Plusieurs PJ rapides d'un coup : une virgule entre deux noms.
+
+### Modifié
+
+- Deux campagnes ne mélangent plus leurs équipes. Le bouton « Équipe » de Personnages ne sert plus
+  que hors campagne.
+- L'onglet Clôture dit la même chose que le débrief.
+- Un second débrief sur un run clos s'annule aussi.
+
+### Corrigé
+
+- Jouer ralentissait avec le nombre de scènes : sur une campagne de vingt runs et cent scènes, la
+  page s'affichait en près d'une seconde. Elle s'affiche en un centième.
+
 ## [1.249.0] — 2026-12-25
 
 ### Ajouté

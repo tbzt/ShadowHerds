@@ -228,6 +228,7 @@ export const FoundryImport = {
     if (!updated) {
       // add() toaste ; on veut un récap groupé
       col.data.all.push(pnj);
+      if (isPc) Characters.rejoindre(pnj);
     }
     col.save();
     col.render();

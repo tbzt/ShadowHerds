@@ -186,6 +186,7 @@ Pour placer un nouveau widget : le tiroir de son sujet ; à défaut, `kit/`.
 |---|---|---|
 | `dossiers.js` | `Dossiers` | Registre transverse de regroupement narratif (arbre plat à `parentId`). |
 | `dossierbar.js` | `DossierBar` | Barre de dossiers partagée : détient LA sélection courante (filtre du hub + des générateurs). |
+| `equipe.js` | `Equipe` | Qui joue une campagne : ses PJ convoqués, plus ceux du run. SEULE définition de l'équipe (scène, débrief, page de campagne, liens de contact) ; aucune donnée propre. Hors campagne, `Characters.activeTeamMembers` garde le dossier désigné. |
 | `contextselector.js` | `ContextSelector` | Sélecteur de contexte unique et réutilisable (Campagne › Run › Scène). |
 | `pinrow.js` | `PinRow` | Rangée d'épingles d'accès rapide (100 % en mémoire, pas de Storage). |
 | `palette.js` | `Palette` | Palette de commandes (Ctrl/Cmd+K), source unique `PnjLookup.search`. |

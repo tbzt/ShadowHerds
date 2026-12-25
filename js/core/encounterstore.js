@@ -65,7 +65,23 @@ export const EncounterStore = {
   },
 
   /* ---- Rencontres rangées, par dossier ---- */
+  _texte: null,
+  _lue: {},
+  /** La carte, en LECTURE SEULE. Jouer la consulte des centaines de fois par
+      rendu : on ne redécode que si le texte enregistré a changé. Le texte fait
+      foi à chaque appel, donc un import, une autre édition ou un autre onglet
+      sont vus sans que personne ait à prévenir. */
   _map() {
+    const texte = Storage.brut(this._STASH_KEY);
+    if (texte !== this._texte) {
+      this._texte = texte;
+      this._lue = this._mapNeuve();
+    }
+    return this._lue;
+  },
+  /** Une copie à modifier puis à réécrire : si l'écriture échoue, la lecture
+      partagée n'a pas bougé. */
+  _mapNeuve() {
     return Storage.get(this._STASH_KEY, {});
   },
 
@@ -83,7 +99,7 @@ export const EncounterStore = {
       bundle d'avant ne l'a pas, `summary` rend alors 0. */
   writeBundle(dossierId, bundle) {
     if (!dossierId) return;
-    const map = this._map();
+    const map = this._mapNeuve();
     map[dossierId] = { ...structuredClone(bundle), rangeeLe: Date.now() };
     Storage.set(this._STASH_KEY, map);
   },
@@ -95,7 +111,7 @@ export const EncounterStore = {
   remettreBundle(dossierId, brut) {
     if (!dossierId) return;
     if (!brut) return void this.purge([dossierId]);
-    const map = this._map();
+    const map = this._mapNeuve();
     map[dossierId] = structuredClone(brut);
     Storage.set(this._STASH_KEY, map);
   },
@@ -124,7 +140,7 @@ export const EncounterStore = {
       appareil à l'autre. Renvoie le nombre d'entrées retirées. */
   purge(dossierIds) {
     if (!Array.isArray(dossierIds) && !(dossierIds instanceof Set)) return 0;
-    const map = this._map();
+    const map = this._mapNeuve();
     let n = 0;
     for (const id of dossierIds) {
       if (Object.prototype.hasOwnProperty.call(map, id)) { delete map[id]; n++; }

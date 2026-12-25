@@ -33,6 +33,7 @@ import { Collection } from "../widgets/collection/collection.js";
 import { Dialog } from "../widgets/kit/dialog.js";
 import { DossierBar } from "../widgets/journal/dossierbar.js";
 import { Dossiers } from "../widgets/journal/dossiers.js";
+import { Equipe } from "../widgets/journal/equipe.js";
 import { Storage } from "../core/storage.js";
 import { Utils } from "../core/utils.js";
 
@@ -74,10 +75,17 @@ export const Characters = Object.assign(
     /** Ajoute un PJ déjà construit (buildCharacter) à la bibliothèque. */
     add(pnj) {
       this.data.all.push(pnj);
+      const lieu = this.rejoindre(pnj);
       this.save();
       this.render();
       this.renderLabel();
-      toast(`✓ ${pnj.name} ajouté aux Personnages.`);
+      toast(`✓ ${pnj.name} ajouté ${lieu ? `à l'équipe de « ${Dossiers.nameOf(lieu)} »` : "aux Personnages"}.`);
+    },
+    /** Un PJ créé dans une campagne en est. À appeler une fois dans `data.all`. */
+    rejoindre(pnj, dossierId = App.context.dossier) {
+      const lieu = Equipe.rejoindre(pnj.id, dossierId);
+      if (lieu) DossierBar.render();
+      return lieu;
     },
 
     /** Palette d'accent des PJ légers — rotation, pas de branche d'édition.
@@ -89,7 +97,7 @@ export const Characters = Object.assign(
         volontairement squelette : CardRenderer/EditModal la détectent via
         `pcLight` et rendent un gabarit minimal commun (aucune branche
         `App.edition`, la fiche complète du chargen n'est pas concernée). */
-    addLight(name) {
+    addLight(name, dossierId) {
       const n = (name || "").trim();
       if (!n) return null;
       const pnj = {
@@ -103,10 +111,11 @@ export const Characters = Object.assign(
         pcColor: this._PC_COLORS[this.data.all.length % this._PC_COLORS.length],
       };
       this.data.all.push(pnj);
+      const lieu = this.rejoindre(pnj, dossierId);
       this.save();
       this.render();
       this.renderLabel();
-      toast(`✓ ${pnj.name} ajouté à l'équipe.`);
+      toast(`✓ ${pnj.name} ajouté ${lieu ? `à l'équipe de « ${Dossiers.nameOf(lieu)} »` : "aux Personnages"}.`);
       return pnj;
     },
 
@@ -114,13 +123,15 @@ export const Characters = Object.assign(
         « ＋ PJ rapide » du panneau Personnages. */
     async promptAddLight() {
       const name = await Dialog.prompt({
-        title: "Ajouter un PJ",
-        label: "Nom du PJ",
-        placeholder: "Nom du personnage joueur",
+        title: "Ajouter un ou plusieurs PJ",
+        label: "Nom du PJ (une virgule entre deux noms)",
+        placeholder: "Kestrel, Rook, Vega…",
         confirmLabel: "Ajouter",
       });
       if (name === null) return;
-      this.addLight(name);
+      const faits = name.split(",").map((n) => this.addLight(n)).filter(Boolean);
+      const lieu = faits.length > 1 && Equipe.lieu(App.context.dossier);
+      if (faits.length > 1) toast(`✓ ${faits.length} PJ ajoutés ${lieu ? `à l'équipe de « ${Dossiers.nameOf(lieu)} »` : "aux Personnages"}.`);
     },
 
     removePJ(id) {
@@ -200,7 +211,10 @@ export const Characters = Object.assign(
       const id = this.getActiveTeamId();
       return id ? Dossiers.get(id) : null;
     },
-    activeTeamMembers() {
+    activeTeamMembers(dossierId = App.context.dossier) {
+      // Dans une campagne (ou un run seul), l'équipe est la sienne.
+      const siens = new Set(Equipe.ids(Equipe.lieu(dossierId) && dossierId));
+      if (siens.size) return this.data.all.filter((p) => siens.has(p.id));
       // A4-bis.3b (§5.3) : l'équipe active = les PJ CONVOQUÉS sur son nœud (plus
       // l'appartenance de groupe, retirée). Repli gracieux sur tous les PJ quand
       // aucun nœud n'est désigné ou qu'aucun PJ n'y est encore convoqué (cas MJ
@@ -210,7 +224,8 @@ export const Characters = Object.assign(
         const ids = new Set(DossierBar.convenedIds(node.id, { types: ["pj"] }));
         if (ids.size) return this.data.all.filter((p) => ids.has(p.id));
       }
-      return this.data.all.slice();
+      const autres = Equipe.campagne(dossierId) ? Equipe.ailleurs(dossierId) : new Set();
+      return this.data.all.filter((p) => !autres.has(p.id));
     },
 
     /** Désigne le dossier affiché dans le panneau Personnages comme équipe
@@ -236,6 +251,8 @@ export const Characters = Object.assign(
     _renderActiveTeamLabel() {
       const btn = document.getElementById("btn-active-team");
       if (!btn) return;
+      // Une campagne ouverte dit déjà qui est l'équipe : rien à désigner.
+      btn.hidden = !!Equipe.campagne(App.context.dossier);
       const node = this._activeTeamNode();
       btn.textContent = node ? `★ Équipe : ${node.name}` : "☆ Équipe : Tous les PJ";
       btn.classList.toggle("is-active-team", !!node);
@@ -255,6 +272,7 @@ export const Characters = Object.assign(
       DossierBar.subscribe(() => {
         this._renderGrid();
         this.renderLabel();
+        this._renderActiveTeamLabel();
       });
       DossierBar.refresh(); // rend l'arbre + notifie → grille/libellé ici
       this.renderLabel();

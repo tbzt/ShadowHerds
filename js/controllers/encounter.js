@@ -190,7 +190,7 @@ export const Encounter = {
     if (!noms.length) return;
     let ajoutes = 0;
     for (const nom of noms) {
-      const pnj = Characters.addLight(nom);
+      const pnj = Characters.addLight(nom, this.activeDossierId || undefined);
       if (!pnj) continue;
       this.state.combatants.push({
         pnjId: pnj.id,
@@ -318,9 +318,9 @@ export const Encounter = {
       Après l'ajout, la rafale d'init prend le relais (EncounterRenderer,
       mode ordonné uniquement — narratif Anarchy : pas d'init, no-op). */
   addTeam() {
-    const team = Characters.activeTeamMembers();
+    const team = Characters.activeTeamMembers(this.activeDossierId || undefined);
     if (!team.length) {
-      toast("Aucun PJ dans la bibliothèque — créez-en un d'abord.", "warning");
+      toast("Aucun PJ dans l'équipe : ajoutez-en un d'abord.", "warning");
       return;
     }
     const inScene = new Set(this.state.combatants.map((c) => c.pnjId));

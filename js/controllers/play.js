@@ -16,11 +16,14 @@ import { BriefingPanel } from "../widgets/play/briefingpanel.js";
 import { CampaignView } from "../rules/campaignview.js";
 import { EntreSeances } from "./entreseances.js";
 import { CampaignPage } from "../widgets/play/campaignpage.js";
+import { Characters } from "./characters.js";
 import { CardPeek } from "../widgets/card/cardpeek.js";
 import { Debrief } from "./debrief.js";
 import { Dialog } from "../widgets/kit/dialog.js";
 import { DossierBar } from "../widgets/journal/dossierbar.js";
 import { EncounterStore } from "../core/encounterstore.js";
+import { ProjetStore } from "../core/projetstore.js";
+import { Projets } from "../rules/projets.js";
 import { Dossiers } from "../widgets/journal/dossiers.js";
 import { Encounter } from "./encounter.js";
 import { Passage } from "./passage.js";
@@ -83,6 +86,15 @@ export const Play = {
           // n'est fabriquée — juste la maille où ranger la prep.
           this._createFirstRun();
           break;
+        case "play-campagne-nouvelle":
+          this._creerCampagne();
+          break;
+        case "play-preparer":
+          this._preparerRun(id);
+          break;
+        case "play-pj-nouveau":
+          Characters.promptAddLight().then(() => this.render());
+          break;
         case "play-enter":
           // Le Pont (maquette « Cockpit vivant ») — taper un run dans l'index
           // l'ENTRE ici : il devient le run courant (App.context via
@@ -98,14 +110,9 @@ export const Play = {
         case "play-seance":
           EntreSeances.open(this._campagneDe(Dossiers.get(id)), () => this.render());
           break;
-        case "play-projet-run": {
-          const run = EntreSeances.enRun(this._campagneDe(Dossiers.get(id)), el.dataset.cle, () => this.render());
-          if (!run) break;
-          DossierBar.select(run.id);
-          this.render();
-          document.querySelector("#play-content .play-marge")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        case "play-projet-run":
+          this._projetEnRun(id, el.dataset.cle);
           break;
-        }
         case "play-focus":
           DossierBar.select(id);
           App.showPanel("shadows");
@@ -362,6 +369,8 @@ export const Play = {
     return {
       id: camp.id,
       name: camp.name,
+      pj: Characters.data.all,
+      enScene: Encounter.activeDossierId && Dossiers.descendantIds(camp.id).has(Encounter.activeDossierId) ? Encounter.state : null,
       racine: Dossiers.rootOf(camp.id),
       runs: Dossiers.runsOf(camp.id).map((r) => ({
         id: r.id,
@@ -387,7 +396,7 @@ export const Play = {
       .sort((a, b) => b.cible.stash.rangeeLe - a.cible.stash.rangeeLe)[0];
     const ici = cibles.find((c) => c.cible.status === "live") || rangee || ouverts[0] || null;
 
-    let reprise = `<p class="camp-reprise-etat">${runs.length ? "Tous les runs sont clos." : "Aucun run. « Faire un run » depuis un topos le rangera ici."}</p>`;
+    let reprise = `<p class="camp-reprise-etat">${runs.length ? "Tous les runs sont clos." : "Aucun run pour l'instant."}</p>`;
     if (ici) {
       const { run, cible } = ici;
       const scene = cible.id !== run.id ? Dossiers.nameOf(cible.id) : "";
@@ -408,7 +417,7 @@ export const Play = {
     }
     const page = CampaignPage.html(
       { ...campagne, courant: ici ? ici.run.id : null },
-      reprise,
+      reprise + `<div class="cluster camp-preparer">${this._preparerBtn(camp.id, !ici)}</div>`,
     );
     const tous = runs.length
       ? `<details class="play-pli camp-runs" data-pli="camp-runs"><summary>Tous les runs (${runs.length})</summary>${runs.map((r) => this._runRow(Dossiers.get(r.id))).join("")}</details>`
@@ -465,6 +474,7 @@ export const Play = {
         otherLoose.map((r) => this._runRow(r)).join(""),
       );
     }
+    html += `<div class="cluster play-nouveau"><button class="btn-quiet btn-small" data-action="play-campagne-nouvelle">＋ Campagne</button><button class="btn-quiet btn-small" data-action="play-first-run">＋ Run seul</button></div>`;
     const plis = this._plisOuverts(box);
     box.innerHTML = html;
     this._rouvrirPlis(box, plis);
@@ -507,7 +517,7 @@ export const Play = {
       ? others.map((r) => this._runRow(r)).join("")
       : runs.length
         ? `<div class="play-empty-note">Run en cours affiché ci-dessus ↑</div>`
-        : `<div class="play-empty-note">Aucun run — « Faire un run » depuis un topos le rangera ici.</div>`;
+        : `<div class="play-empty-note">${this._preparerBtn(camp.id)}</div>`;
     const count = `${runs.length} run${runs.length > 1 ? "s" : ""}`;
     return `<div class="play-bridge">
       <div class="cluster play-bridge-head">
@@ -1164,11 +1174,8 @@ export const Play = {
   _clotureHtml(runId) {
     const esc = CardRenderer._esc;
     const beats = typeof WorldState !== "undefined" ? WorldState.beatsForRun(runId) : [];
-    const trame = typeof ScenarioStore !== "undefined" ? ScenarioStore.byRun(runId) : null;
-
-    let corps;
-    if (beats.length) {
-      corps = `<ul class="stack debrief-beats">${beats
+    const moments = beats.length
+      ? `<ul class="stack debrief-beats">${beats
         .map((b) => {
           const tone = b.arrow === "hope" ? "is-hope" : b.arrow === "fear" ? "is-fear" : "";
           const glyph = b.arrow === "hope" ? "↑" : b.arrow === "fear" ? "↓" : "◆";
@@ -1176,16 +1183,9 @@ export const Play = {
           const bang = b.bang ? `<span class="debrief-beat-bang">${esc(b.bang)}</span>` : "";
           return `<li class="cluster debrief-beat ${tone}"><span class="debrief-beat-arrow" aria-hidden="true">${glyph}</span> ${scene}${scene && bang ? " — " : ""}${bang}</li>`;
         })
-        .join("")}</ul>`;
-    } else if (trame) {
-      corps = `<div class="play-scene is-idle"><span class="play-stash-note">Aucune étape marquante traversée pour l'instant — avancez la trame depuis l'onglet « En jeu », les moments à bang viendront se poser ici.</span></div>`;
-    } else {
-      const facets = ["Paie", "Karma", "Réputation", "Retombées"]
-        .map((f) => `<span class="play-cloture-facet">${f}</span>`)
-        .join("");
-      corps = `<div class="play-scene is-idle"><span class="play-stash-note">Ce run n'a pas de trame — rien à retracer côté fiction. Le débrief reste disponible :</span></div>
-      <div class="cluster play-cloture-facets">${facets}</div>`;
-    }
+        .join("")}</ul>`
+      : "";
+    const corps = Debrief.resumeHtml(runId) + moments || `<p class="play-stash-note">Rien de noté pour l'instant.</p>`;
 
     return `<div class="play-cloture">
       <div class="play-cloture-head">Ce que ce run a laissé</div>
@@ -1577,12 +1577,62 @@ export const Play = {
     toast(`Run « ${name} » créé — ce que vous rangez ou générez ira dedans.`);
   },
 
+  async _creerCampagne() {
+    const nom = await Dialog.prompt({ title: "Commencer une campagne", label: "Nom de la campagne", placeholder: "ex. Chronique de Seattle…", confirmLabel: "Commencer" });
+    if (!nom || !nom.trim()) return;
+    const d = Dossiers.add(nom.trim(), null, "campaign");
+    if (!d) return;
+    DossierBar.select(d.id);
+    this.render();
+    document.querySelector("#play-content .camp")?.scrollIntoView({ block: "start" });
+  },
+
+  _preparerBtn(campId, primary = false) {
+    return `<button class="${primary ? "btn-primary" : "btn-secondary"} btn-small" data-action="play-preparer" data-dossier="${campId}">＋ Préparer un run</button>`;
+  },
+  /** Un run neuf DANS la campagne : page blanche, topos, ou projet de faction
+      abouti qui n'a pas encore eu le sien. */
+  async _preparerRun(campId) {
+    const projets = ProjetStore.deCampagne(campId).filter((p) => ProjetStore.abouti(p) && !p.runId);
+    const choix = await Dialog.choose({
+      title: "Préparer un run",
+      message: "Partir de quoi ?",
+      options: [
+        { value: "blanc", label: "Page blanche" },
+        { value: "topos", label: "Un topos" },
+        ...projets.map((p) => ({ value: `projet:${p.cle}`, label: `Le projet de ${Projets.nom(p.cle)}` })),
+      ],
+    });
+    if (!choix) return;
+    let run = null;
+    if (choix === "blanc") {
+      const nom = await Dialog.prompt({ title: "Préparer un run", label: "Nom du run", placeholder: "ex. Le dock 44…", confirmLabel: "Créer le run" });
+      if (nom && nom.trim()) run = Dossiers.add(nom.trim(), campId, "run");
+    } else if (choix === "topos") run = RunGen.nouveauRun(campId);
+    else return void this._projetEnRun(campId, choix.slice("projet:".length));
+    if (!run) return;
+    this._entrer(run.id);
+    toastUndo(`« ${run.name} » est prêt.`, () => {
+      RunGen.retirerRun(run.id);
+      this.render();
+    }, 10000);
+  },
+  _projetEnRun(campId, cle) {
+    const run = EntreSeances.enRun(this._campagneDe(Dossiers.get(campId)), cle, () => this.render());
+    if (run) this._entrer(run.id);
+  },
+  _entrer(runId) {
+    DossierBar.select(runId);
+    this.render();
+    document.querySelector("#play-content .play-marge")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  },
+
   _emptyHtml() {
     return `<div class="play-onboard">
-      <p class="play-onboard-lead">Votre première séance commence par un run.</p>
-      <p><strong>Nommez-le</strong> : PNJ, contacts et notes s'y rangeront.</p>
+      <p class="play-onboard-lead">Une campagne garde l'équipe, les runs et ce qu'ils laissent.</p>
       <div class="cluster play-onboard-cta">
-        <button class="btn-primary btn-small" data-action="play-first-run">＋ Créer mon premier run</button>
+        <button class="btn-primary btn-small" data-action="play-campagne-nouvelle">Commencer une campagne</button>
+        <button class="btn-secondary btn-small" data-action="play-first-run">Un run seul</button>
       </div>
       <p class="play-onboard-alt">Vous préférez partir d'une amorce ? <button class="linklike" data-action="show-panel" data-panel="run">Générer un topos</button> · <button class="linklike" data-action="show-panel" data-panel="shadows">Ouvrir la bibliothèque</button></p>
     </div>`;

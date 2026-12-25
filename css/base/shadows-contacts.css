@@ -1090,9 +1090,8 @@
   margin-top: var(--sp-2);
 }
 /* Clôture (§4.2) — le débrief comme un BILAN qui fait plaisir. Couleur d'état
-   OR (`--warning`, le gold sémantique) : cadre discret, axes du bilan en
-   pastilles, CTA teinté or vers Debrief (propriétaire du détail). 0 couleur en
-   dur, 0 branche d'édition. */
+   OR (`--warning`, le gold sémantique) : cadre discret, CTA teinté or vers
+   Debrief, qui possède le résumé. 0 couleur en dur, 0 branche d'édition. */
 .play-cloture {
   margin-top: var(--sp-2);
   padding: var(--sp-2);
@@ -1106,18 +1105,6 @@
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text);
-}
-.play-cloture-facets {
-  align-items: stretch;
-  margin: var(--sp-1) 0 var(--sp-2);
-}
-.play-cloture-facet {
-  padding: 1px 8px;
-  border-radius: var(--radius-pill);
-  font-size: var(--fs-xs);
-  color: var(--warning);
-  background: color-mix(in srgb, var(--warning) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent);
 }
 
 .play-cloture-note {
@@ -2279,18 +2266,6 @@ body.reordering .reorder-handle {
 .debrief-sub {
   font-size: var(--fs-sm);
   color: var(--text-dim);
-}
-.debrief-team {
-  align-items: stretch;
-  margin-bottom: 0.85rem;
-}
-.debrief-chip {
-  padding: 0.15rem 0.55rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  font-size: var(--fs-sm);
-  color: var(--text);
-  background: var(--bg-mid);
 }
 .debrief-warn {
   margin: 0 0 0.85rem;

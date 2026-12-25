@@ -91,6 +91,13 @@ export const RunGen = {
     DossierBar.render();
     return dossier;
   },
+  /** Un topos neuf et son run, déjà rangé dans la campagne. */
+  nouveauRun(campaignId) {
+    const topos = this.generate();
+    const dossier = Dossiers.add(topos.type, campaignId, "run");
+    if (dossier) this._rattacher(topos, dossier.id);
+    return dossier;
+  },
   retirerRun(id) {
     const reste = Storage.get(this._RUNS_KEY, []).filter((r) => r.dossierId !== id);
     Storage.set(this._RUNS_KEY, reste);
