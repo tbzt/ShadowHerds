@@ -14,6 +14,12 @@
    pour gagner l'égalité de spécificité).
    ============================================================ */
 [data-edition="anarchy1"] {
+  /* La feuille du run : fond, encre, encre seconde, titres, filets. */
+  --feuille: #e6e1ea;
+  --feuille-encre: #1b1420;
+  --feuille-dim: #574a63;
+  --feuille-titre: #1d4f86;
+  --feuille-filet: #bfb3cb;
   --bg: #0a0710;
   --bg-card: #120b1a;
   --bg-mid: #170e20;

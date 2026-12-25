@@ -1119,13 +1119,7 @@
 /* Préparation : ce qu'on va jouer à gauche, ce qu'on consulte à droite. Le
    contenu décide du pli, pas l'écran : la marge et la barre latérale prennent
    des largeurs différentes. */
-.play-duo {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: var(--sp-6);
-}
 @media (max-width: 1180px) {
-  .play-duo { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
 }
 .play-bloc + .play-bloc { margin-top: var(--sp-5); }
 .play-bloc-t {
@@ -1133,15 +1127,6 @@
   font: 600 var(--fs-base) / 1.3 var(--font-display);
   color: var(--text);
 }
-.play-brief-obj {
-  margin: 0 0 var(--sp-2);
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--text);
-}
-.play-brief-dl { display: grid; gap: var(--sp-2); margin: 0; }
-.play-brief-dl dt { font-size: var(--fs-sm); color: var(--text-dim); }
-.play-brief-dl dd { margin: 0; overflow-wrap: anywhere; }
 
 /* Les SCÈNES : des lignes, séparées par un filet. Seule la scène en cours est
    un objet. Distinct de .play-scene (singulier = la projection du suivi). */
@@ -1436,27 +1421,7 @@ p.play-stash-note { margin: var(--sp-1) 0 0; }
   color: var(--text-dim);
   font-size: var(--fs-sm);
 }
-.play-onboard {
-  max-width: 46ch;
-  color: var(--text-dim);
-  line-height: 1.5;
-}
-.play-onboard-lead {
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: var(--fs-md);
-  margin-bottom: var(--sp-2);
-}
-.play-onboard-cta {
-  align-items: stretch;
-  margin-top: var(--sp-4);
-}
 /* VIS-3 : chemins secondaires de l'état vide, en retrait sous le CTA primaire. */
-.play-onboard-alt {
-  margin-top: var(--sp-3);
-  font-size: var(--fs-xs);
-  color: var(--text-dim);
-}
 /* Bouton rendu comme un lien inline (délégation data-action, pas d'ancre). */
 .linklike {
   background: none;

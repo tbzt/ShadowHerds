@@ -358,7 +358,7 @@ export const Hub = {
       title = "◆ Run";
       const hasPrep = RunGen.forDossier(node.id).length > 0;
       right = hasPrep
-        ? `<button class="btn-secondary btn-small" data-action="show-panel" data-panel="run">Voir la prep</button>`
+        ? `<button class="btn-secondary btn-small" data-action="show-panel" data-panel="play">Ouvrir le run</button>`
         : `<span class="hub-section-count">prep non générée</span>`;
     } else if (node.kind === "campaign") {
       title = "❖ Campagne";

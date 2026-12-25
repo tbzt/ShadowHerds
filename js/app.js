@@ -26,7 +26,7 @@ export const App = {
       Storage (qui versionne les données) : celui-ci versionne la RELEASE.
       Lisible en console pour le support ; future base de la révision « Quoi
       de neuf » (chantier V9). Voir CONTRIBUTING.md § Versionner les schémas. */
-  VERSION: "1.256.0",
+  VERSION: "1.257.0",
 
   edition: "none",
   editionModule: null,
@@ -184,7 +184,7 @@ export const App = {
       // Entrée GLOBALE du sélecteur de contexte en tête du fil d'Ariane :
       // « où suis-je » (chips) + « aller ailleurs » (sélecteur) dans la même
       // rangée, comme la doctrine les veut indissociables.
-      const parts = [ContextSelector.triggerHtml("Contexte")];
+      const parts = [ContextSelector.triggerHtml("Campagnes")];
       for (const seg of segs) {
         parts.push(
           seg
@@ -206,7 +206,7 @@ export const App = {
         <h2>Shadow Herds — Shadowrun 5e</h2>
         <p>Gestionnaire de PNJ pour <strong>Shadowrun 5e édition</strong>, calibré sur le LdB SR5 (p.68–396).</p>
         <ul>
-          <li><strong>Ombres portées</strong> — Bibliothèque de PNJ sauvegardés, organisés en groupes. Sidebar de navigation à gauche.</li>
+          <li><strong>Personnages</strong> : vos PNJ, PJ, contacts et serveurs enregistrés.</li>
           <li><strong>Générateur PNJ</strong> — 48 professions, 5 métatypes, 8 attributs, Limites (Physique / Mental / Social), compétences tirées dans un pool, équipement authentique du livre.</li>
           <li><strong>Contacts</strong> — 24 types de contacts avec Influence (1–12) et Loyauté (1–6), lieux, traits de personnalité, champ Notes et groupes.</li>
           <li><strong>Matrice</strong> — Serveurs (indice 1–12, attributs ASDF), 14 types de CI (p.248–251), tracker d'intrusion avec Score de Surveillance (+2D6/15 min, convergence à 40) et marks, spider lié.</li>
@@ -220,7 +220,7 @@ export const App = {
         <h2>Shadow Herds — Shadowrun 6e</h2>
         <p>Gestionnaire de PNJ pour <strong>Shadowrun 6e édition</strong>, calibré sur le LdB SR6, Feu Nourri et le Compagnon du Sixième Monde (BBE).</p>
         <ul>
-          <li><strong>Ombres portées</strong> — Bibliothèque de PNJ sauvegardés, organisés en groupes. Sidebar de navigation à gauche.</li>
+          <li><strong>Personnages</strong> : vos PNJ, PJ, contacts et serveurs enregistrés.</li>
           <li><strong>Générateur PNJ</strong> — 50+ professions, 5 métatypes + 19 métavariantes (Compagnon), Score Défensif, Potentiel d'Actions, Moniteur d'état unique, compétences SR6 regroupées, weapons avec Scores Offensifs (Feu Nourri).</li>
           <li><strong>Contacts</strong> — 24 types de contacts avec Influence et Loyauté, lieux, traits, champ Notes et groupes.</li>
           <li><strong>Matrice</strong> — Serveurs (indice 1–12, attributs ASDF), 13 types de CI (p.188–189), tracker d'intrusion avec Score de Surveillance (accès illégaux maintenus +1/+3 par round, convergence à 40), spider lié.</li>
@@ -234,7 +234,7 @@ export const App = {
         <h2>Shadow Herds — Anarchy 2e</h2>
         <p>Gestionnaire de PNJ pour <strong>Shadowrun : Anarchy 2e édition</strong>, calibré sur le LdB SRA 2.0 (p.244–257).</p>
         <ul>
-          <li><strong>Ombres portées</strong> — Bibliothèque de PNJ sauvegardés, organisés en groupes. Sidebar de navigation à gauche.</li>
+          <li><strong>Personnages</strong> : vos PNJ, PJ, contacts et serveurs enregistrés.</li>
           <li><strong>Générateur PNJ</strong> — 25 statBlocks officiels du livre : Ganger, Ganger d'élite, Ganger éveillé, Ganger adepte, Ganger decker, Go-ganger, Agent de sécurité, Officier de sécurité, Mage / Decker / Adepte / Rigger de sécurité, versions élite, Médecin de combat, Militaire, Commando, Johnson, Employé corpo, Enquêteur, Cadre corpo, Coyote. Cinq attributs (FOR / AGI / VOL / LOG / CHA), compétences avec réserve de dès et RR, armes avec VD par métatype, atouts fixes et au choix, seuils de blessures.</li>
           <li><strong>Contacts</strong> — 30 types de contacts, avec level (0–6), domaine de Réseau, coût en ¥, champ Notes et groupes.</li>
           <li><strong>Matrice</strong> — Serveurs (indice 2–7, +1 sécurité physique, p.222), 7 types de glaces à succès fixes (p.223), tracker d'intrusion (une glace par tour, moniteurs 2L/1G/1I), surveillance du DIEU (complications, p.218), spider lié.</li>
@@ -248,7 +248,7 @@ export const App = {
         <h2>Shadow Herds — Anarchy 1re</h2>
         <p>Gestionnaire de PNJ pour <strong>Shadowrun : Anarchy (1re édition)</strong>, calibré sur le livre de base (<em>sran_01</em>) et Anarchistes (<em>sran_03</em>).</p>
         <ul>
-          <li><strong>Ombres portées</strong> — Bibliothèque de PNJ sauvegardés, organisés en groupes. Sidebar de navigation à gauche.</li>
+          <li><strong>Personnages</strong> : vos PNJ, PJ, contacts et serveurs enregistrés.</li>
           <li><strong>Générateur PNJ</strong> — 21 archétypes officiels du livre (gangers typique / troll / éveillé / decker / rigger, go-ganger, employés et cadres corpo, agents et officiers de sécurité ou police, versions Forces d'élite, soldats, M. Johnson). Six attributs (FOR / AGI / VOL / LOG / CHA / Chance), deux moniteurs Physique/Étourdissement, score de Défense, compétences en pool indice + attribut, VD imprimées, Atouts fixes et au choix, sorts pour les Éveillés, esprits mentors, métavariantes (Anarchistes).</li>
           <li><strong>Contacts</strong> — Contacts avec Influence et Loyauté, métatype, lieux, traits, champ Notes et groupes.</li>
           <li><strong>Matrice</strong> — Serveurs à pool de défense (4–12 dés, +2 en sécurité physique), 9 types de GLACE à jets de dés (cybercombat Hacking + LOG vs LOG + Firewall, dégâts (LOG/2)E), tracker d'intrusion, spider lié.</li>
@@ -476,33 +476,6 @@ export const App = {
     Tour.refreshBadge(); // badge « Quoi de neuf » (+ migration douce de la base)
   },
 
-  /* ---- D1 : sheet mobile « Plus » (Contacts/Serveurs/Run/Paramètres) ---- */
-  _moreReleaseTrap: null,
-  openMore() {
-    const overlay = document.getElementById("more-sheet-overlay");
-    if (!overlay) return;
-    overlay.classList.add("open");
-    // D7 : déjà aria-modal="true" (même famille que #dice-sheet-overlay,
-    // gabarit CSS partagé) — piégé juste après .open, puis focus sur le
-    // premier bouton de panneau (aucune croix de fermeture dans ce gabarit,
-    // même choix que dicepanel.js).
-    this._moreReleaseTrap = FocusTrap.activate(overlay);
-    overlay.querySelector("#more-sheet .bnav-btn")?.focus();
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => overlay.classList.add("show")),
-    );
-  },
-  closeMore() {
-    const overlay = document.getElementById("more-sheet-overlay");
-    if (!overlay || !overlay.classList.contains("open")) return;
-    overlay.classList.remove("show");
-    setTimeout(() => overlay.classList.remove("open"), 220);
-    if (this._moreReleaseTrap) {
-      this._moreReleaseTrap();
-      this._moreReleaseTrap = null;
-    }
-  },
-
   /* ---- Navigation entre panels ---- */
   showPanel(name, { updateHash = true } = {}) {
     // L'accueil a été retiré : compat des anciens hash.
@@ -513,8 +486,11 @@ export const App = {
       .forEach((p) => p.classList.remove("active"));
     document
       .querySelectorAll(".nav-btn, .bnav-btn")
-      .forEach((b) => b.classList.remove("active"));
-    this.closeMore();
+      .forEach((b) => b.classList.toggle("active", b.dataset.panel === name || (b.dataset.groupe || "").split(" ").includes(name)));
+    // PNJ, PJ et contacts : une entrée de menu, des onglets.
+    const onglets = document.getElementById("perso-onglets");
+    onglets.hidden = !onglets.querySelector(`[data-panel="${name}"]`);
+    for (const b of onglets.children) b.setAttribute("aria-current", b.dataset.panel === name ? "page" : "false");
     ListSheet.close();
     // Un popover ancré à un panneau ne lui survit pas (D4, CODIR 2026-09-04) —
     // même réflexe que son `resize`.
@@ -523,12 +499,6 @@ export const App = {
 
     const panel = document.getElementById(`panel-${name}`);
     if (panel) panel.classList.add("active");
-    document
-      .querySelectorAll(
-        `.nav-btn[data-panel="${name}"], .bnav-btn[data-panel="${name}"]`,
-      )
-      .forEach((b) => b.classList.add("active"));
-
     // Écran spectateur (#59) : masque le chrome MJ (topbar/sidebar/bottom-nav,
     // cf. foundation.css [data-mode="spectateur"]) — jamais pour les autres panels.
     if (name === "spectateur") document.documentElement.setAttribute("data-mode", "spectateur");
@@ -906,7 +876,6 @@ document.addEventListener("DOMContentLoaded", () => {
         Encounter.nextTurn();
         break;
       case "toggle-shortcuts":
-        App.closeMore(); // ouvert aussi depuis la feuille « Plus » au téléphone
         App.toggleCheatsheet();
         break;
       case "open-opposed":
@@ -926,9 +895,6 @@ document.addEventListener("DOMContentLoaded", () => {
         break;
       case "open-palette":
         Palette.open();
-        break;
-      case "open-more":
-        App.openMore();
         break;
       case "shortcuts-close":
         App.toggleCheatsheet(false);
@@ -981,9 +947,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target === e.currentTarget) App.toggleCheatsheet(false);
   });
 
-  document.getElementById("more-sheet-overlay").addEventListener("click", (e) => {
-    if (e.target === e.currentTarget) App.closeMore();
-  });
 
   // Les panneaux de jet s'ouvrent au-dessus de la scène et se ferment seuls à
   // Échap. Relevé en CAPTURE, avant leur propre écouteur : sinon, déjà
@@ -1020,7 +983,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (document.getElementById("chargen-overlay")?.classList.contains("open")) return void CharGen.close();
       if (document.getElementById("palette-overlay")?.classList.contains("open")) return void Palette.close();
       if (document.getElementById("shortcuts-overlay")?.classList.contains("open")) return void App.toggleCheatsheet(false);
-      if (document.getElementById("more-sheet-overlay")?.classList.contains("open")) return void App.closeMore();
       if (ListSheet.isOpen()) return void ListSheet.close();
       if (SceneMarge.echap()) return;
       Encounter.close();
@@ -1038,7 +1000,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Garde-fou : jamais de raccourci pendant une saisie, ni avec un
     // modificateur (Ctrl/Cmd/Alt), ni avant d'avoir choisi une édition.
     const tag = (e.target.tagName || "").toLowerCase();
-    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (App.edition === "none") return;
 

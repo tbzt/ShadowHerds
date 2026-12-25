@@ -8,6 +8,12 @@
    Identité : brut, asymétrique, bordures épaisses, autocollants
    ============================================================ */
 [data-edition^="anarchy"] {
+  /* La feuille du run : fond, encre, encre seconde, titres, filets. */
+  --feuille: #f0b800;
+  --feuille-encre: #170d06;
+  --feuille-dim: #4a3207;
+  --feuille-titre: #170d06;
+  --feuille-filet: #c08f00;
   --bg: #0c0806;
   --bg-card: #130c08;
   --bg-mid: #180f0a;

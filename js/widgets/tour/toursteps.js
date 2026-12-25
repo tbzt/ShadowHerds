@@ -14,77 +14,71 @@ export const TourSteps = {
   steps: [
     {
       id: "lib", anchor: "nav-shadows", tours: ["full"], since: "1.0.0", fallback: "center",
-      title: "Ombres portées",
-      body: "Votre bibliothèque de PNJ, contacts et serveurs sauvegardés — un clin d'œil aux bestiaires des scénarios. Tout ce que vous générez et sauvegardez vit ici — retrouvez-le par recherche, tags et facettes.",
+      title: "Personnages",
+      body: "Tous vos PNJ, PJ, contacts et serveurs enregistrés.",
     },
     {
       id: "gen", anchor: "nav-generator", tours: ["full"], since: "1.0.0", fallback: "center",
-      title: "Générer un PNJ",
-      body: "Le cœur de l'outil : un PNJ complet et jouable en un clic, seul ou en bande. Composez par Rôle × Milieu, ou nommez une profession.",
-      try: "ouvrez PNJ, cliquez « Générer ».",
+      title: "Créer un PNJ",
+      body: "Un PNJ complet, prêt à jouer, seul ou en groupe.",
+      try: "touchez « Générer ».",
     },
     {
       id: "pj", anchor: "nav-characters", tours: ["full"], since: "1.0.0", fallback: "center",
-      title: "Personnages",
-      body: "La bibliothèque des personnages-joueurs, distincte des PNJ. Créez-les pas à pas, retrouvez-les à la table.",
+      title: "PJ",
+      body: "Les personnages de vos joueurs.",
     },
     {
       id: "contacts", anchor: "nav-contacts", tours: ["full"], since: "1.0.0", fallback: "center",
-      title: "Contacts",
-      body: "Générez des relations avec Influence, Loyauté, lieux et traits. De quoi peupler le carnet d'adresses de vos runners en quelques secondes.",
+      title: "Créer un contact",
+      body: "Un contact, avec son Influence et sa Loyauté.",
     },
     {
       id: "matrix", anchor: "nav-matrix", tours: ["full"], since: "1.0.0", fallback: "center",
-      title: "Serveurs & Matrice",
-      body: "Des serveurs prêts à hacker, avec CI et pilotage d'intrusion. Le decker n'attend plus que vous improvisiez ses serveurs.",
-    },
-    {
-      id: "run", anchor: "nav-play", tours: ["full"], since: "1.0.0", fallback: "center",
-      title: "Topos",
-      body: "Une amorce de mission en un clic : mandant, lieu, complication, objectif, paiement. Elle se génère depuis la Commande d'un run — et quand les joueurs partent où vous ne l'aviez pas prévu, « Faire un run » promeut l'amorce en run.",
+      title: "Serveurs",
+      body: "Des serveurs à pirater, avec leurs CI.",
     },
     {
       id: "play", anchor: "nav-play", tours: ["full"], since: "1.0.0", fallback: "center",
-      title: "Jouer",
-      body: "Le poste de commandement de votre séance : campagnes, runs et la scène en cours au même endroit. Quand une scène tourne, votre trame s'y joue en direct — l'étape où vous en êtes, la suite possible — pendant que le combat garde la vedette.",
+      title: "Campagne",
+      body: "Choisissez un job : le run est écrit, avec ses PNJ, ses indices et ses scènes. Touchez un texte pour le changer, puis « Jouer ».",
     },
     {
       id: "combat", anchor: "nav-combat", tours: ["full"], since: "1.0.0", fallback: "center",
       title: "Scène",
-      body: "Initiative, moniteurs, fiche du combattant actif, poursuite et Matrice liées à la scène. Trois moteurs qui tournent ensemble ou séparément selon la situation : le poste de pilotage pour garder les mains sur l'histoire, pas sur les calculs.",
+      body: "Initiative, moniteurs, jets, poursuite et Matrice. Cette entrée apparaît quand une scène est en cours.",
     },
     {
       id: "settings", anchor: "nav-settings", tours: ["full"], since: "1.0.0", fallback: "center",
-      title: "Paramètres",
-      body: "Densité des cartes, portraits, sauvegarde et synchro optionnelle. Réglez une fois, l'outil s'efface derrière votre table.",
+      title: "Réglages",
+      body: "Affichage, dés, sauvegarde et synchronisation.",
     },
     {
       id: "help", anchor: "help", tours: ["full"], since: "1.0.0", fallback: "center",
-      title: "Aide & raccourcis",
-      body: "Ce bouton rouvre cette visite à tout moment, et liste les raccourcis clavier. En cas de doute, tout repart d'ici.",
+      title: "Aide",
+      body: "Cette visite et les raccourcis clavier se retrouvent ici.",
     },
 
     /* --- Orientation (premier lancement, ≤ 4 étapes, « fait faire ») --- */
     {
       id: "o-play", anchor: "nav-play", panel: "play", tours: ["orientation"], since: "1.0.0", fallback: "center",
       title: "Bienvenue, chummer",
-      body: "« Jouer » est votre poste de séance : vos runs, la scène en cours, le débrief. C'est ici que vous retomberez à chaque ouverture.",
+      body: "Donnez un nom à votre campagne, puis choisissez un job. Le run est prêt à jouer, et tout s'y modifie.",
     },
     {
       id: "o-gen", anchor: "nav-generator", panel: "generator", tours: ["orientation"], since: "1.0.0", fallback: "center",
       title: "Créer un PNJ",
-      body: "Voici le générateur : il fabrique un runner complet et jouable — attributs, armes, réserves de dés cliquables.",
+      body: "Attributs, armes et réserves de dés : la fiche est complète.",
     },
     {
       id: "o-generate", anchor: "gen-generate", panel: "generator", tours: ["orientation"], since: "1.0.0", fallback: "center",
-      title: "Un clic suffit",
-      body: "« Générer » et c'est prêt. Sauvegardez-le ensuite : il rejoindra Ombres portées.",
-      try: "cliquez « Générer » dès la fin de cette visite.",
+      title: "Générer",
+      body: "Enregistrez le PNJ : vous le retrouverez dans « Toutes les fiches ».",
     },
     {
       id: "o-help", anchor: "help", tours: ["orientation"], since: "1.0.0", fallback: "center",
-      title: "Perdu ? Ce bouton",
-      body: "Il relance cette visite et liste les raccourcis clavier. Bon jeu.",
+      title: "Aide",
+      body: "Cette visite et les raccourcis clavier se retrouvent ici.",
     },
 
     /* --- Quoi de neuf (badge « ✦ », cumulé depuis la dernière version vue) --- */
@@ -599,7 +593,7 @@ export const TourSteps = {
       body: "Chaque étape prend une forme selon sa nature, comme un diagramme de flux : l'accroche est un cercle (l'entrée), la retombée un cercle à double liseré (la sortie), les étapes jouables (action · sociale · repérage) des rectangles arrondis, la décision un losange (l'aiguillage) et chaque fait/indice un hexagone. On repère d'un coup d'œil où l'on bifurque et où le run peut retomber, sans lire les étiquettes. Et les liens se posent élégamment sur le bord réel de chaque forme — au flanc du losange, à l'arête du rectangle.",
     },
     {
-      id: "wn-topos-trame-auto", anchor: "nav-play", tours: ["whatsnew", "full"], since: "1.111.0", fallback: "center",
+      id: "wn-topos-trame-auto", anchor: "nav-play", tours: ["whatsnew"], since: "1.111.0", fallback: "center",
       title: "Un topos qui se déplie en trame jouable",
       body: "Le bouton « Générer la trame » (sur la carte de run, et dans « Avant » à Jouer) fait bien plus que caster : d'un clic, il pose une aventure entière depuis le topos, et différente à chaque fois. Le squelette de scènes est tiré au sort parmi trois modèles narratifs, puis habillé par le verbe de votre objectif (une extraction, un vol de données ou un sabotage ne se jouent pas pareil), avec un choix forcé au climax et une flèche espoir/peur qui donne le rythme. S'y greffent : les factions en lice (l'opposition, et le commanditaire ou une équipe rivale selon la complication) ; des horloges de pression (une alerte qui, pleine, déclenche l'affrontement et ferme la fuite, plus une horloge d'objectif propre au contrat) ; des fronts avec leurs présages ; un calque d'indices menant à la vérité cachée derrière le run ; et le casting d'opposition réparti sur les scènes selon les rôles. La trame est aussitôt liée au run : le cockpit de « Jouer » l'affiche en direct. Vous partez d'une amorce, vous repartez avec une aventure structurée.",
     },
@@ -956,6 +950,12 @@ export const TourSteps = {
       title: "Et s'ils tuent le témoin ?",
       body: "Six décisions possibles, et par où l'histoire repart : dans l'atelier, en Préparation et en pleine scène. Un indice perdu se confie à quelqu'un d'autre d'un geste.",
       try: "sur une trame, touchez « Tuent quelqu'un », puis un nom.",
+    },
+    {
+      id: "wn-un-run-une-page", anchor: "nav-play", tours: ["whatsnew"], since: "1.257.0", fallback: "center",
+      title: "Un run, une page",
+      body: "Choisissez un job parmi trois : l'intrigue, les indices, les PNJ et les scènes sont écrits d'un coup, sur une seule page. Touchez un texte pour le changer.",
+      try: "ouvrez une campagne, puis « Préparer un run ».",
     },
   ],
 };

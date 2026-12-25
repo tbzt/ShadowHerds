@@ -7,6 +7,12 @@
    Identité : épuré, coins coupés nets, fines barres néon, pilules
    ============================================================ */
 [data-edition="sr6"] {
+  /* La feuille du run : fond, encre, encre seconde, titres, filets. */
+  --feuille: #dfe7ee;
+  --feuille-encre: #0b1522;
+  --feuille-dim: #42566b;
+  --feuille-titre: #a3186c;
+  --feuille-filet: #b4c3d1;
   --bg: #060a0e;
   --bg-card: #090e14;
   --bg-mid: #0a1018;

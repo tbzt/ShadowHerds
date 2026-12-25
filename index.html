@@ -356,54 +356,24 @@
              (variable en hauteur — 0 à 2 boutons selon la scène) reste fixe
              en tête, donc « Combat » ne descend plus jamais avec lui. -->
         <div id="sidebar-nav" class="stack stack--tight">
-        <span class="nav-section-label">Bibliothèque</span>
-        <!-- Hub transverse : PNJ, contacts et serveurs organisés par dossier. -->
-        <button class="cluster nav-btn active" data-panel="shadows" data-tour="nav-shadows" data-action="show-panel">
-          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-shadows"></use></svg></span><span class="nav-label" data-short="Ombres">Ombres portées</span>
+        <!-- Quatre entrées, et la scène quand elle tourne. PNJ, PJ et contacts
+             se partagent « Personnages » (onglets `#perso-onglets`). Le schéma
+             des scènes et les topos restent joignables depuis le run, par leur
+             hash et au clavier. -->
+        <button class="cluster nav-btn" data-panel="play" data-tour="nav-play" data-action="show-panel">
+          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-play"></use></svg></span><span class="nav-label">Campagne</span>
         </button>
-
-        <span class="nav-section-label">Créer</span>
-        <!-- Personnages (PJ) = un Actif → « Créer » (doctrine Campagne › Run ›
-             Scène, R3-E). Distinct des PNJ, mais même monde « je crée/gère ». -->
-        <button class="cluster nav-btn" data-panel="characters" data-tour="nav-characters" data-action="show-panel">
-          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-character"></use></svg></span><span class="nav-label" data-short="PJ">Personnages</span>
-        </button>
-        <button class="cluster nav-btn" data-panel="generator" data-tour="nav-generator" data-action="show-panel">
-          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-pnj"></use></svg></span><span class="nav-label nav-label--sub" data-sub="générer">PNJ</span>
-        </button>
-        <button class="cluster nav-btn" data-panel="contacts" data-tour="nav-contacts" data-action="show-panel">
-          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-contacts"></use></svg></span><span class="nav-label">Contacts</span>
+        <button class="cluster nav-btn" data-panel="shadows" data-tour="nav-personnages" data-action="show-panel" data-groupe="shadows characters generator contacts">
+          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-shadows"></use></svg></span><span class="nav-label">Personnages</span>
         </button>
         <button class="cluster nav-btn" data-panel="matrix" data-tour="nav-matrix" data-action="show-panel">
           <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-matrix"></use></svg></span><span class="nav-label">Serveurs</span>
         </button>
-        <!-- « Préparer un run » — il n'y reste que Trames. Le TOPOS (amorce
-             de mission) a quitté la nav : c'est un objet du run, pas une
-             destination, et il se génère/édite depuis le Briefing du run dans
-             « Jouer » (cf. play.js `_toposGlanceHtml`). Le panneau `run` existe
-             toujours et reste joignable — hash `#<édition>/run`, touche 6,
-             « Voir le topos » du poste de commandement, « Voir la prep » du hub,
-             et l'état vide de Jouer — mais il ne réclame plus une entrée de nav
-             permanente pour une chose qu'on prépare une fois par run. -->
-        <span class="nav-section-label">Préparer un run</span>
-        <button class="cluster nav-btn" data-panel="trames" data-tour="nav-trames" data-action="show-panel" title="Atelier de trame : construire et relier vos scènes à l'avance">
-          <span class="nav-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="5" cy="6" r="2.1"/><circle cx="18" cy="8.5" r="2.1"/><circle cx="9.5" cy="18" r="2.1"/><path d="M7 6.6l8.9 1.6M6.4 8l2.6 8"/></svg></span><span class="nav-label">Trames</span>
+        <button class="cluster nav-btn" id="nav-combat-btn" data-tour="nav-combat" data-action="encounter-open" hidden>
+          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-combat"></use></svg></span><span class="nav-label">Scène</span><span class="tb-crumb-live" aria-hidden="true" title="Scène en cours" hidden></span>
         </button>
-
-        <span class="nav-section-label">Jouer</span>
-        <!-- Jouer (R3-E) : la colonne Campagne › Run › Scène. -->
-        <button class="cluster nav-btn" data-panel="play" data-tour="nav-play" data-action="show-panel" title="Vos campagnes, runs et la scène en cours">
-          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-play"></use></svg></span><span class="nav-label">Jouer</span>
-        </button>
-        <!-- Combat : entrée permanente pour ouvrir le tracker (data-action, pas un panel). -->
-        <button class="cluster nav-btn" id="nav-combat-btn" data-tour="nav-combat" data-action="encounter-open">
-          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-combat"></use></svg></span><span class="nav-label">Scène</span>
-          <span class="tb-crumb-live" aria-hidden="true" title="Scène en cours" hidden></span>
-        </button>
-
-        <span class="nav-section-label">Système</span>
         <button class="cluster nav-btn" data-panel="settings" data-tour="nav-settings" data-action="show-panel">
-          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-settings"></use></svg></span><span class="nav-label" data-short="Paramètres">Paramètres</span>
+          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-settings"></use></svg></span><span class="nav-label">Réglages</span>
         </button>
         </div>
       </nav>
@@ -411,9 +381,16 @@
       <!-- CONTENU PRINCIPAL -->
       <main id="content">
 
+        <nav id="perso-onglets" class="cluster" aria-label="Personnages" hidden>
+          <button type="button" data-panel="shadows" data-tour="nav-shadows" data-action="show-panel">Toutes les fiches</button>
+          <button type="button" data-panel="characters" data-tour="nav-characters" data-action="show-panel">PJ</button>
+          <button type="button" data-panel="generator" data-tour="nav-generator" data-action="show-panel">Créer un PNJ</button>
+          <button type="button" data-panel="contacts" data-tour="nav-contacts" data-action="show-panel">Créer un contact</button>
+        </nav>
+
         <!-- OMBRES PORTÉES — hub transverse (dossiers × types) -->
         <div class="panel active" id="panel-shadows">
-          <div class="cluster panel-title">Ombres portées<div id="hub-save-reminder"></div></div>
+          <div class="cluster panel-title">Fiches<div id="hub-save-reminder"></div></div>
           <!-- A4-bis.1 (VISION_MONDE_ET_JEU §4.1) : le Monde n'a plus de dossiers.
                La barre de dossiers (une notion du JEU — campagne/run/scène) quitte
                le Hub ; le filtrage se fait par TAGS (facettes) sur toute la
@@ -426,7 +403,7 @@
                    vivent dans un panneau replié ; seuls les actifs restent en vue. -->
               <div class="cluster shadows-main-toolbar hub-toolbar">
                 <input type="search" class="filter-input" data-hub-filter
-                  placeholder="Rechercher" title="Nom, archétype, notes…" aria-label="Rechercher dans Ombres portées">
+                  placeholder="Rechercher" title="Nom, archétype, notes…" aria-label="Rechercher une fiche">
                 <button type="button" class="btn-secondary btn-small" id="hub-filters-btn" data-hub data-action="hub-filters"
                   aria-expanded="false" aria-controls="hub-facets">Filtres</button>
                 <!-- Création contextuelle : NAVIGUE vers l'écran de création du
@@ -466,7 +443,7 @@
              transverse (DossierBar, CH-A3 polish) : grille propre (socle
              Collection), sidebar partagée. -->
         <div class="panel" id="panel-characters">
-          <div class="cluster panel-title">Personnages</div>
+          <div class="cluster panel-title">PJ</div>
           <div class="shadows-layout" data-sidebar="characters">
             <div class="sidebar-backdrop" data-sidebar-action="close" data-sidebar-target="characters"></div>
             <button class="sidebar-reopen" data-sidebar-action="open" data-sidebar-target="characters" title="Afficher les dossiers"
@@ -606,7 +583,7 @@
 
         <!-- PARAMÈTRES -->
         <div class="panel" id="panel-settings">
-          <div class="cluster panel-title">Paramètres</div>
+          <div class="cluster panel-title">Réglages<button type="button" class="btn-secondary btn-small reglages-aide" data-action="toggle-shortcuts">Aide</button></div>
           <div id="settings-panel-content"></div>
         </div>
 
@@ -621,57 +598,24 @@
       </main>
     </div>
 
-    <!-- BARRE DE NAVIGATION MOBILE
-         Ordre = flux de table, pas arborescence de bibliothèque : ce qu'on
-         touche en jouant occupe le centre et la droite (pouce), ce qu'on
-         consulte reste à gauche. « Jouer » (le cockpit Campagne › Run › Scène)
-         tient l'emplacement central en pastille surélevée — cf. .bnav-btn--hero
-         dans responsive.css. Les écrans de création/préparation (PJ, Contacts,
-         Serveurs, Topos, Trames, Paramètres) vivent dans la feuille « Plus ». -->
+    <!-- BARRE DE NAVIGATION MOBILE : les mêmes entrées que la barre latérale. -->
     <nav id="bottom-nav" aria-label="Navigation mobile">
-      <button class="bnav-btn" data-panel="shadows" data-tour="nav-shadows" data-action="show-panel">
-        <span class="bnav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-shadows"></use></svg></span><span class="bnav-label">Ombres</span>
+      <button class="bnav-btn" data-panel="play" data-tour="nav-play" data-action="show-panel">
+        <span class="bnav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-play"></use></svg></span><span class="bnav-label">Campagne</span>
       </button>
-      <button class="bnav-btn" data-panel="generator" data-tour="nav-generator" data-action="show-panel">
-        <span class="bnav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-pnj"></use></svg></span><span class="bnav-label">PNJ</span>
+      <button class="bnav-btn" data-panel="shadows" data-tour="nav-personnages" data-action="show-panel" data-groupe="shadows characters generator contacts">
+        <span class="bnav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-shadows"></use></svg></span><span class="bnav-label">Personnages</span>
       </button>
-      <button class="bnav-btn bnav-btn--hero" data-panel="play" data-tour="nav-play" data-action="show-panel" title="Vos campagnes, runs et la scène en cours">
-        <span class="bnav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-play"></use></svg></span><span class="bnav-label">Jouer</span>
+      <button class="bnav-btn" data-panel="matrix" data-tour="nav-matrix" data-action="show-panel">
+        <span class="bnav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-matrix"></use></svg></span><span class="bnav-label">Serveurs</span>
       </button>
-      <button class="bnav-btn" id="bnav-combat-btn" data-tour="nav-combat" data-action="encounter-open">
+      <button class="bnav-btn" id="bnav-combat-btn" data-tour="nav-combat" data-action="encounter-open" hidden>
         <span class="bnav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-combat"></use></svg><span class="tb-crumb-live" aria-hidden="true" title="Scène en cours" hidden></span></span><span class="bnav-label">Scène</span>
       </button>
-      <button class="bnav-btn" data-action="open-more">
-        <span class="bnav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-more"></use></svg></span><span class="bnav-label">Plus</span>
+      <button class="bnav-btn" data-panel="settings" data-tour="nav-settings" data-action="show-panel">
+        <span class="bnav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-settings"></use></svg></span><span class="bnav-label">Réglages</span>
       </button>
     </nav>
-
-    <!-- « PLUS » MOBILE : PANELS SECONDAIRES -->
-    <div id="more-sheet-overlay" role="dialog" aria-modal="true" aria-label="Plus">
-      <div id="more-sheet" class="stack">
-        <div class="dice-sheet-handle"></div>
-        <button class="bnav-btn" data-panel="characters" data-tour="nav-characters" data-action="show-panel">
-          <span class="bnav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-character"></use></svg></span><span class="bnav-label">PJ</span>
-        </button>
-        <button class="bnav-btn" data-panel="contacts" data-tour="nav-contacts" data-action="show-panel">
-          <span class="bnav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-contacts"></use></svg></span><span class="bnav-label">Contacts</span>
-        </button>
-        <button class="bnav-btn" data-panel="matrix" data-tour="nav-matrix" data-action="show-panel">
-          <span class="bnav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-matrix"></use></svg></span><span class="bnav-label">Serveurs</span>
-        </button>
-        <button class="bnav-btn" data-panel="trames" data-tour="nav-trames" data-action="show-panel" title="Atelier de trame : construire et relier vos scènes à l'avance">
-          <span class="bnav-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="5" cy="6" r="2.1"/><circle cx="18" cy="8.5" r="2.1"/><circle cx="9.5" cy="18" r="2.1"/><path d="M7 6.6l8.9 1.6M6.4 8l2.6 8"/></svg></span><span class="bnav-label">Trames</span>
-        </button>
-        <button class="bnav-btn" data-panel="settings" data-tour="nav-settings" data-action="show-panel">
-          <span class="bnav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-settings"></use></svg></span><span class="bnav-label">Paramètres</span>
-        </button>
-        <!-- Aide : quitte la barre du haut au téléphone (1.232.0), qui tient
-             alors sur une rangée. -->
-        <button class="bnav-btn" data-action="toggle-shortcuts">
-          <span class="bnav-icon"><svg class="icon" aria-hidden="true"><use href="#ic-help"></use></svg></span><span class="bnav-label">Aide</span>
-        </button>
-      </div>
-    </div>
 
     <!-- LANCEUR DE DÉS MOBILE : FAB + BOTTOM SHEET -->
     <button id="dice-fab" aria-label="Lancer les dés">
@@ -1097,6 +1041,8 @@
   <script type="module" src="js/widgets/play/briefingpanel.js"></script>
   <script type="module" src="js/widgets/play/piecepanel.js"></script>
   <script type="module" src="js/widgets/play/campaignpage.js"></script>
+  <script type="module" src="js/widgets/play/jobspage.js"></script>
+  <script type="module" src="js/widgets/play/runpage.js"></script>
   <script type="module" src="js/widgets/journal/dossiers.js"></script>
   <script type="module" src="js/widgets/journal/dossierbar.js"></script>
   <script type="module" src="js/widgets/journal/equipe.js"></script>

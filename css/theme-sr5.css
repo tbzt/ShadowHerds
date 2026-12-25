@@ -7,6 +7,12 @@
    Identité : coins biseautés, liserés sang, tampons, grain ambré
    ============================================================ */
 [data-edition="sr5"] {
+  /* La feuille du run : fond, encre, encre seconde, titres, filets. */
+  --feuille: #d9d5cb;
+  --feuille-encre: #1b1614;
+  --feuille-dim: #544a40;
+  --feuille-titre: #8b1a1a;
+  --feuille-filet: #b3ac9d;
   --bg: #080608;
   --bg-card: #0f0c0a;
   --bg-mid: #140f0a;

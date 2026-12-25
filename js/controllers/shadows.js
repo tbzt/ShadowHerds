@@ -68,14 +68,14 @@ export const Shadows = Object.assign(
        Sauvegarde toujours sans groupe : l'assignation se fait ensuite
        via le déclencheur de groupes (popover) présent sur la carte,
        commun aux trois collections. */
-    savePNJ(id) {
+    savePNJ(id, { muet = false } = {}) {
       const pnj = Gen.findInPool(id);
       if (!pnj) {
         toast("PNJ introuvable dans le pool.", "warning");
         return;
       }
       if (this.data.all.find((p) => p.id === id)) {
-        toast("Déjà sauvegardé dans les Ombres.");
+        toast("Déjà enregistré.");
         return;
       }
 
@@ -100,7 +100,8 @@ export const Shadows = Object.assign(
       // lettres (le mot de nav « Ombres portées », jamais « les Ombres ») et
       // offrir le lien qui y mène — supprime la désorientation « où est passé
       // ce que je viens de créer ? ».
-      toastAction(`${pnj.name} — rangé dans Ombres portées.`, "Voir", () =>
+      // `muet` : créé avec un run, l'écran le montre déjà.
+      if (!muet) toastAction(`${pnj.name} — enregistré.`, "Voir", () =>
         App.showPanel("shadows"),
       );
 

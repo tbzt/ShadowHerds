@@ -281,7 +281,17 @@ export const Affaire = {
       x.motif,
       `Si l'équipe n'enquête pas : ${x.fonce.replace(/^L'équipe(?= )/, "elle").replace(/^(L|La|Le|Rien|Vingt|Jeudi|Samedi|Au)(?=[ '’,])/, (m) => m.toLowerCase())}`,
     ];
+    // Chaque scène dit ce qui s'y passe.
+    const nom = (role) => (x.gens.find((g) => g.role === role) || {}).nom || "";
+    const parlent = x.gens.filter((g) => par.has(g.role) && !"CA".includes(g.role)).map((g) => g.nom.split(" ").at(-1));
+    const titres = {
+      0: nom("C") && `Rendez-vous avec ${nom("C")}`,
+      1: "Repérage des lieux",
+      2: parlent.length && `Parler à ${parlent.join(", à ").replace(/, (à [^,]*)$/, " et $1")}`,
+      4: nom("A") && `Face à ${nom("A")}`,
+    };
     spec.scenes.forEach((s, n) => {
+      s.title = titres[n] || s.title;
       s.body = textes[n];
       s.bang = n === 3 ? x.question : "";
       s.cast = n === 1 ? "tech" : n === 4 ? "combat" : null;

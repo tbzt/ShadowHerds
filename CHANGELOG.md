@@ -10,6 +10,36 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.257.0] — 2026-12-26
+
+### Ajouté
+
+- **Trois jobs au choix pour commencer.** On nomme la campagne et les PJ, on choisit un job : le run
+  est créé en entier, avec son intrigue, ses indices, ses PNJ, son opposition et ses scènes. « Page
+  blanche » pour l'écrire soi-même, « Trois autres jobs » pour en revoir, « Changer de job » tant que
+  rien n'a été joué (confirmation si le run a été modifié).
+- **Le run tient sur une page**, et chaque texte s'y modifie en place.
+
+### Modifié
+
+- Menu : Campagne, Personnages, Serveurs, Réglages. « Scène », les dés et leur journal apparaissent
+  quand une scène est en cours. PNJ, PJ et créations sont des onglets de Personnages.
+- « En jeu » et « Débriefing » n'apparaissent qu'une fois une scène lancée.
+- Le schéma des scènes, les liens entre PNJ, les notes et les documents sont dans le menu ⋯.
+- Les titres des scènes d'un run neuf disent ce qui s'y passe : « Rendez-vous avec… », « Face à… ».
+- Le guide de premier lancement est raccourci.
+
+### Retiré
+
+- « Générer un topos », « Générer la trame », « Une autre vérité », « Délier » et la feuille « Plus »
+  du téléphone. Un run neuf appartient toujours à une campagne.
+
+### Corrigé
+
+- Écrire dans un texte de la page déclenchait les raccourcis clavier (« g » générait un PNJ).
+
+Les campagnes et les runs déjà enregistrés s'ouvrent sur la même page ; rien n'y est réécrit.
+
 ## [1.256.0] — 2026-12-26
 
 ### Modifié

@@ -133,6 +133,18 @@ export const Collection = {
       /** Suppression en masse : même mécanique que remove() mais
           un seul snapshot fusionné + un seul toastUndo pour N entités
           (au lieu de N appels empilés qui s'écraseraient l'un l'autre). */
+      /** Retire sans message ni annulation : celui qui a créé ces fiches
+          défait son propre geste (`RunGen.retirerRun`). */
+      retirerSansBruit(ids) {
+        if (!ids.size) return;
+        this.data.all = this.data.all.filter((e) => !ids.has(e.id));
+        this.save();
+        RelationsStore.purgeEntities(ids);
+        FactionStore.purgeEntities(ids);
+        ScenarioStore.purgeEntities(ids);
+        Dossiers.purgeConvokedEntities(ids);
+        this.render();
+      },
       removeMany(ids) {
         const doomed = new Set(ids);
         const linked = config.linked;

@@ -25,7 +25,8 @@ export const CampaignPage = {
   /* La saisie survit à un re-rendu (une trame qui bouge redessine Jouer). */
   _saisie: { texte: "", fiction: "", id: null },
 
-  html(campagne, reprise) {
+  /** `menu` : le ⋯ de la page. Une rubrique vide ne s'affiche pas. */
+  html(campagne, reprise, menu = "") {
     if (this._campagne !== campagne.id) this._vider();
     this._campagne = campagne.id;
     this._enScene = campagne.enScene;
@@ -37,15 +38,15 @@ export const CampaignPage = {
     return `<div class="camp" data-campagne="${esc(campagne.id)}">
       <div class="cluster play-cockpit-head">
         <span class="pch-run"><span class="panel-title camp-titre">${esc(campagne.name)}</span>
-          <span class="pch-camp">❖ Campagne${n ? `, ${clos} run${clos > 1 ? "s" : ""} clos sur ${n}` : ""}</span></span>
-        <span class="cluster pch-tools"><button class="btn-secondary btn-small" data-action="play-seance" data-dossier="${esc(campagne.id)}" title="Leurs projets et leur avis sur l'équipe">⚑ Factions</button><button class="btn-secondary btn-small" data-action="camp-liens" title="Voir qui est lié à qui, et où">◈ Liens</button><button class="btn-secondary btn-small" data-action="play-notes" data-dossier="${esc(campagne.id)}" title="Ouvrir le carnet de la campagne">✎ Notes</button></span>
+          <span class="pch-camp">${n ? `${n} run${n > 1 ? "s" : ""}${clos ? `, ${clos} terminé${clos > 1 ? "s" : ""}` : ""}` : ""}</span></span>
+        ${menu}
       </div>
       <section class="camp-ou" aria-label="Où en est-on">${reprise}${this._dernierHtml(f.dernier)}${this._seanceHtml(campagne.id, f.aRepondre)}</section>
       ${this._equipeHtml(campagne)}
-      <div class="camp-duo">
-        ${this._blocHtml("hostiles", "Qui nous en veut", f.hostiles, "Personne pour l'instant.")}
-        ${this._blocHtml("suspens", "En suspens", f.suspens, "Rien en suspens.")}
-      </div>
+      ${f.hostiles.length || f.suspens.length ? `<div class="camp-duo">
+        ${this._blocHtml("hostiles", "Qui nous en veut", f.hostiles)}
+        ${this._blocHtml("suspens", "En suspens", f.suspens)}
+      </div>` : ""}
       ${this._reglesHtml(f.regles)}
       ${this._chronoHtml(f.chronologie)}
     </div>`;
@@ -94,12 +95,13 @@ export const CampaignPage = {
   },
 
   /* ---- Les deux listes ---- */
-  _blocHtml(cle, titre, faits, vide) {
+  _blocHtml(cle, titre, faits) {
+    if (!faits.length) return "";
     const tete = faits.slice(0, MAX).map((f) => this._faitHtml(f)).join("");
     const reste = faits.slice(MAX);
     return `<section class="camp-bloc" data-bloc="${cle}">
       <h2 class="play-bloc-t" tabindex="-1">${titre}</h2>
-      ${tete ? `<ul class="camp-liste">${tete}</ul>` : `<p class="camp-vide">${vide}</p>`}
+      <ul class="camp-liste">${tete}</ul>
       ${reste.length ? `<details class="play-pli" data-pli="camp-${cle}"><summary>${reste.length} de plus</summary><ul class="camp-liste">${reste.map((f) => this._faitHtml(f)).join("")}</ul></details>` : ""}
     </section>`;
   },
@@ -127,17 +129,18 @@ export const CampaignPage = {
   _chronoHtml(liste) {
     const esc = CardRenderer._esc;
     const s = this._saisie;
-    return `<section class="camp-bloc camp-chrono" data-bloc="chrono">
-      <h2 class="play-bloc-t" tabindex="-1">Chronologie</h2>
-      <form class="cluster camp-saisie" data-form="camp-evenement">
+    const form = `<form class="cluster camp-saisie" data-form="camp-evenement">
         <input type="text" class="camp-saisie-texte" name="texte" maxlength="400" autocomplete="off" placeholder="Ce qui s'est passé" aria-label="Événement" value="${esc(s.texte)}">
         <input type="text" class="camp-saisie-date" name="fiction" maxlength="80" autocomplete="off" placeholder="Date de fiction (facultatif)" aria-label="Date de fiction, facultative" value="${esc(s.fiction)}">
         <button type="submit" class="btn-secondary btn-small">${s.id ? "Enregistrer" : "Ajouter"}</button>
         ${s.id ? `<button type="button" class="btn-secondary btn-small" data-action="camp-evt-annuler">Annuler</button>` : ""}
-      </form>
-      ${liste.length
-        ? `<ol class="camp-frise">${liste.map((x, i) => (x.type === "run" ? this._runHtml(x) : this._evtHtml(x, i, liste.length))).join("")}</ol>`
-        : `<p class="camp-vide">Les runs débriefés s'inscrivent ici d'eux-mêmes.</p>`}
+      </form>`;
+    if (!liste.length)
+      return `<details class="play-pli camp-bloc camp-chrono" data-bloc="chrono" data-pli="camp-chrono"><summary class="play-bloc-t">Chronologie</summary>${form}</details>`;
+    return `<section class="camp-bloc camp-chrono" data-bloc="chrono">
+      <h2 class="play-bloc-t" tabindex="-1">Chronologie</h2>
+      ${form}
+      <ol class="camp-frise">${liste.map((x, i) => (x.type === "run" ? this._runHtml(x) : this._evtHtml(x, i, liste.length))).join("")}</ol>
     </section>`;
   },
   _runHtml(x) {
@@ -189,7 +192,7 @@ export const CampaignPage = {
         for (const f of cles) ChronicleStore.regler(camp, f.cle, trace ? f.trace : null);
         refaire();
         // La ligne touchée a disparu : le clavier reprend au titre de son bloc.
-        this._viser(bloc ? `[data-bloc="${bloc}"] .play-bloc-t` : ".camp-regles summary", ".camp .play-bloc-t");
+        this._viser(bloc ? `[data-bloc="${bloc}"] .play-bloc-t` : ".camp-regles summary", ".camp-regles summary", ".camp .play-bloc-t");
         if (trace)
           toastUndo("Réglé. La ligne revient si la situation bouge.", () => {
             for (const [c, t] of avant) ChronicleStore.regler(camp, c, t);
@@ -267,7 +270,7 @@ export const CampaignPage = {
     GraphView.open({
       memberIds: [...new Set([...Dossiers.descendantIds(camp)].flatMap((d) => DossierBar.convenedIds(d)))],
       portee: camp,
-      title: `Liens — ${Dossiers.nameOf(camp)}`,
+      title: `Liens entre PNJ : ${Dossiers.nameOf(camp)}`,
       choisir: evenement,
       tisser: !!evenement,
     });

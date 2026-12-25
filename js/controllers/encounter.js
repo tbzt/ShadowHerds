@@ -3551,7 +3551,7 @@ export const Encounter = {
     Nudge.offer("preroll-edge", {
       anchor: "nav-combat",
       title: `${res} avant le jet`,
-      body: `${cand.name} peut améliorer un jet avant de lancer (${res}) : ${geste}. Réglable dans Paramètres › Lanceur de dés.`,
+      body: `${cand.name} peut améliorer un jet avant de lancer (${res}) : ${geste}. Réglable dans Réglages › Lanceur de dés.`,
       cta: { label: "Voir les réglages", run: () => App.showPanel("settings") },
     });
   },

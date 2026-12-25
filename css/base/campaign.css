@@ -339,8 +339,191 @@
 @media (pointer: coarse) {
   .camp-equipe .btn-small,
   .camp-preparer .btn-small,
-  .play-nouveau .btn-small,
-  .play-onboard-cta .btn-small {
+  .play-nouveau .btn-small{
     min-height: 44px;
   }
+}
+
+/* ============================================================
+   PRÉPARER — choisir un job, puis le run sur une seule feuille.
+   La feuille est claire sur fond sombre : c'est l'objet de l'écran.
+   ============================================================ */
+.jobs, .play-command.is-prep { max-width: 1060px; }
+#panel-play input.jobs-nom, #panel-play input.jobs-joueurs {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--sp-1) 0;
+  border: 0;
+  border-bottom: 1px solid var(--border-ui, var(--border));
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+}
+#panel-play input.jobs-nom { font: 600 var(--fs-2xl) / 1.2 var(--font-display); }
+.jobs-nom::placeholder, .jobs-joueurs::placeholder { color: var(--text-dim); opacity: 1; }
+.jobs-titre {
+  margin: var(--sp-6) 0 var(--sp-3);
+  font: 600 var(--fs-xl) / 1.2 var(--font-display);
+  color: var(--text);
+}
+.jobs-job {
+  display: block;
+  width: 100%;
+  padding: var(--sp-4) 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.jobs-job b {
+  display: block;
+  max-width: 44em;
+  margin-bottom: var(--sp-1);
+  font: 600 var(--fs-lg) / 1.35 var(--font-display);
+  color: var(--text);
+  text-wrap: pretty;
+}
+.jobs-job:hover b { color: var(--accent-ink); }
+.jobs-pied { gap: var(--sp-5); padding-top: var(--sp-3); border-top: 1px solid var(--border); }
+.jobs-pied .linklike, .run-barre .linklike, .run-pied .linklike { min-height: 44px; color: var(--text); }
+
+.run-barre { justify-content: space-between; margin-bottom: var(--sp-3); }
+.run-menu { position: relative; margin-left: auto; }
+.run-menu > summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: var(--fs-xl);
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+.run-menu > summary::-webkit-details-marker { display: none; }
+.run-menu-liste {
+  position: absolute;
+  right: 0;
+  z-index: 30;
+  width: max-content;
+  max-width: 78vw;
+  padding: var(--sp-1);
+  border: 1px solid var(--border-ui, var(--border));
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: var(--elev-2);
+}
+.run-menu-liste button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.run-menu-liste button:hover { background: var(--glow); }
+
+.run-feuille {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--sp-6) clamp(24px, 4vw, 54px);
+  margin-bottom: var(--sp-4);
+  padding: clamp(18px, 4vw, 44px);
+  background: var(--feuille);
+  color: var(--feuille-encre);
+  font-size: var(--fs-md, 1rem);
+  line-height: 1.55;
+}
+.run-feuille header {
+  grid-column: 1 / -1;
+  padding-bottom: var(--sp-4);
+  border-bottom: 2px solid var(--feuille-encre);
+}
+.run-feuille h1, .run-feuille h2 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
+.run-feuille h1 { max-width: 30em; margin: 0 0 var(--sp-3); font-size: var(--fs-2xl); line-height: 1.18; }
+.run-feuille h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-xl); line-height: 1.2; color: var(--feuille-titre); }
+.run-feuille p { max-width: 66ch; margin: 0 0 var(--sp-3); }
+.run-feuille section + section { margin-top: var(--sp-5); }
+.run-feuille > section + section { margin: 0; }
+.run-feuille .run-sous { font-size: var(--fs-base); color: var(--feuille-dim); }
+.run-feuille header .run-sous { margin: 0; }
+.run-feuille .play-pli > summary { color: var(--feuille-dim); }
+.run-feuille .play-pli p { margin: var(--sp-1) 0 0; }
+.run-ligne { padding: var(--sp-3) 0; border-top: 1px solid var(--feuille-filet); overflow-wrap: anywhere; }
+.run-ligne p { margin: 2px 0 0; }
+.run-ligne b { font: 600 var(--fs-lg) / 1.3 var(--font-display); }
+.run-feuille .play-nom { color: inherit; text-decoration-color: var(--feuille-dim); }
+.run-feuille .play-nom:hover { color: var(--feuille-titre); }
+.run-trouve { margin-left: var(--sp-2); font-weight: 600; color: var(--feuille-encre); }
+.run-texte { white-space: pre-line; outline-offset: 4px; cursor: text; }
+.run-texte:hover { background: color-mix(in srgb, var(--feuille-encre) 7%, transparent); }
+.run-texte:empty::before { content: attr(data-vide); color: var(--feuille-dim); }
+.run-feuille :focus-visible { outline: 2px solid var(--feuille-encre); }
+.run-ajout {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--feuille-titre);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.run-pli { border-top: 1px solid var(--border); }
+.run-pli > summary { min-height: 44px; font-size: var(--fs-base); }
+.run-pied {
+  position: sticky;
+  bottom: calc(-1 * var(--sp-5));
+  z-index: 2;
+  gap: var(--sp-5);
+  padding: var(--sp-3) 0;
+  background: var(--bg);
+}
+.run-pied .btn-primary { min-height: 48px; padding-inline: 40px; font-size: var(--fs-lg); }
+
+/* La feuille nomme déjà les PNJ : leur rangée de raccourcis ne sert qu'en scène. */
+html:not([data-scene]):has(#panel-play.active) #pin-row { display: none; }
+
+/* PNJ, PJ, contacts : une entrée de menu, quatre onglets. */
+#perso-onglets { gap: 0 var(--sp-5); margin-bottom: var(--sp-4); border-bottom: 1px solid var(--border); }
+#perso-onglets[hidden] { display: none; }
+#perso-onglets button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-dim);
+  font: 600 var(--fs-base) / 1.2 var(--font-display);
+  cursor: pointer;
+}
+#perso-onglets button:hover { color: var(--text); }
+#perso-onglets [aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
+.reglages-aide { margin-left: auto; }
+
+/* Les dés et leur journal servent en scène ; sans scène, ils s'effacent. */
+html:not([data-scene]) :is(#dice-roller, #dice-fab),
+html:not([data-scene]) #dice-roller + .topbar-divider,
+.nav-btn[hidden], .bnav-btn[hidden] { display: none; }
+
+@media (max-width: 760px) {
+  .run-feuille { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); margin-inline: calc(-1 * var(--sp-2)); }
+  .run-feuille h1 { font-size: var(--fs-xl); line-height: 1.25; }
+  #perso-onglets { gap: 0; justify-content: space-between; }
+  #perso-onglets button { font-size: var(--fs-sm); }
+}
+@media (max-width: 640px) {
+  .run-pied { bottom: -20px; }
+  .run-pied { gap: var(--sp-4); }
+  .run-pied .btn-primary { flex: 1; padding-inline: var(--sp-3); }
+  /* En scène, le bouton des dés flotte dans ce coin. */
+  html[data-scene] .run-pied { padding-right: 76px; }
 }

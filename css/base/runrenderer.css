@@ -221,12 +221,6 @@
   font-size: var(--fs-sm);
   color: var(--text-dim);
 }
-.play-topos > .run-sous {
-  margin-bottom: var(--sp-4);
-}
-.play-duo > div > .play-topos {
-  margin-bottom: var(--sp-6);
-}
 .aff {
   container-type: inline-size;
 }

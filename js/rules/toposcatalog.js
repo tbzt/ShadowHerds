@@ -416,7 +416,7 @@ export const ToposCatalog = {
       objectif2: secondary ? secondary.label : Utils.rand(this.bonus),
       objectif2Key: secondary ? secondary.key : null,
       difficulte: tier.label,
-      payment: `${pay.toLocaleString("fr-FR")}¥ par runner`,
+      payment: `${pay.toLocaleString("fr-FR")}\u00a0¥ par runner`,
       // VIS-12 (mémoire du monde) : si l'opposition (ou le mandant) tirée revient
       // d'un run passé de la campagne, une ANNOTATION — les picks ci-dessus sont
       // INCHANGÉS (informer, jamais décider). `facts` injecté par RunGen.

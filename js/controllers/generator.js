@@ -91,7 +91,7 @@ export const Gen = {
     }
     if (!gardees) return;
     Shadows.save();
-    toast(`${gardees > 1 ? `${gardees} PNJ existaient` : "Un PNJ existait"} en deux versions : les deux sont dans Ombres portées.`, null, 8000);
+    toast(`${gardees > 1 ? `${gardees} PNJ existaient` : "Un PNJ existait"} en deux versions : les deux sont dans Personnages.`, null, 8000);
   },
   /** Après une relecture d'Ombres portées : le tirage reprend SES objets, pas
       ceux d'avant. Une personne = un objet, où qu'on la regarde. */
@@ -224,7 +224,7 @@ export const Gen = {
     const lignes = tirages.map((p) => {
       const quoi = [p.metavariant || p.meta, p.archetype !== p.name ? p.archetype : ""].filter(Boolean).join(" · ");
       return `<button type="button" class="stack gen-tirage" data-action="tirage" data-id="${esc(p.id)}">
-        <span class="gen-tirage-nom">${esc(p.name)}${this._estRange(p) ? ` <span class="gen-tirage-range" title="Rangé dans Ombres portées">✓</span>` : ""}</span>
+        <span class="gen-tirage-nom">${esc(p.name)}${this._estRange(p) ? ` <span class="gen-tirage-range" title="Enregistré dans Personnages">✓</span>` : ""}</span>
         <span class="gen-tirage-quoi">${esc(quoi)}</span>
       </button>`;
     });

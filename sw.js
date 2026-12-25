@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.256.0";
-const EMPREINTE = "8d2befb7598e5a37";
+const APP = "1.257.0";
+const EMPREINTE = "3c14b271299886b8";
 const FICHIERS = [
   "assets/app/icone-192.png",
   "assets/app/icone-512.png",
@@ -311,9 +311,11 @@ const FICHIERS = [
   "js/widgets/play/contactedit.js",
   "js/widgets/play/encounterrenderer.js",
   "js/widgets/play/foundationview.js",
+  "js/widgets/play/jobspage.js",
   "js/widgets/play/pagejoueurs.js",
   "js/widgets/play/piecepanel.js",
   "js/widgets/play/repetitionbloc.js",
+  "js/widgets/play/runpage.js",
   "js/widgets/play/runrenderer.js",
   "js/widgets/play/scenemarge.js",
   "js/widgets/play/serverrenderer.js",

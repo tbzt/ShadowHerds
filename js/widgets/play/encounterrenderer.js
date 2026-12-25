@@ -3633,6 +3633,9 @@ export const EncounterRenderer = {
     // barre du haut, qui doublait la navigation, est retiré en 1.232.0.)
     this._toggleLiveBadge("nav-combat-btn", visible);
     this._toggleLiveBadge("bnav-combat-btn", visible);
+    // Sans scène, ni entrée de menu, ni lanceur de dés, ni journal des jets.
+    for (const id of ["nav-combat-btn", "bnav-combat-btn"]) document.getElementById(id).hidden = !visible;
+    document.documentElement.toggleAttribute("data-scene", visible);
     if (!visible) return;
 
     // Registre social : pas de tour à passer (1.231.0 l'avait oublié ici).
