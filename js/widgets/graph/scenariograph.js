@@ -25,6 +25,7 @@
 import { GraphEngine } from "./graphengine.js";
 import { ScenarioTemplates } from "./scenariotemplates.js";
 import { ScenarioValidators } from "./scenariovalidators.js";
+import { RepetitionBloc } from "../play/repetitionbloc.js";
 import { Savoir } from "../../rules/savoir.js";
 import { Dire } from "../../controllers/dire.js";
 import { Utils } from "../../core/utils.js";
@@ -38,7 +39,6 @@ export const ScenarioGraph = {
   _selEdge: null,
   _selInfo: null, // S4 — fait sélectionné
   _selClue: null, // S4 — indice sélectionné
-  _warnings: [], // S4b — alertes de robustesse (recalculées à chaque projection)
   _pressureOpen: false, // S5a — panneau d'horloges (Pression) ouvert dans l'inspecteur
   _timelineOpen: false, // S5c — lentille Chronologie (double timeline) ouverte
   _pendingId: null, // trame demandée par open() avant l'affichage du panneau
@@ -150,7 +150,11 @@ export const ScenarioGraph = {
   _apply(fn) {
     this._muted = true;
     try { return fn(); }
-    finally { this._muted = false; }
+    finally {
+      this._muted = false;
+      const sc = this._el && ScenarioStore.get(this._scenarioId);
+      if (sc) this._renderRepetition(sc);
+    }
   },
 
   /** Événement du store. Interne (muet) → déjà reflété. Externe sur la trame
@@ -272,7 +276,7 @@ export const ScenarioGraph = {
     if (curId && sc.sceneNodes.some((n) => n.id === curId)) GraphEngine.setNodeCurrent(curId, true);
 
     // Reposer la sélection si elle survit ; sinon l'invite (le panneau Pression
-    // a la priorité — c'est un mode, comme le panneau Robustesse).
+    // a la priorité — c'est un mode).
     if (this._pressureOpen) this._renderPressure();
     else if (this._timelineOpen) this._renderTimeline();
     else if (this._selNode && sc.sceneNodes.some((n) => n.id === this._selNode)) this._selectNode(this._selNode);
@@ -281,41 +285,28 @@ export const ScenarioGraph = {
     else if (this._selClue && sc.clues.some((c) => c.id === this._selClue)) this._selectClue(this._selClue);
     else this._clearInspector();
 
-    this._updateRobustesse(); // S4b — les alertes suivent l'édition live
+    this._renderRepetition(sc); // les réponses suivent l'édition live
   },
 
   /* ============================================================
-     ROBUSTESSE (S4b) — les alertes de conception (lecture pure).
+     ET S'ILS… — les six questions (`RepetitionBloc`), puis ce qui reste à
+     renforcer (lecture pure), seulement s'il y en a. À côté du schéma quand
+     rien n'est sélectionné ; au téléphone, toujours au-dessus.
      ============================================================ */
-  _updateRobustesse() {
-    const sc = this._scenarioId ? ScenarioStore.get(this._scenarioId) : null;
+  _renderRepetition(sc) {
+    const box = this._el.querySelector('[data-scenario="repetition"]');
     const factionIds = typeof FactionStore !== "undefined" ? new Set(FactionStore.all().map((f) => f.id)) : null;
-    this._warnings = sc ? ScenarioValidators.validate(sc, { factionIds }) : [];
-    const b = this._el && this._el.querySelector('[data-scenario-action="robustesse"]');
-    if (!b) return;
-    const n = this._warnings.length;
-    b.textContent = n ? `⚠ Robustesse (${n})` : "✓ Robustesse";
-    b.classList.toggle("has-warnings", n > 0);
-  },
-
-  _showRobustesse() {
-    const panel = this._el && this._el.querySelector('[data-scenario="inspector"]');
-    if (!panel) return;
-    this._pressureOpen = this._timelineOpen = false;
-    this._selNode = this._selEdge = this._selInfo = this._selClue = null;
-    GraphEngine.select(null); GraphEngine.selectEdge(null);
-    panel.classList.remove("empty");
-    const esc = Utils.escHtml;
-    const items = this._warnings.length
-      ? this._warnings
-          .map((w) => `<li class="scenario-robust-item ${w.level}"${w.targetId ? ` data-scenario-robust="${esc(w.targetId)}"` : ""}>${esc(w.message)}</li>`)
-          .join("")
-      : `<li class="scenario-robust-item ok">Aucune alerte : l'enquête tient (3 indices, issues de secours, atteignabilité).</li>`;
-    panel.innerHTML = `<div class="stack scenario-inspector">
-      <div class="scenario-insp-head">Robustesse de l'enquête</div>
-      <ul class="stack stack--tight scenario-robust-list">${items}</ul>
-      <p class="graph-hint">Touchez une alerte pour surligner le nœud concerné.</p>
-    </div>`;
+    const alertes = ScenarioValidators.validate(sc, { factionIds });
+    const li = (w) => `<li><button type="button" class="scenario-robust-item ${w.level}"${w.targetId ? ` data-scenario-robust="${Utils.escHtml(w.targetId)}"` : " disabled"}>${Utils.escHtml(w.message)}</button></li>`;
+    const liste = (l) => `<ul class="stack stack--tight scenario-robust-list">${l.map(li).join("")}</ul>`;
+    const ouvert = !!box.querySelector(".scenario-renforcer details[open]");
+    box.innerHTML = `<h2 class="play-bloc-t">Et s'ils…</h2>${RepetitionBloc.html(sc)}${
+      alertes.length
+        ? `<div class="scenario-renforcer"><h2 class="play-bloc-t">À renforcer</h2>${liste(alertes.slice(0, 3))}${
+            alertes.length > 3 ? `<details class="play-pli"${ouvert ? " open" : ""}><summary>${alertes.length - 3} de plus</summary>${liste(alertes.slice(3))}</details>` : ""
+          }</div>`
+        : ""
+    }`;
   },
 
   /** Clic sur une alerte → sélectionne/illumine sa cible (fait ou scène). */
@@ -622,7 +613,7 @@ export const ScenarioGraph = {
     }
     const has = !!(this._scenarioId && ScenarioStore.get(this._scenarioId));
     overlay
-      .querySelectorAll('[data-scenario-action="rename"], [data-scenario-action="delete"], [data-scenario-action="save-template"], [data-scenario-action="toggle-weave"], [data-scenario-action="toggle-clues"], [data-scenario-action="toggle-pressure"], [data-scenario-action="toggle-timeline"], [data-scenario-action="robustesse"]')
+      .querySelectorAll('[data-scenario-action="rename"], [data-scenario-action="delete"], [data-scenario-action="save-template"], [data-scenario-action="toggle-weave"], [data-scenario-action="toggle-clues"], [data-scenario-action="toggle-pressure"], [data-scenario-action="toggle-timeline"]')
       .forEach((b) => { b.disabled = !has; });
     this._renderToolbar(has);
     this._reflectWeave();
@@ -1521,9 +1512,7 @@ export const ScenarioGraph = {
             <button class="graph-weave-toggle" data-scenario-action="toggle-pressure" aria-pressed="false" title="Horloges : des cadrans (menace/alerte/objectif) qui se remplissent et déclenchent leurs effets au seuil">⏱ Horloges</button>
             <button class="graph-weave-toggle" data-scenario-action="toggle-timeline" aria-pressed="false" title="Chronologie : le passé reconstruit (faits par rang) vs le futur qui avance (horloges/fronts)">◷ Chronologie</button>
           </div>
-          <!-- Zone 3 — ÉTAT : la robustesse (un badge de vérification), poussée à droite. -->
-          <span class="scenario-hz-spacer"></span>
-          <button class="chip scenario-robust-badge" data-scenario-action="robustesse" title="Vérifier la robustesse de l'enquête (3 indices, issue de secours, atteignabilité…)">✓ Robustesse</button>
+          <button class="btn-secondary btn-small scenario-questions" data-scenario-action="repetition">Et s'ils…</button>
         </div>
         <div class="cluster scenario-toolbar" data-scenario="toolbar" hidden></div>
         <div class="graph-split">
@@ -1534,7 +1523,10 @@ export const ScenarioGraph = {
               <button type="button" class="graph-zoom-btn" data-scenario-action="zoom-out" aria-label="Dézoomer" title="Dézoomer">−</button>
             </div>
           </div>
-          <aside class="graph-inspector empty" data-scenario="inspector"></aside>
+          <div class="scenario-cote">
+            <section class="scenario-repetition" data-scenario="repetition"></section>
+            <aside class="graph-inspector empty" data-scenario="inspector"></aside>
+          </div>
         </div>
         <p class="graph-empty" data-scenario="empty" hidden></p>`;
     const overlay = panel; // alias : la délégation ci-dessous cible le panneau
@@ -1589,8 +1581,7 @@ export const ScenarioGraph = {
         this._renderToolbar(true);
         if (!this._showClues && (this._selInfo || this._selClue)) this._clearInspector();
         this._project();
-      } else if (a === "robustesse") this._showRobustesse();
-      else if (a === "toggle-pressure") {
+      } else if (a === "toggle-pressure") {
         this._pressureOpen = !this._pressureOpen;
         this._timelineOpen = false; this._reflectTimeline();
         this._reflectPressure();
@@ -1602,6 +1593,12 @@ export const ScenarioGraph = {
         this._reflectTimeline();
         if (this._timelineOpen) { this._selNode = this._selEdge = this._selInfo = this._selClue = null; GraphEngine.select(null); GraphEngine.selectEdge(null); this._renderTimeline(); }
         else this._clearInspector();
+      } else if (a === "repetition") {
+        this._clearInspector();
+        this._reflectPressure();
+        this._reflectTimeline();
+        GraphEngine.select(null);
+        GraphEngine.selectEdge(null);
       } else if (a === "zoom-in") GraphEngine.zoomBy(1.3);
       else if (a === "zoom-out") GraphEngine.zoomBy(1 / 1.3);
       else if (a === "zoom-reset") GraphEngine.resetView();

@@ -2,7 +2,7 @@
 
 /* ============================================================
    SCENE MARGE — la marge MJ de la scène : ce que le meneur doit relire
-   sans quitter le suivi (situation, indices, horloges, notes, dernier jet).
+   sans quitter le suivi (situation, indices, « et s'ils… », horloges, notes, dernier jet).
    Une lentille : la trame vit dans `ScenarioStore`, les notes dans le carnet
    de la scène (`Notebooks`, le même que ✎), le jet dans `DiceLog`. Réservée au MJ : l'écran joueurs n'en lit rien.
 
@@ -20,6 +20,7 @@ import { DiceLog } from "../dice/dicelog.js";
 import { Bilan } from "../../rules/bilan.js";
 import { Dossiers } from "../journal/dossiers.js";
 import { FocusTrap } from "../kit/focustrap.js";
+import { RepetitionBloc } from "./repetitionbloc.js";
 import { TrameBlocs } from "./trameblocs.js";
 
 export const SceneMarge = {
@@ -176,6 +177,7 @@ export const SceneMarge = {
     const secrets = sc ? TrameBlocs.secrets(sc) : [];
     this._poser("situation", "Situation", sc ? this._situationHtml(sc) : "");
     this._poser("indices", secrets.length > 1 ? "Les secrets" : "Le secret", secrets.length ? TrameBlocs.indicesHtml(sc, secrets) : "");
+    this._poser("repetition", "Et s'ils…", sc ? RepetitionBloc.html(sc) : "");
     this._poser("horloges", "Horloges", sc ? TrameBlocs.horlogesHtml(sc, { bare: true }) : "");
     // Repliés : on les ouvre quand le danger bouge, pas à chaque tour.
     const deplies = document.querySelector("#mj-fronts details")?.open;

@@ -689,8 +689,51 @@ textarea.graph-edge-label-input {
 #panel-trames .graph-split { align-items: stretch; }
 @media (min-width: 721px) {
   #panel-trames .graph-canvas,
-  #panel-trames .graph-inspector {
+  .scenario-cote {
     height: min(72vh, 820px);
+  }
+  /* À côté du schéma : les questions, ou ce qu'on a sélectionné. */
+  .scenario-cote {
+    flex: 0 0 400px;
+    max-width: 45%;
+    overflow-y: auto;
+    border-left: 1px solid var(--border);
+  }
+  .scenario-cote .graph-inspector {
+    max-width: none;
+    height: auto;
+    border-left: 0;
+  }
+  .scenario-cote .graph-inspector.empty {
+    padding-top: 0;
+  }
+  .scenario-cote:has(> .graph-inspector:not(.empty)) .scenario-repetition {
+    display: none;
+  }
+}
+.scenario-repetition {
+  padding: var(--sp-3);
+}
+/* Le retour aux questions n'existe que quand autre chose les cache. */
+.scenario-questions {
+  display: none;
+}
+@media (min-width: 721px) {
+  #panel-trames:has(.graph-inspector:not(.empty)) .scenario-questions {
+    display: inline-block;
+  }
+}
+.scenario-renforcer {
+  margin-top: var(--sp-5);
+}
+/* Au téléphone, les questions d'abord ; ouvrir une étape ne les déplace pas. */
+@media (max-width: 720px) {
+  .scenario-cote {
+    display: contents;
+  }
+  .scenario-repetition {
+    order: -1;
+    padding: 0 0 var(--sp-4);
   }
 }
 
@@ -915,6 +958,13 @@ textarea.graph-edge-label-input {
   padding: 0;
 }
 .scenario-robust-item {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   padding: 6px 9px;
   border-left: 3px solid var(--border, #2a3a49);
   border-radius: var(--radius-sm);

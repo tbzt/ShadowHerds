@@ -561,7 +561,7 @@ export const TourSteps = {
     {
       id: "wn-trame-scenaristique", anchor: "nav-trames", tours: ["whatsnew"], since: "1.103.0", fallback: "center",
       title: "Un atelier de trame scénaristique, jouable en direct",
-      body: "Construisez un run comme une carte de scènes typées (accroche, action, décision, retombée…) reliées par des transitions et des issues de secours — de zéro, d'un squelette (Donjon en 5 salles, Story Spine, Story Circle) ou d'un modèle maison enregistré depuis une trame existante. Superposez un calque d'indices (faits + pistes, ancrées ou flottantes) avec des alertes de robustesse (« ce fait n'a qu'une seule voie », règle des trois indices). Faites avancer la menace avec des horloges (qui ferment une voie ou activent une scène à un seuil) et des fronts (une faction + des étapes « si on ne fait rien… » qui escaladent). Annotez chaque scène de son moment clé (le choix qui fait basculer, une flèche espoir/danger qui teinte la carte). Et surtout : l'atelier de prep et le cockpit de « Jouer » éditent la même trame, en direct — bifurquer ou faire tourner une horloge à la table se voit aussitôt sur le schéma, et inversement.",
+      body: "Construisez un run comme une carte de scènes typées (accroche, action, décision, retombée…) reliées par des transitions et des issues de secours — de zéro, d'un squelette (Donjon en 5 salles, Story Spine, Story Circle) ou d'un modèle maison enregistré depuis une trame existante. Superposez un calque d'indices (faits + pistes, ancrées ou flottantes) avec des alertes (« ce fait n'a qu'une seule voie », règle des trois indices). Faites avancer la menace avec des horloges (qui ferment une voie ou activent une scène à un seuil) et des fronts (une faction + des étapes « si on ne fait rien… » qui escaladent). Annotez chaque scène de son moment clé (le choix qui fait basculer, une flèche espoir/danger qui teinte la carte). Et surtout : l'atelier de prep et le cockpit de « Jouer » éditent la même trame, en direct — bifurquer ou faire tourner une horloge à la table se voit aussitôt sur le schéma, et inversement.",
     },
     {
       id: "wn-trame-panneau", anchor: "nav-trames", tours: ["whatsnew"], since: "1.104.0", fallback: "center",
@@ -950,6 +950,12 @@ export const TourSteps = {
       title: "L'affaire à double fond",
       body: "Un topos porte maintenant un contrat et ce qu'il cache : la vérité, des gens qui veulent chacun quelque chose, et une question à trancher. La trame range tout à sa place.",
       try: "sur un run sans topos, touchez « Générer un topos », essayez « Une autre vérité », puis « Générer la trame ».",
+    },
+    {
+      id: "wn-et-sils", anchor: "nav-play", tours: ["whatsnew"], since: "1.255.0", fallback: "center",
+      title: "Et s'ils tuent le témoin ?",
+      body: "Six décisions possibles, et par où l'histoire repart : dans l'atelier, en Préparation et en pleine scène. Un indice perdu se confie à quelqu'un d'autre d'un geste.",
+      try: "sur une trame, touchez « Tuent quelqu'un », puis un nom.",
     },
   ],
 };

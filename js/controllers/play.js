@@ -32,6 +32,7 @@ import { Passage } from "./passage.js";
 import { PnjLookup } from "./pnjlookup.js";
 import { RunGen } from "./rungen.js";
 import { ScenarioCastPicker } from "../widgets/kit/scenariocastpicker.js";
+import { RepetitionBloc } from "../widgets/play/repetitionbloc.js";
 import { TrameBlocs } from "../widgets/play/trameblocs.js";
 import { Utils } from "../core/utils.js";
 
@@ -781,7 +782,7 @@ export const Play = {
       const commande = this._toposGlanceHtml(run.id);
       const large = !trame && !!(RunGen.forDossier(run.id)[0] || {}).affaire;
       body = `<div class="play-duo">
-        <div>${large ? commande : ""}${this._scenesHtml(run, cible)}${this._trameHtml(run)}</div>
+        <div>${large ? commande : ""}${this._scenesHtml(run, cible)}${trame ? `<section class="play-bloc play-repetition"><h2 class="play-bloc-t">Et s'ils…</h2>${RepetitionBloc.html(trame)}</section>` : ""}${this._trameHtml(run)}</div>
         <aside>${large ? "" : commande}${this._castingHtml(run.id)}</aside>
       </div>`;
     } else if (tab === "close") {

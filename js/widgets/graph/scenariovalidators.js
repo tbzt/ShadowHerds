@@ -1,7 +1,7 @@
 "use strict";
 
 /* ============================================================
-   SCENARIO VALIDATORS — la robustesse d'une trame (lot S4b).
+   SCENARIO VALIDATORS — ce qui reste à renforcer dans une trame.
    ------------------------------------------------------------
    Feuille de LECTURE PURE (aucune écriture, aucune dépendance sortante) :
    reçoit un `Scenario` détenu par ScenarioStore et renvoie une liste
@@ -44,6 +44,8 @@ export const ScenarioValidators = {
         out.push({ level: "error", code: "progression-noclue", targetId: f.id, message: `Le fait de progression « ${_short(f.fact)} » n'a aucun indice : le fil peut se bloquer.` });
       else if (!cs.some((c) => !c.gated))
         out.push({ level: "error", code: "progression-gated", targetId: f.id, message: `Le fait de progression « ${_short(f.fact)} » n'a que des indices derrière un jet : prévoyez une voie garantie.` });
+      else if (cs.length === 1)
+        out.push({ level: "warn", code: "single-clue", targetId: f.id, message: `« ${_short(f.fact)} » ne tient qu'à un seul indice. S'il se perd, l'équipe ne l'apprendra jamais.` });
     }
 
     // 2. Règle des 3 indices (Alexander) — un fait d'enrichissement a ≥3 pistes.

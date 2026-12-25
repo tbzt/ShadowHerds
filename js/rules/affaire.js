@@ -26,6 +26,7 @@
    ============================================================ */
 import { Utils } from "../core/utils.js";
 import { INTRIGUES } from "./intrigues.js";
+import { SUITES } from "./suites.js";
 import { ToposCatalog } from "./toposcatalog.js";
 
 const maj = (s) => s[0].toUpperCase() + s.slice(1);
@@ -173,7 +174,8 @@ export const Affaire = {
     return (this._noms ||= [...new Set(Object.values(Utils._lastNames).flat())].filter((n) => /^\p{Lu}\p{Ll}{2,}$/u.test(n) && !/^[HY]/.test(n)));
   },
 
-  ecrire(I, topos, tirage) {
+  /** Tout ce que les textes reçoivent (voir `Intrigues`). */
+  _contexte(I, topos, tirage) {
     const X = (role) => {
       const { prenom, nom, genre, metier } = tirage.gens[role];
       const f = genre === "F";
@@ -186,11 +188,31 @@ export const Affaire = {
     };
     const O = this._objet(I.objet || tirage.objet, topos.objectif);
     const obj = topos.objectif;
-    const ctx = {
+    return {
       C: X("C"), V: X("V"), A: X("A"), T: X("T"), P: X("P"), O, obj,
       k: obj === "sabotage" ? "L" : SUR_OBJET.includes(obj) ? "O" : "P",
       opp: F(topos.opposition, topos.factionNom), mand: F(topos.mandant), tiers: F(tirage.tiers), de, a,
     };
+  },
+  /** Et s'ils refusent, doublent le client, se font prendre : `{ refuse, double,
+      pris }`, chacun `[ce qui se passe, par où ça repart]`. Relu du tirage. */
+  suites(topos) {
+    const x = topos.affaire;
+    const I = x && INTRIGUES.find((q) => q.id === x.intrigue);
+    if (!I) return null;
+    const s = SUITES[I.id](this._contexte(I, topos, x.tirage));
+    return Object.fromEntries(Object.entries(s).map(([k, l]) => [k, l.map(accorder)]));
+  },
+
+  /** Qui paie, qui est en face, comme on les nomme dans une phrase. */
+  camps(topos) {
+    const nom = (cle, sien) => (cle && cle !== "particulier") || sien ? court(sien || (ToposCatalog.factions[cle] || {}).nom || "") : "";
+    return { mand: nom(topos.mandant), opp: nom(topos.opposition, topos.factionNom) };
+  },
+
+  ecrire(I, topos, tirage) {
+    const ctx = this._contexte(I, topos, tirage);
+    const { O, obj } = ctx;
     const x = I.f(ctx);
     const gens = x.gens.map(({ x: q, m, veut, cache, croit, cede }) => ({
       role: q.role, nom: q.n, genre: q.genre, metier: accorder(maj(m)), veut: accorder(veut),

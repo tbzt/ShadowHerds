@@ -805,6 +805,8 @@ une colonne de contenu (248 px) où l'on agit. Situation, indices, horloges, fro
 - **Une affaire (`.aff`) se lit en deux colonnes ou une**, selon la largeur de l'hôte, pas de l'écran :
   contrat, vérité sur fond, question à gauche ; les gens à droite. Dans une liste, seule la plus
   récente est ouverte.
+- **« Et s'ils… » (`.rep`)** : six boutons, une seule réponse ouverte, retouchée pour se fermer. Mêmes
+  gestes partout ; l'hôte donne le titre, le bloc mesure sa place. Les gens sans indice sont repliés.
 - **Une question ouverte (`.dire`) porte le seul bouton plein** de la scène ; elle se déplie sous la
   ligne touchée et dit qui saura avant qu'on note.
 - **L'avis mesure sa place, pas l'écran** : cinq boutons s'ils tiennent, sinon une ligne

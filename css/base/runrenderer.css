@@ -297,6 +297,105 @@
 .aff-gens > li > span:not(.aff-metier) {
   display: block;
 }
+/* « Et s'ils… » : six boutons, une réponse. L'hôte peut faire 230 px. */
+.rep {
+  container-type: inline-size;
+  line-height: 1.45;
+}
+.rep p {
+  margin: 0 0 var(--sp-2);
+  overflow-wrap: anywhere;
+}
+.rep .cluster {
+  gap: var(--sp-2);
+}
+.rep button {
+  min-height: 44px;
+  text-align: left;
+}
+.play-repetition {
+  margin: var(--sp-5) 0;
+}
+.rep-questions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+@container (max-width: 480px) {
+  .rep-questions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.rep-q,
+.rep-qui {
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--border-ui, var(--border));
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font: 600 var(--fs-sm) / 1.25 var(--font-display);
+  cursor: pointer;
+}
+.rep-q:hover,
+.rep-qui:hover:not(:disabled) {
+  border-color: var(--text-dim);
+}
+.rep-q[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+.rep-qui[aria-pressed="true"] {
+  border-style: dashed;
+  color: var(--text-dim);
+  text-decoration: line-through;
+}
+.rep-reponse {
+  margin-top: var(--sp-3);
+  padding: var(--sp-3);
+  background: var(--bg-mid);
+}
+.rep-reponse > :last-child {
+  margin-bottom: 0;
+}
+.rep .rep-mot {
+  margin: var(--sp-3) 0 var(--sp-1);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.rep .rep-mot:first-child {
+  margin-top: 0;
+}
+.rep-indices {
+  margin: 0 0 var(--sp-2);
+  padding: 0;
+  list-style: none;
+}
+.rep-indices li {
+  padding: var(--sp-1) 0;
+  overflow-wrap: anywhere;
+}
+.rep-indices small {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.rep-champ {
+  display: block;
+  width: 100%;
+  margin: var(--sp-1) 0 var(--sp-2);
+  padding: var(--sp-2);
+  border: 1px solid var(--border-ui, var(--border));
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text);
+  font: 400 var(--fs-base) / 1.45 var(--font-body);
+  resize: vertical;
+}
+.rep-annuler {
+  justify-content: space-between;
+  margin-bottom: var(--sp-3);
+}
 @container (max-width: 720px) {
   .aff-cols {
     grid-template-columns: minmax(0, 1fr);

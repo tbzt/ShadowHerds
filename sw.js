@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.254.0";
-const EMPREINTE = "3d2afb067d7d2d17";
+const APP = "1.255.0";
+const EMPREINTE = "1da0eff2e8111e55";
 const FICHIERS = [
   "assets/app/icone-192.png",
   "assets/app/icone-512.png",
@@ -230,12 +230,14 @@ const FICHIERS = [
   "js/rules/pollinations.js",
   "js/rules/prixcatalogue.js",
   "js/rules/projets.js",
+  "js/rules/repetition.js",
   "js/rules/resonance.js",
   "js/rules/savoir.js",
   "js/rules/skillcatalog.js",
   "js/rules/skilleffects.js",
   "js/rules/statuses.js",
   "js/rules/suite.js",
+  "js/rules/suites.js",
   "js/rules/topologygen.js",
   "js/rules/toposcatalog.js",
   "js/rules/tramegen.js",
@@ -311,6 +313,7 @@ const FICHIERS = [
   "js/widgets/play/foundationview.js",
   "js/widgets/play/pagejoueurs.js",
   "js/widgets/play/piecepanel.js",
+  "js/widgets/play/repetitionbloc.js",
   "js/widgets/play/runrenderer.js",
   "js/widgets/play/scenemarge.js",
   "js/widgets/play/serverrenderer.js",

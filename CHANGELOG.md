@@ -10,6 +10,25 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.255.0] — 2026-12-25
+
+### Ajouté
+
+- **La répétition générale : « Et s'ils… ».** Six décisions que l'équipe peut prendre, et par où
+  l'histoire repart : ils refusent, doublent le client, se font prendre, tuent quelqu'un, ratent
+  l'entrée, brûlent tout. Le même bloc dans l'atelier de trame, la Préparation et la marge de scène.
+- **Trois réponses sont écrites** pour chacune des vingt intrigues, avec vos personnages. « Réécrire »
+  les change pour cette trame. Les affaires déjà créées les reçoivent aussi.
+- **Trois réponses sont calculées** d'après vos gens et vos indices : ce qui tient, ce qui casse, qui
+  peut encore parler ou aider. Une trame écrite à la main y a droit.
+- **Un indice perdu se répare d'un geste.** Vous choisissez à qui il passe, ou vous le laissez sur
+  place ; il garde sa source, et « Annuler » le remet.
+
+### Modifié
+
+- Dans l'atelier, le bouton « Robustesse » disparaît. Ce qui reste à renforcer s'affiche sous les
+  questions, seulement s'il y en a ; un secret qui ne tient qu'à un seul indice y figure.
+
 ## [1.254.0] — 2026-12-25
 
 ### Ajouté

@@ -125,6 +125,19 @@ export const ScenarioStore = {
     this._emit({ scenarioId: id, kind: "scenario", op: "update", id });
     return true;
   },
+  /** La réponse du MJ à l'une des questions « Et s'ils… » (`Repetition`) ; vide :
+      retour à celle de l'affaire. Champ additif `reponses`, absent sinon. */
+  setReponse(id, cle, texte) {
+    const sc = this.get(id);
+    if (!sc) return false;
+    const { [cle]: _, ...reste } = sc.reponses || {};
+    const t = String(texte || "").trim();
+    sc.reponses = t ? { ...reste, [cle]: t } : reste;
+    if (!Object.keys(sc.reponses).length) delete sc.reponses;
+    this.save();
+    this._emit({ scenarioId: id, kind: "scenario", op: "update", id });
+    return true;
+  },
   setSystem(id, system) {
     const sc = this.get(id);
     if (!sc) return false;
