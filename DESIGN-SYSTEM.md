@@ -869,7 +869,7 @@ dernier jet, dans cet ordre ; un bloc vide ne s'affiche pas. Trois règles :
 - **Une seule page** (`Briefing.page` + `css/briefing.css`) pour l'aperçu, l'impression et
   le fichier. Lisible en gris : l'édition se reconnaît à la forme de la barre et du filet.
 
-### Pièces à donner
+### Pièces à donner (« Document » à l'écran)
 
 - **Même contrat que le briefing.** `Piece.vue()` ne recopie que l'ouvert ; l'écran joueurs, le papier
   et le fichier ne reçoivent que cette vue. Le fait visé par un indice (`infoNodes[].fact`) n'est jamais

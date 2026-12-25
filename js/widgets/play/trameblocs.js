@@ -96,7 +96,7 @@ export const TrameBlocs = {
             ${c.description ? `<span class="play-clue-desc">${esc(c.description)}</span>` : ""}
             ${via ? `<span class="play-clue-via">via ${esc(via)}</span>` : ""}
           </span>
-          <button type="button" class="play-clue-piece" data-action="piece-ouvrir" data-genre="indice" data-scenario="${sc.id}" data-id="${c.id}" data-clue="${c.id}" title="Préparer une pièce à donner aux joueurs">▤ Pièce</button>
+          <button type="button" class="play-clue-piece" data-action="piece-ouvrir" data-genre="indice" data-scenario="${sc.id}" data-id="${c.id}" data-clue="${c.id}" title="Préparer un document à donner aux joueurs">▤ Document</button>
         </div>`;
       })
       .join("");

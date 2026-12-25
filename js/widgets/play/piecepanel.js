@@ -1,7 +1,10 @@
 "use strict";
 
 /* ============================================================
-   PIECE PANEL — le MJ prépare ce qu'il va tendre : réglages d'un côté, page
+   PIECE PANEL — à l'écran, on dit « Document » (« pièce » se lisait « salle ») ;
+   le code garde `piece`, `document` étant déjà pris par le navigateur.
+
+   Le MJ prépare ce qu'il va tendre : réglages d'un côté, page
    exacte de l'autre (`PageJoueurs`, comme le briefing). Trois sorties : l'écran
    joueurs, le papier, le fichier. Elles partent toutes de `Piece.vue`.
 
@@ -40,7 +43,7 @@ export const PiecePanel = {
         </div>
         <div class="brief-corps">
           <div class="brief-reglages" data-piece="reglages"></div>
-          ${PageJoueurs.apercuHtml("Aperçu de la pièce")}
+          ${PageJoueurs.apercuHtml("Aperçu du document")}
         </div>
         <div class="cluster cluster--end modal-footer" data-piece="pied"></div>
         <input type="file" accept="image/*" hidden data-piece="fichier" tabindex="-1" aria-hidden="true">
@@ -81,7 +84,7 @@ export const PiecePanel = {
         case "piece-save": {
           const vue = this._vue();
           PageJoueurs.enregistrer(this._page(vue), Piece.nomFichier(vue));
-          return toast("✓ Pièce enregistrée.");
+          return toast("✓ Document enregistré.");
         }
       }
     });
@@ -117,7 +120,7 @@ export const PiecePanel = {
     this._d = d;
     const el = this._ensure();
     this._css = this._portrait = "";
-    el.querySelector("#piece-title").textContent = `Pièce : ${d.nom}`;
+    el.querySelector("#piece-title").textContent = `Document : ${d.nom}`;
     this._renderReglages();
     this._pied();
     this._cadre.srcdoc = "";
@@ -133,7 +136,7 @@ export const PiecePanel = {
       this._apercu();
     } catch (e) {
       Debug.warn("piece", "feuille illisible", e);
-      toast("La page de la pièce n'a pas pu être préparée.", "error");
+      toast("Le document n'a pas pu être préparé.", "error");
     }
   },
 
@@ -191,7 +194,7 @@ export const PiecePanel = {
       .join("");
     this._el.querySelector('[data-piece="reglages"]').innerHTML = `
       <p class="brief-note">Tout reste au MJ tant que vous ne l'ouvrez pas.</p>
-      <div class="brief-choix piece-formes" role="group" aria-label="Forme de la pièce">${formes}</div>
+      <div class="brief-choix piece-formes" role="group" aria-label="Forme du document">${formes}</div>
       ${champs}
       <div class="brief-ligne"><div><span class="brief-nom">Montrer les barres</span></div>${PageJoueurs.choix("piece-barres", "", r.barres, ["Oui", "Non"], "Montrer les barres")}</div>`;
   },
@@ -258,7 +261,7 @@ export const PiecePanel = {
     const vide = Piece.vide(this._vue());
     const alerte = this._el.querySelector('[data-brief="alerte"]');
     alerte.hidden = !(vide || deborde);
-    alerte.textContent = vide ? "Rien n'est ouvert aux joueurs pour l'instant." : deborde ? "La pièce dépasse une page." : "";
+    alerte.textContent = vide ? "Rien n'est ouvert aux joueurs pour l'instant." : deborde ? "Le document dépasse une page." : "";
   },
 
   /* ---- Sorties ---- */
@@ -268,7 +271,7 @@ export const PiecePanel = {
     const ici = !!montre && montre.cle === this._d.cle;
     const b = (a, t, cls = "btn-secondary") => `<button type="button" class="${cls}" data-action="${a}">${t}</button>`;
     this._el.querySelector('[data-piece="pied"]').innerHTML =
-      `${montre ? `<p class="piece-ecran" role="status">${ici ? "À l'écran des joueurs." : "Une autre pièce est à l'écran."} <button type="button" class="camp-lien" data-action="piece-ouvrir-ecran">Ouvrir l'écran ↗</button></p>` : ""}` +
+      `${montre ? `<p class="piece-ecran" role="status">${ici ? "À l'écran des joueurs." : "Un autre document est à l'écran."} <button type="button" class="camp-lien" data-action="piece-ouvrir-ecran">Ouvrir l'écran ↗</button></p>` : ""}` +
       b("piece-save", "Enregistrer") + b("piece-print", "Imprimer") +
       (montre ? b("piece-retirer", "Retirer") : "") +
       b("piece-montrer", ici ? "Actualiser" : "Montrer", "btn-primary");

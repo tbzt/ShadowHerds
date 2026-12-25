@@ -917,9 +917,9 @@ export const TourSteps = {
     },
     {
       id: "wn-pieces", anchor: "nav-play", tours: ["whatsnew"], since: "1.249.0", fallback: "center",
-      title: "Des pièces à donner aux joueurs",
+      title: "Des documents à donner aux joueurs",
       body: "Un indice, un lieu ou un PNJ devient une photo, un message ou un avis de recherche. Vous choisissez ce qui est ouvert, puis vous montrez, imprimez ou enregistrez.",
-      try: "sur un indice, touchez « ▤ Pièce », ouvrez un champ, puis « Montrer ».",
+      try: "sur un indice, touchez « ▤ Document », ouvrez un champ, puis « Montrer ».",
     },
   ],
 };

@@ -14,14 +14,14 @@ commit.
 
 ### Ajouté
 
-- **Des pièces à donner aux joueurs.** Un indice, un lieu, un PNJ ou un contact devient une photo,
-  un message intercepté ou un avis de recherche, dans le style de l'édition. « ▤ Pièce » sur les
-  indices et les lieux, « Pièce pour les joueurs » dans le menu ⋯ des fiches.
+- **Des documents à donner aux joueurs.** Un indice, un lieu, un PNJ ou un contact devient une photo,
+  un message intercepté ou un avis de recherche, dans le style de l'édition. « ▤ Document » sur les
+  indices et les lieux, « Document pour les joueurs » dans le menu ⋯ des fiches.
 - **Tout est au MJ au départ** : chaque champ s'ouvre d'un bouton. Un champ fermé est absent de ce
   qui sort, ou remplacé par une barre de longueur fixe.
-- **Montrer, imprimer ou enregistrer.** « Montrer » affiche la pièce en grand sur l'écran joueurs ;
+- **Montrer, imprimer ou enregistrer.** « Montrer » affiche le document en grand sur l'écran joueurs ;
   « Retirer » y ramène le combat.
-- **Une image à vous** sur chaque pièce, à défaut du portrait. Elle est réduite, débarrassée de ses
+- **Une image à vous** sur chaque document, à défaut du portrait. Elle est réduite, débarrassée de ses
   informations cachées et rendue en deux tons. Sans image, un cadre vide.
 
 ## [1.248.0] — 2026-12-25

@@ -333,7 +333,7 @@ export const GraphView = {
         <textarea class="graph-edge-label-input" data-graph-lieu="note" rows="4">${esc(lieu.note || "")}</textarea></label>
       <div class="stack stack--tight"><span class="graph-edge-flabel">${ici.length ? "Ici" : "Aucun run ne s'y passe encore."}</span>
         ${ici.map((c) => `<button type="button" class="graph-ligne" data-graph-action="aller" data-dossier="${esc(c.dossierId)}">${esc(c.titre)}</button>`).join("")}</div>
-      <button type="button" class="graph-ligne" data-action="piece-ouvrir" data-genre="lieu" data-id="${esc(lieu.id)}">▤ Pièce pour les joueurs</button>
+      <button type="button" class="graph-ligne" data-action="piece-ouvrir" data-genre="lieu" data-id="${esc(lieu.id)}">▤ Document pour les joueurs</button>
       <button type="button" class="graph-edge-delete" data-graph-action="lieu-retirer">Supprimer ce lieu</button>
     </div>`;
   },

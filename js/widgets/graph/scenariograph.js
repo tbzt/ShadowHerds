@@ -1336,7 +1336,7 @@ export const ScenarioGraph = {
         <input type="checkbox" data-scenario-clue="gated"${c.gated ? " checked" : ""}>
         <span>Révélation derrière un jet / une condition</span>
       </label>
-      <button type="button" class="graph-ligne" data-action="piece-ouvrir" data-genre="indice" data-scenario="${esc(sc.id)}" data-id="${esc(c.id)}">▤ Pièce pour les joueurs</button>
+      <button type="button" class="graph-ligne" data-action="piece-ouvrir" data-genre="indice" data-scenario="${esc(sc.id)}" data-id="${esc(c.id)}">▤ Document pour les joueurs</button>
       <button type="button" class="graph-edge-delete" data-scenario-clue="delete">Supprimer cet indice</button>
     </div>`;
   },

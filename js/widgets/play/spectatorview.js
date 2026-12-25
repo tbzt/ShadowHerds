@@ -105,7 +105,7 @@ export const SpectatorView = {
       if (this._montree !== sceau) return; // retirée ou remplacée entre-temps
       let cadre = zone.querySelector(".spectator-piece");
       if (!cadre) {
-        zone.innerHTML = `<iframe class="spectator-piece" title="Pièce montrée par le MJ" sandbox=""></iframe>`;
+        zone.innerHTML = `<iframe class="spectator-piece" title="Document montré par le MJ" sandbox=""></iframe>`;
         cadre = zone.firstElementChild;
       }
       cadre.srcdoc = Piece.page(m.vue, { edition: ed.id, css, ecran: true });
