@@ -528,7 +528,7 @@ et final.
 >
 > **Le caviardage (1.239.0)** : lisible côté MJ, avec une marque en tête (`.cav`, motif
 > `--cav-marque` du thème) ; côté joueurs, une barre de longueur fixe, et le texte n'est
-> pas transmis. Voir § 5.1 quater.
+> pas transmis. Voir § 5.1 septies.
 
 *Pourquoi le repos est plat* : sur fond sombre, une ombre noire ne détache
 rien — elle salit. Le figure/fond se fait par la **luminance**. Votre
@@ -855,7 +855,7 @@ une colonne de contenu (248 px) où l'on agit. Situation, indices, horloges, fro
 - **Ce qui dort tient sur une ligne.** Une CI en réserve est un `<details>` ; déployée ou
   détruite, elle est entière.
 
-### 5.1 ter Retrouver et tirer (1.238.0)
+### 5.1 sexies Retrouver et tirer (1.238.0)
 
 - **La première fiche avant 300 px sur ordinateur, 400 px au téléphone.** Tout ce qui
   s'ajoute au-dessus se paie : un outil occasionnel va dans ⋯, un rappel tient sur la
@@ -869,7 +869,7 @@ une colonne de contenu (248 px) où l'on agit. Situation, indices, horloges, fro
 - **Un verrou se déclare une fois** (`Gen._champsVerrou`) : sa lecture sur la fiche est la
   valeur que `edition.generate` attend, sans test d'édition.
 
-### 5.1 quater Donner aux joueurs (1.239.0)
+### 5.1 septies Donner aux joueurs (1.239.0)
 
 - **Fermé par défaut, et fermé veut dire absent.** `Briefing.vue()` est la seule porte
   entre un topos et la page : elle ne recopie que l'ouvert. On ne masque jamais un texte
@@ -894,7 +894,7 @@ une colonne de contenu (248 px) où l'on agit. Situation, indices, horloges, fro
   tampon ne dit qu'un état définitif, et seulement s'il est ouvert.
 - **`piece` se pose sur l'objet** (indice, lieu, fiche) : il suit sa sauvegarde, sa copie, sa suppression.
 
-### 5.1 quinquies La page de campagne (1.240.0)
+### 5.1 octies La page de campagne (1.240.0)
 
 - **Une page qu'on lit.** Trois réponses en un écran, un filet entre les lignes, ni cadre
   ni tuile de chiffres. Chaque ligne dit d'où elle vient. Un seul bouton plein : reprendre.
@@ -912,8 +912,8 @@ montants se grisent.
 colonne de droite est « À qui on parle » (`_renderPresents`) ; au téléphone elle disparaît, la liste
 des présents porte déjà les noms. Les outils de table (dés, journal, recherche) s'ouvrent au-dessus
 de la scène et ne la ferment jamais, Échap compris. Rien ne flotte sur une scène ouverte : un conseil
-attend qu'on en sorte. À l'écran, un seul mot, « Casting » : le run dit qui peut apparaître, l'étape
-qui est attendu.
+attend qu'on en sorte. À l'écran, le mot est « PNJ » (1.258.0) : le run dit qui peut apparaître,
+la scène prévue qui est attendu.
 
 **Rien ne se perd (1.252.0).** Une suppression dit ce qui part et ce qu'on garde, avec les vrais
 nombres, puis offre « Annuler » dix secondes. Une version n'est jamais écartée sans avoir été nommée :
@@ -1085,11 +1085,8 @@ doivent rester à portée : c'est le contrôle qu'on manipule en boucle.
 de défilement imbriquées produisent le « scroll capturé », dont on ne sort pas
 au trackpad ni au doigt.
 
-**Conseil — le sous-titre est un investissement rentable.** `.panel-subtitle`
-dit *ce que contient* le panneau en une ligne, sans alourdir le titre
-d'ambiance. C'est une décision de wayfinding juste : sur un outil à 10+
-panneaux, le titre porte l'identité, le sous-titre porte le sens. À généraliser
-aux panneaux qui n'en ont pas.
+**Règle — pas de sous-titre quand l'écran se comprend sans lui (1.258.0).** Il ne
+reste que là où il apprend quelque chose que le titre et le contenu ne disent pas.
 
 ### 6.3 La famille des overlays
 
@@ -1576,7 +1573,8 @@ est le cas d'école).
 
 Rien à refondre. Ce qui est en place est juste et mérite d'être protégé :
 
-- **Sidebar** : sections libellées, actif marqué par accent + liseré gauche +
+- **Sidebar** : quatre entrées, Campagne, Personnages, Serveurs, Réglages, et
+  « Scène » quand une scène est en cours (1.257.0) ; actif marqué par accent + liseré gauche +
   fond `--glow`. Trois signaux redondants pour un état lu en périphérie — c'est
   volontaire et c'est bien.
 - **Fil d'Ariane** : Campagne › Run › Scène. Répond à « où suis-je » sans
@@ -1585,8 +1583,6 @@ Rien à refondre. Ce qui est en place est juste et mérite d'être protégé :
   d'Ariane qui se coupe en silence ment sur sa seule fonction.
 - **Pastille de vie** sur la scène en cours : la seule animation en boucle
   justifiée du produit.
-- **Sous-libellé de wayfinding** (« PNJ / générer ») : distingue l'atelier de
-  la bibliothèque. Excellente trouvaille, à étendre.
 
 **Règle — la position dans la sidebar est mémoire musculaire.** L'ordre des
 entrées ne change pas d'une session à l'autre, ni d'une édition à l'autre.
@@ -1596,7 +1592,7 @@ Ajouter une entrée en fin de section, jamais au milieu.
 nomme** *(2026-11-25, 1.232.0)*. Elle portait huit icônes muettes : Scène,
 Journal, Bloc-notes, Jet opposé, Recherche, Exporter, Importer, Aide. Deux
 doublaient une entrée existante (Scène dans la navigation, sauvegardes dans
-Paramètres). Deux étaient des jets, rangés loin des dés. Aujourd'hui, le
+Réglages). Deux étaient des jets, rangés loin des dés. Aujourd'hui, le
 lanceur porte ses deux outils (`Opposé`, `Journal`) ; à droite, `Notes` et
 `Rechercher` portent leur mot (`.topbar-tool`) ; seul « ? » garde l'icône
 seule. Avant d'ajouter une icône à cette barre : existe-t-elle déjà
@@ -1613,7 +1609,8 @@ ailleurs ? À quel groupe appartient-elle ? Quel est son mot ?
 
 Au téléphone, `Notes` et `Rechercher` redeviennent des icônes : avec leurs
 mots, la rangée faisait 494px pour 375. Leur mot reste leur nom accessible.
-Le jet opposé passe par la feuille des dés, l'aide par « Plus ».
+Le jet opposé passe par la feuille des dés, l'aide par Réglages (la feuille
+« Plus » a disparu en 1.257.0).
 
 ---
 

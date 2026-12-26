@@ -19,11 +19,14 @@ import { Mentions } from "../widgets/journal/mentions.js";
 import { Metavariants } from "../rules/metavariants.js";
 import { PersonaRenderer } from "../widgets/card/personarenderer.js";
 import { PnjLookup } from "./pnjlookup.js";
+import { DossierBar } from "../widgets/journal/dossierbar.js";
+import { Play } from "./play.js";
+import { RunGen } from "./rungen.js";
 import { Shadows } from "./shadows.js";
 import { SingleSelect } from "../widgets/kit/singleselect.js";
 import { SkillCatalog } from "../rules/skillcatalog.js";
 import { UI } from "../widgets/kit/ui.js";
-import { Utils } from "../core/utils.js";
+import { Utils, toastUndo } from "../core/utils.js";
 import { Vehicles } from "../catalogs/vehicles.js";
 
 export const EditModal = {
@@ -186,6 +189,7 @@ export const EditModal = {
   _finish(pnj, renderCollection) {
     const changed =
       !this._snapshot || JSON.stringify(pnj) !== JSON.stringify(this._snapshot);
+    const ancien = this._snapshot && this._snapshot.name;
     if (changed) {
       UI.persistEntity(pnj.id);
       if (renderCollection) renderCollection();
@@ -193,6 +197,19 @@ export const EditModal = {
     }
     this._hide();
     if (changed) toast(`${pnj.name} mis à jour.`);
+    if (ancien && pnj.name && ancien !== pnj.name) this._reporterNom(pnj, ancien);
+  },
+
+  _reporterNom(pnj, ancien) {
+    const remettre = RunGen.renommer(pnj.id, ancien, pnj.name);
+    if (!remettre) return;
+    Play.render();
+    DossierBar.render();
+    toastUndo(`${pnj.name} : nouveau nom reporté dans le run.`, () => {
+      remettre();
+      Play.render();
+      DossierBar.render();
+    });
   },
 
   /** « Annuler les modifications » : restaure l'objet dans l'état capturé à

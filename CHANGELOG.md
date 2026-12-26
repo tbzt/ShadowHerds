@@ -10,6 +10,30 @@ sont listés que s'ils sont notables. La propriété `App.VERSION` (`js/app.js`)
 ce fichier : on ne l'incrémente qu'au moment où une capacité est livrée, pas à chaque
 commit.
 
+## [1.258.2] — 2026-12-26
+
+### Corrigé
+
+- La ruche d'insectes, les Toxiques, la meute d'Infectés et l'IA renégate ne reçoivent plus d'intrigue de trêve,
+  d'accord ou d'escroquerie sur leur argent.
+- Renommer un PNJ reporte son nom dans le contrat, l'intrigue, les indices et les scènes du run. Annulable.
+- « Et ensuite ? » est aussi au pied d'une scène de combat.
+- Le repérage d'un nouveau run ne s'ouvre plus avec un garde à qui parler.
+- Un conseil se ferme quand on change d'écran.
+- Relancer une phrase avec ⟳ peut s'annuler.
+
+## [1.258.1] — 2026-12-26
+
+### Corrigé
+
+- Une sauvegarde ancienne est entièrement convertie à l'import : liens de contact, notes et runs compris.
+- L'export accepte une campagne qui n'a encore que ses PJ et ses lieux, et emporte vos modèles de scènes.
+- Une fusion qui ramène un run supprimé lui rend son job et ses scènes.
+- Débriefing : la paie proposée est le premier montant écrit, pas tous les chiffres mis bout à bout.
+- La somme à soutirer dans une arnaque dépasse toujours la paie de l'équipe.
+- Effacer un texte de la page du run peut s'annuler.
+- « Et s'ils… » suit le nom d'un PNJ renommé.
+
 ## [1.258.0] — 2026-12-26
 
 ### Modifié

@@ -10,7 +10,7 @@
    ============================================================ */
 import { EncounterStore } from "../core/encounterstore.js";
 import { RelationsStore } from "../core/relationsstore.js";
-import { Utils } from "../core/utils.js";
+import { Utils, toastUndo } from "../core/utils.js";
 import { Avis } from "../rules/avis.js";
 import { Leviers } from "../rules/leviers.js";
 import { Savoir } from "../rules/savoir.js";
@@ -120,7 +120,10 @@ export const Parler = {
     this._ecrire(id, (pnj) => this.manque(this.lignes(pnj)).map(({ key }) => [key, Leviers.tirer(pnj, key)]), ".parler-relancer");
   },
   relancer(id, key) {
-    this._ecrire(id, (pnj) => [[key, Leviers.tirer(pnj, key)]], `[data-key="${key}"]`);
+    const pnj = PnjLookup.find(id);
+    const avant = pnj ? Leviers.lire(pnj, key) : "";
+    this._ecrire(id, (p) => [[key, Leviers.tirer(p, key)]], `[data-key="${key}"]`);
+    if (avant) toastUndo("Phrase remplacée.", () => this._ecrire(id, () => [[key, avant]], `[data-key="${key}"]`));
   },
   ecrire(id, key, texte) {
     const pnj = PnjLookup.find(id);

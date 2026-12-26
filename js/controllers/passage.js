@@ -79,13 +79,16 @@ export const Passage = {
     }
     return { entrent, dehors, serveur: serveurs.length === 1 ? serveurs[0] : null };
   },
-  /** « Combat. Gash et Knuckles y attendent. 2 indices. » */
+  /** « Combat. Gash et Knuckles y attendent. 2 indices. » Une décision dit le
+      choix qui attend l'équipe. */
   detail(trame, noeud) {
     const noms = (noeud.castIds || []).map((id) => PnjLookup.locate(id)).filter(Boolean).map((l) => court(l.name));
     const n = Suite.indicesATrouver(trame, noeud.id);
+    const type = GraphProjections.FLOW_TYPES[noeud.type]?.label || "";
+    if (noeud.bang && !noms.length) return noeud.bang;
     return [
-      GraphProjections.FLOW_TYPES[noeud.type]?.label || "",
-      noms.length ? `${liste(noms)} y ${noms.length > 1 ? "attendent" : "attend"}` : "Personne de prévu",
+      type === noeud.title ? "" : type,
+      noms.length ? `${liste(noms)} y ${noms.length > 1 ? "attendent" : "attend"}` : "Aucun PNJ prévu",
       n ? `${n} indice${n > 1 ? "s" : ""}` : "",
     ].filter(Boolean).join(". ") + ".";
   },
@@ -136,7 +139,7 @@ export const Passage = {
     // Qui attend à cette étape n'entre pas seul dans une scène déjà en cours.
     const noeud = trame.sceneNodes.find((n) => n.id === noeudId);
     const absents = this._casting(noeud).entrent.filter((id) => !Encounter._find(id));
-    const titre = `Étape : ${noeud.title || "(sans titre)"}.`;
+    const titre = `Scène : ${noeud.title || "(sans titre)"}.`;
     if (!absents.length) return void toast(titre);
     toastAction(`${titre} ${liste(absents.map((id) => court(PnjLookup.locate(id).name)))} pas encore en scène.`, "Faire entrer", () => {
       Encounter.accueillir(absents.map((pnjId) => ({ pnjId })));
@@ -296,7 +299,7 @@ export const Passage = {
   /** Les étapes pas encore accessibles : à portée, mais repliées. */
   resteHtml(runId, trame, reste, { ici = false, plus = () => "" } = {}) {
     if (!reste.length) return "";
-    return `<details class="play-pli suite-reste" data-pli="suite-reste"><summary>${reste.length > 1 ? `${reste.length} autres étapes` : "1 autre étape"}</summary>${reste
+    return `<details class="play-pli suite-reste" data-pli="suite-reste"><summary>${reste.length > 1 ? `${reste.length} autres scènes` : "1 autre scène"}</summary>${reste
       .map((noeud) => this.ligneHtml(runId, trame, { noeud }, { ici, plus: plus(noeud) }))
       .join("")}</details>`;
   },

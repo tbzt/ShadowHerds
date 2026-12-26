@@ -740,7 +740,8 @@
   list-style: none;
 }
 .encounter-turn-bar .btn-primary,
-.encounter-turn-bar .encounter-social-only {
+.encounter-turn-bar .encounter-social-only,
+.encounter-turn-bar #encounter-suite {
   flex: 1;
   align-items: center;
   justify-content: center;
@@ -816,7 +817,7 @@
   display: flex;
 }
 /* Le pied dit déjà « Et ensuite ? » : la marge ne le répète pas. */
-.encounter-modal.is-social .mj-suite [data-action="suite-ouvrir"] {
+.encounter-modal .mj-suite [data-action="suite-ouvrir"] {
   display: none;
 }
 /* La ligne d'attitude d'un présent : voix de la fiction (corps, casse

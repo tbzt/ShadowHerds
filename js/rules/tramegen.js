@@ -283,7 +283,7 @@ export const TrameGen = {
 
   /* Classe de casting par TYPE de scène (miroir `RunGen._ROLE_CLASS`). */
   _CAST_CLASS_BY_TYPE: {
-    action: "combat", sociale: "social", "repérage": "tech", "décision": "social",
+    action: "combat", sociale: "social", "décision": "social",
   },
 
   /* ================= MOTEUR ================= */

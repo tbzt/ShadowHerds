@@ -23,8 +23,8 @@
    ============================================================ */
 
 /* >>> généré par outils/hors_ligne.py — ne pas éditer à la main */
-const APP = "1.258.0";
-const EMPREINTE = "2524ffa957098dce";
+const APP = "1.258.2";
+const EMPREINTE = "888cf595c34db853";
 const FICHIERS = [
   "assets/app/icone-192.png",
   "assets/app/icone-512.png",

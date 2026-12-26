@@ -89,7 +89,7 @@ export const Bilan = {
       case "savoir":
         return `${f.equipe ? "L'équipe" : "Des présents"} ${f.equipe ? "sait" : "savent"} ${f.nom}${f.par ? `, dit par ${f.par}` : ""}`;
       case "etape":
-        return `Étape : ${f.nom}`;
+        return `Scène : ${f.nom}`;
     }
     return f.nom || "";
   },

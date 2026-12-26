@@ -26,7 +26,7 @@ export const App = {
       Storage (qui versionne les données) : celui-ci versionne la RELEASE.
       Lisible en console pour le support ; future base de la révision « Quoi
       de neuf » (chantier V9). Voir CONTRIBUTING.md § Versionner les schémas. */
-  VERSION: "1.258.0",
+  VERSION: "1.258.2",
 
   edition: "none",
   editionModule: null,
@@ -440,6 +440,8 @@ export const App = {
   showPanel(name, { updateHash = true } = {}) {
     // L'accueil a été retiré : compat des anciens hash.
     if (name === "welcome") name = "shadows";
+    // Un conseil vaut pour l'écran où il est apparu.
+    Nudge.ranger();
 
     document
       .querySelectorAll(".panel")

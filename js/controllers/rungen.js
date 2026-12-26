@@ -146,6 +146,8 @@ export const RunGen = {
         pnj = Gen.generateForRole(g.role === "A" || g.metier === "Runner" ? "combattant" : "social", { name: g.nom, gender: g.genre });
         if (!pnj) continue;
         if (g.role === "A") pnj.faction = run.opposition || null;
+        // Ces gens ont un métier et un passé : pas de lieutenant de 16 ans.
+        if (pnj.flavor && pnj.flavor.age < 25) pnj.flavor.age += 15;
         Shadows.savePNJ(pnj.id, { muet: true });
         g.pnjId = pnj.id;
         delete g.pose;
@@ -500,12 +502,64 @@ export const RunGen = {
       (r) => r.dossierId === id || (!r.dossierId && r.dossierName === name),
     );
   },
+  /** Un PNJ a changé de nom : les runs où il figure le reprennent dans le
+      contrat, l'intrigue, les scènes, les indices et l'opposition. Les notes et
+      les débriefings ne bougent pas. Rend de quoi tout remettre, ou `null`. */
+  renommer(pnjId, ancien, nouveau) {
+    this.relister();
+    const annuler = [];
+    let runs = false;
+    const convoque = (d) => Dossiers.convokesOf(d).some((c) => c && c.id === pnjId);
+    const vus = new Set();
+    this._runs = this._runs.map((t) => {
+      const gens = (t.affaire && t.affaire.gens) || [];
+      if (!gens.some((g) => g.pnjId === pnjId) && !(t.dossierId && convoque(t.dossierId))) return t;
+      const paires = Affaire.paires(ancien, nouveau, gens.filter((g) => g.pnjId !== pnjId).map((g) => g.nom));
+      const neuf = Affaire.renommer(t, paires);
+      if (JSON.stringify(neuf) !== JSON.stringify(t)) {
+        runs = true;
+        annuler.push(() => this._remplacer(this._runs.map((x) => (x.id === t.id ? t : x))));
+      }
+      const id = t.dossierId;
+      if (!id || vus.has(id)) return neuf;
+      vus.add(id);
+      for (const d of [Dossiers.get(id), ...Dossiers.scenesOf(id)].filter(Boolean)) {
+        const avant = d.name;
+        const apres = Affaire.renommer(avant, paires);
+        if (apres !== avant && Dossiers.rename(d.id, apres)) annuler.push(() => Dossiers.rename(d.id, avant));
+      }
+      const trame = ScenarioStore.byRun(id);
+      if (trame) {
+        const avant = structuredClone(trame);
+        const apres = Affaire.renommer(avant, paires);
+        if (JSON.stringify(apres) !== JSON.stringify(avant)) {
+          ScenarioStore.remplacer(apres);
+          annuler.push(() => ScenarioStore.remplacer(avant));
+        }
+      }
+      // Ce que les autres veulent ou cachent le nomme parfois.
+      for (const c of Dossiers.convokesOf(id)) {
+        const p = c && c.id !== pnjId && Shadows.data.all.find((x) => x.id === c.id);
+        if (!p || !p.leviers) continue;
+        const avant = p.leviers;
+        const apres = Affaire.renommer(avant, paires);
+        if (JSON.stringify(apres) === JSON.stringify(avant)) continue;
+        p.leviers = apres;
+        Shadows.save();
+        annuler.push(() => ((p.leviers = avant), Shadows.save()));
+      }
+      return neuf;
+    });
+    if (runs) this._save();
+    return annuler.length ? () => annuler.forEach((f) => f()) : null;
+  },
+
   /** Le contrat ouvre aussi la trame : il la suit, sauf si le MJ y a réécrit. */
   _suivreContrat(run, champs) {
     const { contrat } = run;
     Object.assign(run, champs);
-    const trame = contrat && run.contrat !== contrat && this.trameDe(run);
-    const accroche = trame && trame.sceneNodes.find((n) => n.body === contrat);
+    const trame = run.contrat !== contrat && this.trameDe(run);
+    const accroche = trame && trame.sceneNodes.find((n) => (contrat ? n.body === contrat : n.type === "accroche" && !n.body));
     if (accroche) ScenarioStore.updateSceneNode(trame.id, accroche.id, { body: run.contrat });
   },
 

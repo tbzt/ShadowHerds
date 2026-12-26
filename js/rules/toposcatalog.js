@@ -132,7 +132,7 @@ export const ToposCatalog = {
     // Loi / militaire (opposition seule)
     ke_ls: { nom: "Knight Errant / Lone Star", secu: "lone_star", districts: ["downtown", "renton", "puyallup"], rivaux: [], hire: false },
     garde: { nom: "la Garde du métroplexe", secu: "militaire", districts: ["fort_lewis"], rivaux: [], hire: false },
-    salish: { nom: "la frontière Salish-Shidhe", secu: "corpo_gen", districts: ["everett", "snohomish"], rivaux: [], hire: false },
+    salish: { nom: "les gardes-frontières Salish-Shidhe", secu: "corpo_gen", districts: ["everett", "snohomish"], rivaux: [], hire: false },
     // Magie / anti-méta / dragons
     dragon_marin: { nom: "le Dragon marin", secu: "dragon_circle", districts: ["outremer", "underground"], rivaux: ["renraku"], johnson: "Émissaire du Dragon marin" },
     urubia: { nom: "Urubia (dragon)", secu: "dragon_circle", districts: ["redmond"], rivaux: [], johnson: "Émissaire d'Urubia" },
@@ -571,6 +571,12 @@ export const ToposCatalog = {
   _pay(tier) {
     const baseK = Utils.randInt(5, 40) * 1000;
     return Math.round((baseK * tier.mult) / 500) * 500;
+  },
+  /** Le montant par runner d'une paie écrite librement : « 12 000 ¥ par runner,
+      dont 3 000 d'avance » → 12000. 0 si aucun chiffre. */
+  montant(texte) {
+    const m = String(texte || "").match(/(\d{1,3}(?:[\s.]\d{3})+(?!\d)|\d+)\s*(k(?!\p{L}))?/iu);
+    return m ? parseInt(m[1].replace(/\D/g, ""), 10) * (m[2] ? 1000 : 1) : 0;
   },
   /** Contraction « à + article » → à / au / aux / à la / à l'. */
   _aux(nom) {

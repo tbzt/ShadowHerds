@@ -1,10 +1,10 @@
 # Shadow Herds
 
-**Assistant de meneur de jeu pour Shadowrun — génère PNJ, contacts, runs, et pilote combat & Matrice.**
+**Assistant de meneur de jeu pour Shadowrun — prépare le run, tient la scène, garde la mémoire de la campagne.**
 
 Application web à page unique, **100 % locale** : aucun serveur, aucune dépendance externe, aucune donnée transmise. Tout tourne dans le navigateur et se range dans son `localStorage`. Pensée pour la table de jeu — ordinateur, tablette ou téléphone.
 
-Après une première visite, l'app **s'ouvre aussi sans réseau**, dans les quatre éditions (réglable dans Paramètres › Hors ligne).
+Après une première visite, l'app **s'ouvre aussi sans réseau**, dans les quatre éditions (réglable dans Réglages › Hors ligne).
 
 → [tbzt.github.io/ShadowHerds](https://tbzt.github.io/ShadowHerds)
 
@@ -14,32 +14,32 @@ Après une première visite, l'app **s'ouvre aussi sans réseau**, dans les quat
 
 ## Fonctionnalités
 
-### Générer
-- **PNJ** complets à la volée (attributs, compétences, connaissances, armes, augmentations, équipement, réserves MJ, fiche d'ambiance), à l'unité ou en **bande**.
-- **Contacts**, **serveurs & CI** (Matrice), et **runs** (ébauche de mission : mandant, lieu, complication, objectif, paiement).
-- **Entités liées** : drones/véhicules, esprits invoqués (services), créatures et esprits libres.
-- Composition cohérente **Rôle × Milieu × Professionnalisme**, ou profession nommée.
-
-### Créer
-- **Personnages joueurs** via un assistant de création (CharGen) pas à pas.
-
-### Consulter & organiser — « Ombres portées »
-- Bibliothèque transverse (PNJ, contacts, serveurs, PJ) persistante entre les sessions.
-- **Dossiers hiérarchiques**, appartenance **multi-groupes** par fiche, **recherche** par nom/archétype.
-- Moniteurs de blessures cliquables, portraits IA optionnels.
+### Préparer
+- **Un job au choix.** On nomme la campagne et les PJ, l'app propose trois jobs. Le run est créé en entier : contrat, intrigue, indices, PNJ, opposition et scènes. « Page blanche » pour l'écrire soi-même.
+- **Le run tient sur une page**, et chaque texte s'y modifie en place.
+- **L'intrigue** : ce que dit le client, ce qui est vrai, ce que veut et cache chaque PNJ, quatre indices, et « Et s'ils… » quand l'équipe refuse, double le client ou se fait prendre.
+- **PNJ** à l'unité ou en bande (attributs, compétences, armes, augmentations, équipement, façon d'être), **contacts**, **serveurs et CI**, véhicules, drones et esprits.
+- **Personnages joueurs** par un assistant de création, dans les quatre éditions.
 
 ### Jouer
-- **Suivi de combat** : initiative groupée, tri auto, passes SR5, CI intégrées à l'initiative, console de réaction, Atout/réserve de menace, compteur d'actions, fiche du combattant actif, moniteurs, **raccourcis clavier** (Espace/N = tour, R = init, ↑/↓ = réordonner).
-- **L'équipe** : personnages joueurs référencés (un PJ = un nom), persistants entre les scènes.
-- **Intrusion Matrice** : déploiement de CI, jets calculés, Score de Surveillance, marks (SR5) / accès illégaux (SR6) / DIEU (Anarchy), tiroir dédié depuis le suivi de combat.
-- **Lanceur de dés** + journal des jets (filtres, regroupement par tour, épingles, notes) ; sur une fiche, chaque réserve `⚄` est cliquable et lance sa pile pré-calculée.
-- **Réserve de Menace** (Anarchy 2).
+- **Scène sociale** : à qui on parle, ce qu'il veut, ce qu'il cache, ce qui le fait céder, et son avis sur l'équipe.
+- **Combat** : initiative, passes (SR5), console de réaction, moniteurs, actions, course-poursuite.
+- **Matrice** : CI, Score de Surveillance, marks (SR5), accès (SR6), DIEU (Anarchy).
+- **« Et ensuite ? »** ouvre la scène suivante du run avec ses PNJ ; **↶** défait le dernier geste.
+- **Lanceur de dés** et journal des jets ; sur une fiche, chaque réserve `⚄` se lance d'un clic.
+- **Pour les joueurs** : briefing et documents, fermés par défaut, à montrer sur un second écran, à imprimer ou à enregistrer.
+- **Réserve de Menace** (Anarchy 1re édition).
 
-### Système
-- **Export Foundry VTT**, par fiche ou par dossier.
-- **Impression fidèle au livre**, par édition.
-- **Sauvegarde / import-export** (fichier ou URL) — 100 % local par défaut ; **synchro cloud optionnelle** (Gist secret ou WebDAV/NAS) pour qui la veut, jamais activée par défaut.
-- Raccourcis clavier (`1`–`7`, `G`, `R`, `/`, `?`), aide et légende sensibles à l'édition, palette de commandes (Ctrl/Cmd+K) pour retrouver une fiche.
+### Suivre la campagne
+- **Débriefing** rempli d'après ce qui s'est joué : paie, karma, sort des PNJ, avis, conséquences.
+- **Page de campagne** : ce que l'équipe sait, les événements, l'équipe, les runs.
+- **Entre deux séances**, les factions font avancer leurs projets, et un run peut en naître.
+- **Personnages** réunit PNJ, PJ, contacts et créations ; un run ou une campagne se copie et se supprime, avec annulation.
+
+### Garder et partager
+- **Sauvegarde** dans un fichier, fusion de deux versions élément par élément ; **synchro** facultative (Gist secret ou WebDAV/NAS), jamais activée par défaut.
+- **Export Foundry VTT**, par fiche ou par dossier ; **impression** selon l'édition.
+- **Raccourcis** : `Ctrl`/`⌘`+`K` pour rechercher, `R` pour les dés, `C` pour la scène, `J` pour le journal, `?` pour la liste complète.
 
 ---
 

@@ -55,9 +55,9 @@ export const EncounterRenderer = {
     return Dossiers.nameOf(App.context.scene) || "Scène libre";
   },
 
-  /** Le pied d'une scène sociale : une conversation mène le plus souvent à la
-      suite de la trame, « Passer au combat » reste à côté. Sans trame, il est
-      seul et redevient l'action pleine. */
+  /** La suite de la trame est au pied de la scène : action pleine en social,
+      secondaire en combat. En social sans trame, « Passer au combat » est seul
+      et redevient l'action pleine. */
   _barreSociale() {
     const suite = document.getElementById("encounter-suite");
     const combat = document.getElementById("encounter-to-combat");
@@ -68,6 +68,8 @@ export const EncounterRenderer = {
     if (!suite.hidden) {
       suite.dataset.run = run;
       suite.textContent = TrameBlocs.ensuiteLabel(trame);
+      suite.classList.toggle("btn-primary", this._isSocial());
+      suite.classList.toggle("btn-secondary", !this._isSocial());
     }
     combat.classList.toggle("btn-primary", suite.hidden);
     combat.classList.toggle("btn-secondary", !suite.hidden);

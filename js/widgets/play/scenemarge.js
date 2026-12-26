@@ -216,8 +216,11 @@ export const SceneMarge = {
     const cur = curId && sc.sceneNodes.find((n) => n.id === curId);
     if (!cur) return TrameBlocs.ensuite(sc);
     const tint = TrameBlocs.TINT[cur.type];
+    // Au rendez-vous, le client annonce la paie.
+    const job = cur.type === "accroche" && sc.runId ? RunGen.forDossier(sc.runId)[0] : null;
     return `<p class="mj-etape"><span aria-hidden="true"${tint ? ` style="color:var(${tint})"` : ""}>${TrameBlocs.GLYPH[cur.type] || "●"}</span> ${esc(cur.title || "(sans titre)")}</p>
       ${cur.body ? `<p>${esc(cur.body)}</p>` : ""}
+      ${job && (job.payment || job.client) ? `<p class="mj-sous">${esc([job.payment, job.client && `Client : ${job.client}`].filter(Boolean).join(". "))}</p>` : ""}
       ${cur.bang ? `<p class="mj-bang">${esc(cur.bang)}</p>` : ""}
       <div class="cluster mj-suite">${TrameBlocs.retour(sc)}${TrameBlocs.ensuite(sc)}</div>`;
   },

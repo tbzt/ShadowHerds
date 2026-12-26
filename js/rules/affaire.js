@@ -78,6 +78,9 @@ const BONUS_SELON = { "second fichier": ["vol_donnees", "enquete"], accident: ["
 const de = (f) => ToposCatalog._de(f.n);
 const a = (f) => ToposCatalog._aux(f.n);
 /** « Mitsuhama (MCT) » se lit « Mitsuhama » dans une phrase. */
+/* Ni trêve, ni accord, ni argent à leur confier. */
+const SANS_PAROLE = ["ruche_insecte", "toxiques", "meute_infectee", "ia_renegat"];
+const PARLEMENTE = ["autre-camp", "client-attaque", "deja-plumee"];
 const court = (nom) => nom.replace(/ \(.*\)/, "").replace(" / Lone Star", "");
 
 /** Élisions et contractions laissées par l'assemblage : « de Okafor » →
@@ -117,8 +120,30 @@ export const Affaire = {
         I.pour.includes(topos.objectif) &&
         !(I.sauf || []).includes(topos.siteType) &&
         !(I.pasLieu && I.pasLieu.test(topos.lieu || "")) &&
+        !(SANS_PAROLE.includes(topos.opposition) && PARLEMENTE.includes(I.id)) &&
         (!I.mand || (type && (I.mand === "*" || I.mand === type))),
     );
+  },
+  /** Remplace des noms, mot entier, dans tous les textes d'un objet (copie).
+      `paires` = `[[ancien, nouveau], …]`, en une passe. */
+  renommer(o, paires) {
+    const vers = new Map(paires);
+    const motif = paires.map(([a]) => a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+    const re = new RegExp(`(?<![\\p{L}\\p{N}-])(?:${motif})(?![\\p{L}\\p{N}-])`, "gu");
+    const voir = (v) =>
+      typeof v === "string" ? v.replace(re, (m) => vers.get(m))
+      : Array.isArray(v) ? v.map(voir)
+      : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, voir(x)]))
+      : v;
+    return voir(o);
+  },
+  /** Le nom entier, et le nom de famille seul si personne d'autre ne le porte. */
+  paires(ancien, nouveau, autres = []) {
+    const famille = (n) => n.trim().split(" ").at(-1);
+    const l = [[ancien, nouveau]];
+    const f = famille(ancien);
+    if (f !== ancien && f !== famille(nouveau) && !autres.some((n) => famille(n) === f)) l.push([f, famille(nouveau)]);
+    return l;
   },
   /** `vues` = ids déjà tirés dans la campagne (avec répétitions). Une intrigue
       ne revient que si toutes ont servi. Parmi celles qui restent, le client
@@ -188,10 +213,13 @@ export const Affaire = {
     };
     const O = this._objet(I.objet || tirage.objet, topos.objectif);
     const obj = topos.objectif;
+    // Une escroquerie rapporte plus que ce qu'elle coûte : cinq fois la paie de
+    // quatre runners.
+    const somme = `${(Math.max(100, Math.round((ToposCatalog.montant(topos.payment) * 20) / 1e5) * 100) * 1000).toLocaleString("fr-FR")} ¥`;
     return {
       C: X("C"), V: X("V"), A: X("A"), T: X("T"), P: X("P"), O, obj,
       k: obj === "sabotage" ? "L" : SUR_OBJET.includes(obj) ? "O" : "P",
-      opp: F(topos.opposition, topos.factionNom), mand: F(topos.mandant), tiers: F(tirage.tiers), de, a,
+      opp: F(topos.opposition, topos.factionNom), mand: F(topos.mandant), tiers: F(tirage.tiers), somme, de, a,
     };
   },
   /** Et s'ils refusent, doublent le client, se font prendre : `{ refuse, double,
@@ -294,7 +322,7 @@ export const Affaire = {
       s.title = titres[n] || s.title;
       s.body = textes[n];
       s.bang = n === 3 ? x.question : "";
-      s.cast = n === 1 ? "tech" : n === 4 ? "combat" : null;
+      s.cast = n === 4 ? "combat" : null;
     });
     spec.scenario.title = topos.type || spec.scenario.title;
     spec.fronts[0].danger.impulse = x.motif;

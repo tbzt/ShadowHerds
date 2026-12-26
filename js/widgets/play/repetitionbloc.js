@@ -124,7 +124,17 @@ export const RepetitionBloc = {
     const sienne = (sc.reponses || {})[cle];
     if (sienne) return sienne.split(/\n+/);
     const s = x.topos && Affaire.suites(x.topos);
-    return s ? s[cle] : null;
+    return s ? s[cle].map((t) => this._renommer(t, x.topos.affaire.gens)) : null;
+  },
+  /** Ces réponses se relisent du tirage : un PNJ renommé y prend son nom actuel. */
+  _renommer(texte, gens) {
+    for (const g of gens) {
+      const nom = ((g.pnjId && PnjLookup.find(g.pnjId)) || {}).name;
+      if (!nom || nom === g.nom) continue;
+      const dernier = (n) => n.split(" ").at(-1);
+      texte = texte.replaceAll(g.nom, () => nom).replaceAll(dernier(g.nom), () => dernier(nom));
+    }
+    return texte;
   },
   _ecrite(sc, x, st) {
     const r = this._reponse(sc, x, st.q);

@@ -75,6 +75,10 @@ avant de committer : il n'y a plus de cache-bust à propager (voir §6).
 |---|---|---|
 | `utils.js` | `Utils` | Boîte à outils pure : aléa, normalisation de recherche, helpers DOM. Reçoit le résolveur d'édition par injection (`Utils.init`), ne nomme jamais `App`. |
 | `storage.js` | `Storage` | **Unique** dépositaire du `localStorage`. Format de clé `sr_pnj_v2_<édition>_<clé>`, migrations de schéma, observateurs d'écriture. Rien d'autre ne touche `localStorage`. |
+| `scenariostore.js` | `ScenarioStore` | Les **trames** (scènes, indices, PNJ attendus, opposition, comptes à rebours) : seule vérité, un magasin par édition, qui émet à chaque écriture. |
+| `encounterstore.js` | `EncounterStore` | Persistance de la scène en cours et des scènes rangées par dossier. |
+| `relationsstore.js` | `RelationsStore` | La seule vérité des liens entre entités (contact, avis, savoir). |
+| `factionstore.js` | `FactionStore` | Factions et leurs membres, transverses aux campagnes. |
 | `debug.js` | `Debug` (`window.Debug`) | Journalisation par canaux, filtrable au runtime. Feuille sans dépendance : tout le monde peut l'appeler. |
 
 ### Couche 2 — Données / règles (`js/rules/`)
@@ -106,6 +110,14 @@ branchent jamais `if (App.edition === …)`.
 | `coherence.js` | `Coherence` | Moteur générique de composition Rôle × Milieu × Puissance. Ne connaît aucune édition. |
 | `campaign.js` | `Campaign` | Suivi de campagne d'un PJ : registre daté, soldes dérivés (jamais stockés en double). |
 | `notebooks.js` | `Notebooks` | Carnets markdown keyés par dossier id (un document par dossier). |
+| `toposcatalog.js` | `ToposCatalog` | Données et assemblage d'un job cohérent (client, opposition, lieu, objectif, paie). Pur. |
+| `tramegen.js` | `TrameGen` | D'un job à une trame jouable : les scènes et leurs liens. Pur. |
+| `worldstate.js` | `WorldState` | Ce que le monde retient des runs joués, recalculé à chaque lecture. |
+| `mapgen.js` | `MapGen` | Plan de lieu tiré d'une graine, version MJ et version joueurs. |
+
+**Du job au run** : `ToposCatalog.assemble` → `Affaire.tirer` → `TrameGen.fromTopos` → `RunGen`, seul à
+écrire (dossier, job, trame, fiches). **Du run à la suite** : `RunPage` → `Passage` → `Encounter` →
+`SceneFil` (faits) → `Debrief` → `CampaignPage`.
 
 ### Couche 3 — Éditions (`js/editions/`)
 
@@ -151,7 +163,8 @@ Un widget reçoit des données et produit du HTML + des interactions par
 délégation (`data-*`). **Il ne persiste rien, ne modifie pas les données, ne lit
 pas l'état des contrôleurs.**
 
-Les 45 fichiers sont rangés en **sept tiroirs**. Attention à ce qu'ils sont :
+Les fichiers sont rangés en **neuf tiroirs** (les tableaux nomment les principaux ; l'en-tête de
+chaque fichier dit le reste). Attention à ce qu'ils sont :
 des **tiroirs de rangement, pas des sous-couches**. Il n'y a aucune hiérarchie
 entre eux, et le graphe interne comporte des cycles assumés
 (`cardrenderer ↔ cardfooter`, `dicelog ↔ dicepanel`, `palette ↔ pinrow`,
@@ -161,7 +174,7 @@ règle de dépendance qui vaille est celle du §2, entre couches.
 
 Pour placer un nouveau widget : le tiroir de son sujet ; à défaut, `kit/`.
 
-**`card/` — rendu de carte** (10)
+**`card/` — rendu de carte**
 | Fichier | Objet | Responsabilité |
 |---|---|---|
 | `cardrenderer.js` | `CardRenderer` | Rend une carte PNJ et gère son rafraîchissement. Corps par édition greffés en `Object.assign` (fichiers ci-dessous). |
@@ -172,7 +185,7 @@ Pour placer un nouveau widget : le tiroir de son sujet ; à défaut, `kit/`.
 | `breakdown.js` | `Breakdown` | Popover d'explication décomposée d'une réserve (Défense, Encaissement…). |
 | `cyberdeckrenderer.js` | `CyberdeckRenderer` | Bloc deck sur la carte PNJ (miroir de ServerRenderer). |
 
-**`dice/` — dés & jets** (5)
+**`dice/` — dés & jets**
 | Fichier | Objet | Responsabilité |
 |---|---|---|
 | `diceroller.js` | `DiceRoller` | UI de lancer (overlay d'animation, panneau de risque Anarchy, câblage `[data-roll]`). |
@@ -181,7 +194,7 @@ Pour placer un nouveau widget : le tiroir de son sujet ; à défaut, `kit/`.
 | `opposedroll.js` | `OpposedRoll` | Jet opposé + seuil (outil MJ libre). |
 | `magicaction.js` | `MagicAction` | Lance un sort / une invocation de bout en bout. |
 
-**`journal/` — dossiers, contexte, notes** (8)
+**`journal/` — dossiers, contexte, notes**
 | Fichier | Objet | Responsabilité |
 |---|---|---|
 | `dossiers.js` | `Dossiers` | Registre transverse de regroupement narratif (arbre plat à `parentId`). |
@@ -194,7 +207,7 @@ Pour placer un nouveau widget : le tiroir de son sujet ; à défaut, `kit/`.
 | `markdown.js` | `Markdown` | Mise en forme légère des notes (opère sur du texte déjà échappé). |
 | `notepad.js` | `Notepad` | Bloc-notes de séance (scratchpad persistant, volontairement léger). |
 
-**`kit/` — primitives d'interface** (9)
+**`kit/` — primitives d'interface**
 | Fichier | Objet | Responsabilité |
 |---|---|---|
 | `contentmodal.js` | `ContentModal` | **Le modèle de délégation d'événements** : un écouteur global sur `data-*`, aucun nom d'objet figé dans le HTML. |
@@ -207,7 +220,7 @@ Pour placer un nouveau widget : le tiroir de son sujet ; à défaut, `kit/`.
 | `sidebartoggle.js` | `SidebarToggle` | Repli/ouverture des sidebars de dossiers. |
 | `ui.js` | `UI` | Interactions live restantes (moniteurs, drogues, liens). *Ex-fourre-tout en cours de dégraissage ; dépend de `card/`, d'où « pas de sous-couches ».* |
 
-**`collection/` — collections & modes de masse** (5)
+**`collection/` — collections & modes de masse**
 | Fichier | Objet | Responsabilité |
 |---|---|---|
 | `collection.js` | `Collection` | **Socle des collections persistées avec groupes.** `Collection.create(config)` sert Shadows, ContactsBook, Servers, Characters (voir §4). |
@@ -216,9 +229,13 @@ Pour placer un nouveau widget : le tiroir de son sujet ; à défaut, `kit/`.
 | `bulkbar.js` | `BulkBar` | Barre d'actions en masse (panneau flottant non bloquant). |
 | `rosterview.js` | `RosterView` | Bascule Ombres cartes ↔ annuaire dense. |
 
-**`play/` — écrans de jeu** (6)
+**`play/` — écrans de jeu**
 | Fichier | Objet | Responsabilité |
 |---|---|---|
+| `jobspage.js` | `JobsPage` | Choisir le prochain run : trois jobs, les jobs gardés, ou une page blanche. |
+| `runpage.js` | `RunPage` | Le run sur une page. Chaque texte porte dans `data-champ` où il s'écrit ; rien n'est gardé ici. |
+| `scenemarge.js` | `SceneMarge` | « Notes et infos » de la scène : ce que le MJ relit sans quitter la scène. |
+| `trameblocs.js` | `TrameBlocs` | Indices, comptes à rebours, opposition et sorties d'une scène : un seul rendu pour Jouer et la scène. |
 | `encounterrenderer.js` | `EncounterRenderer` | Rendu **pur** du tracker de combat. |
 | `serverrenderer.js` | `ServerRenderer` | HTML du panneau Matrice (serveurs). |
 | `runrenderer.js` | `RunRenderer` | Rendu d'une amorce de run. |
@@ -226,7 +243,13 @@ Pour placer un nouveau widget : le tiroir de son sujet ; à défaut, `kit/`.
 | `spectatorview.js` | `SpectatorView` | Écran joueur (rendu lecture seule de l'initiative, 2e onglet), ou la pièce que le MJ montre. |
 | `contactcreate.js` | `ContactCreate` | Modale de création rapide d'un contact depuis une fiche PJ. |
 
-**`tour/` — visite guidée & accueil** (3)
+**`graph/` — schéma des scènes et liens entre PNJ** : `GraphEngine` (moteur pur), `GraphProjections`
+(magasins → nœuds et arêtes), puis les vues `ScenarioGraph`, `FlowView`, `GraphView` ; `ScenarioTemplates`
+(modèles de scènes) et `ScenarioValidators`.
+
+**`gear/`** : `gearlist.js` (`GearList`), la liste d'équipement de la création et de la fiche.
+
+**`tour/` — visite guidée & accueil**
 | Fichier | Objet | Responsabilité |
 |---|---|---|
 | `tour.js` | `Tour` | Moteur générique de visite guidée (zéro contenu, zéro édition). |
@@ -241,17 +264,21 @@ rendu**. Il ne génère rien lui-même et ne dessine pas de HTML directement.
 | Fichier | Objet | Responsabilité |
 |---|---|---|
 | `generator.js` | `Gen` | Formulaire + génération PNJ individuel / bande (filtres multi-sélection). |
-| `offline.js` | `Offline` | Ouverture sans réseau, côté page : enregistre `sw.js`, état dans Paramètres, annonce d'une nouvelle version (jamais pendant une scène, jamais de rechargement automatique). |
+| `offline.js` | `Offline` | Ouverture sans réseau, côté page : enregistre `sw.js`, état dans Réglages, annonce d'une nouvelle version (jamais pendant une scène, jamais de rechargement automatique). |
 | `install.js` | `Install` | Installation sur l'écran d'accueil (`assets/manifest.json`, icônes `assets/app/`) : bouton si le navigateur sait demander, geste sur iPhone et iPad, rien une fois installée. Sur iOS, l'app installée a un stockage **séparé** de Safari. |
-| `rungen.js` | `RunGen` | Générateur de **runs** (missions). N'appartient **pas** au domaine contact. |
-| `shadows.js` | `Shadows` | Ombres portées : bibliothèque de PNJ (socle `Collection`). |
+| `rungen.js` | `RunGen` | Des **jobs** aux runs : propose, pose le run entier, le change, le complète, le modifie. Détient `gen_runs`. |
+| `debrief.js` | `Debrief` | Clôture d'un run : lit ce que les scènes ont retenu (`Bilan`), le MJ corrige, puis tout part dans les magasins existants. S'annule d'un bloc. |
+| `evolution.js` | `Evolution` | Faire évoluer un PJ au barème de son édition. |
+| `pursuit.js` · `chase.js` (rules) | `Pursuit` · `Chase` | Course-poursuite : état vivant dans la scène, moteur neutre qui reçoit le régime de l'édition. |
+| `encounterbinding.js` · `encounterdrag.js` | `EncounterBinding` · `EncounterDrag` | Câblage DOM de la scène, sorti d'`encounter.js`. |
+| `shadows.js` | `Shadows` | Bibliothèque de PNJ (onglet « PNJ » de Personnages) (socle `Collection`). |
 | `servers.js` | `Servers` | Serveurs & CI (Matrice) : bibliothèque + génération (socle `Collection`). |
 | `characters.js` | `Characters` | Bibliothèque de PJ (socle `Collection`, sidebar = arbre de dossiers). |
 | `chargen.js` | `CharGen` | Assistant de création de PJ (agnostique, lit `editionModule.creation`). |
 | `contactgen.js` | `ContactGen` | Domaine contact — brique **données** (catalogues + fabrication). |
 | `contacts.js` | `Contacts` | Domaine contact — brique **panneau** (formulaire + affichage). |
 | `contactsbook.js` | `ContactsBook` | Domaine contact — brique **bibliothèque** persistante (socle `Collection`). |
-| `hub.js` | `Hub` | « Ombres portées » : vue transverse par dossier des trois collections. Consultation seule. |
+| `hub.js` | `Hub` | « Personnages » : vue transverse par dossier des trois collections. Consultation seule. |
 | `play.js` | `Play` | Panneau « Jouer » : projette la colonne Campagne › Run › Scène. Ne crée aucune donnée. |
 | `encounter.js` | `Encounter` | Tracker de combat (initiative, tours, rounds). Ne stocke que des `pnjId`, résolus via `PnjLookup`. |
 | `passage.js` · `suite.js` (rules) | `Passage` · `Suite` | De l'étape prévue à la scène jouée : seul endroit qui range, crée, peuple et annule. `Suite` calcule les étapes possibles, sans écrire. Boutons `data-action="suite-…"`, délégués au document. |
@@ -259,8 +286,8 @@ rendu**. Il ne génère rien lui-même et ne dessine pas de HTML directement.
 | `onglets.js` | `Onglets` | Un autre onglet a écrit : relit ce qu'il a touché, sans jamais écrire. **Une clé gardée en mémoire par un module a sa ligne dans `LECTEURS`.** |
 | `parler.js` · `avis.js`, `leviers.js` (rules) | `Parler` · `Avis`, `Leviers` | À qui on parle. `Parler` sait dans quelle campagne on est, dessine le bloc et porte ses gestes (`data-action="parler-…"`). `Avis` lit et écrit l'arête `avis` de `RelationsStore` ; `Leviers` tire les phrases. Un contact et le PNJ qu'il a déployé partagent un avis. |
 | `savoir.js` (rules) · `dire.js` | `Savoir` · `Dire` | Qui sait quoi. Une arête `sait` de `RelationsStore` va d'une personne, d'une faction ou de la campagne (l'équipe, en bloc) vers un **fait** de trame ; état `sait` ou `croit`, jamais « ignore ». `Dire` porte « C'est dit » (`data-action="dire-…"`), « L'équipe a compris » et la relecture du débrief. Le fait garde un seul texte, `infoNode.fact` ; `dit` est ce qu'on raconte. Une copie de campagne garde ce qui se savait avant de jouer. Jamais lu par l'écran joueurs, le briefing, l'impression ni Foundry. |
-| `intrigues.js`, `affaire.js` (rules) · `affairerenderer.js` | `INTRIGUES`, `Affaire` · `AffaireRenderer` | Le double fond d'un topos. `Intrigues` = les textes, sans lieu ni faction en dur ; `Affaire` choisit, nomme les gens, accorde, et range tout dans la trame. `RunGen` compose avec `ToposCatalog` et enregistre. Une fois la trame posée, elle seule montre et modifie la vérité (`RunGen.trameDe`, jamais stocké) ; la retirer la rend au topos. |
-| `suites.js`, `repetition.js` (rules) · `repetitionbloc.js` | `SUITES`, `Repetition` · `RepetitionBloc` | « Et s'ils… » : six décisions, avant qu'elles arrivent. `Suites` = trois réponses écrites par intrigue, relues du tirage (`Affaire.suites`) ; `Repetition` = trois réponses calculées, pures ; `RepetitionBloc` réunit la trame et les gens, dessine le même bloc dans l'atelier, la Préparation et la marge, et porte ses gestes (`data-action="rep-…"`). Qui meurt est une hypothèse : en mémoire, jamais enregistrée. Seul s'enregistre ce que le MJ réécrit (`trame.reponses`) ou l'indice qu'il déplace. Jamais lu par l'écran joueurs ni le briefing. |
+| `intrigues.js`, `affaire.js` (rules) | `INTRIGUES`, `Affaire` | Le double fond d'un topos. `Intrigues` = les textes, sans lieu ni faction en dur ; `Affaire` choisit, nomme les gens, accorde, et range tout dans la trame. `RunGen` compose avec `ToposCatalog` et enregistre. Une fois la trame posée, elle seule montre et modifie la vérité (`RunGen.trameDe`, jamais stocké) ; la retirer la rend au topos. |
+| `suites.js`, `repetition.js` (rules) · `repetitionbloc.js` | `SUITES`, `Repetition` · `RepetitionBloc` | « Et s'ils… » : six décisions, avant qu'elles arrivent. `Suites` = trois réponses écrites par intrigue, relues du tirage (`Affaire.suites`) ; `Repetition` = trois réponses calculées, pures ; `RepetitionBloc` réunit la trame et les gens, dessine le même bloc sur la page du run et dans la scène, et porte ses gestes (`data-action="rep-…"`). Qui meurt est une hypothèse : en mémoire, jamais enregistrée. Seul s'enregistre ce que le MJ réécrit (`trame.reponses`) ou l'indice qu'il déplace. Jamais lu par l'écran joueurs ni le briefing. |
 | `scenefil.js` | `SceneFil` | Observe la scène après chaque rendu : l'écart avant/après est un geste (↶, pile `Gestes` en mémoire), certains écarts sont des faits (`state.faits`). Un geste nouveau est couvert sans rien écrire ici. |
 | `intrusion.js` | `Intrusion` | État vivant d'une intrusion matricielle (scène-scopée dans `Encounter.state.matrix`). |
 | `deckrun.js` | `DeckRun` | Ciblage vivant du decker (miroir d'Intrusion, état sur `pnj.cyberdeck.run`). |
@@ -322,10 +349,7 @@ CONTRIBUTING.md, « Un accesseur neutre qui efface une règle est un bug de cont
 groupes, filtre, rendu sidebar + grille, délégation. Le contrôleur ne porte que
 ce qui est propre au domaine, passé en config (clés Storage, ids DOM, libellés,
 rendu de carte).
-> ⚠️ **Dette connue :** `Shadows`, `ContactsBook` et `Servers` ont trois copies
-> historiques *divergentes* du patron « collection avec groupes » en cours de
-> convergence sur `Collection`. Ne pas créer une quatrième copie ; toute
-> correction du patron se porte sur les trois.
+> Une seule implémentation : on l'étend, on n'en crée pas de copie.
 
 ### c. `Object.assign` — les fichiers compagnons
 Un domaine trop gros pour un fichier se découpe **par couche fonctionnelle**, et
@@ -392,18 +416,18 @@ schémas » et « Cache (plus de `?v=`) ».
 Le `.json` téléchargé par « Exporter » (lu par « Importer ») est un **contrat
 implicite avec l'extérieur** : plusieurs meneurs le versionnent eux-mêmes
 (git, NAS) ou en scriptent le tri — casser sa forme en silence casse leur
-outillage (constat terrain, `AUDITS/COMITE_TERRAIN.md` § N3/DA5). Forme
+outillage (constat de terrain). Forme
 figée par `Backup.build()` (`js/controllers/backup.js`) :
 
 ```json
 {
   "format": "shadowherds-backup",
   "version": 1,
-  "schemaVersion": 9,
+  "schemaVersion": 13,
   "exportedAt": "2026-07-19T12:00:00.000Z",
   "app": "ShadowHerds",
   "data": {
-    "sr5": { "shadows_all": [ /* … */ ], "shadows_groups": { /* … */ } },
+    "sr5": { "shadows_all": [ /* … */ ], "dossiers": [ /* … */ ] },
     "sr6": { "…": "…" }
   }
 }
@@ -423,17 +447,16 @@ ci-dessus, qui versionnent le `localStorage` — ceux-ci versionnent le
   bouger, seul un renommage/retrait de `format`/`schemaVersion`/
   `exportedAt`/`app`/`data` le justifierait.
 - `schemaVersion` — copie de `Storage.SCHEMA_VERSION` au moment de l'export.
-  Gouverne la migration de `data` à l'import (`Backup._migrate`, miroir
-  volontairement partiel de `Storage._MIGRATIONS` : seules les migrations
-  qui changent la forme d'une clé listée dans `Backup.KEYS` ont besoin d'une
-  contrepartie ici). Un paquet plus récent que l'app qui importe est
+  Gouverne la migration de `data` à l'import (`Backup._migrate`) :
+  `Storage.migrerPaquet` lui applique la même chaîne qu'au profil local, sur une
+  copie en mémoire (1.258.1). Un paquet plus récent que l'app qui importe est
   **refusé**, jamais ingéré à l'aveugle (`validate()`).
 - `data` — objet clé par **édition** (`sr5`/`sr6`/`anarchy2`/`anarchy1`),
   éditions vides omises. Chaque bucket ne contient que les clés de
-  `Backup.KEYS` (15 aujourd'hui) : `shadows_all`/`characters_all`/
+  `Backup.KEYS` (16 aujourd'hui) : `shadows_all`/`characters_all`/
   `contacts_all`/`servers_all`/`entity_relations`/`entity_factions`/
   `dossiers`/`encounter_by_dossier`/`notebooks`/`gen_runs`/`scenarios`/
-  `campaign_events`/`campaign_projects`/`places`/`encounter_current`. Champs additifs de la 1.245.0, sans
+  `campaign_events`/`campaign_projects`/`places`/`scenario_templates`/`encounter_current`. Champs additifs de la 1.245.0, sans
   migration : `faits[]` (dans la scène), `etapes[]` (idem, 1.246.0 : étapes de trame jouées là), `pnj.destin` (sort posé au débrief), `pnj.leviers` (1.247.0 : `craint`, `cache`, `cede`), arête `avis` dans `entity_relations` (idem),
   `faction.campagne` (racine pour laquelle elle est née), `topos.projet` / `factionId` / `factionNom`
   (1.248.0 : run né du projet d'une faction), `topos.contrat` / `topos.affaire` (1.254.0 : forme en
@@ -447,7 +470,7 @@ ci-dessus, qui versionnent le `localStorage` — ceux-ci versionnent le
 - Scratch/éphémère par édition, exclusion volontaire : `gen_pool` (pool du
   générateur, PNJ pas encore rangés), `chargen_draft` (brouillon de création
   PJ en cours), `characters_team` (référence "mon équipe" au Hub),
-  `threat_reserve` (réserve de Menace Anarchy), `context` (position de
+  `threat_reserve` (réserve de Menace, Anarchy 1), `context` (position de
   navigation Campagne/Run/Scène — redevient trivial à retrouver au premier
   clic, contrairement aux clés ci-dessus).
 
@@ -456,31 +479,27 @@ d'une scène en cours sur un autre appareil** (ordinateur → téléphone,
 demande utilisateur explicite) : c'est un **singleton** par édition (un
 seul combat vivant à la fois), pas une collection — la fusion "ajoute ce
 qui manque" des autres clés n'a pas de sens ici, un combat ne se
-*fusionne* pas avec un autre. Règle retenue dans `_mergeEdition` : la scène
+*fusionne* pas avec un autre. Règle retenue dans `Fusion.unir` : la scène
 importée **remplace** la locale **seulement si la locale est vierge**
 (aucun combattant engagé, y compris jamais initialisée) — protège le
 combat en cours sur l'appareil qui importe ; **écraser un combat déjà
 engagé exige le mode "Remplacer tout"**, en connaissance de cause (c'est le
-seul mode qui l'a toujours fait, sans distinction). C'est la seule des 13
-clés à ne pas suivre la politique additive générale ci-dessous.
+seul mode qui l'a toujours fait, sans distinction).
 
 **Règle de gel, pour toute évolution future** : ajouter une clé à
 `Backup.KEYS` est **additif** — rétro-compatible, un vieil importeur ignore
-simplement une clé qu'il ne connaît pas (`replace` comme `_mergeEdition`
+simplement une clé qu'il ne connaît pas (`replace` comme `Fusion.unir`
 itèrent sur `this.KEYS`, jamais sur les clés du paquet reçu). Changer la
 **forme** d'une clé déjà publiée doit passer par un incrément de
-`Storage.SCHEMA_VERSION` (chaîne de migrations, ci-dessus) **et**, si la
-forme exportée en est affectée, une entrée miroir dans `Backup._migrate`.
+`Storage.SCHEMA_VERSION` (chaîne de migrations, ci-dessus), qui sert aussi à
+l'import : un `up()` ne touche que le stockage qu'on lui passe.
 Ne jamais muter silencieusement le contenu d'une clé déjà exportée.
-`_mergeEdition` couvre maintenant les 13 clés sous 4 formes : listes par id
-(dont `gen_runs`), groupes (unions), cartes id→valeur additives
-(`encounter_by_dossier`, `notebooks.entries` — un dossier déjà présent
-localement garde SA version, seul un dossier absent est ajouté), et le
-singleton `encounter_current` ci-dessus. **Corrigé le 2026-07-19** : avant
-cette date, `_mergeEdition` ne couvrait que 9 des 11 clés existantes —
-`encounter_by_dossier` et `notebooks` importés en mode Fusionner étaient
-silencieusement perdus (vérifié au navigateur avant correction :
-`Backup.apply(pkg,"merge")` laissait ces deux clés inchangées).
+
+**Réunir deux versions** (`Fusion.unir`) : une liste s'unit par `id`, et ce qui diffère est d'abord
+nommé (`Fusion.ecarts`) pour que le meneur choisisse ; `entity_relations` rapproche aussi deux liens de même
+nature entre les mêmes personnes ; `encounter_by_dossier` garde la version d'ici si le dossier est déjà
+présent ; deux carnets différents se suivent dans le même texte ; `encounter_current`, voir ci-dessus.
+Un job, une trame ou un lieu délié par une suppression ici retrouve son dossier si la fusion le ramène.
 
 ---
 
@@ -515,7 +534,7 @@ la copie ne sert que sans lui, ou si la page ne répond pas en 4 s. Elle est
 - **Après tout ajout, retrait ou modification de fichier :**
   `python3 outils/hors_ligne.py`. `--verifier` échoue si `sw.js` est en retard.
   La publication relance l'outil : un oubli ne peut pas atteindre les joueurs.
-- **Désactiver pour soi :** Paramètres › Hors ligne. Retire le service worker et
+- **Désactiver pour soi :** Réglages › Hors ligne. Retire le service worker et
   la copie, jamais les données.
 - **Désactiver pour tout le monde :** ne pas supprimer `sw.js` (les navigateurs
   garderaient l'ancien). Remplacer son contenu par :
@@ -536,8 +555,6 @@ la copie ne sert que sans lui, ou si la page ne répond pas en 4 s. Elle est
 ## 8. Pièges de navigation (les exceptions à connaître)
 
 - **`creatures.js` absent d'`index.html`** (chargé en différé, §7).
-- **Trois copies divergentes** du patron collection (`Shadows` /
-  `ContactsBook` / `Servers`) : voir §4b.
 - **`ui.js` (`UI`) est un ancien fourre-tout** en cours de dégraissage
   (l'invocation d'esprits en a déjà été extraite vers `SummonPanel`). N'y rien
   rajouter ; extraire vers un domaine nommé.
@@ -566,7 +583,7 @@ la copie ne sert que sans lui, ou si la page ne répond pas en 4 s. Elle est
 ### La règle de nommage du CSS
 
 **Un fichier de `css/base/` porte le nom du module JS qu'il habille.**
-`intrusion.js` → `intrusion.css`. À défaut de propriétaire unique, le nom du
+`diceroller.js` → `diceroller.css`. À défaut de propriétaire unique, le nom du
 composant (`contact-form.css`, partagé par trois modules) ou de la zone
 (`foundation.css`, `responsive.css`, `print.css`).
 

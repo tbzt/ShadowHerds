@@ -300,14 +300,14 @@ export const INTRIGUES = [
   {
     id: "cible-ruinee", titre: "La cible est ruinée", fam: "cible", resume: "Elle cherche elle-même quelqu'un à plumer.",
     pour: ["arnaque"],
-    f: ({ C, V, A, T, opp, de }) => {
+    f: ({ C, V, A, T, opp, de, somme }) => {
       const fete = r(["la vente de charité de samedi", "la soirée de samedi", "l'inauguration de samedi"]);
       return {
-        mission: `Soutirer 200 000 ¥ à ${V.n}, ${V.m}, avant ${fete}. C'est la somme qu'${V.il} a volée à ${C.n}. ${V.Il} est sous la protection ${de(opp)}.`,
+        mission: `Soutirer ${somme} à ${V.n}, ${V.m}, avant ${fete}. C'est la somme qu'${V.il} a volée à ${C.n}. ${V.Il} est sous la protection ${de(opp)}.`,
         dit: `${V.n} est riche.`,
         vrai: `${V.n} n'a plus un sou. ${V.Il} a bien volé l'argent de ${C.n}, mais ${V.il} a tout perdu. ${A.n} finance son train de vie et veut être remboursé${A.e} samedi. ${V.c} compte donc plumer les premiers venus, autrement dit l'équipe.`,
         gens: [
-          p(V, V.m, "trouver 200 000 ¥ avant samedi", K(`qu'${V.il} a tout perdu`), "on lui propose de monter un coup ensemble"),
+          p(V, V.m, `trouver ${somme} avant samedi`, K(`qu'${V.il} a tout perdu`), "on lui propose de monter un coup ensemble"),
           p(C, client(C), `récupérer son argent, ou se venger de ${V.c}`, B("que l'argent existe encore"), "on lui montre l'appartement vide"),
           p(A, A.m, `être remboursé${A.e} samedi`, K("que les bijoux et la voiture lui appartiennent"), "on propose de régler la dette"),
           p(T, T.m, "toucher ses trois mois de salaire en retard", K("que les bijoux sont faux"), "on lui paie un mois"),
@@ -328,14 +328,14 @@ export const INTRIGUES = [
   {
     id: "deja-plumee", titre: "La cible se fait déjà escroquer", fam: "tiers", resume: "Le client a participé à l'escroquerie, puis s'en est fait évincer.",
     pour: ["arnaque"],
-    f: ({ C, V, A, P, opp, de, a }) => {
+    f: ({ C, V, A, P, opp, de, a, somme }) => {
       const [projet, faux, du, son] = r([
         ["une mine", "La mine n'existe pas", "de la mine", "de sa mine"],
         ["un hôpital", "L'hôpital n'existe pas", "de l'hôpital", "de son hôpital"],
         ["un film", "Le film n'existe pas", "du film", "de son film"],
       ]);
       return {
-        mission: `Faire signer à ${V.n}, ${V.m}, un virement de 300 000 ¥ avant dimanche. ${V.Il} gère l'argent ${de(opp)} et se laisse facilement convaincre.`,
+        mission: `Faire signer à ${V.n}, ${V.m}, un virement de ${somme} avant dimanche. ${V.Il} gère l'argent ${de(opp)} et se laisse facilement convaincre.`,
         dit: `Personne d'autre ne s'intéresse à l'argent de ${V.n}.`,
         vrai: `${P.n}, qui vit avec ${V.c}, lui fait financer ${projet} depuis un an. ${faux}, et ${P.c} compte disparaître avec l'argent dimanche. ${C.n} avait préparé cette escroquerie avec ${lui(P)}, puis s'est fait évincer. Quant à l'argent, il appartient en réalité ${a(opp)}.`,
         gens: [
@@ -634,7 +634,7 @@ export const INTRIGUES = [
   {
     id: "diversion", titre: "L'équipe sert de diversion", fam: "client", resume: "Le vrai vol a lieu dans le bâtiment d'en face.",
     pour: ["sabotage", "vol_donnees", "recuperation_objet", "intimidation", "arnaque"], sauf: ["naturel"], mand: "*",
-    f: ({ C, V, A, T, P, O, k, obj, de, a, mand, opp }) => {
+    f: ({ C, V, A, T, P, O, k, obj, de, a, mand, opp, somme }) => {
       const [butin, court, vol] = r([
         [`un coffre où sont conservées les reconnaissances de dette ${de(mand)}`, "le coffre", "vider le coffre"],
         [`un stock de drogue volé ${a(mand)}`, "le stock", "reprendre le stock"],
@@ -648,7 +648,7 @@ export const INTRIGUES = [
           vol_donnees: `Voler ${O.un}, sous la garde de ${opp.n}, jeudi à minuit précis.`,
           recuperation_objet: `Reprendre ${O.un}, sous la garde de ${opp.n}, jeudi à minuit précis.`,
           intimidation: `Convaincre ${V.n}, ${V.m}, de quitter la ville. L'équipe doit aller ${le(V)} trouver chez ${opp.n}, jeudi à minuit précis.`,
-          arnaque: `Faire signer à ${V.n}, ${V.m}, un virement de 100 000 ¥, jeudi à minuit précis. ${V.Il} est sous la protection ${de(opp)}.`,
+          arnaque: `Faire signer à ${V.n}, ${V.m}, un virement de ${somme}, jeudi à minuit précis. ${V.Il} est sous la protection ${de(opp)}.`,
         }[obj],
         dit: `${C.n} ne s'intéresse qu'à ${k === "P" ? V.n : O.le}.`,
         vrai: `${C.n} se sert de l'équipe comme diversion. Les gardes chargés ${dx} surveillent aussi ${butin}, dans le bâtiment d'en face. Quand l'alarme sonnera, ils se précipiteront tous vers l'équipe. Une seconde équipe en profitera pour ${vol}.`,
@@ -855,15 +855,15 @@ export const INTRIGUES = [
 ];
 
 /** Même intrigue que « des innocents en pâtiront », quand la cible est quelqu'un. */
-function quarante({ C, V, A, T, P, obj, opp, de }) {
+function quarante({ C, V, A, T, P, obj, opp, de, somme }) {
   return {
     mission: {
       intimidation: `Convaincre ${V.n}, ${V.m}, de quitter la ville avant demain soir. ${V.Il} rackette tout un immeuble, avec la protection ${de(opp)}.`,
       liquidation: `Éliminer ${V.n}, ${V.m}, qui rackette tout un immeuble avec la protection ${de(opp)}.`,
-      arnaque: `Soutirer 200 000 ¥ à ${V.n}, ${V.m}, avant samedi. ${V.Il} rackette tout un immeuble, avec la protection ${de(opp)}.`,
+      arnaque: `Soutirer ${somme} à ${V.n}, ${V.m}, avant samedi. ${V.Il} rackette tout un immeuble, avec la protection ${de(opp)}.`,
     }[obj],
     dit: `${V.n} ne pense qu'à l'argent.`,
-    vrai: `${V.n} loge et nourrit quarante personnes avec l'argent du racket. Le client ne ment pas : ${V.c} rackette bien l'immeuble. Mais ${C.n} sait à quoi sert cet argent et n'en a rien dit.`,
+    vrai: `${V.n} loge et nourrit quarante personnes avec l'argent du racket. ${C.n} ne ment pas : ${V.c} rackette bien l'immeuble. Mais ${C.il} sait à quoi sert cet argent et n'en a rien dit.`,
     gens: [
       p(V, V.m, "que ses protégés n'en souffrent pas", K("à quoi sert l'argent"), "on lui laisse une semaine"),
       p(P, `Bras droit de ${V.c}`, `prendre la place de ${V.c}`, K("que tout est prêt pour sa succession"), "on lui promet la place"),

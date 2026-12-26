@@ -232,7 +232,9 @@ export const Storage = {
   SCHEMA_VERSION: 13,
 
   /** Chaîne de migrations de schéma, ordonnée par version croissante. Chaque
-      `up()` mute le `localStorage` brut (pas de dépendance à `_edition`) et
+      `up()` mute le stockage brut qu'on lui passe : le vrai au démarrage, une
+      boîte en mémoire pour un paquet importé (`migrerPaquet`). Il ne dépend pas
+      de `_edition` et
       doit pouvoir être rejouée sans effet si son travail est déjà fait. */
   _MIGRATIONS: [
     {
@@ -242,7 +244,7 @@ export const Storage = {
           `sr_pnj_v2_anarchy_*` → `sr_pnj_v2_anarchy2_*` et réécrit les champs
           `"edition":"anarchy"` dans les valeurs (PNJ, contacts, véhicules,
           esprits liés). */
-      up() {
+      up(localStorage) {
         const oldPrefix = 'sr_pnj_v2_anarchy_';
         const oldKeys = Object.keys(localStorage).filter(k => k.startsWith(oldPrefix));
         oldKeys.forEach(k => {
@@ -267,7 +269,7 @@ export const Storage = {
           qui versionne la chaîne de migrations elle-même) sur les scènes
           persistées avant l'ajout du versionnage, avec les mêmes défauts que
           l'ancien rétro-compat. Une scène déjà tamponnée est ignorée. */
-      up() {
+      up(localStorage) {
         const suffix = '_encounter_current';
         const keys = Object.keys(localStorage).filter(
           (k) => k.startsWith('sr_pnj_v2_') && k.endsWith(suffix)
@@ -299,7 +301,7 @@ export const Storage = {
           migration (la note d'origine n'était pas horodatée), puis `notes` est
           vidée. Idempotent : garde sur `notes` non vide + absence de `journal`,
           donc rejouable sans effet une fois la conversion faite. */
-      up() {
+      up(localStorage) {
         const suffix = '_contacts_all';
         const keys = Object.keys(localStorage).filter(
           (k) => k.startsWith('sr_pnj_v2_') && k.endsWith(suffix)
@@ -344,7 +346,7 @@ export const Storage = {
           et tous les modules d'édition ne sont pas chargés au moment où les
           migrations tournent). Idempotent : ignore les PNJ qui ont déjà un
           `cyberdeck`. */
-      up() {
+      up(localStorage) {
         const suffixes = ["_shadows_all", "_characters_all", "_gen_pool"];
         const keys = Object.keys(localStorage).filter(
           (k) => k.startsWith("sr_pnj_v2_") && suffixes.some((s) => k.endsWith(s)),
@@ -403,7 +405,7 @@ export const Storage = {
           dossier de même nom (même édition) et écrit `dossierId`. Garde
           `dossierName` intact (secours d'affichage 1 release). Idempotent :
           ignore les runs qui ont déjà un `dossierId`. */
-      up() {
+      up(localStorage) {
         const suffix = "_gen_runs";
         const keys = Object.keys(localStorage).filter(
           (k) => k.startsWith("sr_pnj_v2_") && k.endsWith(suffix),
@@ -452,7 +454,7 @@ export const Storage = {
           autonome (mute le JSON brut, sans dépendre d'Actor — cf. _MIGRATIONS).
           Idempotent : ignore un attribut déjà objet. Couvre PNJ, PJ, pool de
           génération ET esprits/créatures sauvegardés (mêmes collections). */
-      up() {
+      up(localStorage) {
         const suffixes = ["_shadows_all", "_characters_all", "_gen_pool"];
         const keys = Object.keys(localStorage).filter(
           (k) => k.startsWith("sr_pnj_v2_") && suffixes.some((s) => k.endsWith(s)),
@@ -492,7 +494,7 @@ export const Storage = {
           combat classique : backfill `motors: ["combat"]` + `v: 2` (forme
           locale `Encounter._V`, distincte de ce schemaVersion global — cf.
           migration v2). Idempotente : ignore les scènes déjà à `v >= 2`. */
-      up() {
+      up(localStorage) {
         const suffix = '_encounter_current';
         const keys = Object.keys(localStorage).filter(
           (k) => k.startsWith('sr_pnj_v2_') && k.endsWith(suffix)
@@ -525,7 +527,7 @@ export const Storage = {
           déplacés dans la scène de LEUR édition ; `intrusion` est ensuite
           retiré du serveur (redevenu une pure définition). Idempotente :
           ignore les scènes déjà à `v >= 3` et les serveurs sans `intrusion`. */
-      up() {
+      up(localStorage) {
         const srvSuffix = "_servers_all";
         const srvKeys = Object.keys(localStorage).filter(
           (k) => k.startsWith("sr_pnj_v2_") && k.endsWith(srvSuffix)
@@ -592,7 +594,7 @@ export const Storage = {
           vide `{ alloc: {} }` qui portera un jour la répartition SR6 choisie
           par le joueur. Idempotente : ignore les PNJ qui ont déjà un
           `persona`. */
-      up() {
+      up(localStorage) {
         const suffixes = ["_shadows_all", "_characters_all", "_gen_pool"];
         const keys = Object.keys(localStorage).filter(
           (k) => k.startsWith("sr_pnj_v2_") && suffixes.some((s) => k.endsWith(s)),
@@ -630,7 +632,7 @@ export const Storage = {
           crée pour ne rien perdre. Idempotent : une clé déjà égale à un id de
           nœud n'est pas re-mappée ; une clé-nom sans nœud est laissée telle
           quelle (inerte, jamais supprimée). */
-      up() {
+      up(localStorage) {
         const P = "sr_pnj_v2_";
         const FAV = "★ Favoris";
         const suffixes = ["shadows_groups", "contacts_groups", "servers_groups", "characters_groups"];
@@ -699,7 +701,7 @@ export const Storage = {
           (from,to,type) contre les arêtes déjà présentes, et la suppression de
           `contactLinks` rend un second passage inerte. Mute le JSON brut (aucune
           dépendance à RelationsStore/_edition, cf. commentaire de _MIGRATIONS). */
-      up() {
+      up(localStorage) {
         const P = "sr_pnj_v2_";
         const suffixes = ["_shadows_all", "_characters_all", "_gen_pool"];
         const uid = () => "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -758,7 +760,7 @@ export const Storage = {
           on bascule une fois. "off" est un choix (rien de proposé) : conservé.
           Mute le JSON brut de la clé globale, idempotent (un second passage ne
           trouve plus "pill"). */
-      up() {
+      up(localStorage) {
         const key = "sr_pnj_v2_global_dicePrefs";
         const raw = localStorage.getItem(key);
         if (raw === null) return;
@@ -811,13 +813,34 @@ export const Storage = {
     }
     for (const m of pending) {
       try {
-        m.up.call(this);
+        m.up.call(this, localStorage);
         this.setGlobal("schemaVersion", m.v);
       } catch (e) {
         Debug.warn("storage", "migration échouée", { v: m.v, error: e });
         return;
       }
     }
+  },
+
+  /** La même chaîne, pour un paquet importé (`{édition: {clé: valeur}}`) venu
+      d'un schéma antérieur. Ne touche pas au vrai stockage. */
+  migrerPaquet(data, depuis) {
+    const pending = this._MIGRATIONS.filter((m) => m.v > depuis).sort((a, b) => a.v - b.v);
+    if (!pending.length) return data;
+    const boite = Object.create({
+      getItem(k) { return Object.hasOwn(this, k) ? this[k] : null; },
+      setItem(k, v) { this[k] = String(v); },
+      removeItem(k) { delete this[k]; },
+    });
+    for (const [ed, cles] of Object.entries(data))
+      for (const [cle, v] of Object.entries(cles || {})) boite.setItem(this._keyForEdition(ed, cle), JSON.stringify(v));
+    for (const m of pending) m.up.call(this, boite);
+    const out = {};
+    for (const k of Object.keys(boite)) {
+      const m = k.match(/^sr_pnj_v2_([^_]+)_(.+)$/);
+      if (m) (out[m[1]] ||= {})[m[2]] = JSON.parse(boite[k]);
+    }
+    return out;
   },
 };
 

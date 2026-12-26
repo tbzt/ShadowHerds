@@ -41,6 +41,9 @@ const bloc = (titre, corps, attr = "") => `<section${attr}><h2>${titre}</h2>${co
 export const RunPage = {
   init() {
     const lache = (el) => el && el.matches && el.matches(CHAMP) && this._ecrire(el);
+    document.addEventListener("focusin", (e) => {
+      if (e.target.matches?.(CHAMP)) this._avant = e.target.textContent;
+    });
     document.addEventListener("focusout", (e) => lache(e.target));
     // Onglet fermé ou mis de côté en pleine frappe.
     document.addEventListener("visibilitychange", () => document.hidden && lache(document.activeElement));
@@ -203,15 +206,26 @@ export const RunPage = {
     const runId = el.closest("[data-run]").dataset.run;
     const r = this._lire(runId);
     const neuf = el.dataset.champ.includes("neuf");
-    // La page porte déjà le texte : ses abonnés n'ont rien à redessiner.
+    const avant = (this._avant || "").trim();
+    this._avant = "";
+    this._sansRedessiner(() => this._poser(el, el.dataset.champ.split("."), texte, r));
+    // Un indice vidé disparaît et porte sa propre annulation.
+    if (!texte && avant && !neuf && !el.dataset.champ.startsWith("indice."))
+      toastUndo("Texte effacé.", () => {
+        this._sansRedessiner(() => this._poser(el, el.dataset.champ.split("."), avant, this._lire(runId)));
+        Play.render();
+      });
+    // Ce qui vient de naître a d'autres champs à montrer, une fois la frappe finie.
+    if (neuf && !el.dataset.champ.includes("neuf")) setTimeout(() => !document.activeElement.closest(CHAMP) && Play.render(), 80);
+  },
+  /** La page porte déjà le texte : ses abonnés n'ont rien à redessiner. */
+  _sansRedessiner(ecrire) {
     TrameBlocs.enCours = true;
     try {
-      this._poser(el, el.dataset.champ.split("."), texte, r);
+      ecrire();
     } finally {
       TrameBlocs.enCours = false;
     }
-    // Ce qui vient de naître a d'autres champs à montrer, une fois la frappe finie.
-    if (neuf && !el.dataset.champ.includes("neuf")) setTimeout(() => !document.activeElement.closest(CHAMP) && Play.render(), 80);
   },
   _poser(el, [quoi, id, sous], texte, r) {
     const { runId, topos, trame, x } = r;
@@ -260,7 +274,7 @@ export const RunPage = {
         const d = trame && (trame.fronts.find((f) => f.id === id)?.dangers || []).find((y) => y.id === sous);
         if (!d || !change(d.impulse)) return;
         // La scène où l'on se retrouve en face porte le même texte.
-        const n = d.impulse && trame.sceneNodes.find((y) => y.body === d.impulse);
+        const n = trame.sceneNodes.find((y) => (d.impulse ? y.body === d.impulse : !y.body && y.templateBeat === "climax"));
         if (n) ScenarioStore.updateSceneNode(trame.id, n.id, { body: texte });
         ScenarioStore.updateDanger(trame.id, id, sous, { impulse: texte });
         return;

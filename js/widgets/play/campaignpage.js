@@ -60,7 +60,7 @@ export const CampaignPage = {
 
   _seanceHtml(id, n) {
     if (!n) return "";
-    return `<div class="cluster camp-seance"><p>${n > 1 ? `${n} factions ont` : "1 faction a"} des projets en cours.</p><button class="btn-secondary btn-small" data-action="play-seance" data-dossier="${CardRenderer._esc(id)}">Entre deux séances</button></div>`;
+    return `<div class="cluster camp-seance"><p>${n > 1 ? `${n} factions peuvent` : "1 faction peut"} faire avancer ${n > 1 ? "leurs" : "ses"} projets.</p><button class="btn-secondary btn-small" data-action="play-seance" data-dossier="${CardRenderer._esc(id)}">Entre deux séances</button></div>`;
   },
 
   /* ---- L'équipe ---- */

@@ -23,11 +23,15 @@ const LISTES = {
   campaign_projects: "Projet",
   campaign_events: "Événement",
   places: "Lieu",
+  scenario_templates: "Modèle de scènes",
   entity_relations: "Lien",
 };
 const NOEUDS = { campaign: "Campagne", run: "Run", scene: "Scène" };
 /** Champs qui s'additionnent : jamais un désaccord. */
 const UNIS = { dossiers: ["convokes", "next"], entity_factions: ["members"] };
+/** Ce qui rattache à un dossier. Un run supprimé ici et revenu de l'autre côté
+    retrouve son job et ses scènes, que la suppression avait déliés. */
+const ATTACHES = { gen_runs: ["dossierId", "dossierName"], scenarios: ["runId"], places: ["campaignId"] };
 /** Dates techniques : deux versions qui ne diffèrent que par là sont égales. */
 const TUS = ["creeLe", "rangeeLe"];
 /** Ce qui a bougé, dit au meneur. Le reste se regroupe sous « réglages ». */
@@ -74,7 +78,7 @@ export const Fusion = {
         if (!y) continue;
         if (estSavoir(x) && (!x.cache || !y.cache || x.cache === y.cache)) continue;
         const tus = [...(UNIS[cle] || []), ...(cle === "entity_relations" ? ["id"] : [])];
-        const [a, b] = [sans(y, tus), sans(x, tus)];
+        const [a, b] = [sans(this._rattacher(cle, y, x, ici, autre), tus), sans(x, tus)];
         if (texte(a) === texte(b)) continue;
         out.push({ cle, id: y.id, sorte: (cle === "dossiers" && NOEUDS[y.kind]) || sorte, nom: nommer(cle, y, x), diffs: this._diffs(a, b) });
       }
@@ -87,6 +91,12 @@ export const Fusion = {
     if (this._peuplee(v) && this._peuplee(w) && texte(v) !== texte(w))
       out.push({ cle: "encounter_current", id: "", sorte: "Scène en cours", nom: "", diffs: this._diffs(v, w) });
     return out;
+  },
+  _rattacher(cle, y, x, ici, autre) {
+    const [lien, ...suite] = ATTACHES[cle] || [];
+    const la = (p) => (Array.isArray(p.dossiers) ? p.dossiers : []).some((d) => d && d.id === x[lien]);
+    if (!lien || y[lien] || !x[lien] || la(ici) || !la(autre)) return y;
+    return { ...y, ...Object.fromEntries([lien, ...suite].map((c) => [c, x[c]])) };
   },
   _peuplee: (s) => !!(s && Array.isArray(s.combatants) && s.combatants.length),
   _diffs(a, b) {
@@ -108,7 +118,7 @@ export const Fusion = {
     };
   },
   _nom(x) {
-    const t = x.name || x.nom || x.title || x.but || x.type || x.texte || x.cle || "Sans nom";
+    const t = x.name || x.nom || x.title || x.label || x.but || x.type || x.texte || x.cle || "Sans nom";
     return t.length > 70 ? t.slice(0, 70).trimEnd() + "…" : t;
   },
   cleEcart: (e) => `${e.cle}:${e.id}`,
@@ -130,7 +140,7 @@ export const Fusion = {
           l.push(x);
           continue;
         }
-        const y = l[i];
+        const y = this._rattacher(cle, l[i], x, ici, autre);
         const autreGagne = prend(cle, y.id);
         let garde = autreGagne ? { ...x, id: y.id } : { ...y };
         if (cle === "entity_relations" && estSavoir(x)) garde = Savoir.unir(garde, autreGagne ? y : x);

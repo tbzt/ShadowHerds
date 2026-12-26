@@ -1,7 +1,7 @@
 "use strict";
 
 /* ============================================================
-   BACKUP — export / import global des Ombres et Contacts
+   BACKUP — export / import global
 
    Sauvegarde portable de toutes les éditions (SR5 + SR6 + Anarchy)
    dans un seul fichier JSON, incluant PNJ (Ombres portées) et
@@ -54,6 +54,7 @@ export const Backup = {
     "campaign_projects", // projets et avis des factions, par campagne (ProjetStore)
     "campaign_events", // page de campagne : événements et « réglé » (ChronicleStore)
     "places", // lieux gardés dans Liens (PlaceStore)
+    "scenario_templates", // modèles de scènes enregistrés par le MJ (ScenarioTemplates)
     "encounter_current", // la scène VIVANTE (round/init/combattants) — reprise sur un autre appareil
   ],
 
@@ -82,31 +83,36 @@ export const Backup = {
       paquet migré (`_migrate`) : un vieux paquet non renommé (édition
       "anarchy") doit compter dans les bons totaux avant même d'être importé. */
   stats(pkg) {
-    const out = { pnj: 0, contacts: 0, servers: 0, trames: 0, editions: [] };
+    const out = { pnj: 0, pj: 0, contacts: 0, servers: 0, campagnes: 0, trames: 0, editions: [] };
     const data = this._migrate(pkg);
     for (const ed of this.EDITIONS) {
       const b = data[ed];
       if (!b) continue;
-      const pnj = (b.shadows_all || []).length;
-      const contacts = (b.contacts_all || []).length;
-      const servers = (b.servers_all || []).length;
-      const trames = (b.scenarios || []).length;
-      if (pnj || contacts || servers || trames) {
-        out.editions.push({ edition: ed, pnj, contacts, servers, trames });
-        out.pnj += pnj;
-        out.contacts += contacts;
-        out.servers += servers;
-        out.trames += trames;
-      }
+      const n = {
+        pnj: (b.shadows_all || []).length,
+        pj: (b.characters_all || []).length,
+        contacts: (b.contacts_all || []).length,
+        servers: (b.servers_all || []).length,
+        campagnes: (b.dossiers || []).filter((d) => d && d.kind === "campaign").length,
+        trames: (b.scenarios || []).length,
+      };
+      if (!Object.values(n).some(Boolean)) continue;
+      out.editions.push({ edition: ed, ...n });
+      for (const k of Object.keys(n)) out[k] += n[k];
     }
     return out;
+  },
+  /** « 12 PNJ, 3 PJ, 1 campagne » : seulement ce qu'il y a. */
+  _compte(s) {
+    const n = (x, un, des = `${un}s`) => (x ? `${x} ${x > 1 ? des : un}` : "");
+    return [n(s.campagnes, "campagne"), n(s.trames, "run"), n(s.pj, "PJ", "PJ"), n(s.pnj, "PNJ", "PNJ"), n(s.contacts, "contact"), n(s.servers, "serveur")].filter(Boolean).join(", ");
   },
 
   /* ---- Export : téléchargement d'un .json ---- */
   export() {
     const pkg = this.build();
     const s = this.stats(pkg);
-    if (s.pnj === 0 && s.contacts === 0 && s.servers === 0 && s.trames === 0) {
+    if (!s.editions.length) {
       toast("Rien à exporter pour le moment.", "info");
       return;
     }
@@ -121,7 +127,7 @@ export const Backup = {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast(`Export : ${s.pnj} PNJ, ${s.contacts} contacts, ${s.servers} serveurs, ${s.trames} runs.`);
+    toast(`Export : ${this._compte(s)}.`);
     // Alimente le rappel de sauvegarde : même horodatage que la synchro.
     if (typeof Sync !== "undefined" && Sync.noteLocalSave) Sync.noteLocalSave();
     // Alimente aussi le rappel d'archive téléchargée (#47), distinct : un
@@ -144,31 +150,18 @@ export const Backup = {
     return null; // ok
   },
 
-  /** Aligne le `data` d'un paquet importé sur le schéma courant. Un paquet
-      déjà à jour (export du jour) traverse cette fonction sans modification.
-      Ne touche jamais `localStorage` : ne transforme que l'objet en mémoire,
-      avant `apply`/`stats`. Mise à jour au fil de l'eau, en miroir de
-      `Storage._MIGRATIONS` : seules les migrations qui affectent la FORME
-      d'un paquet Backup (les clés listées dans `KEYS`) ont besoin d'une
-      contrepartie ici — appelant garanti d'avoir déjà passé `validate`. */
+  /** Aligne le `data` d'un paquet importé sur le schéma courant, par la chaîne
+      de `Storage` : un paquet et un profil du même âge arrivent à la même forme.
+      Ne transforme que l'objet en mémoire, avant `apply`/`stats` ; l'appelant a
+      déjà passé `validate`. Un paquet portant « anarchy » ET « anarchy2 » garde
+      les clés de la seconde. */
   _migrate(pkg) {
-    const from = pkg.schemaVersion || 0;
     let data = pkg.data;
-    if (from < 1) data = this._migrateAnarchyBucket(data);
-    return data;
-  },
-
-  /** Contrepartie, pour un paquet importé, de la migration v:1 de Storage
-      (édition "anarchy" renommée "anarchy2"). Un éventuel bucket "anarchy2"
-      déjà présent dans le paquet garde la priorité sur les clés migrées. */
-  _migrateAnarchyBucket(data) {
-    if (!data.anarchy) return data;
-    const { anarchy, ...rest } = data;
-    const renamed = JSON.parse(
-      JSON.stringify(anarchy).split('"edition":"anarchy"').join('"edition":"anarchy2"')
-    );
-    rest.anarchy2 = { ...renamed, ...(rest.anarchy2 || {}) };
-    return rest;
+    if (data.anarchy && data.anarchy2) {
+      const { anarchy, anarchy2, ...rest } = data;
+      data = { ...rest, anarchy: { ...anarchy, ...anarchy2 } };
+    }
+    return Storage.migrerPaquet(data, pkg.schemaVersion || 0);
   },
 
   /* ---- Import : depuis un fichier local ---- */
@@ -245,10 +238,7 @@ export const Backup = {
     // Recharger les modules en mémoire pour l'édition courante
     this._reloadActive();
     if (!silent) {
-      const s = this.stats(pkg);
-      toast(
-        `Import ${mode === "replace" ? "(remplacement)" : "(fusion)"} : ${s.pnj} PNJ, ${s.contacts} contacts, ${s.servers} serveurs, ${s.trames} runs.`,
-      );
+      toast(`Import ${mode === "replace" ? "(remplacement)" : "(fusion)"} : ${this._compte(this.stats(pkg))}.`);
     }
     return true;
   },
@@ -467,16 +457,9 @@ export const Backup = {
     }
     this._pending = pkg;
     const s = this.stats(pkg);
-    const parts = s.editions
-      .map(
-        (e) =>
-          `${e.edition.toUpperCase()} : ${e.pnj} PNJ${e.contacts ? `, ${e.contacts} contacts` : ""}${e.trames ? `, ${e.trames} runs` : ""}`,
-      )
-      .join(" · ");
+    const parts = s.editions.length > 1 ? s.editions.map((e) => `${NOMS_EDITIONS[e.edition]} : ${this._compte(e)}`).join(" · ") : "";
     document.getElementById("backup-summary").innerHTML =
-      `<strong>${s.pnj}</strong> PNJ, <strong>${s.contacts}</strong> contacts` +
-      `${s.trames ? ` et <strong>${s.trames}</strong> runs` : ""} trouvés.` +
-      (parts ? `<br><span class="backup-detail">${parts}</span>` : "");
+      `Trouvé : <strong>${this._compte(s) || "rien"}</strong>.` + (parts ? `<br><span class="backup-detail">${parts}</span>` : "");
     this._setStage("confirm");
   },
 
@@ -486,7 +469,7 @@ export const Backup = {
       const ok = await Dialog.confirm({
         title: "Remplacer les données ?",
         message:
-          "Remplacer écrasera définitivement vos PNJ et contacts actuels. Continuer ?",
+          "Vos campagnes, PJ, PNJ et contacts actuels seront écrasés définitivement. Continuer ?",
         confirmLabel: "Remplacer",
         danger: true,
       });

@@ -116,6 +116,14 @@ export const ScenarioStore = {
     this._emit({ scenarioId: sc.id, kind: "scenario", op: "add", id: sc.id });
     return sc;
   },
+  /** Repose une trame entière, réécrite ailleurs (un PNJ renommé). */
+  remplacer(trame) {
+    const i = this._scenarios.findIndex((s) => s && s.id === trame.id);
+    if (i < 0) return;
+    this._scenarios[i] = trame;
+    this.save();
+    this._emit({ scenarioId: trame.id, kind: "scenario", op: "update", id: trame.id });
+  },
   rename(id, title) {
     const sc = this.get(id);
     const clean = String(title || "").trim();

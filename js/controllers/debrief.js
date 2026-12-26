@@ -38,6 +38,7 @@ import { Notebooks } from "../rules/notebooks.js";
 import { Avis } from "../rules/avis.js";
 import { Bilan } from "../rules/bilan.js";
 import { Savoir } from "../rules/savoir.js";
+import { ToposCatalog } from "../rules/toposcatalog.js";
 import { ChronicleStore } from "../core/chroniclestore.js";
 import { EncounterStore } from "../core/encounterstore.js";
 import { RelationsStore } from "../core/relationsstore.js";
@@ -190,7 +191,7 @@ export const Debrief = {
         x.equipe && [Dire.phraseEquipe(x), Dire.source(x.equipe)].join(". "),
         ...x.factions.filter((f) => f.sait).map((f) => `${f.nom} sait ${Savoir.que(x.fait.fact)}`),
       ].filter(Boolean)),
-      ...b.horloges.map((h) => `${h.nom} : horloge à ${h.n} sur ${h.max}`),
+      ...b.horloges.map((h) => `${h.nom} : ${h.n} sur ${h.max}`),
       ...(trouves.length ? [`${trouves.length} indice${trouves.length > 1 ? "s" : ""} trouvé${trouves.length > 1 ? "s" : ""} sur ${total}`] : []),
     ];
     const notes = this._notes(runId);
@@ -203,9 +204,7 @@ export const Debrief = {
       runner » → 3000) ; 0 si aucun topos ou champ vide. */
   _defaultPaie(runId) {
     const topoi = (typeof RunGen !== "undefined" && RunGen.forDossier(runId)) || [];
-    const pay = topoi.length ? String(topoi[0].payment || "") : "";
-    const n = parseInt(pay.replace(/[^\d]/g, ""), 10);
-    return Number.isFinite(n) ? n : 0;
+    return topoi.length ? ToposCatalog.montant(topoi[0].payment) : 0;
   },
 
   /* ---- Ce qui s'est joué ---- */
